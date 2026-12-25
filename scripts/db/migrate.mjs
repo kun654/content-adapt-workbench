@@ -5,9 +5,9 @@ import Sqlite from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const migrationsFolder = path.join(root, "drizzle");
-const { resolveDatabasePath } = await import("../src/lib/db/config.ts");
+const { resolveDatabasePath } = await import("../../src/lib/db/config.ts");
 
 const databasePath = resolveDatabasePath();
 fs.mkdirSync(path.dirname(databasePath), { recursive: true });

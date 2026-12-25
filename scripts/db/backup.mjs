@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Sqlite from "better-sqlite3";
 
-const { resolveDatabasePath } = await import("../src/lib/db/config.ts");
+const { resolveDatabasePath } = await import("../../src/lib/db/config.ts");
 
 const sourcePath = resolveDatabasePath();
 if (!fs.existsSync(sourcePath)) {

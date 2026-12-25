@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { fieldText } from "@/lib/forms";
+import { fieldText } from "@/lib/shared/forms";
 import { clearAttempts, consumeAttempt } from "@/lib/auth/rate-limit";
 import { endSession, startSession } from "@/lib/auth/session";
 import { authenticateUser, registerUser } from "@/lib/auth/service";

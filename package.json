@@ -12,8 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node scripts/migrate.mjs",
-    "db:backup": "node scripts/backup.mjs"
+    "db:migrate": "node scripts/db/migrate.mjs",
+    "db:backup": "node scripts/db/backup.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

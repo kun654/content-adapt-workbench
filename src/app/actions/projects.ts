@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
-import { fieldText } from "@/lib/forms";
+import { fieldText } from "@/lib/shared/forms";
 import { createProject, deleteProject } from "@/lib/projects/service";
 import {
   projectIdSchema,

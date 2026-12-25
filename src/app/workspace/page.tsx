@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth/session";
-import { formatDateTime, formatExcerpt } from "@/lib/format";
+import { formatDateTime, formatExcerpt } from "@/lib/shared/format";
 import { listProjects } from "@/lib/projects/service";
 
 export const metadata: Metadata = {
