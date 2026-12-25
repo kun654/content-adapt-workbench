@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { z } from "zod";
 import { DeleteProjectButton } from "@/components/projects/delete-project-button";
 import {
   Card,
@@ -13,12 +12,11 @@ import {
 import { requireUser } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/format";
 import { getProject } from "@/lib/projects/service";
+import { projectIdSchema } from "@/lib/projects/validation";
 
 export const metadata: Metadata = {
   title: "内容项目 · 创作工作台",
 };
-
-const projectIdSchema = z.string().uuid();
 
 export default async function ProjectDetailPage({
   params,
@@ -52,7 +50,8 @@ export default async function ProjectDetailPage({
               <h1>{project.title}</h1>
             </CardTitle>
             <CardDescription>
-              保存于 {formatDateTime(project.updatedAt)} · 创建于 {formatDateTime(project.createdAt)}
+              状态：{project.status === "draft" ? "草稿" : project.status} · 保存于{" "}
+              {formatDateTime(project.updatedAt)} · 创建于 {formatDateTime(project.createdAt)}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">

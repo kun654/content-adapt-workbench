@@ -10,17 +10,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth/session";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatExcerpt } from "@/lib/format";
 import { listProjects } from "@/lib/projects/service";
 
 export const metadata: Metadata = {
   title: "工作台 · 创作工作台",
 };
-
-function excerpt(text: string): string {
-  const trimmed = text.trim();
-  return trimmed.length > 120 ? `${trimmed.slice(0, 120)}…` : trimmed;
-}
 
 export default async function WorkspacePage() {
   const user = await requireUser();
@@ -82,7 +77,7 @@ export default async function WorkspacePage() {
                     </CardHeader>
                     <CardContent>
                       <p className="line-clamp-2 text-sm whitespace-pre-line text-muted-foreground">
-                        {excerpt(project.body)}
+                        {formatExcerpt(project.body)}
                       </p>
                     </CardContent>
                   </Card>

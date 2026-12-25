@@ -12,7 +12,7 @@ import * as schema from "./schema";
 export type Database = NodePgDatabase<typeof schema>;
 
 async function createDatabase(): Promise<Database> {
-  const migrationsFolder = path.join(process.cwd(), MIGRATIONS_FOLDER);
+  const migrationsFolder = path.join(/* turbopackIgnore: true */ process.cwd(), MIGRATIONS_FOLDER);
   const databaseUrl = process.env.DATABASE_URL;
 
   if (databaseUrl) {

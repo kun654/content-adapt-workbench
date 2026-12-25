@@ -1,15 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
-function uniqueEmail(prefix: string) {
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-}
-
-async function register(page: Page, email: string, password = "abc12345") {
-  await page.goto("/register");
-  await page.getByLabel("邮箱").fill(email);
-  await page.getByLabel("密码").fill(password);
-  await page.getByRole("button", { name: "注册" }).click();
-}
+import { expect, test } from "@playwright/test";
+import { assertNoHorizontalOverflow, fillRegisterForm, uniqueEmail } from "./helpers";
 
 test("未登录访问工作台会重定向到登录页", async ({ page }) => {
   await page.goto("/workspace");
@@ -20,7 +10,7 @@ test("未登录访问工作台会重定向到登录页", async ({ page }) => {
 test("注册后自动进入工作台，刷新保持登录，退出后需重新登录", async ({ page }) => {
   const email = uniqueEmail("creator");
 
-  await register(page, email);
+  await fillRegisterForm(page, email);
   await expect(page).toHaveURL(/\/workspace$/);
   await expect(page.getByText(email)).toBeVisible();
 
@@ -43,7 +33,7 @@ test("注册后自动进入工作台，刷新保持登录，退出后需重新�
 
 test("登录密码错误时停留在登录页并显示提示", async ({ page }) => {
   const email = uniqueEmail("wrongpass");
-  await register(page, email);
+  await fillRegisterForm(page, email);
   await expect(page).toHaveURL(/\/workspace$/);
   await page.getByRole("button", { name: "退出登录" }).click();
 
@@ -58,11 +48,11 @@ test("登录密码错误时停留在登录页并显示提示", async ({ page }) 
 
 test("重复邮箱注册时提示已注册", async ({ page }) => {
   const email = uniqueEmail("duplicate");
-  await register(page, email);
+  await fillRegisterForm(page, email);
   await expect(page).toHaveURL(/\/workspace$/);
   await page.getByRole("button", { name: "退出登录" }).click();
 
-  await register(page, email);
+  await fillRegisterForm(page, email);
   await expect(page).toHaveURL(/\/register$/);
   await expect(page.getByText("该邮箱已注册，请直接登录")).toBeVisible();
 });
@@ -86,17 +76,11 @@ test.describe("手机视口", () => {
 
     await page.goto("/register");
     await expect(page.getByRole("heading", { name: "注册创作工作台" })).toBeVisible();
-    const registerOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth,
-    );
-    expect(registerOverflow).toBe(false);
+    await assertNoHorizontalOverflow(page);
 
-    await register(page, email);
+    await fillRegisterForm(page, email);
     await expect(page).toHaveURL(/\/workspace$/);
     await expect(page.getByText(email)).toBeVisible();
-    const workspaceOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth,
-    );
-    expect(workspaceOverflow).toBe(false);
+    await assertNoHorizontalOverflow(page);
   });
 });

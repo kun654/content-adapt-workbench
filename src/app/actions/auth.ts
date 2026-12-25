@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { fieldText } from "@/lib/forms";
 import { clearAttempts, consumeAttempt } from "@/lib/auth/rate-limit";
 import { endSession, startSession } from "@/lib/auth/session";
 import { authenticateUser, registerUser } from "@/lib/auth/service";
@@ -16,11 +17,6 @@ export type AuthFormState = {
   errors?: AuthFieldErrors;
   message?: string;
 };
-
-function fieldText(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
-}
 
 function readCredentials(formData: FormData) {
   return {

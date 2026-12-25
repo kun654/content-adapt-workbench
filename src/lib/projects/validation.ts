@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+// 限制单次输入长度，避免超长母稿带来模型调用与存储成本（spec 成本控制）。
 export const projectSchema = z.object({
   title: z
     .string({ error: "请填写母稿标题" })
@@ -13,10 +14,14 @@ export const projectSchema = z.object({
     .max(50000, { error: "正文不能超过 50000 个字" }),
 });
 
+export type ProjectInput = z.infer<typeof projectSchema>;
+
 export type ProjectFieldErrors = {
   title?: string;
   body?: string;
 };
+
+export const projectIdSchema = z.string().uuid();
 
 export function toProjectFieldErrors(error: z.ZodError): ProjectFieldErrors {
   const errors: ProjectFieldErrors = {};

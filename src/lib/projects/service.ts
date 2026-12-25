@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { contentProjects } from "@/lib/db/schema";
+import type { ProjectInput } from "@/lib/projects/validation";
 
 export type ContentProject = {
   id: string;
   title: string;
   body: string;
+  status: string;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -15,6 +17,7 @@ const projectColumns = {
   id: contentProjects.id,
   title: contentProjects.title,
   body: contentProjects.body,
+  status: contentProjects.status,
   createdAt: contentProjects.createdAt,
   updatedAt: contentProjects.updatedAt,
 };
@@ -38,10 +41,7 @@ export async function getProject(userId: string, projectId: string): Promise<Con
   return project ?? null;
 }
 
-export async function createProject(
-  userId: string,
-  input: { title: string; body: string },
-): Promise<ContentProject> {
+export async function createProject(userId: string, input: ProjectInput): Promise<ContentProject> {
   const db = await getDb();
   const [project] = await db
     .insert(contentProjects)
@@ -55,11 +55,9 @@ export async function createProject(
   return project;
 }
 
-export async function deleteProject(userId: string, projectId: string): Promise<boolean> {
+export async function deleteProject(userId: string, projectId: string): Promise<void> {
   const db = await getDb();
-  const deleted = await db
+  await db
     .delete(contentProjects)
-    .where(and(eq(contentProjects.id, projectId), eq(contentProjects.userId, userId)))
-    .returning({ id: contentProjects.id });
-  return deleted.length > 0;
+    .where(and(eq(contentProjects.id, projectId), eq(contentProjects.userId, userId)));
 }

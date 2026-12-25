@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
-import { getCurrentUser } from "@/lib/auth/session";
+import { requireUser } from "@/lib/auth/session";
+import { fieldText } from "@/lib/forms";
 import { createProject, deleteProject } from "@/lib/projects/service";
 import {
+  projectIdSchema,
   projectSchema,
   toProjectFieldErrors,
   type ProjectFieldErrors,
@@ -16,19 +17,11 @@ export type ProjectFormState = {
   message?: string;
 };
 
-function fieldText(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
-}
-
 export async function createProjectAction(
   _previousState: ProjectFormState | undefined,
   formData: FormData,
 ): Promise<ProjectFormState | undefined> {
-  const user = await getCurrentUser();
-  if (!user) {
-    redirect("/login");
-  }
+  const user = await requireUser();
 
   const parsed = projectSchema.safeParse({
     title: fieldText(formData, "title"),
@@ -38,18 +31,20 @@ export async function createProjectAction(
     return { errors: toProjectFieldErrors(parsed.error) };
   }
 
-  const project = await createProject(user.id, parsed.data);
+  let projectId: string;
+  try {
+    const project = await createProject(user.id, parsed.data);
+    projectId = project.id;
+  } catch {
+    return { message: "保存失败，请稍后重试。" };
+  }
+
   revalidatePath("/workspace");
-  redirect(`/projects/${project.id}`);
+  redirect(`/projects/${projectId}`);
 }
 
-const projectIdSchema = z.string().uuid();
-
 export async function deleteProjectAction(formData: FormData): Promise<void> {
-  const user = await getCurrentUser();
-  if (!user) {
-    redirect("/login");
-  }
+  const user = await requireUser();
 
   const parsed = projectIdSchema.safeParse(fieldText(formData, "projectId"));
   if (parsed.success) {
