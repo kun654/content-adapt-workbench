@@ -1,17 +1,25 @@
-import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
-import { migrate } from "drizzle-orm/pglite/migrator";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const configured = process.env.PGLITE_DATA_DIR ?? path.join("data", "pgdata");
-const dataDir = path.isAbsolute(configured) ? configured : path.resolve(root, configured);
-fs.mkdirSync(path.dirname(dataDir), { recursive: true });
+const migrationsFolder = path.join(root, "drizzle");
 
-const client = new PGlite(dataDir);
-const db = drizzle(client);
-await migrate(db, { migrationsFolder: path.join(root, "drizzle") });
-await client.close();
-console.log(`数据库迁移完成：${dataDir}`);
+if (process.env.DATABASE_URL) {
+  const { Pool } = await import("pg");
+  const { drizzle } = await import("drizzle-orm/node-postgres");
+  const { migrate } = await import("drizzle-orm/node-postgres/migrator");
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  await migrate(drizzle(pool), { migrationsFolder });
+  await pool.end();
+  console.log("数据库迁移完成：DATABASE_URL");
+} else {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { drizzle } = await import("drizzle-orm/pglite");
+  const { migrate } = await import("drizzle-orm/pglite/migrator");
+  const { resolveDataDir } = await import("../src/lib/db/config.ts");
+  const dataDir = resolveDataDir();
+  const client = new PGlite(dataDir);
+  await migrate(drizzle(client), { migrationsFolder });
+  await client.close();
+  console.log(`数据库迁移完成：${dataDir}`);
+}

@@ -27,6 +27,3 @@ export const sessions = pgTable(
     index("sessions_user_id_idx").on(table.userId),
   ],
 );
-
-export type UserRow = typeof users.$inferSelect;
-export type SessionRow = typeof sessions.$inferSelect;

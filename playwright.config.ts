@@ -1,8 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-
-const PORT = 3100;
-const BASE_URL = `http://127.0.0.1:${PORT}`;
-const E2E_DATA_DIR = ".tmp/e2e-pgdata";
+import { E2E_BASE_URL, E2E_DATA_DIR, E2E_PORT } from "./e2e/config";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -13,7 +10,7 @@ export default defineConfig({
   globalSetup: "./e2e/global-setup.ts",
   reporter: [["list"]],
   use: {
-    baseURL: BASE_URL,
+    baseURL: E2E_BASE_URL,
     trace: "retain-on-failure",
   },
   projects: [
@@ -26,8 +23,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `node node_modules/next/dist/bin/next dev -p ${PORT} -H 127.0.0.1`,
-    url: `${BASE_URL}/login`,
+    command: `node node_modules/next/dist/bin/next dev -p ${E2E_PORT} -H 127.0.0.1`,
+    url: `${E2E_BASE_URL}/login`,
     reuseExistingServer: false,
     timeout: 180_000,
     env: {

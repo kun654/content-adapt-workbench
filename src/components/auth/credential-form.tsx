@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { registerAction, type AuthFormState } from "@/app/actions/auth";
+import type { AuthFormState } from "@/app/actions/auth";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,22 +15,50 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function RegisterForm() {
-  const [state, action, pending] = useActionState<AuthFormState | undefined, FormData>(
-    registerAction,
+type CredentialFormProps = {
+  action: (
+    state: AuthFormState | undefined,
+    formData: FormData,
+  ) => Promise<AuthFormState | undefined>;
+  title: string;
+  description: string;
+  submitLabel: string;
+  pendingLabel: string;
+  passwordAutoComplete: "current-password" | "new-password";
+  passwordHint?: string;
+  alternative: { text: string; linkLabel: string; href: string };
+};
+
+export function CredentialForm({
+  action,
+  title,
+  description,
+  submitLabel,
+  pendingLabel,
+  passwordAutoComplete,
+  passwordHint,
+  alternative,
+}: CredentialFormProps) {
+  const [state, formAction, pending] = useActionState<AuthFormState | undefined, FormData>(
+    action,
     undefined,
   );
+  const passwordDescribedBy = state?.errors?.password
+    ? "password-error"
+    : passwordHint
+      ? "password-hint"
+      : undefined;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-xl">
-          <h1>注册创作工作台</h1>
+          <h1>{title}</h1>
         </CardTitle>
-        <CardDescription>免费每月适配 5 条内容，1 个账号即可开始。</CardDescription>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={action} noValidate className="flex flex-col gap-4">
+        <form action={formAction} noValidate className="flex flex-col gap-4">
           {state?.message ? (
             <Alert variant="destructive">
               <AlertDescription>{state.message}</AlertDescription>
@@ -61,29 +89,32 @@ export function RegisterForm() {
               id="password"
               name="password"
               type="password"
-              autoComplete="new-password"
+              autoComplete={passwordAutoComplete}
               aria-invalid={state?.errors?.password ? true : undefined}
-              aria-describedby={state?.errors?.password ? "password-error" : "password-hint"}
+              aria-describedby={passwordDescribedBy}
             />
             {state?.errors?.password ? (
               <p id="password-error" className="text-sm text-destructive">
                 {state.errors.password}
               </p>
-            ) : (
+            ) : passwordHint ? (
               <p id="password-hint" className="text-xs text-muted-foreground">
-                至少 8 位，需同时包含字母和数字。
+                {passwordHint}
               </p>
-            )}
+            ) : null}
           </div>
 
           <Button type="submit" disabled={pending} className="h-9 w-full">
-            {pending ? "注册中…" : "注册"}
+            {pending ? pendingLabel : submitLabel}
           </Button>
 
           <p className="text-center text-sm text-muted-foreground">
-            已有账号？{" "}
-            <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
-              去登录
+            {alternative.text}{" "}
+            <Link
+              href={alternative.href}
+              className="font-medium text-foreground underline underline-offset-4"
+            >
+              {alternative.linkLabel}
             </Link>
           </p>
         </form>

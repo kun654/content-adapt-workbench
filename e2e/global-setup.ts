@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import { E2E_DATA_DIR } from "./config";
 
 export default function globalSetup() {
-  const e2eDataDir = path.resolve(process.cwd(), ".tmp", "e2e-pgdata");
-  fs.rmSync(e2eDataDir, { recursive: true, force: true });
+  fs.rmSync(path.resolve(process.cwd(), E2E_DATA_DIR), { recursive: true, force: true });
 }

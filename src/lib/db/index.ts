@@ -1,22 +1,29 @@
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
-import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
-import { migrate } from "drizzle-orm/pglite/migrator";
+import { drizzle as drizzleNodePg, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { migrate as migrateNodePg } from "drizzle-orm/node-postgres/migrator";
+import { drizzle as drizzlePglite, type PgliteDatabase } from "drizzle-orm/pglite";
+import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
+import { Pool } from "pg";
+import { MIGRATIONS_FOLDER, resolveDataDir } from "./config";
 import * as schema from "./schema";
 
-export type Database = PgliteDatabase<typeof schema>;
-
-function resolveDataDir(): string {
-  const configured = process.env.PGLITE_DATA_DIR ?? path.join("data", "pgdata");
-  return path.isAbsolute(configured)
-    ? configured
-    : path.resolve(/* turbopackIgnore: true */ process.cwd(), configured);
-}
+export type Database = NodePgDatabase<typeof schema> | PgliteDatabase<typeof schema>;
 
 async function createDatabase(): Promise<Database> {
+  const migrationsFolder = path.join(process.cwd(), MIGRATIONS_FOLDER);
+  const databaseUrl = process.env.DATABASE_URL;
+
+  if (databaseUrl) {
+    const pool = new Pool({ connectionString: databaseUrl });
+    const db = drizzleNodePg(pool, { schema });
+    await migrateNodePg(db, { migrationsFolder });
+    return db;
+  }
+
   const client = new PGlite(resolveDataDir());
-  const db = drizzle(client, { schema });
-  await migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
+  const db = drizzlePglite(client, { schema });
+  await migratePglite(db, { migrationsFolder });
   return db;
 }
 

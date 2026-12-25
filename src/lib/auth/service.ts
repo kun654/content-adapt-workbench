@@ -11,7 +11,7 @@ export type AuthUser = {
   email: string;
 };
 
-type RegisterInput = {
+type CredentialsInput = {
   email: string;
   password: string;
 };
@@ -24,7 +24,7 @@ function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export async function registerUser({ email, password }: RegisterInput): Promise<RegisterResult> {
+export async function registerUser({ email, password }: CredentialsInput): Promise<RegisterResult> {
   const db = await getDb();
 
   const [existing] = await db
@@ -51,7 +51,10 @@ export async function registerUser({ email, password }: RegisterInput): Promise<
   return { ok: true, user: { id, email } };
 }
 
-export async function authenticateUser(email: string, password: string): Promise<AuthUser | null> {
+export async function authenticateUser({
+  email,
+  password,
+}: CredentialsInput): Promise<AuthUser | null> {
   const db = await getDb();
   const [user] = await db
     .select({ id: users.id, email: users.email, passwordHash: users.passwordHash })
@@ -100,5 +103,12 @@ export async function destroySession(token: string): Promise<void> {
 }
 
 function isUniqueViolation(error: unknown): boolean {
-  return typeof error === "object" && error !== null && "code" in error && error.code === "23505";
+  let current: unknown = error;
+  while (typeof current === "object" && current !== null) {
+    if ("code" in current && current.code === "23505") {
+      return true;
+    }
+    current = "cause" in current ? current.cause : undefined;
+  }
+  return false;
 }
