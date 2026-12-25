@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { E2E_BASE_URL, E2E_DATA_DIR, E2E_PORT } from "./e2e/config";
+import { E2E_BASE_URL, E2E_DB_PATH, E2E_PORT } from "./e2e/config";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -28,7 +28,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 180_000,
     env: {
-      PGLITE_DATA_DIR: E2E_DATA_DIR,
+      DATABASE_PATH: E2E_DB_PATH,
       NEXT_TELEMETRY_DISABLED: "1",
     },
   },

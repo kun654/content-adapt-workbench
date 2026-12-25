@@ -1,34 +1,39 @@
+import fs from "node:fs";
 import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
-import { drizzle as drizzleNodePg, type NodePgDatabase } from "drizzle-orm/node-postgres";
-import { migrate as migrateNodePg } from "drizzle-orm/node-postgres/migrator";
-import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
-import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
-import { Pool } from "pg";
-import { MIGRATIONS_FOLDER, resolveDataDir } from "./config";
+import Sqlite from "better-sqlite3";
+import { drizzle, type BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { MIGRATIONS_FOLDER, resolveDatabasePath } from "./config";
 import * as schema from "./schema";
 
-// 两条数据库路径共用同一套 PostgreSQL 方言查询接口；类型以生产使用的 node-postgres 为准。
-export type Database = NodePgDatabase<typeof schema>;
+export type Database = BetterSQLite3Database<typeof schema>;
 
-async function createDatabase(): Promise<Database> {
+export type OpenedDatabase = {
+  db: Database;
+  sqlite: Sqlite.Database;
+};
+
+export function openDatabase(databasePath = resolveDatabasePath()): OpenedDatabase {
+  fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+
+  const sqlite = new Sqlite(databasePath);
+  sqlite.pragma("journal_mode = WAL");
+  sqlite.pragma("busy_timeout = 5000");
+  sqlite.pragma("foreign_keys = ON");
+  sqlite.pragma("synchronous = NORMAL");
+
+  const db = drizzle(sqlite, { schema });
   const migrationsFolder = path.join(/* turbopackIgnore: true */ process.cwd(), MIGRATIONS_FOLDER);
-  const databaseUrl = process.env.DATABASE_URL;
+  migrate(db, { migrationsFolder });
 
-  if (databaseUrl) {
-    const pool = new Pool({ connectionString: databaseUrl });
-    const db = drizzleNodePg(pool, { schema });
-    await migrateNodePg(db, { migrationsFolder });
-    return db;
-  }
-
-  const client = new PGlite(resolveDataDir());
-  const db = drizzlePglite(client, { schema });
-  await migratePglite(db, { migrationsFolder });
-  return db as unknown as Database;
+  return { db, sqlite };
 }
 
 const globalForDb = globalThis as unknown as { __workbenchDb?: Promise<Database> };
+
+async function createDatabase(): Promise<Database> {
+  return openDatabase().db;
+}
 
 export function getDb(): Promise<Database> {
   if (!globalForDb.__workbenchDb) {

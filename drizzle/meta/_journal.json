@@ -1,26 +1,12 @@
 {
   "version": "7",
-  "dialect": "postgresql",
+  "dialect": "sqlite",
   "entries": [
     {
       "idx": 0,
-      "version": "7",
-      "when": 1798184423316,
-      "tag": "0000_init_auth",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1798186166950,
-      "tag": "0001_content_projects",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1798186595000,
-      "tag": "0002_accounts_and_project_status",
+      "version": "6",
+      "when": 1798209077270,
+      "tag": "0000_init_sqlite",
       "breakpoints": true
     }
   ]

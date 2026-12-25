@@ -105,7 +105,17 @@ export async function destroySession(token: string): Promise<void> {
 function isUniqueViolation(error: unknown): boolean {
   let current: unknown = error;
   while (typeof current === "object" && current !== null) {
-    if ("code" in current && current.code === "23505") {
+    if (
+      "code" in current &&
+      (current.code === "SQLITE_CONSTRAINT_UNIQUE" || current.code === "SQLITE_CONSTRAINT_PRIMARYKEY")
+    ) {
+      return true;
+    }
+    if (
+      "message" in current &&
+      typeof current.message === "string" &&
+      current.message.includes("UNIQUE constraint failed")
+    ) {
       return true;
     }
     current = "cause" in current ? current.cause : undefined;

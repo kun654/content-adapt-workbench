@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 内容项目基础流程
 
-**Status:** 可交给AI
+**Status:** 已完成
 
 ## 验收标准
 
@@ -30,3 +30,5 @@
 - 本票不新增 Agent/记忆/业务表，只做既有 4 表迁移与底座切换。
 
 ## Comments
+
+- 2026-12-25：已实现。`better-sqlite3` 13.2.0 + Drizzle SQLite 方言；默认 `data/workbench.db`，E2E 使用 `.tmp/e2e-db/workbench.db`；清理 `@electric-sql/pglite`、`pg`、`@types/pg`；新增 `scripts/backup.mjs`（`npm run db:backup`）与 `src/lib/db/database.test.ts`（WAL/busy_timeout/foreign_keys/synchronous、迁移、时间戳默认值、级联删除）；ADR 0002 已采纳并标注取代 ADR 0001。验证：`npm run db:migrate` 重复执行通过、`npm run db:backup` 生成可读备份、typecheck / lint / build 通过，Vitest 17 项、Playwright 11 项全绿。
