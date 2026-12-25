@@ -15,3 +15,4 @@
 ## Comments
 
 - 2026-12-25：已实现（初始提交 97cbe16），并通过代码评审后的修复：补齐 `accounts` 表与 `content_projects.status`（默认 `draft`，详情页显示“状态：草稿”，迁移 0002）；新建保存失败时显示错误提示并新增全局错误边界；抽取共享 `fieldText`、`formatExcerpt`、`projectIdSchema` 与 E2E 辅助函数；校验单元测试只断言输入校验行为。`account_id` 与 `platform_metrics` 仅预留，不采集、不展示。
+- 2026-12-25：产品升级为开源 Agent 工作台后，数据库已在票 03 切换为 SQLite；本票的新建/列表/详情/删除行为与测试保持通过，`content_projects` 字段语义不变。
