@@ -7,7 +7,6 @@ export default defineConfig({
   workers: 1,
   timeout: 90_000,
   expect: { timeout: 15_000 },
-  globalSetup: "./e2e/global-setup.ts",
   reporter: [["list"]],
   use: {
     baseURL: E2E_BASE_URL,
@@ -23,8 +22,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `node node_modules/next/dist/bin/next dev -p ${E2E_PORT} -H 127.0.0.1`,
-    url: `${E2E_BASE_URL}/login`,
+    command: `node e2e/reset-db.mjs && node node_modules/next/dist/bin/next dev -p ${E2E_PORT} -H 127.0.0.1`,
+    url: `${E2E_BASE_URL}/workspace`,
     reuseExistingServer: false,
     timeout: 180_000,
     env: {

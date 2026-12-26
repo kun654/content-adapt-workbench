@@ -4,7 +4,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { openDatabase } from "./index";
-import { sessions, users } from "./schema";
+import { accounts, contentProjects } from "./schema";
 
 const tempDirs: string[] = [];
 
@@ -33,38 +33,43 @@ describe("SQLite database", () => {
         .prepare("select name from sqlite_master where type = 'table' order by name")
         .all()
         .map((row) => (row as { name: string }).name);
-      expect(tables).toEqual(
-        expect.arrayContaining(["accounts", "content_projects", "sessions", "users"]),
-      );
+      expect(tables).toEqual(expect.arrayContaining(["accounts", "content_projects"]));
     } finally {
       sqlite.close();
     }
   });
 
-  it("can be reopened, fills timestamp defaults and cascades session deletes", () => {
+  it("can be reopened, fills defaults, round-trips JSON and sets account_id to null on account delete", () => {
     const databasePath = tempDbPath();
-    const userId = randomUUID();
+    const accountId = randomUUID();
+    const projectId = randomUUID();
 
     const first = openDatabase(databasePath);
     const before = Date.now();
-    const user = first.db
-      .insert(users)
-      .values({ id: userId, email: "a@example.com", passwordHash: "hash" })
+    first.db.insert(accounts).values({ id: accountId, platform: "xiaohongshu", name: "演示账号" }).run();
+    const project = first.db
+      .insert(contentProjects)
+      .values({
+        id: projectId,
+        title: "关于早起",
+        body: "正文",
+        accountId,
+        platformMetrics: { xiaohongshu: { views: 10 } },
+      })
       .returning()
       .get();
-    first.db
-      .insert(sessions)
-      .values({ id: randomUUID(), userId, tokenHash: "token", expiresAt: new Date(Date.now() + 60_000) })
-      .run();
     first.sqlite.close();
 
-    expect(user.createdAt).toBeInstanceOf(Date);
-    expect(user.createdAt.getTime()).toBeGreaterThanOrEqual(before - 1000);
+    expect(project.status).toBe("draft");
+    expect(project.platformMetrics).toEqual({ xiaohongshu: { views: 10 } });
+    expect(project.createdAt).toBeInstanceOf(Date);
+    expect(project.createdAt.getTime()).toBeGreaterThanOrEqual(before - 1000);
 
     const second = openDatabase(databasePath);
     try {
-      second.db.delete(users).run();
-      expect(second.db.select().from(sessions).all()).toEqual([]);
+      second.db.delete(accounts).run();
+      const [afterDelete] = second.db.select().from(contentProjects).all();
+      expect(afterDelete.accountId).toBeNull();
     } finally {
       second.sqlite.close();
     }

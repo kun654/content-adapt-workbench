@@ -13,13 +13,13 @@ Status: 可交给AI
 
 另一方面，本项目同时是**面向后端 / Agent 应用开发岗位的开源作品集项目**：需要展示可讲清楚、可验证的 Agent 工程能力（durable runtime、人工审批、长期记忆、工具与技能、可观测性、评测），而不是靠商业收费或平台自动化冒险。因此项目选择：
 
-- **完全开源（MIT）+ 不收费**：不做支付、订阅、兑换码、付费套餐，也不承担商业托管运营的合规负担；提供免费在线 demo（有限预算与速率上限）+ 自托管（Docker Compose 一条命令，模型 Key 由部署者用环境变量提供）。
+- **完全开源（MIT）+ 不收费 + 单用户本地部署**：不做支付、订阅、兑换码、付费套餐，也不承担商业托管运营的合规负担；单用户、无登录注册；用 Docker Compose 一条命令在本机或私有服务器启动，模型 Key 由部署者用环境变量提供。默认只面向本机或受信内网，不直接暴露公网；如需公网访问，由部署者在外层加访问控制（如反向代理基础认证或 VPN）。
 - **SQLite 单文件数据库**：对个人部署者零外部依赖，同时用 WAL、租约、幂等与事件账本支撑可靠的单实例 Agent Worker。
 - **不做高风险自动化**：不保存平台密码/Cookie，不自动提交、不自动点发布；浏览器扩展只做小红书后台的文本填充，最终由用户检查并亲手发布。
 
 ## Solution
 
-做一个 **Web 工作台 + 独立 Agent Worker** 的自媒体内容运营 Agent 工作台：
+做一个 **单用户、免登录的 Web 工作台 + 独立 Agent Worker** 自媒体内容运营 Agent 工作台：
 
 1. **对话写作**：用户在内容项目的 Agent 侧边栏里和 Agent 对话生成、修改母稿（标题 + 正文/口播稿），可将结果采用为母稿；Agent 带着项目上下文、用户风格偏好与长期记忆工作。
 2. **多平台适配**：Agent 调用业务工具，把母稿按平台调性与用户习惯做轻度适配，生成 4 个平台（小红书、公众号、抖音、视频号）的标题 ×3、正文/口播稿、标签、简介、封面文案建议；用户可编辑、切换选定标题、对单个平台重生成。
@@ -37,7 +37,7 @@ Status: 可交给AI
 - **M1 底座与对话**：SQLite 切换 → 模型提供方 → Durable Runtime + Worker → 权限/审批 → 项目 Agent 侧边栏与流式对话写作。
 - **M2 业务与记忆**：长期记忆/风格偏好 → 多平台适配与发布包 → 规格/合规检查 → 日历/回执/库存 → 仪表盘/流量/周报 → 技能与外部数据源。
 - **M3 工程亮点与发布辅助**：`/xray` 与成本账本 → 评测框架 → 发布辅助 A + 小红书扩展 B → 开源部署。
-- **M4 求职包装**：隐私/账号数据删除 → 简历与面试材料（Claim–Evidence、架构讲解、演示脚本）。
+- **M4 求职包装**：本地数据导出与清空 → 简历与面试材料（Claim–Evidence、架构讲解、演示脚本）。
 
 ## User Stories
 
@@ -68,10 +68,11 @@ Status: 可交给AI
 25. 作为创作者，我想启用/停用内置或自定义的运营技能（如「小红书爆款标题」「公众号长文」「周报」），以及接入外部数据源（CSV、演示数据、MCP 只读工具），以便扩展 Agent 能力。
 26. 作为自托管用户，我想用一条 Docker Compose 命令启动 Web + Worker + SQLite，配置模型环境变量即可使用，并能备份/恢复数据库，以便个人部署省事。
 27. 作为自托管用户，我想在模型调用失败、限流或运行超时时看到明确原因并可重试，且已有内容不被破坏，以便知道该怎么办。
-28. 作为用户，我想删除我的内容项目与账号数据（含对话、素材、记忆、运行记录），以便保护隐私。
-29. 作为系统运营者（demo），我想设置全局/每日 token 成本预算与速率限制，以便控制免费 demo 的成本与滥用。
+28. 作为本地用户，我想导出全部本地数据，或清空内容/对话/素材/记忆/运行记录，以便备份或彻底重置。
+29. 作为本地用户，我想设置每日/总 token 成本预算与运行速率限制，以便控制模型成本。
 30. 作为维护者/面试官，我想在 `/xray` 看到每次运行的 PromptPlan、工具调用、审批、token/成本/延迟与错误，并能运行评测脚本查看 Golden Cases 通过率，以便验证与讲解系统行为。
 31. 作为项目作者，我想项目具备 MIT 许可证、清晰的架构文档、可复现的演示与可验证的指标，以便作为后端/Agent 岗位的作品集。
+32. 作为本地用户，我想打开工作台就能直接使用，不需要注册或登录账号，以便个人使用省事。
 
 ## Implementation Decisions
 
@@ -81,16 +82,16 @@ Status: 可交给AI
 - **数据库**：SQLite（`better-sqlite3`）+ Drizzle ORM SQLite 方言；文件路径由 `DATABASE_PATH` 指定，默认 `data/workbench.db`；E2E 使用独立临时库。连接参数：`journal_mode=WAL`、`busy_timeout=5000`、`foreign_keys=ON`、`synchronous=NORMAL`。迁移由 Drizzle 管理（`db:generate` / `db:migrate`，启动时自动迁移）；备份用 `VACUUM INTO`（`npm run db:backup`）。
 - **Agent 框架**：`@earendil-works/pi-agent-core` 与 `@earendil-works/pi-ai`（MIT；实施时锁定版本），使用其中 `beforeToolCall` / `afterToolCall` 钩子与事件流；模型走 pi-ai 的 OpenAI 兼容提供方；测试/评测使用确定性假提供方（`MODEL_PROVIDER=fake`）。
 - **不引入**：Postgres / PGlite、Redis、消息队列中间件、多实例横向扩展（单实例 SQLite 足够）。
-- **本地/演示部署**：Docker Compose 运行 `web` + `worker` + 共享 SQLite 卷；模型 Key 由环境变量提供（自托管者 BYOK）；demo 通过环境变量设置全局预算与限流。
+- **本地部署**：Docker Compose 运行 `web` + `worker` + 共享 SQLite 卷；模型 Key 由环境变量提供（BYOK）；`web` 默认只监听本机/受信网络，不直接暴露公网；单用户免登录。
 
 ### 数据模型（概念实体）
-- 已有：`users`、`sessions`、`accounts`（预留平台账号，不采集）、`content_projects`（母稿标题/正文、状态 `draft/pending/published`、预留 `account_id` 与 `platform_metrics`）。
-- **Agent 运行时**：`agent_runs`（用户、内容项目、触发输入、策略、权限模式、状态、检查点 JSON、模型、token/成本、错误、租约归属与到期时间、时间戳）；`agent_run_events`（`run_id` + 递增 `seq` 唯一，事件类型、JSON 载荷）；`tool_calls`（运行、工具名、风险级别、参数、结果、状态、幂等键唯一）；`approvals`（运行、工具调用、状态 pending/approved/rejected/expired、原因、决定时间）；`agent_jobs`（运行、状态 queued/running/done、尝试次数、可用时间、租约）；`usage_ledger`（用户、运行、提供方、模型、prompt/completion tokens、费用微单位、时间）。
-- **记忆**：`user_style_preferences`（用户唯一：语气、篇幅、emoji、标签数量、常用表达、禁用词、是否从编辑学习默认否、revision）；`memory_entries`（用户、可选项目、scope `user/project`、kind `preference/project_fact/decision/performance/edit_learning/summary`、内容、结构化 JSON、来源与来源引用、置信度、重要度、revision、软删除时间）；`memory_versions`（记忆 id、revision、内容快照、变更者、时间）；`memory_fts`（FTS5 虚拟表，`tokenize='trigram'`，与 `memory_entries` 同步）。
-- **内容业务**：`writing_messages`（或由运行事件投影的对话消息，用于项目对话展示）；`platform_variants`（项目、平台、标题候选与选定、正文、标签、简介、封面文案、编辑状态、批次）；`assets`（项目、文件名、MIME、大小、存储路径、排序）；`publish_packs`（项目、版本、结构化内容与图片清单）；`calendar_entries`（项目、平台、计划时间、提醒状态）；`publish_receipts`（项目、平台、状态、发布时间/链接）；`platform_rule_profiles`（平台、规则项、硬上限/软建议、来源与更新时间）；`compliance_rules`（词表/风险项、等级、建议、来源）；`traffic_records`（用户、日期、平台、可选内容项目、播放/互动/粉丝等指标、来源 CSV/demo、导入批次）；`weekly_reports`（用户、周起止、Markdown、数据摘要、生成方式）。
-- **技能与数据源**：`skills`（slug、名称、描述、Markdown 正文、启用、版本、内置标志）；`data_sources`（用户、类型 `mcp`、名称、配置 JSON、状态；外部数据源为 MCP 只读工具，流量 CSV/demo 走 `traffic_records`）。
-- **扩展配对**：`extension_pairing_codes`（一次性配对码哈希、用户、过期时间、使用时间）与访问令牌（哈希存储、可撤销）。
-- 所有业务表按 `user_id` 归属；服务端从会话/运行上下文取用户，永不信任模型参数里的用户/项目归属。
+- 已有（单用户）：`accounts`（预留平台账号，不采集）、`content_projects`（母稿标题/正文、状态 `draft/pending/published`、预留 `account_id` 与 `platform_metrics`）。无 `users` / `sessions` 表，不含登录注册。
+- **Agent 运行时**：`agent_runs`（内容项目、触发输入、策略、权限模式、状态、检查点 JSON、模型、token/成本、错误、租约归属与到期时间、时间戳）；`agent_run_events`（`run_id` + 递增 `seq` 唯一，事件类型、JSON 载荷）；`tool_calls`（运行、工具名、风险级别、参数、结果、状态、幂等键唯一）；`approvals`（运行、工具调用、状态 pending/approved/rejected/expired、原因、决定时间）；`agent_jobs`（运行、状态 queued/running/done、尝试次数、可用时间、租约）；`usage_ledger`（运行、提供方、模型、prompt/completion tokens、费用微单位、时间）。
+- **记忆**：`style_preferences`（单行：语气、篇幅、emoji、标签数量、常用表达、禁用词、是否从编辑学习默认否、revision）；`memory_entries`（可选项目、scope `global/project`、kind `preference/project_fact/decision/performance/edit_learning/summary`、内容、结构化 JSON、来源与来源引用、置信度、重要度、revision、软删除时间）；`memory_versions`（记忆 id、revision、内容快照、变更者、时间）；`memory_fts`（FTS5 虚拟表，`tokenize='trigram'`，与 `memory_entries` 同步）。
+- **内容业务**：`writing_messages`（或由运行事件投影的对话消息，用于项目对话展示）；`platform_variants`（项目、平台、标题候选与选定、正文、标签、简介、封面文案、编辑状态、批次）；`assets`（项目、文件名、MIME、大小、存储路径、排序）；`publish_packs`（项目、版本、结构化内容与图片清单）；`calendar_entries`（项目、平台、计划时间、提醒状态）；`publish_receipts`（项目、平台、状态、发布时间/链接）；`platform_rule_profiles`（平台、规则项、硬上限/软建议、来源与更新时间）；`compliance_rules`（词表/风险项、等级、建议、来源）；`traffic_records`（日期、平台、可选内容项目、播放/互动/粉丝等指标、来源 CSV/demo、导入批次）；`weekly_reports`（周起止、Markdown、数据摘要、生成方式）。
+- **技能与数据源**：`skills`（slug、名称、描述、Markdown 正文、启用、版本、内置标志）；`data_sources`（类型 `mcp`、名称、配置 JSON、状态；外部数据源为 MCP 只读工具，流量 CSV/demo 走 `traffic_records`）。
+- **扩展配对**：`extension_pairing_codes`（一次性配对码哈希、过期时间、使用时间）与访问令牌（哈希存储、可撤销）。
+- 单用户：业务表不带 `user_id`，不实现登录/注册/会话；工具与 service 仍校验 `projectId` 等业务参数指向的资源真实存在，不信任模型参数直接操作任意路径。
 
 ### Durable Agent Runtime
 - **状态机**：`queued → running → waiting_approval → running → done | failed`；`paused`（用户停止/取消）与失败终态；崩溃后租约过期的 `running` 运行回到 `queued`（保留检查点）。
@@ -98,25 +99,25 @@ Status: 可交给AI
 - **检查点与幂等**：每完成一次工具调用即写检查点（消息历史、已执行工具、用量）；`tool_calls.idempotency_key` 唯一，恢复时已完成调用不重复执行；不可逆/外部调用在结果落库前崩溃的「至少一次」边界在文档中说明，并通过回执/人工核对兜底。
 - **事件流**：事件只追加，`(run_id, seq)` 唯一；SSE 端点按 `seq` 轮询推送（约 250–500ms）并支持 `Last-Event-ID` 断点续传；页面刷新/重连可恢复。
 - **执行策略**：记录 `strategy` 字段：`fast_tool_route` / `grounded_agent_loop` / `guarded_hitl` / `async_event_pipeline` / `multi_agent_orchestrator`（仅预留枚举，不实现多 Agent 编排）。MVP 实现单一主 Agent 的 grounded loop + HITL 授权；按是否命中需审批工具与是否异步进入 `guarded_hitl` / `grounded_agent_loop`，快速确定性命令可走 `fast_tool_route`（可选，不承诺）。
-- **预算与限流**：每次运行限制最大步数、最大工具调用数、墙钟超时、最大输出 token；按用户/日与全局（demo）token/成本预算；输入长度限制；无进展保护（连续重复工具调用/无状态变化时中止）；错误分类（提供方错误/限流/工具错误/校验失败/取消/超时）并写入运行记录；仅幂等步骤自动重试，退避有上限。
+- **预算与限流**：每次运行限制最大步数、最大工具调用数、墙钟超时、最大输出 token；按日与总 token/成本预算（环境变量配置）；输入长度限制；无进展保护（连续重复工具调用/无状态变化时中止）；错误分类（提供方错误/限流/工具错误/校验失败/取消/超时）并写入运行记录；仅幂等步骤自动重试，退避有上限。
 - **PromptPlan**：每轮由结构化组件组装：系统规则、本次技能、项目状态摘要、显式风格偏好、检索到的记忆、可用工具清单、近期消息；快照记录到运行（供 `/xray` 查看，敏感信息脱敏）。
 
 ### 权限与人工审批
 - **权限模式**：`Explore` 只读（只读工具与规划）；`Ask` 只读 + draft 自动，`write` / `external` / `irreversible` 需审批；`Auto` 只读 + draft + write 自动，`external` / `irreversible` 仍需审批。
 - **工具风险级别**：`read`（查询）、`draft`（生成草稿/不落库或仅草稿区）、`write`（修改业务数据）、`irreversible`（删除/不可恢复操作）、`external`（外部网络/第三方数据源/MCP）。
-- **审批流程**：`beforeToolCall` 判定需要审批时，不执行工具，写入 `approvals`（pending）与事件，运行进入 `waiting_approval`；用户批准后恢复运行并执行；拒绝后把「用户已拒绝」作为工具结果返回给 Agent，让其调整方案或结束；审批操作校验归属，跨用户拒绝；记录完整审计。
+- **审批流程**：`beforeToolCall` 判定需要审批时，不执行工具，写入 `approvals`（pending）与事件，运行进入 `waiting_approval`；用户批准后恢复运行并执行；拒绝后把「用户已拒绝」作为工具结果返回给 Agent，让其调整方案或结束；审批操作校验运行与审批状态（重复/过期处理）；记录完整审计。
 - 扩展/外部工具与 MCP 工具默认至少 `external` 风险，不可绕过审批模式直接执行。
 
 ### 工具注册表与业务工具
-- 工具定义：名称、描述、参数 schema（Zod/TypeBox，执行前校验）、风险级别、幂等性、处理函数；处理函数只接受已认证的运行上下文（`userId`、`projectId`、`runId`）与校验后的参数；统一错误结构返回给 Agent。
+- 工具定义：名称、描述、参数 schema（Zod/TypeBox，执行前校验）、风险级别、幂等性、处理函数；处理函数只接受运行时上下文（`projectId`、`runId`）与校验后的参数；统一错误结构返回给 Agent。
 - 初始业务工具：读取项目与状态、保存/更新母稿、生成/重生成平台版本、编辑字段与选定标题、规格检查、合规检查、生成发布包、上传/列出素材（上传由 Web 表单完成，工具只读清单）、排期/更新回执/改内容状态、查询记忆/写入记忆（受控、带来源）、导入的流量数据查询、生成周报、读取已启用技能。
 
 ### 长期记忆
-- **两层**：显式 `user_style_preferences`（用户手动维护，永远优先、不可被学习覆盖）与 `memory_entries`（Agent 可提出写入、用户可管理，带 `source` 与 `source_ref` 溯源）。
-- **写入规则**：Agent 写记忆为 `write` 风险（Ask 模式需审批）；从编辑学习默认关闭，开启后生成 `source=edit_learning`、较低置信度的条目；同一主题更新走 revision CAS（`WHERE revision = ?`），失败重读重试，每次更新写 `memory_versions`；删除为软删除（tombstone），账号删除时硬清除。
+- **两层**：显式 `style_preferences`（用户手动维护，永远优先、不可被学习覆盖）与 `memory_entries`（Agent 可提出写入、用户可管理，带 `source` 与 `source_ref` 溯源）。
+- **写入规则**：Agent 写记忆为 `write` 风险（Ask 模式需审批）；从编辑学习默认关闭，开启后生成 `source=edit_learning`、较低置信度的条目；同一主题更新走 revision CAS（`WHERE revision = ?`），失败重读重试，每次更新写 `memory_versions`；删除为软删除（tombstone），清空本地数据时硬清除。
 - **检索**：显式偏好总是注入；条目按 scope/kind 过滤后，用 FTS5 trigram 关键词匹配（查询短于 3 字符时退回 LIKE/子串匹配）+ 重要度 + 时间衰减 + kind 权重打分，取 Top K（默认 8）并受字符预算限制；结果注入 PromptPlan 并记录被使用的记忆 id 以便 `/xray` 展示。
 - **向量（可选）**：定义 embedding 提供方接口与确定性假实现；向量以 JSON/BLOB 存储，应用侧余弦相似度参与打分；默认关闭，不作为检索正确性的前提。`sqlite-vec` 仅作为未来选项，不引入。
-- **隐私**：记忆管理页可查看、编辑、删除、关闭学习；删除账号级联清除；不在日志中输出记忆全文。
+- **数据管理**：记忆管理页可查看、编辑、删除、关闭学习；清空本地数据时硬清除；不在日志中输出记忆全文。
 
 ### 内容业务规则
 - **平台适配**：一次请求 = 母稿 + 目标平台 + 平台规则摘要 + 风格偏好 + 相关记忆 → 每平台：3 个标题（含选定）、正文/口播稿、标签、简介、封面文案；轻度改写、可解析可校验，失败可重试且不破坏旧版本。
@@ -129,15 +130,15 @@ Status: 可交给AI
 - **流量与周报**：CSV 导入（字段映射/校验）或加载演示数据；首页卡片展示播放/互动/粉丝趋势；Agent 工具读取汇总数据生成周报（本周发布、各平台数据、表现最好内容、风险与下周建议），可导出 Markdown。
 
 ### 可观测性与评测
-- **运行账本**：所有 Agent 运行、事件、工具调用、审批、用量落库；`/xray` 页面列出运行并按时间线展示 PromptPlan、消息、工具参数/结果、审批、token/成本/延迟与错误；仅登录用户可看自己的运行（管理/演示视角不越权）。
-- **日志与追踪**：结构化 JSON 日志（`run_id`、`user_id`、`tool`、`event`、`duration_ms`、`error_kind`），敏感字段（API Key、密码、Cookie）永不输出；定义可选 OTel/Langfuse 导出接口（环境变量启用，测试中用假导出器）。
+- **运行账本**：所有 Agent 运行、事件、工具调用、审批、用量落库；`/xray` 页面列出运行并按时间线展示 PromptPlan、消息、工具参数/结果、审批、token/成本/延迟与错误；单用户本地模式直接查看全部运行，不实现多用户隔离。
+- **日志与追踪**：结构化 JSON 日志（`run_id`、`tool`、`event`、`duration_ms`、`error_kind`），敏感字段（API Key、密码、Cookie）永不输出；定义可选 OTel/Langfuse 导出接口（环境变量启用，测试中用假导出器）。
 - **评测**：`npm run eval` 运行 Golden Cases（`evals/cases/` 下 JSON/TS 用例），使用确定性假模型与脚本化工具调用/回复，断言最终状态、工具调用序列、PromptPlan 中注入的记忆/偏好、审批拦截等；可选 LLM Judge（需模型环境变量，默认关闭，不计入 CI 通过条件）；输出 JSON + Markdown 报告（通过率、平均步数、token/成本、延迟），失败返回非零退出码；CI 跑确定性用例。
 
 ### 开源、部署与安全
 - **许可**：MIT LICENSE；README（中文为主，含功能、截图/演示、架构、快速开始、环境变量、自托管、评测、已知限制与风险声明）。
 - **Docker Compose**：`web`（Next.js）与 `worker`（Node）共享 `/data` 卷存放 `workbench.db` 与 `uploads`；启动时执行迁移；`/api/health` 健康检查；`SIGTERM` 优雅停机（Worker 完成当前步骤或安全释放租约）；可选 `backup` 一次性服务执行 `VACUUM INTO`。
 - **环境变量**（`.env.example`，不提交真实密钥）：`DATABASE_PATH`、模型提供方配置（`MODEL_PROVIDER`、`OPENAI_BASE_URL`、`OPENAI_API_KEY`、`MODEL_NAME`）、`WORKER_POLL_MS`、预算/限流配置、可选 OTel/Langfuse。
-- **安全**：服务端校验会话与归属；上传校验类型/大小并防路径穿越；配对令牌哈希存储、过期与撤销；不记录密钥；demo 部署启用预算与速率限制；不收集平台密码。
+- **安全**：默认只监听本机/受信网络；上传校验类型/大小并防路径穿越；配对令牌哈希存储、过期与撤销；不记录密钥；提供每日/总预算与速率限制配置；不收集平台密码。
 
 ### 非功能要求
 - 响应式 Web：桌面为主，手机可用核心操作（查看、复制、审批、改状态、看仪表盘）。
@@ -148,19 +149,20 @@ Status: 可交给AI
 ## Testing Decisions
 
 - **只测外部行为，不测实现细节**：断言用户可见结果、持久化状态、工具调用序列与审批结果；不绑定提示词逐字内容或内部私有函数。
-- **接缝 1（最高接缝，E2E）**：Playwright + Edge，`MODEL_PROVIDER=fake` 确定性假模型；覆盖：注册登录 → 新建项目 → 侧边栏对话写作并采用母稿 → 适配 4 平台 → 编辑/选定标题/重生成 → 规格与合规检查 → 上传素材 → 发布包复制/导出 → 审批卡片批准/拒绝 → 刷新后运行与结果仍在 → 日历/回执/状态 → 仪表盘与 CSV 导入 → 删除项目/账号。每个测试使用独立临时 SQLite 文件。
+- **接缝 1（最高接缝，E2E）**：Playwright + Edge，`MODEL_PROVIDER=fake` 确定性假模型；覆盖：直接打开工作台 → 新建项目 → 侧边栏对话写作并采用母稿 → 适配 4 平台 → 编辑/选定标题/重生成 → 规格与合规检查 → 上传素材 → 发布包复制/导出 → 审批卡片批准/拒绝 → 刷新后运行与结果仍在 → 日历/回执/状态 → 仪表盘与 CSV 导入 → 删除项目/清空数据。E2E 使用独立临时 SQLite 文件（启动前清空）。
 - **接缝 2（Agent Runtime 与 Worker）**：用临时 SQLite + 假模型 + 可控时钟/租约测试：任务领取互斥、租约过期回收、检查点续跑不重复执行已完成工具、审批暂停/批准恢复/拒绝回传、取消、预算/步数/超时、无进展保护；以公开接口（提交运行、推进 Worker、读取事件/状态）驱动。
-- **接缝 3（记忆）**：FTS5 trigram 中文短语检索、短查询回退、scope/kind 过滤、重要度/时间衰减排序、Top K 与字符预算、显式偏好覆盖学习偏好、revision CAS 冲突、版本与软删除、跨用户隔离；向量接口用确定性假实现测试。
+- **接缝 3（记忆）**：FTS5 trigram 中文短语检索、短查询回退、scope/kind 过滤、重要度/时间衰减排序、Top K 与字符预算、显式偏好覆盖学习偏好、revision CAS 冲突、版本与软删除、不存在 id 拒绝；向量接口用确定性假实现测试。
 - **接缝 4（模型提供方）**：契约测试（流式文本、工具调用、结构化输出、超时、限流、畸形输出、错误分类）；假提供方确定性；真实模型只做可选冒烟。
 - **接缝 5（业务纯函数/服务）**：规格检查（硬上限 vs 软建议）、合规词表匹配、状态流转、发布包内容、CSV 解析与汇总、周报数据汇总。
-- **接缝 6（工具与权限）**：工具参数校验、风险级别映射、Ask/Auto/Explore 放行与拦截矩阵、跨用户/跨项目拒绝、幂等键。
+- **接缝 6（工具与权限）**：工具参数校验、风险级别映射、Ask/Auto/Explore 放行与拦截矩阵、非法/不存在的项目 id 拒绝、幂等键。
 - **接缝 7（评测脚本）**：Golden Cases 运行器在假模型下确定性通过/失败并输出报告；失败用例退出码非零。
-- **接缝 8（小红书扩展）**：保存的创作后台 HTML 夹具测试填充适配器——只填标题/正文/标签、绝不触发提交、选择器缺失时报错回退；配对码换取令牌与取数接口的过期/越权/跨用户拒绝测试。
+- **接缝 8（小红书扩展）**：保存的创作后台 HTML 夹具测试填充适配器——只填标题/正文/标签、绝不触发提交、选择器缺失时报错回退；配对码换取令牌与取数接口的过期/重复使用/未配对拒绝测试。
 - **工具**：Vitest 单元/集成；Playwright E2E；测试数据库使用临时 SQLite 文件；不引入额外测试框架。
 
 ## Out of Scope
 
-- **任何收费形态**：支付、订阅、会员、兑换码、付费额度、套餐与计费页面；商业托管与商业合规（ICP、生成式 AI 备案等由部署/演示运营方自行负责）。
+- **任何收费形态**：支付、订阅、会员、兑换码、付费额度、套餐与计费页面；商业托管与商业合规（由部署者自行负责）。
+- **多用户与账号体系**：注册、登录、会话、JWT、多租户、团队协作与权限（明确单用户本地部署，免登录）。
 - **自动提交/自动发布**：任何平台上的自动点击发布、自动提交表单、官方 API 自动发布、非官方 RPA、桌面客户端/本地浏览器自动化（麦田模式）；账号托管、保存平台 Cookie 或密码。
 - 小红书之外平台的扩展自动填充；扩展上传图片/视频；扩展到 B 站、知乎、快手、海外平台。
 - 平台流量自动抓取/爬虫、评论/私信管理、商单管理、AI 选题雷达（流量只做 CSV 导入/演示数据）。
@@ -168,7 +170,7 @@ Status: 可交给AI
 - 多 Agent 编排的实际实现、跨进程分布式执行、多实例横向扩展、Postgres/Redis 等外部基础设施。
 - 通用技能市场 / 任意代码执行插件；MCP 只接入只读工具适配器，不做写入型 MCP 与自动授权。
 - 微调模型、复杂风格模型；从编辑学习只做轻量记忆条目且默认关闭。
-- 原生 App / 小程序（只做响应式 Web）；团队协作与多租户权限。
+- 原生 App / 小程序（只做响应式 Web）。
 - 首个版本不做移动端 PWA 离线能力（可后续追加，不阻塞主线）。
 
 ## Further Notes
@@ -183,11 +185,12 @@ Status: 可交给AI
   - Pi SDK 设计清单（`/d/skill/pi-coding-agent-skill`）：Core/Runtime 分离、事件日志、幂等重放、无进展保护、预算/错误分类、确认门。
   - 现有调研：`docs/research/creator-pain-points.md`、`creator-voices.md`、`official-publish-apis.md`、`oss-competitors.md`、`foreign-publish-apis.md`。
 - **数据库 ADR**：SQLite 决策见 `docs/adr/0002-sqlite-and-durable-agent-runtime.md`（取代 ADR 0001 的 PGlite/托管 PostgreSQL 方案）。
+- **产品形态（2026-12-26 确认）**：纯单用户本地部署，完全不做登录/注册/会话/多用户隔离；公网访问由部署者在外层自行加访问控制。
 - **待实现时核定的小项**：
   1. 各平台文本层字数/标签限制与创作后台 URL 上线前核实，写入规则配置并标注来源与更新时间；
   2. pi-agent-core / pi-ai 具体版本与类型定义以实施时 `npm view`/文档为准；
   3. 小红书扩展选择器随页面改版维护，夹具先行；
-  4. demo 托管平台与环境变量默认预算在部署时确定（不写进代码假设）；
+  4. 默认每日/总预算数值在环境变量与 README 中给出，不写死；
   5. 简历/面试材料在功能完成后再用实际代码与指标生成，不使用未实现的功能作为卖点。
 - **验证里程碑**：M1–M3 全部验收标准通过（typecheck、lint、build、Vitest、Playwright、eval 全绿，本地 Docker Compose 起服务完成一次真实模型冒烟）；再用真实模型跑通「对话写作 → 适配 → 审批 → 检查 → 发布包 → 周报」演示路径。
 - **风险声明**：本工具不承诺「不封号/不限流」；扩展填充不自动提交只是降低风险，不等于平台许可；合规检查不是法律意见。

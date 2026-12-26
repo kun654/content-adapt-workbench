@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { logoutAction } from "@/app/actions/auth";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -9,7 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { requireUser } from "@/lib/auth/session";
 import { formatDateTime, formatExcerpt } from "@/lib/shared/format";
 import { listProjects } from "@/lib/projects/service";
 
@@ -18,22 +16,13 @@ export const metadata: Metadata = {
 };
 
 export default async function WorkspacePage() {
-  const user = await requireUser();
-  const projects = await listProjects(user.id);
+  const projects = await listProjects();
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-muted/30">
       <header className="border-b bg-background">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold">创作工作台</p>
-            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-          </div>
-          <form action={logoutAction}>
-            <Button type="submit" variant="outline" size="sm">
-              退出登录
-            </Button>
-          </form>
+        <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4 py-3 sm:px-6">
+          <p className="text-sm font-semibold">创作工作台</p>
         </div>
       </header>
 

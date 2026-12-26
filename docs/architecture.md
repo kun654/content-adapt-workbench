@@ -2,6 +2,8 @@
 
 本文约定仓库的模块分层、目录归属与依赖方向。新代码按此落位；尚未实现的目录在对应票据中创建，不提前建空目录。
 
+本项目是**单用户、免登录的本地部署**（ADR 0003）：没有账号/会话/多用户隔离，所有数据属于本机唯一使用者；业务表不带 `user_id`。
+
 ## 1. 进程形态
 
 ```
@@ -9,10 +11,10 @@
   │
   ▼
 Next.js Web/BFF（页面、Server Actions、Route Handlers、SSE）
-  │  鉴权取 userId、参数收集、调用应用服务、渲染
+  │  参数收集、调用应用服务、渲染
   ▼
 应用服务层（lib/<领域>/service.ts）
-  │  用例编排、事务、归属校验、调用领域函数与基础设施
+  │  用例编排、事务、资源存在性校验、调用领域函数与基础设施
   ▼
 领域层（规则检查、发布包构建、记忆打分、状态机、周报汇总）
   │  纯函数/纯数据转换，无数据库无网络，Vitest 直接测
@@ -32,9 +34,8 @@ Agent Worker（src/worker.ts）
 ```
 src/
 ├── app/                       # 接入层：路由、页面、Server Actions、API
-│   ├── actions/               #   表单/操作入口（auth.ts、projects.ts…）
+│   ├── actions/               #   表单/操作入口（projects.ts…）
 │   ├── api/                   #   SSE 事件、health、扩展取数等 Route Handlers
-│   ├── (auth)/                #   登录/注册
 │   ├── projects/[id]/         #   项目页（主内容 + Agent 侧边栏）
 │   └── xray/                  #   运行可观测页
 ├── components/                # 表现层：只接收 props、不直接查库
@@ -44,7 +45,6 @@ src/
 └── lib/                       # 核心代码，按领域纵向切分
     ├── db/                    # 基础设施：schema、连接、迁移、备份
     ├── shared/                # 跨领域无依赖工具（format、forms）
-    ├── auth/                  # 领域：注册登录、会话、密码、限流、校验
     ├── projects/              # 领域：内容项目基础 CRUD
     ├── ai/                    # 基础设施：ModelProvider 接口 + pi-ai 适配 + fake
     ├── agent/                 # Agent 核心：runtime、worker loop、tools、permissions、prompt-plan、events
@@ -58,7 +58,7 @@ src/
     ├── report/                # 领域：周报生成与导出
     ├── observability/         # 基础设施：JSON 日志、成本计算、trace 导出器
     ├── eval/                  # 工程质量：评测运行器、断言、报告
-    └── account/               # 领域：数据导出、账号/项目清理
+    └── data/                  # 领域：本地数据导出与清空
 ```
 
 其他目录：
@@ -78,24 +78,23 @@ src/
 |---|---|---|
 | `validation.ts` | 输入 schema（Zod） | 平台、字段长度、标题候选 |
 | 领域纯函数 | 无 I/O 的规则 | `spec-check.ts`、`compliance-check.ts`、`publish-pack.ts` |
-| `service.ts` | 用例编排 + 归属校验 + 调 db/工具 | 生成版本、编辑字段、建发布包 |
-| `*.test.ts` | 测试纯函数与用例 | 长度边界、词表命中、跨用户拒绝 |
+| `service.ts` | 用例编排 + 资源校验 + 调 db/工具 | 生成版本、编辑字段、建发布包 |
+| `*.test.ts` | 测试纯函数与用例 | 长度边界、词表命中、不存在 id 拒绝 |
 
 ## 4. 边界规则
 
 1. **接入层（app / components）**
    - 只调用 `lib/*/service`、`validation` 与基础设施只读查询；
    - 不直接写 SQL、不直接调用模型、不 import pi-agent-core；
-   - 从 session 取 `userId` 后传给服务；组件不接收可伪造的 `userId` 参数。
-   - `lib/auth/session.ts` 是 Next 适配器（cookies/redirect），只允许 app 引用；Worker 只能用 `lib/auth/service.ts`。
+   - 不实现登录/会话；项目 id 等资源参数由服务端校验存在性与格式。
 2. **应用服务层（`lib/*/service.ts`）**
-   - 显式携带 `userId`，所有查询带归属条件；
+   - 显式接收 `projectId` 等业务参数并校验资源存在；
    - 负责事务与编排；不依赖 Next.js 运行时 API，便于 Worker 与测试直接调用。
 3. **领域层（纯函数）**
    - 规格检查、合规匹配、发布包构建、记忆打分/排序、状态流转、周报汇总都是纯函数或可注入依赖；
    - 规则、技能、平台配置数据驱动，不写死在组件里。
 4. **基础设施层**
-   - `db`：只被 service 与 agent runtime 使用；所有业务表按 `user_id` 归属；
+   - `db`：只被 service 与 agent runtime 使用；单用户，业务表不带 `user_id`；
    - `ai`：业务只依赖内部 `ModelProvider` 接口，pi-ai 是适配器，测试注入 `fake`；
    - `assets` / `observability` / `mcp`：先定义接口，本地实现/假实现可替换。
 5. **Agent 核心（`lib/agent/`）**
@@ -122,11 +121,11 @@ src/
 | `lib/eval` + `evals/` | 15 评测 |
 | `extension/` | 16 小红书扩展 |
 | `Dockerfile`、`compose.yaml`、CI | 17 开源部署 |
-| `lib/account` | 18 数据导出与删除 |
+| `lib/data` | 18 本地数据导出与清空 |
 | `docs/career/` | 19 求职材料 |
 
 ## 6. 当前已落地（票 01–03）
 
-- `src/app`（auth、projects、workspace）、`src/components`（auth、projects、ui）。
-- `src/lib/db`（SQLite + Drizzle + 迁移 + 备份脚本）、`src/lib/auth`、`src/lib/projects`、`src/lib/shared`。
-- `scripts/db/`、`e2e/`、`drizzle/`、`docs/adr/0002-sqlite-and-durable-agent-runtime.md`。
+- `src/app`（projects、workspace、单用户免登录）、`src/components`（projects、ui）。
+- `src/lib/db`（SQLite + Drizzle + 迁移 + 备份脚本）、`src/lib/projects`、`src/lib/shared`。
+- `scripts/db/`、`e2e/`（启动前 `reset-db.mjs` 清空 E2E 库）、`drizzle/`、`docs/adr/0002-sqlite-and-durable-agent-runtime.md`、`docs/adr/0003-single-user-local-no-auth.md`。

@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { requireUser } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/shared/format";
 import { getProject } from "@/lib/projects/service";
 import { projectIdSchema } from "@/lib/projects/validation";
@@ -23,13 +22,12 @@ export default async function ProjectDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const user = await requireUser();
   const { id } = await params;
   if (!projectIdSchema.safeParse(id).success) {
     notFound();
   }
 
-  const project = await getProject(user.id, id);
+  const project = await getProject(id);
   if (!project) {
     notFound();
   }

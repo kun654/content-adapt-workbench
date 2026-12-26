@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "创作工作台",
-  description: "多平台内容适配工作台：一份母稿，适配小红书、公众号、抖音、视频号。",
+  description: "自媒体内容运营 Agent 工作台。",
 };
 
 export const viewport: Viewport = {

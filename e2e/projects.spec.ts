@@ -1,20 +1,13 @@
 import { expect, test } from "@playwright/test";
-import {
-  assertNoHorizontalOverflow,
-  createProject,
-  registerAccount,
-  uniqueEmail,
-} from "./helpers";
+import { assertNoHorizontalOverflow, createProject, uniqueTitle } from "./helpers";
 
-test("登录用户可新建内容项目，在列表和详情查看，刷新后内容仍在", async ({ page }) => {
-  await registerAccount(page, uniqueEmail("project"));
-  await expect(page.getByText("还没有内容项目")).toBeVisible();
-
+test("无需登录即可新建内容项目，在列表和详情查看，刷新后内容仍在", async ({ page }) => {
+  await page.goto("/workspace");
   await page.getByRole("link", { name: "新建内容项目" }).click();
   await expect(page).toHaveURL(/\/projects\/new$/);
   await expect(page.getByRole("heading", { name: "新建内容项目" })).toBeVisible();
 
-  const title = "关于早起的三件事";
+  const title = uniqueTitle("关于早起的三件事");
   const body = "第一，早睡。\n第二，少看手机。\n第三，固定起床时间。";
   await page.getByLabel("母稿标题").fill(title);
   await page.getByLabel("正文/口播稿").fill(body);
@@ -37,8 +30,13 @@ test("登录用户可新建内容项目，在列表和详情查看，刷新后�
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
 });
 
+test("根路径直接进入工作台", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/workspace$/);
+  await expect(page.getByRole("heading", { name: "我的内容项目" })).toBeVisible();
+});
+
 test("新建内容项目表单校验显示中文错误提示", async ({ page }) => {
-  await registerAccount(page, uniqueEmail("project-validation"));
   await page.goto("/projects/new");
   await page.getByRole("button", { name: "保存内容项目" }).click();
 
@@ -48,9 +46,7 @@ test("新建内容项目表单校验显示中文错误提示", async ({ page }) 
 });
 
 test("删除内容项目需要二次确认，取消不删除，确认后不可再访问", async ({ page }) => {
-  const email = uniqueEmail("project-delete");
-  await registerAccount(page, email);
-  const title = `待删除项目-${Date.now()}`;
+  const title = uniqueTitle("待删除项目");
   await createProject(page, title, "这是一段准备被删除的母稿。");
   const projectUrl = page.url();
 
@@ -63,7 +59,6 @@ test("删除内容项目需要二次确认，取消不删除，确认后不可�
   await page.getByRole("button", { name: "删除项目" }).click();
   await page.getByRole("button", { name: "确认删除" }).click();
   await expect(page).toHaveURL(/\/workspace$/);
-  await expect(page.getByText("还没有内容项目")).toBeVisible();
   await expect(page.getByText(title)).toHaveCount(0);
 
   const response = await page.goto(projectUrl);
@@ -71,43 +66,17 @@ test("删除内容项目需要二次确认，取消不删除，确认后不可�
   await expect(page.getByRole("heading", { name: "页面不存在或无权访问" })).toBeVisible();
 });
 
-test("项目列表仅显示当前用户的项目，访问他人项目被拒绝", async ({ page }) => {
-  const titleA = `用户A的项目-${Date.now()}`;
-
-  await registerAccount(page, uniqueEmail("owner-a"));
-  await createProject(page, titleA, "这是用户 A 的母稿内容。");
-  const projectUrlA = page.url();
-  await page.getByRole("link", { name: "← 返回工作台" }).click();
-  await page.getByRole("button", { name: "退出登录" }).click();
-  await expect(page).toHaveURL(/\/login$/);
-
-  const emailB = uniqueEmail("owner-b");
-  await registerAccount(page, emailB);
-  await expect(page.getByText("还没有内容项目")).toBeVisible();
-  await expect(page.getByText(titleA)).toHaveCount(0);
-
-  const response = await page.goto(projectUrlA);
-  expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "页面不存在或无权访问" })).toBeVisible();
-
-  const titleB = `用户B的项目-${Date.now()}`;
-  await createProject(page, titleB, "这是用户 B 的母稿内容。");
-  await page.getByRole("link", { name: "← 返回工作台" }).click();
-  await expect(page.getByRole("heading", { name: titleB })).toBeVisible();
-  await expect(page.getByText(titleA)).toHaveCount(0);
-});
-
 test.describe("手机视口", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("内容项目列表、新建表单与详情在手机宽度下无横向滚动", async ({ page }) => {
-    await registerAccount(page, uniqueEmail("project-mobile"));
+    await page.goto("/workspace");
     await assertNoHorizontalOverflow(page);
     await page.goto("/projects/new");
     await expect(page.getByRole("heading", { name: "新建内容项目" })).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
-    const title = "手机端项目";
+    const title = uniqueTitle("手机端项目");
     await page.getByLabel("母稿标题").fill(title);
     await page.getByLabel("正文/口播稿").fill("手机端的母稿正文，用来检查详情页排版。");
     await page.getByRole("button", { name: "保存内容项目" }).click();
