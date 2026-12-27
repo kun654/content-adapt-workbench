@@ -29,18 +29,31 @@ export function openDatabase(databasePath = resolveDatabasePath()): OpenedDataba
   return { db, sqlite };
 }
 
-const globalForDb = globalThis as unknown as { __workbenchDb?: Promise<Database> };
+const globalForDb = globalThis as unknown as { __workbenchDb?: Promise<OpenedDatabase> };
 
-async function createDatabase(): Promise<Database> {
-  return openDatabase().db;
+async function createDatabase(): Promise<OpenedDatabase> {
+  return openDatabase();
 }
 
-export function getDb(): Promise<Database> {
+export async function getDb(): Promise<Database> {
   if (!globalForDb.__workbenchDb) {
     globalForDb.__workbenchDb = createDatabase().catch((error: unknown) => {
       globalForDb.__workbenchDb = undefined;
       throw error;
     });
   }
-  return globalForDb.__workbenchDb;
+  return (await globalForDb.__workbenchDb).db;
+}
+
+export async function closeDatabase(): Promise<void> {
+  const pending = globalForDb.__workbenchDb;
+  globalForDb.__workbenchDb = undefined;
+  if (!pending) {
+    return;
+  }
+  try {
+    (await pending).sqlite.close();
+  } catch {
+    // 数据库打开失败时没有需要关闭的连接
+  }
 }

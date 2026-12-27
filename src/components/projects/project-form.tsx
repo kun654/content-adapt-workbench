@@ -57,7 +57,7 @@ export function ProjectForm() {
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2.5 pt-1">
         <Button type="submit" disabled={pending}>
           {pending ? "保存中…" : "保存内容项目"}
         </Button>

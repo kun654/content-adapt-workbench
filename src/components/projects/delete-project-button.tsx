@@ -19,7 +19,7 @@ export function DeleteProjectButton({ projectId }: { projectId: string }) {
     <div
       role="group"
       aria-label="确认删除"
-      className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3"
+      className="flex flex-col gap-3 rounded-[18px] border border-destructive/20 bg-[var(--color-danger-soft)] p-4"
     >
       <p className="text-sm text-destructive">确认删除？删除后不可恢复。</p>
       <div className="flex flex-wrap gap-2">

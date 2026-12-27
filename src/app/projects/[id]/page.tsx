@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteProjectButton } from "@/components/projects/delete-project-button";
+import { AddScheduleForm } from "@/components/publish/add-schedule-form";
+import { ProjectStatusForm } from "@/components/publish/project-status-form";
+import { ReceiptForm } from "@/components/publish/receipt-form";
+import { ScheduleEntryList } from "@/components/publish/schedule-entry-list";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -9,13 +14,33 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { formatDateTime } from "@/lib/shared/format";
+import { getPlatformConfig } from "@/lib/content/platforms";
 import { getProject } from "@/lib/projects/service";
 import { projectIdSchema } from "@/lib/projects/validation";
+import { listProjectReceipts } from "@/lib/publish/receipts";
+import { listProjectCalendarEntries } from "@/lib/publish/schedule";
+import {
+  projectStatusLabel,
+  receiptSourceLabel,
+  receiptStatusLabel,
+  type ReceiptStatus,
+} from "@/lib/publish/types";
+import { formatDateTime } from "@/lib/shared/format";
+import { toDateTimeLocalValue } from "@/lib/shared/time";
 
 export const metadata: Metadata = {
   title: "内容项目 · 创作工作台",
 };
+
+function receiptBadgeClass(status: ReceiptStatus): string {
+  if (status === "published") {
+    return "border-[color-mix(in_oklab,var(--color-success)_30%,transparent)] bg-[var(--color-success-soft)] text-[var(--color-success)]";
+  }
+  if (status === "partial") {
+    return "border-[color-mix(in_oklab,var(--color-warning)_30%,transparent)] bg-[var(--color-warning-soft)] text-[var(--color-warning)]";
+  }
+  return "border-border/70 bg-[var(--color-surface-muted)]/70 text-muted-foreground";
+}
 
 export default async function ProjectDetailPage({
   params,
@@ -32,36 +57,173 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
+  const [scheduleEntries, receipts] = await Promise.all([
+    listProjectCalendarEntries(id),
+    listProjectReceipts(id),
+  ]);
+
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-muted/30">
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-8 sm:px-6">
+    <div className="flex min-h-full flex-1 flex-col">
+      <main className="motion-rise-in mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
         <Link
           href="/workspace"
-          className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+          className="w-fit rounded-full border border-border/70 bg-card/70 px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-card hover:text-foreground"
         >
           ← 返回工作台
         </Link>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-xl">
-              <h1>{project.title}</h1>
-            </CardTitle>
-            <CardDescription>
-              状态：{project.status === "draft" ? "草稿" : project.status} · 保存于{" "}
+        <Card className="border-border/70 bg-card/95">
+          <CardHeader className="gap-2">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <CardTitle className="text-2xl font-bold tracking-[-0.02em] sm:text-[28px] sm:leading-[34px]">
+                <h1>{project.title}</h1>
+              </CardTitle>
+              <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-3 py-1 text-xs font-medium text-muted-foreground">
+                {projectStatusLabel(project.status)}
+              </span>
+            </div>
+            <CardDescription className="text-[13px]">
+              状态：{projectStatusLabel(project.status)} · 保存于{" "}
               {formatDateTime(project.updatedAt)} · 创建于 {formatDateTime(project.createdAt)}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/projects/${project.id}/variants`}
+                className={buttonVariants({ size: "sm" })}
+              >
+                平台版本与素材
+              </Link>
+              <Link
+                href={`/projects/${project.id}/publish-pack`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                发布包
+              </Link>
+              <Link href="/calendar" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                发布日历
+              </Link>
+            </div>
+
+            <div className="rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
+              <ProjectStatusForm projectId={project.id} status={project.status} />
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                内容项目状态独立维护，不会因平台回执变化而自动联动。
+              </p>
+            </div>
+
             <div>
-              <h2 className="mb-2 text-sm font-medium text-muted-foreground">母稿正文/口播稿</h2>
-              <div className="rounded-lg border bg-background p-4">
-                <p className="text-sm leading-7 whitespace-pre-wrap">{project.body}</p>
+              <h2 className="mb-2 text-[13px] font-medium tracking-wide text-muted-foreground">
+                母稿正文/口播稿
+              </h2>
+              <div className="rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/70 p-5">
+                <p className="text-[15px] leading-7 whitespace-pre-wrap">{project.body}</p>
               </div>
             </div>
-            <div className="flex justify-end">
+            <div className="flex justify-end border-t border-border/60 pt-4">
               <DeleteProjectButton projectId={project.id} />
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border/70 bg-card/95">
+          <CardHeader className="gap-1">
+            <CardTitle className="text-lg">
+              <h2>发布排期</h2>
+            </CardTitle>
+            <CardDescription>
+              把当前内容按平台加入发布日历；时间按本地时区（Asia/Shanghai）填写与展示。
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-5">
+            <AddScheduleForm projectId={project.id} submitLabel="加入发布日历" />
+            <div>
+              <h3 className="mb-2 text-[13px] font-medium tracking-wide text-muted-foreground">
+                已加入日历
+              </h3>
+              <ScheduleEntryList
+                entries={scheduleEntries}
+                emptyText="还没有排期，选择平台和计划时间后加入日历。"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border/70 bg-card/95">
+          <CardHeader className="gap-1">
+            <CardTitle className="text-lg">
+              <h2>发布回执</h2>
+            </CardTitle>
+            <CardDescription>
+              按平台手动标记回执，已发布或部分发布时可填写发布时间与 https 链接；回执可回退修改。
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul aria-label="平台回执" className="flex flex-col gap-4">
+              {receipts.map((receipt) => {
+                const platformName =
+                  getPlatformConfig(receipt.platform)?.name ?? receipt.platform;
+                return (
+                  <li key={receipt.platform}>
+                    <section
+                      aria-label={`${platformName} 回执`}
+                      className="rounded-[20px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-base font-semibold tracking-tight">
+                          {platformName}
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${receiptBadgeClass(receipt.status)}`}
+                          >
+                            {receiptStatusLabel(receipt.status)}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            来源：{receiptSourceLabel(receipt.source)}
+                          </span>
+                        </div>
+                      </div>
+                      <p className="mt-1.5 break-words text-xs leading-relaxed text-muted-foreground">
+                        {receipt.updatedAt
+                          ? `更新于 ${formatDateTime(receipt.updatedAt)}`
+                          : "尚未记录回执"}
+                        {receipt.publishedAt
+                          ? ` · 发布时间：${formatDateTime(receipt.publishedAt)}`
+                          : ""}
+                      </p>
+                      {receipt.link ? (
+                        <p className="mt-1 break-all text-xs leading-relaxed">
+                          <span className="text-muted-foreground">发布链接：</span>
+                          <a
+                            href={receipt.link}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[var(--color-brand-ink)] hover:underline"
+                          >
+                            {receipt.link}
+                          </a>
+                        </p>
+                      ) : null}
+                      <div className="mt-3">
+                        <ReceiptForm
+                          projectId={project.id}
+                          platform={receipt.platform}
+                          status={receipt.status}
+                          publishedAtValue={
+                            receipt.publishedAt
+                              ? toDateTimeLocalValue(receipt.publishedAt)
+                              : ""
+                          }
+                          link={receipt.link ?? ""}
+                        />
+                      </div>
+                    </section>
+                  </li>
+                );
+              })}
+            </ul>
           </CardContent>
         </Card>
       </main>

@@ -1,0 +1,358 @@
+# 界面设计规范与动效 Token
+
+本文定义工作台前端的视觉语言、页面排版规则与动效参数，供后续页面和组件实现共同遵守。方向参考 Apple 最新系统的 **Liquid Glass** 视觉语言（iOS 26 / macOS 26 起）：半透明玻璃导航层、克制的系统色、大圆角、清晰的信息层级，以及带弹簧感的短促动效。
+
+只借鉴设计原则，不使用 Apple 的私有字体文件、Logo、图标或受版权保护的素材。界面文字保持中文，功能、路由与无障碍语义优先于装饰效果。
+
+> 当前状态：Token 与工具类已落地到 `src/app/globals.css`，票 04 的工作台、项目详情、平台版本与发布包页面，以及票 06 的发布日历、工作台提醒与项目排期/回执卡片已按本规范升级；后续页面沿用同一套 Token 与排版规则。`--color-brand` 对应 shadcn 的 `--accent` 悬停表面变量，避免与语义强调色命名冲突。
+
+## 1. 核心原则
+
+1. **内容清晰优先**：玻璃材质只用于导航、悬浮控件与浮层；正文、表单与列表卡片保持可读的实色或近实色表面。
+2. **少即是多**：靠留白、圆角、层级和轻微阴影分组，减少分割线与重边框。
+3. **层级来自材质**：画布 → 内容卡片 → 玻璃导航/浮层，最多三层；不为每个模块单独加特效。
+4. **动效有物理感**：短促、可中断、以位移/缩放/透明度为主；不使用匀速长动画或夸张弹跳。
+5. **渐进增强**：不支持毛玻璃或 View Transitions 的浏览器回退到纯色和普通跳转，功能不受影响。
+6. **不牺牲可用性**：键盘焦点、对比度、触控区域和 `prefers-reduced-motion` 始终保留。
+
+## 2. 视觉 Token
+
+### 2.1 颜色
+
+浅色以浅灰画布、白色内容表面和近黑文字为主；深色使用系统黑画布与深灰表面。强调色采用系统蓝，状态色采用高对比度版本，保证在白底上的文字可读性。
+
+```css
+:root {
+  color-scheme: light dark;
+
+  /* 表面与文字 */
+  --color-canvas: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f2f2f7;
+  --color-ink: #1d1d1f;
+  --color-ink-secondary: #6e6e73;
+  --color-separator: rgba(60, 60, 67, 0.14);
+
+  /* 强调与状态（文字/图标用高对比版本） */
+  --color-brand: #007aff;
+  --color-brand-ink: #0062cc;
+  --color-brand-soft: rgba(0, 122, 255, 0.12);
+  --color-success: #248a3d;
+  --color-success-soft: rgba(52, 199, 89, 0.14);
+  --color-warning: #b25000;
+  --color-warning-soft: rgba(255, 149, 0, 0.16);
+  --color-danger: #d70015;
+  --color-danger-soft: rgba(255, 59, 48, 0.12);
+
+  /* 画布环境光：极淡的冷/暖渐变，不做高饱和装饰 */
+  --canvas-glow: radial-gradient(
+      1200px 600px at 10% -10%,
+      rgba(0, 122, 255, 0.08),
+      transparent 60%
+    ),
+    radial-gradient(900px 500px at 100% 0%, rgba(255, 149, 0, 0.06), transparent 55%);
+}
+
+.dark {
+  --color-canvas: #000000;
+  --color-surface: #1c1c1e;
+  --color-surface-muted: #2c2c2e;
+  --color-ink: #f5f5f7;
+  --color-ink-secondary: #a1a1a6;
+  --color-separator: rgba(84, 84, 88, 0.5);
+
+  --color-brand: #0a84ff;
+  --color-brand-ink: #409cff;
+  --color-brand-soft: rgba(10, 132, 255, 0.22);
+  --color-success: #30d158;
+  --color-success-soft: rgba(48, 209, 88, 0.18);
+  --color-warning: #ff9f0a;
+  --color-warning-soft: rgba(255, 159, 10, 0.2);
+  --color-danger: #ff453a;
+  --color-danger-soft: rgba(255, 69, 58, 0.2);
+
+  --canvas-glow: radial-gradient(
+      1200px 600px at 10% -10%,
+      rgba(10, 132, 255, 0.16),
+      transparent 60%
+    ),
+    radial-gradient(900px 500px at 100% 0%, rgba(255, 159, 10, 0.08), transparent 55%);
+}
+```
+
+规则：
+
+- 组件只引用语义 Token，不直接写具体色值。
+- 状态不能只靠颜色表达，必须同时有文字或图标。
+- 图表使用现有 `--chart-*` 与 `--color-brand`，不使用高饱和多色渐变。
+
+### 2.2 玻璃材质
+
+```css
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-edge: rgba(0, 0, 0, 0.06);
+  --glass-blur: 24px;
+  --glass-saturate: 180%;
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.dark {
+  --glass-bg: rgba(28, 28, 30, 0.66);
+  --glass-bg-strong: rgba(28, 28, 30, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+```
+
+标准玻璃面样式：
+
+```css
+.glass-surface {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-edge);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+```
+
+使用边界：
+
+- **使用**：全局侧边栏、顶部栏、底部悬浮标签栏、平台分段控件、悬浮保存条、弹窗/抽屉、复制提示胶囊、Agent 侧边栏。
+- **不使用**：正文卡片、表单卡片、长列表里的每个条目、日历事件块、图表容器内部。
+- 同屏常驻毛玻璃层建议不超过 2–3 块（侧栏 + 顶栏 + 一个浮层）。大面积正文滚动区不加背景模糊。
+- 滚动内容从玻璃顶栏下方经过时，文字密集区域使用 `--glass-bg-strong`。
+- 降级：
+
+```css
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface {
+    background: var(--glass-bg-strong);
+  }
+}
+```
+
+### 2.3 圆角、阴影与描边
+
+```css
+:root {
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 14px 36px rgba(0, 0, 0, 0.09);
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.14);
+}
+```
+
+- 嵌套圆角保持同心：外层 24px 时内层约 16px；外层面板 28px 时内层约 20px。
+- 卡片使用大圆角 + 细边框/轻阴影；输入框、按钮、标签使用 10–14px 或胶囊。
+- 弹窗与悬浮条比普通卡片多一层 `--shadow-float`，不叠加多重彩色阴影。
+
+### 2.4 字体与字阶
+
+```css
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+```
+
+| Token | 字号 / 行高 | 字重 | 用途 |
+|---|---|---|---|
+| `text-display` | 32px / 38px | 700，字距 -0.02em | 首页/仪表盘主标题 |
+| `text-title` | 28px / 34px | 700，字距 -0.02em | 页面标题 |
+| `text-heading` | 20px / 26px | 600，字距 -0.01em | 卡片/区块标题 |
+| `text-subhead` | 17px / 24px | 600 | 表单分组标题 |
+| `text-body` | 15px / 24px | 400 | 正文与表单内容 |
+| `text-callout` | 14px / 20px | 400 | 辅助说明、按钮 |
+| `text-caption` | 12px / 16px | 400–500 | 时间、状态、提示 |
+| `text-mono` | 13px / 20px | 400 | 标识符、错误码、JSON/xray |
+
+- 中文长正文行距不小于 1.6；长文阅读宽度不超过约 72 个中文字符。
+- 一个视图内字重不超过 3 种（400 / 500–600 / 700），避免满屏粗体。
+- 数字统计可用 `font-variant-numeric: tabular-nums`。
+
+### 2.5 间距、尺寸与布局
+
+```css
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --shell-sidebar: 232px;
+  --shell-topbar: 56px;
+  --agent-sidebar: 380px;
+  --control-height: 36px;
+  --touch-target: 44px;
+}
+```
+
+- 页面内边距：手机 16px，平板 24px，桌面 32px；区块间距 16–24px。
+- 内容最大宽度：
+  - 阅读/表单：`max-w-2xl`（约 672px）到 `max-w-3xl`（约 768px）。
+  - 工作台/平台版本/发布包：`max-w-4xl`（约 896px）。
+  - 仪表盘/日历：`max-w-6xl`（约 1152px）。
+  - xray：`max-w-[1400px]`，主从布局。
+- 断点：手机 390px、`sm` 640px、`lg` 1024px、`xl` 1280px。
+- 手机触控目标不小于 44px；长标题、文件名、URL 允许 `overflow-wrap: anywhere`，不产生横向滚动。
+- 页面外层统一使用画布色与 `--canvas-glow`；内容区保留单列滚动，避免整页多滚动容器。
+
+## 3. 页面排版
+
+### 3.1 全局壳（出现多个一级页面时引入，如票 06–08）
+
+- 桌面：左侧玻璃侧边栏（约 232px，浮动圆角，不贴死窗口边缘），右侧主内容区；顶部可放玻璃面包屑/状态条。
+- 手机：侧栏收进顶部菜单抽屉，主要一级入口可放底部悬浮胶囊标签栏（不超过 5 项）。
+- 侧边栏底部放连接器/模型状态入口；未启动时显示中性状态，不用红色告警轰炸。
+
+### 3.2 页面模板
+
+| 页面 | 排版 |
+|---|---|
+| 工作台 | 顶部大标题 + 新建按钮；单列项目卡片，卡片显示标题、摘要、状态与时间；悬停轻微上浮 |
+| 项目详情 | 顶部项目头部卡片；桌面主内容（左侧）+ 粘性 Agent 玻璃侧边栏（右侧 380px）；手机侧栏改为按钮触发的底部抽屉 |
+| 平台版本 | 顶部玻璃分段平台切换；宽屏编辑区 2/3 + 合规检查栏 1/3；下方共用素材区（横向缩略图卡片）；手机单列，保存条可粘在底部并保持玻璃胶囊样式 |
+| 发布包 | 顶部标题与导出胶囊按钮组；宽屏左侧平台锚点、右侧平台卡片；卡片内每个字段左内容右复制按钮；素材列表显示缩略图、顺序号与下载 |
+| 仪表盘 | 顶部标题 + 时间范围筛选/同步按钮；4 个指标卡；下方趋势图 2/3 + 周报摘要 1/3；再下方日历与库存两列；手机全部单列、指标卡两列 |
+| 日历 | 工具栏（月份、视图切换、平台筛选、新建）；桌面 7 列月历 + 右侧选中日详情；手机改为按日期分组的议程列表 |
+| 连接器设置 | 顶部连接状态卡 + 适配器版本/最后验证日期；下面配对、同步、批次历史（桌面表格、手机卡片） |
+| 模型设置 | 居中单列表单卡片，分组填写；Key 不回显；底部保存与测试连接结果 |
+| 记忆与偏好 | 宽屏左设置（风格偏好、自动记忆开关）+ 右记忆列表（来源筛选、搜索、证据、撤销）；手机上下堆叠 |
+| xray | 左侧运行列表 + 右侧步骤时间线；顶部成本/用量摘要；手机先列表、点入详情 |
+
+### 3.3 组件样式
+
+- **按钮**：主要操作使用系统蓝填充胶囊/圆角，次要操作使用玻璃或浅色描边；危险操作用红色文字/浅红底，不整块高饱和红。
+- **分段控件**：玻璃底槽 + 白色/深色滑块，选中项文字加粗；滑块用位移过渡而不是重绘。
+- **输入框**：近实色背景、圆角 12–14px、聚焦时系统蓝细环 + 轻外发光；错误状态红色边框同时保留文字说明。
+- **卡片**：白色/深灰实色表面、24px 圆角、轻阴影；卡片内不再嵌套多层带阴影卡片。
+- **弹窗/抽屉**：桌面居中圆角弹层 20–24px；手机底部抽屉带拖拽指示条与安全区内边距。
+- **提示反馈**：复制、上传等轻量结果用短暂悬浮玻璃胶囊或按钮旁文字反馈，不打断当前操作；持续错误用行内 Alert。
+- **空状态**：标题 + 一句原因 + 一个明确下一步按钮或链接，不只用插画占位。
+
+## 4. 动效 Token
+
+### 4.1 CSS 变量
+
+```css
+:root {
+  /* 时长 */
+  --motion-duration-instant: 120ms;
+  --motion-duration-fast: 180ms;
+  --motion-duration-base: 240ms;
+  --motion-duration-slow: 320ms;
+  --motion-duration-sheet: 420ms;
+  --motion-duration-toast: 2500ms;
+
+  /* 缓动 */
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* 弹簧物理参数（供 Web Animations / 后续需要时使用） */
+  --motion-spring-stiffness: 320;
+  --motion-spring-damping: 30;
+  --motion-spring-mass: 1;
+
+  /* 交互幅度 */
+  --motion-press-scale: 0.97;
+  --motion-hover-lift: -2px;
+  --motion-sheet-offset: 100%;
+  --motion-toast-offset: 8px;
+  --motion-stagger: 40ms;
+
+  /* 滚动/毛玻璃过渡 */
+  --motion-glass-blur-from: 0px;
+  --motion-glass-blur-to: var(--glass-blur);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-instant: 1ms;
+    --motion-duration-fast: 1ms;
+    --motion-duration-base: 1ms;
+    --motion-duration-slow: 1ms;
+    --motion-duration-sheet: 1ms;
+    --motion-press-scale: 1;
+    --motion-hover-lift: 0px;
+    --motion-sheet-offset: 0%;
+    --motion-toast-offset: 0px;
+    --motion-stagger: 0ms;
+  }
+}
+```
+
+实现约定：
+
+- 优先使用 CSS `transition` / `@keyframes` 与 Web Animations API，不引入 Framer Motion 等重型动画库。
+- 只动画 `transform`、`opacity`、背景与阴影；不改 `width/height/top/left` 引发重排。需要尺寸变化（分段滑块）使用固定槽位 + `transform`。
+- 玻璃模糊值不在滚动中逐帧变化，滚动时只做透明度/背景色/阴影的平滑过渡。
+- `prefers-reduced-motion: reduce` 下取消位移、缩放和循环动画，仅保留不超过 120ms 的透明度变化；骨架屏改为静态占位。
+
+### 4.2 交互动效清单
+
+| 场景 | 触发 | 变化 | 时长 / 曲线 | 减少动态效果 |
+|---|---|---|---|---|
+| 按钮按压 | `:active` | `scale(var(--motion-press-scale))` | 120ms / standard；松开 180ms / spring | 无缩放，可保留轻微透明度变化 |
+| 卡片/列表项悬停 | hover（仅指针设备） | `translateY(var(--motion-hover-lift))` + 阴影加深 | 180ms / spring | 仅改变阴影或边框 |
+| 平台分段切换 | 选择平台 | 选中滑块位移，文字颜色过渡 | 240ms / spring | 直接切换，无滑动 |
+| 桌面弹窗 | 打开/关闭 | 遮罩淡入；面板 `opacity 0→1`、`scale 0.96→1` | 面板 240ms / spring；遮罩 180ms / standard | 仅透明度 |
+| 手机底部抽屉 | 打开/关闭 | `translateY(var(--motion-sheet-offset))` + 遮罩淡入 | 420ms / sheet；关闭 280ms / standard | 仅透明度或直接显示 |
+| 复制/上传提示胶囊 | 出现/消失 | `translateY(var(--motion-toast-offset))` + 淡入 + 轻微缩放 | 220ms / spring；2.5s 后 180ms 淡出 | 仅透明度，可缩短显示时间 |
+| 素材排序 | 上移/下移 | 列表项位置用 FLIP 位移动画（先记录旧位置，再 `translate` 回 0） | 240ms / spring | 直接重排 |
+| 素材删除 | 确认删除 | 当前项 180ms 收拢/淡出，随后列表重排 240ms | 180–240ms / standard | 立即移除 |
+| 图片上传 | 提交中 → 完成 | 上传位骨架/进度占位；完成后缩略图 `opacity 0→1` | 180ms / standard；骨架循环 1.4s | 静态占位，无闪烁 |
+| 复制成功反馈 | 点击复制 | 按钮旁状态文字或胶囊淡入；成功后不改变布局尺寸 | 180ms / standard | 仅文字切换 |
+| 页面/卡片跳转 | 路由变化 | 支持 View Transitions 时淡入 + 轻微缩放（0.99→1）；可选项目卡片共享元素 | 240ms / standard | 普通跳转 |
+| 滚动玻璃顶栏 | 页面滚动 | 顶栏阴影和玻璃强度平滑增强 | 180ms / standard | 直接切换 |
+| 加载态 | 数据加载 | 骨架屏使用低对比微光扫过 | 1.4s linear 循环，仅加载期间 | 静态灰色占位 |
+
+### 4.3 列表与路由动效实现提示
+
+- 素材排序优先使用 View Transitions API 的 `view-transition-name`（按素材 id 命名）或小型 FLIP 工具；浏览器不支持时立即更新列表，不做降级跳动。
+- 路由过渡只在支持的浏览器启用，不阻塞导航；表单提交、错误提示与下载链接不使用过渡动画。
+- 同一时刻只允许一个主要浮层动画；关闭动画期间阻止重复打开造成叠加。
+- 动画期间组件保持可交互或显式禁用按钮，避免重复提交。
+
+## 5. 无障碍与兼容
+
+- 文本与背景对比度满足 WCAG AA（正文 4.5:1，大字与图形 3:1）；玻璃背景上的文字使用不透明墨色，不依赖背景图。
+- 键盘焦点保持清晰可见的系统蓝焦点环，不使用 `outline: none` 且无替代。
+- 所有图标按钮有 `aria-label`，状态变化使用 `role="status"` 或 `aria-live="polite"`。
+- 抽屉/弹窗支持 `Esc` 关闭与焦点陷阱；打开时焦点进入浮层，关闭后回到触发按钮。
+- 手机触控目标不小于 44px，相邻操作间距足够，不用纯悬停作为唯一发现方式。
+- 视口重点验证 390px、768px、1024px、1440px；任何页面不出现横向滚动。
+- 目标浏览器以当前系统 Edge/Chrome 为主；`backdrop-filter` 与 View Transitions 都按渐进增强处理。
+
+## 6. 代码落位
+
+- CSS Token、工具类（`.glass-surface`）与 Tailwind 主题映射放在 `src/app/globals.css`；颜色、圆角、阴影、动效不在组件里硬编码。
+- 共享基础组件放 `src/components/ui/`：先复用现有 `Button`、`Card`、`Input`、`Textarea`、`Label`、`Alert`；只有实际页面需要时才新增分段控件、底部抽屉、提示胶囊等组件。
+- 页面组件继续按领域放 `src/components/content/`、`src/components/publish/`、`src/components/dashboard/`、`src/components/agent/`、`src/components/settings/` 等目录。
+- Server Component 默认渲染、Client Component 只承担交互；样式升级不改变数据获取、Server Action、路由和校验逻辑。
+- 保持现有可访问名称、标签文字与关键文案稳定，避免升级样式破坏 E2E 定位；动效升级后仍须通过手机无横向滚动检查。
+- 不新增 UI 框架或动画依赖；优先用 Tailwind CSS 4、CSS 原生能力与现有 shadcn/base-ui 组件。
+
+## 7. 落地顺序
+
+1. 先实现 Token 与通用样式（`globals.css` + 基础组件），作为后续页面的统一样式来源。
+2. 将票 04 的工作台、项目详情、平台版本与发布包升级为基线示例。
+3. 票 05–09 的新页面（合规检查、日历、连接器设置、仪表盘、发布辅助）直接按本文模板实现，并在引入多个一级页面时补全局壳。
+4. 票 10 起的模型设置、Agent 侧边栏、记忆管理、xray 沿用同一套材质与动效规则。

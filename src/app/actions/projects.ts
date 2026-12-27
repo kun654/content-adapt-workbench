@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { deleteProjectAssets } from "@/lib/assets/service";
 import { fieldText } from "@/lib/shared/forms";
 import { createProject, deleteProject } from "@/lib/projects/service";
 import {
@@ -44,6 +45,11 @@ export async function deleteProjectAction(formData: FormData): Promise<void> {
   const parsed = projectIdSchema.safeParse(fieldText(formData, "projectId"));
   if (parsed.success) {
     await deleteProject(parsed.data);
+    try {
+      await deleteProjectAssets(parsed.data);
+    } catch {
+      // 项目记录已删除，忽略上传目录清理失败
+    }
   }
 
   revalidatePath("/workspace");
