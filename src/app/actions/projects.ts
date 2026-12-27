@@ -37,6 +37,7 @@ export async function createProjectAction(
     return { message: "保存失败，请稍后重试。" };
   }
 
+  revalidatePath("/");
   revalidatePath("/workspace");
   redirect(`/projects/${projectId}`);
 }
@@ -52,6 +53,7 @@ export async function deleteProjectAction(formData: FormData): Promise<void> {
     }
   }
 
+  revalidatePath("/");
   revalidatePath("/workspace");
   redirect("/workspace");
 }

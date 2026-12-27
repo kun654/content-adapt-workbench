@@ -144,11 +144,16 @@ src/
 | `Dockerfile`、`compose.yaml`、CI | 20 开源部署 |
 | `docs/career/` | 21 求职材料 |
 
-## 6. 当前已落地（票 01–06）
+## 6. 当前已落地（票 01–09）
 
-- `src/app`（projects、workspace、calendar、单用户免登录）、`src/components`（projects、content、publish、ui）。
+- `src/app`（首页仪表盘 `/`、projects、workspace、calendar、reports、settings/connections、settings/data、单用户免登录）、`src/components`（projects、content、publish、connector、dashboard、data、reports、ui）。
 - `src/lib/db`（SQLite + Drizzle + 迁移 + 备份脚本）、`src/lib/projects`、`src/lib/shared`（含 `time.ts` 本地时区解析/UTC 转换）。
-- `src/lib/content`（平台版本、素材/发布包、规则规格与合规检查）、`src/lib/assets`、`src/lib/publish`（排期/日历边界、回执、库存状态、站内提醒；数据不依赖 Agent）。
+- `src/lib/content`（平台版本、素材/发布包、规则规格与合规检查）、`src/lib/assets`、`src/lib/publish`（排期/日历边界、回执、库存状态、站内提醒、发布辅助 A 视图与核对清单 `assist.ts`、平台发布入口配置 `platform-config.ts`、预填编排/回执匹配窗口 `prefill.ts`；数据不依赖 Agent）。
+- `src/lib/connector`（共享类型、配对/令牌、ingest 校验与幂等落库、连接器 HTTP client（含预填/回执检测）、回执回写服务 `receipt.ts`、回环校验）与 `/api/connector/pair`、`/api/connector/ingest`、`/api/connector/receipt`、`/settings/connections`、`src/app/actions/connector.ts`、`src/components/connector`。
+- `connector/`：独立进程入口 `connector/index.ts`、CLI/风险确认、连接器本地状态文件与单实例锁、`browser.ts`（系统 Edge/Chrome 可见窗口持久 profile + 文档导航白名单）、`adapters/common/`（配置 schema、公共流程、归一化、错误分类、预填 `prefill.ts`、回执匹配 `receipt-match.ts`、夹具测试）、`adapters/<platform>/adapter.config.json` + 保存的 HTML 夹具（同步页与发布页）、调度器与同步编排；`connector_sync_batches` 与 `traffic_records` 迁移 `drizzle/0004_known_absorbing_man.sql`。说明见 `docs/connector.md`。
+- `src/lib/traffic`（统一去重键 `keys.ts`、截点汇总 `summary.ts`、CSV 解析/列映射 `csv.ts`、CSV 批次与演示数据 `service.ts`；CSV 批次复用 `connector_sync_batches` 并标记 `adapter_version=csv-import`）与 `src/lib/report`（`weekly-report.ts` 确定性周报纯函数、`service.ts` 落库与查询）；`weekly_reports` 迁移 `drizzle/0005_nice_alex_wilder.sql`。
+- 首页仪表盘 `/`：流量汇总卡片（总计与 4 平台，标注来源/数据时间，7/30 天趋势与空状态）、按平台内容/排期、近 7/30 天发布队列与即将到期提醒、最近内容；数据源状态与「高级 / 兜底导入」在 `/settings/data`（连接器立即同步、失败保留旧数据提示、CSV 导入预览/错误行/批次清除、演示数据）；`/reports` 生成/复制/导出 Markdown 周报（`/api/reports/[reportId]/markdown`）与历史列表。
 - 发布能力：`/calendar` 月/周视图与新建/改期/删除排期，项目页按平台加入日历并维护回执，`/workspace` 展示逾期/24 小时内提醒与「标记已发布」快捷入口；项目状态独立于平台回执。
-- `scripts/db/`、`e2e/`（启动前 `reset-db.mjs` 清空 E2E 库）、`drizzle/`、`docs/adr/0002-sqlite-and-durable-agent-runtime.md`、`docs/adr/0003-single-user-local-no-auth.md`、`docs/adr/0004-non-agent-first-and-agent-decoupling.md`、`docs/rules.md`、`docs/design-system.md`。
-- 下一步：票 07（本地创作浏览器连接器只读同步，无需 Agent）。
+- 发布辅助（票 09）：项目详情页「发布辅助」卡片按已初始化平台版本展示。**辅助 A**：配置化「去发布」入口（缺失/非法回退平台主页）、按字段顺序的复制引导与「已复制」勾选、发布前核对清单（按 `publish_checklists` 表持久化，迁移 `drizzle/0007_volatile_purple_man.sql`，可重置）。**辅助 B**：点击「打开发布页并预填」经 `src/lib/publish/prefill.ts` 复用票 05 规则阻断硬错误并检查连接器风险确认/配对/令牌，调用连接器 `POST /prefill`（只 `fill`/`setInputFiles`，绝不点击/提交）；逐字段结果、需手动项、适配器版本与 `verifiedAt` 展示，失败回退辅助 A；「检测发布结果」调用连接器 `POST /detect-receipt`，唯一命中时连接器带令牌调用工作台 `POST /api/connector/receipt` 写入 `publish_receipts`（来源 `connector`，幂等，可手动改回 `manual`），未命中/歧义不写。
+- `scripts/db/`、`e2e/`（启动前 `reset-db.mjs` 清空 E2E 库，`fake-connector.mjs` 假连接器驱动连接器与发布辅助 E2E）、`drizzle/`、`docs/adr/0002-sqlite-and-durable-agent-runtime.md`、`docs/adr/0003-single-user-local-no-auth.md`、`docs/adr/0004-non-agent-first-and-agent-decoupling.md`、`docs/connector.md`、`docs/rules.md`、`docs/design-system.md`、`docs/status.md`（功能状态清单）、`docs/development-workflow.md`（开发/交接流程）、`README.md`。
+- 下一步：票 10（模型提供方与设置，M1 起点）；票 07/09 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0）。

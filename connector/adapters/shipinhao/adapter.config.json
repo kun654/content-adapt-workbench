@@ -1,0 +1,107 @@
+{
+  "platform": "shipinhao",
+  "displayName": "视频号",
+  "adapterVersion": "1.1.0",
+  "verifiedAt": null,
+  "officialUrls": {
+    "login": "https://channels.weixin.qq.com/",
+    "works": "https://channels.weixin.qq.com/platform/post/list"
+  },
+  "allowedHosts": ["channels.weixin.qq.com"],
+  "structureMarkers": {
+    "urlPatterns": ["^https://channels\\.weixin\\.qq\\.com/"],
+    "titleKeywords": ["视频号"],
+    "anchorSelectors": [".finder-layout"]
+  },
+  "wait": {
+    "pageTimeoutMs": 30000,
+    "selectorTimeoutMs": 8000
+  },
+  "selectors": {
+    "loggedIn": ".finder-account",
+    "loggedOut": ".login-box",
+    "captchaOrRisk": ".risk-tip",
+    "workItem": ".post-card",
+    "emptyState": ".post-empty"
+  },
+  "fieldMap": {
+    "externalId": { "selector": ".post-id", "attribute": "data-id", "type": "text" },
+    "title": { "selector": ".post-title", "type": "text" },
+    "link": { "selector": ".post-title a", "attribute": "href", "type": "url" },
+    "publishedAt": { "selector": ".post-time", "type": "datetime" },
+    "views": { "selector": ".play-num", "type": "number" },
+    "likes": { "selector": ".like-num", "type": "number" },
+    "comments": { "selector": ".comment-num", "type": "number" },
+    "shares": { "selector": ".forward-num", "type": "number" },
+    "favorites": { "selector": ".fav-num", "type": "number" }
+  },
+  "publish": {
+    "url": "https://channels.weixin.qq.com/platform/post/create",
+    "structureMarkers": {
+      "urlPatterns": [
+        "^https://channels\\.weixin\\.qq\\.com/"
+      ],
+      "titleKeywords": [
+        "视频号",
+        "发表"
+      ],
+      "anchorSelectors": [
+        ".finder-layout",
+        ".publish-form"
+      ]
+    },
+    "fields": {
+      "title": {
+        "selector": ".publish-form .title-input",
+        "input": "input",
+        "maxLength": 22
+      },
+      "body": {
+        "selector": ".publish-form .body-editor",
+        "input": "contenteditable",
+        "maxLength": 1000
+      },
+      "tags": {
+        "selector": ".publish-form .tags-input",
+        "input": "input",
+        "maxItems": 10
+      },
+      "intro": {
+        "selector": ".publish-form .intro-input",
+        "input": "textarea",
+        "maxLength": 100
+      },
+      "coverText": {
+        "selector": ".publish-form .cover-input",
+        "input": "input",
+        "dependsOnUpload": true,
+        "maxLength": 15
+      }
+    },
+    "upload": {
+      "inputSelector": ".publish-form .media-upload",
+      "kind": "image",
+      "accept": [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/gif"
+      ],
+      "waitForSelector": ".upload-complete",
+      "waitTimeoutMs": 15000
+    },
+    "fieldOrder": [
+      "title",
+      "body",
+      "tags",
+      "intro",
+      "coverText"
+    ],
+    "manualFields": [
+      "位置",
+      "合集",
+      "原创声明",
+      "定时发布"
+    ]
+  }
+}

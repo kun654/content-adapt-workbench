@@ -30,10 +30,11 @@ test("无需登录即可新建内容项目，在列表和详情查看，刷新�
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
 });
 
-test("根路径直接进入工作台", async ({ page }) => {
+test("根路径直接进入首页仪表盘", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/workspace$/);
-  await expect(page.getByRole("heading", { name: "我的内容项目" })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "首页仪表盘" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "流量汇总" })).toBeVisible();
 });
 
 test("新建内容项目表单校验显示中文错误提示", async ({ page }) => {

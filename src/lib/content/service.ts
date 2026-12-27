@@ -3,7 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { platformVariants } from "@/lib/db/schema";
 import { getProject } from "@/lib/projects/service";
-import { isPlatformId, type PlatformId } from "./platforms";
+import { isPlatformId, PLATFORM_IDS, type PlatformId } from "./platforms";
 import {
   initVariantSchema,
   variantInputSchema,
@@ -60,6 +60,21 @@ export class ContentValidationError extends Error {
 
 function toVariant(row: typeof platformVariants.$inferSelect): PlatformVariant {
   return { ...row, platform: row.platform as PlatformId };
+}
+
+export async function listPlatformVariantCounts(): Promise<Record<PlatformId, number>> {
+  const db = await getDb();
+  const rows = await db.select({ platform: platformVariants.platform }).from(platformVariants);
+  const counts = Object.fromEntries(PLATFORM_IDS.map((id) => [id, 0])) as Record<
+    PlatformId,
+    number
+  >;
+  for (const row of rows) {
+    if (isPlatformId(row.platform)) {
+      counts[row.platform] += 1;
+    }
+  }
+  return counts;
 }
 
 export async function listVariants(projectId: string): Promise<PlatformVariant[]> {

@@ -2,7 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { fieldText } from "@/lib/shared/forms";
+import {
+  resetPublishChecklist,
+  setPublishChecklistItem,
+} from "@/lib/publish/assist";
 import { updateProjectStatus } from "@/lib/publish/inventory";
+import {
+  detectPublishReceiptForVariant,
+  prefillVariantForPublish,
+  type PublishPrefillOutcome,
+} from "@/lib/publish/prefill";
 import { markPlatformPublished, upsertPublishReceipt } from "@/lib/publish/receipts";
 import {
   createCalendarEntry,
@@ -14,6 +23,19 @@ import {
   PublishValidationError,
   type PublishFieldErrors,
 } from "@/lib/publish/types";
+import type { ConnectorReceiptDetectionOutcome } from "@/lib/connector/types";
+
+export type PublishAssistActionState = {
+  ok?: boolean;
+  message?: string;
+  prefill?: PublishPrefillOutcome;
+  detection?: ConnectorReceiptDetectionOutcome;
+};
+
+export type ChecklistActionState = {
+  ok?: boolean;
+  message?: string;
+};
 
 export type PublishFormState = {
   errors?: PublishFieldErrors;
@@ -22,8 +44,10 @@ export type PublishFormState = {
 };
 
 function revalidatePublishPaths(projectId?: string): void {
+  revalidatePath("/");
   revalidatePath("/workspace");
   revalidatePath("/calendar");
+  revalidatePath("/reports");
   if (projectId) {
     revalidatePath(`/projects/${projectId}`);
   }
@@ -133,5 +157,88 @@ export async function updateProjectStatusAction(
     return { saved: true, message: "项目状态已更新。" };
   } catch (error) {
     return toErrorState(error, "项目状态更新失败，请稍后重试。");
+  }
+}
+
+export async function toggleChecklistItemAction(
+  _previousState: ChecklistActionState | undefined,
+  formData: FormData,
+): Promise<ChecklistActionState> {
+  try {
+    const projectId = fieldText(formData, "projectId");
+    const platform = fieldText(formData, "platform");
+    const itemKey = fieldText(formData, "itemKey");
+    const checked = formData.getAll("checked").some((value) => value === "true");
+    await setPublishChecklistItem({ projectId, platform, itemKey, checked });
+    revalidatePublishPaths(projectId);
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof PublishValidationError) {
+      return {
+        ok: false,
+        message: Object.values(error.fieldErrors).filter(Boolean).join("；") || "核对项更新失败。",
+      };
+    }
+    if (error instanceof PublishNotFoundError) {
+      return { ok: false, message: error.message };
+    }
+    return { ok: false, message: "核对项更新失败，请稍后重试。" };
+  }
+}
+
+export async function resetChecklistAction(
+  _previousState: ChecklistActionState | undefined,
+  formData: FormData,
+): Promise<ChecklistActionState> {
+  try {
+    const projectId = fieldText(formData, "projectId");
+    const platform = fieldText(formData, "platform");
+    await resetPublishChecklist(projectId, platform);
+    revalidatePublishPaths(projectId);
+    return { ok: true, message: "核对清单已重置。" };
+  } catch (error) {
+    if (error instanceof PublishValidationError) {
+      return {
+        ok: false,
+        message: Object.values(error.fieldErrors).filter(Boolean).join("；") || "核对清单重置失败。",
+      };
+    }
+    return { ok: false, message: "核对清单重置失败，请稍后重试。" };
+  }
+}
+
+export async function prefillPublishAction(
+  _previousState: PublishAssistActionState | undefined,
+  formData: FormData,
+): Promise<PublishAssistActionState> {
+  const projectId = fieldText(formData, "projectId");
+  const platform = fieldText(formData, "platform");
+  try {
+    const prefill = await prefillVariantForPublish(projectId, platform);
+    revalidatePublishPaths(projectId);
+    return { ok: prefill.ok, message: prefill.message, prefill };
+  } catch {
+    return {
+      ok: false,
+      message: "预填请求失败，请稍后重试或使用发布辅助 A 手动复制发布。",
+    };
+  }
+}
+
+export async function detectReceiptAction(
+  _previousState: PublishAssistActionState | undefined,
+  formData: FormData,
+): Promise<PublishAssistActionState> {
+  const projectId = fieldText(formData, "projectId");
+  const platform = fieldText(formData, "platform");
+  try {
+    const detection = await detectPublishReceiptForVariant(projectId, platform);
+    revalidatePublishPaths(projectId);
+    return { ok: detection.ok, message: detection.message, detection };
+  } catch {
+    return {
+      ok: false,
+      message: "检测发布结果失败，请稍后重试或手动填写发布回执。",
+    };
   }
 }

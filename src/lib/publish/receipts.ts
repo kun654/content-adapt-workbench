@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, gte, lt } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { publishReceipts } from "@/lib/db/schema";
+import { contentProjects, publishReceipts } from "@/lib/db/schema";
 import { PLATFORM_IDS } from "@/lib/content/platforms";
 import { getProject } from "@/lib/projects/service";
 import { projectIdSchema } from "@/lib/projects/validation";
@@ -143,6 +143,46 @@ export async function listProjectReceipts(projectId: string): Promise<ProjectRec
   return PLATFORM_IDS.map((platform) =>
     toReceiptView(projectId, platform, byPlatform.get(platform)),
   );
+}
+
+export type PublishedReceiptRecord = {
+  projectId: string;
+  projectTitle: string;
+  platform: string;
+  status: ReceiptStatus;
+  publishedAt: Date;
+  link: string | null;
+};
+
+export async function listPublishedReceiptsInRange(range: {
+  start: Date;
+  end: Date;
+}): Promise<PublishedReceiptRecord[]> {
+  const db = await getDb();
+  const rows = await db
+    .select({
+      projectId: publishReceipts.projectId,
+      projectTitle: contentProjects.title,
+      platform: publishReceipts.platform,
+      status: publishReceipts.status,
+      publishedAt: publishReceipts.publishedAt,
+      link: publishReceipts.link,
+    })
+    .from(publishReceipts)
+    .innerJoin(contentProjects, eq(contentProjects.id, publishReceipts.projectId))
+    .where(
+      and(
+        gte(publishReceipts.publishedAt, range.start),
+        lt(publishReceipts.publishedAt, range.end),
+      ),
+    )
+    .orderBy(asc(publishReceipts.publishedAt));
+  return rows
+    .filter((row): row is typeof row & { publishedAt: Date } => row.publishedAt !== null)
+    .map((row) => ({
+      ...row,
+      status: row.status as ReceiptStatus,
+    }));
 }
 
 export async function markPlatformPublished(

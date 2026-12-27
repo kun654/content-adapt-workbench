@@ -1,5 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
-import { E2E_BASE_URL, E2E_DB_PATH, E2E_PORT, E2E_UPLOAD_DIR } from "./e2e/config";
+import {
+  E2E_BASE_URL,
+  E2E_DB_PATH,
+  E2E_FAKE_CONNECTOR_PORT,
+  E2E_FAKE_CONNECTOR_URL,
+  E2E_PORT,
+  E2E_UPLOAD_DIR,
+} from "./e2e/config";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -21,15 +28,28 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: `node e2e/reset-db.mjs && node node_modules/next/dist/bin/next dev -p ${E2E_PORT} -H 127.0.0.1`,
-    url: `${E2E_BASE_URL}/workspace`,
-    reuseExistingServer: false,
-    timeout: 180_000,
-    env: {
-      DATABASE_PATH: E2E_DB_PATH,
-      UPLOAD_DIR: E2E_UPLOAD_DIR,
-      NEXT_TELEMETRY_DISABLED: "1",
+  webServer: [
+    {
+      command: `node e2e/reset-db.mjs && node node_modules/next/dist/bin/next dev -p ${E2E_PORT} -H 127.0.0.1`,
+      url: `${E2E_BASE_URL}/workspace`,
+      reuseExistingServer: false,
+      timeout: 180_000,
+      env: {
+        DATABASE_PATH: E2E_DB_PATH,
+        UPLOAD_DIR: E2E_UPLOAD_DIR,
+        NEXT_TELEMETRY_DISABLED: "1",
+        CONNECTOR_URL: E2E_FAKE_CONNECTOR_URL,
+      },
     },
-  },
+    {
+      command: "node e2e/fake-connector.mjs",
+      url: `${E2E_FAKE_CONNECTOR_URL}/status`,
+      reuseExistingServer: false,
+      timeout: 30_000,
+      env: {
+        CONNECTOR_PORT: String(E2E_FAKE_CONNECTOR_PORT),
+        WORKBENCH_URL: E2E_BASE_URL,
+      },
+    },
+  ],
 });

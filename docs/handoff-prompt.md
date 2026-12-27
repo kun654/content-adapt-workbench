@@ -1,0 +1,61 @@
+# 新窗口接手提示词
+
+把下面整段粘贴给新窗口即可快速理解项目与开发流程。工作目录：`D:\myviewer\mattpocock`。
+
+```text
+你在 D:\myviewer\mattpocock 接手「自媒体内容运营 Agent 工作台」项目。开始任何改动前，先读项目根目录 CLAUDE.md（开发流程与全局约定）、docs/development-workflow.md、docs/status.md、docs/architecture.md、.scratch/content-adapt-workbench/spec.md 和你要做的票（.scratch/content-adapt-workbench/issues/NN-*.md）。
+
+一、项目定位
+- 开源 MIT、完全免费、单用户本地部署、免登录/注册/会话；同时是后端/Agent 应用开发简历与求职作品集。
+- 技术栈：Next.js 16.5.3（App Router/Server Actions）、React 19.3.1、TypeScript、Tailwind 4.3.3 + shadcn/ui、Zod 4.6.7、Drizzle ORM 0.45.4 + drizzle-kit 0.31.11、better-sqlite3 13.2.0（SQLite WAL）、Vitest 5.1.2、Playwright 1.66.1（E2E 用系统 Edge；连接器用可见窗口系统 Edge/Chrome）、Node 24.21.0、Windows Git Bash。
+- 路线：非 Agent 功能优先，Agent 可插拔（ADR 0004）。M0 票 01–09 已完成且不需要模型 Key/Worker；M1–M4 票 10–21 尚未开始。
+
+二、当前进度（以 docs/status.md 为准）
+- 最近提交：5efa9e6（票 04–06）。
+- 票 07（本地创作浏览器连接器只读同步）、08（首页仪表盘/流量/周报/CSV 兜底）、09（发布辅助 A 复制引导/核对清单 + B 连接器预填/回执识别）均已实现并验证，但尚未 git commit；迁移 0004–0007 在工作区。不要自动 commit。
+- 票 09 验证（2026-12-27）：typecheck、lint、build 通过；Vitest 40 文件 209 测试通过；Playwright 17 测试通过（本机假连接器，不联网/不访问真实平台）。
+- 真实平台页面核对暂停：四平台 adapterVersion 均为 1.1.0，verifiedAt 为 null（界面显示「未实测核对」），data/connector-profile 保留但未登录未采集。
+- 下一步默认是票 10（模型提供方与设置，复用 pi-ai），但不要自动开始下一张票，先等用户确认。
+
+三、开发流程（必须遵守）
+1. 先改文档再改代码：动手前读 spec、对应 ticket、docs/architecture.md 与相关说明/ADR；涉及全局行为/数据模型/安全约束先更新 spec，把范围、实现决策、边界、验收与测试计划写进 ticket 的「实现决策」并在「## Comments」追加带日期（YYYY-MM-DD）说明。
+2. 编码准则：先思考并写明假设，不确定就问；只写解决问题所需的最少代码，不做推测性设计/额外功能；精准改动，不顺手改无关代码/格式，不删原本就存在的死代码；每一行 diff 可追溯到请求；加校验先写非法输入测试，修 bug 先写复现测试；多步骤先列简短计划（步骤→验证项）。
+3. 完成后更新：docs/architecture.md、README.md、docs/status.md；涉及连接器/预填/回执改 docs/connector.md，涉及规则改 docs/rules.md，新环境变量改 .env.example；票据勾选验收项、追加完成评论（实现摘要/验证输出/限制），全部验证通过才按 docs/agents/triage-labels.md 把 Status 改为 已完成。
+4. 验证门禁：npm run typecheck、npm run lint、npx vitest run、npm run build、npx playwright test；如实汇报结果，不伪造通过；不要自动 commit；清理自己启动的后台进程。
+5. 数据库：改 src/lib/db/schema.ts 后用 npm run db:generate 生成迁移（不要手写 drizzle/ 迁移），再 npm run db:migrate。
+
+四、不可违反的安全/产品约束（票 07/09 尤其重要）
+- 不自动发布/提交：连接器预填只允许 fill 与 setInputFiles，不点击发布/提交/确认按钮、不触发回车、不调用平台发布接口；不点赞/评论/关注/私信；用户检查后亲手发布。
+- 不绕过验证码/风控，不代理/指纹伪装，真实连接器可见窗口非 headless；连接器与工作台接口只监听/限制 127.0.0.1 并校验 Host/Origin 与令牌。
+- Cookie/平台密码不写入工作台；风险确认与令牌只存连接器本地状态文件；浏览器 profile/状态不进 Git/备份/导出；工作台只存令牌哈希。
+- 预填素材路径限定上传根目录内（默认 data/uploads，CONNECTOR_UPLOAD_DIR 对齐 UPLOAD_DIR），拒绝穿越/绝对路径/符号链接/缺失/非法 MIME；大文件不读入 JS 内存；上传完成后才填依赖字段。
+- 预填前复用票 05 规则阻止硬上限超限、合规 high 或 contact 命中、必填标题/正文为空；未风险确认、未配对、令牌撤销、未登录/风控/页面改版/页面已有陌生内容均停止并回退辅助 A，不自动重试。
+- 回执仅唯一命中才写（链接优先，其次标题+时间窗口；歧义/未命中不写），重复检测幂等，可手动改回 manual。
+- 产品文案不使用「自动发布/一键分发/绝不封号」；不复制第三方项目代码/选择器/页面脚本；不伪造联网来源、官方口径或实测日期。
+- verifiedAt 只在本机真实页面核对通过后手工更新；改夹具/配置不刷新；当前保持 null。
+
+五、架构与文件地图
+- src/app：页面与 Server Actions/Route Handlers（/ 首页仪表盘、/workspace、/projects/*、/calendar、/reports、/settings/connections、/settings/data、/api/connector/{pair,ingest,receipt}）。
+- src/components：ui、projects、content、publish（含 publish-assist-section.tsx）、connector、dashboard、data、reports。
+- src/lib：db、shared、projects、content（含 rules/ 规格与合规规则）、assets、publish（schedule/receipts/inventory/assist/platform-config/prefill）、traffic、report、connector（types/client/pairing/ingest/http/receipt）；规划中 ai、agent、memory、skills、mcp、observability、eval、data。
+- connector/：独立本机连接器进程（index.ts、browser.ts、runtime.ts、server.ts、sync、workbench-client.ts、adapters/common/*、adapters/<platform>/adapter.config.json 与 fixtures/）；不进入 Next 构建，不依赖 lib/agent、lib/ai、pi 包；Playwright 只在 connector/。
+- 边界：app/components → lib 应用服务 → 领域 → 基础设施，单向依赖；非 Agent 模块不 import lib/agent、lib/ai、pi 包（有边界测试）。
+- 文档：docs/architecture.md、docs/connector.md、docs/status.md、docs/development-workflow.md、docs/design-system.md、docs/rules.md、docs/adr/；票据在 .scratch/content-adapt-workbench/。
+
+六、常用命令
+- npm run dev（http://127.0.0.1:3000）、npm run build、npm run start
+- npm run connector（独立终端启动连接器，需要图形界面）
+- npm run db:generate / db:migrate / db:backup
+- npm run typecheck / lint / test（npx vitest run）/ test:e2e（npx playwright test）
+- E2E 自带 reset-db.mjs 与 fake-connector.mjs；不要改端口或指向真实平台。
+
+七、下一步工作方式
+收到用户任务后：先判断对应哪张票/是否跨票；先读相关文档与代码；按「先改文档（spec/ticket）→ 实现与测试 → 更新 docs/README/status/ticket → 跑全部门禁 → 汇报」执行；不确定的需求先提问，不擅自替用户决定，不自动 commit，不自动开始下一张票。
+```
+
+## 交接检查清单
+
+- [ ] 已读 `CLAUDE.md`、`docs/status.md`、`docs/development-workflow.md`、`docs/architecture.md`。
+- [ ] 已读目标票据与 `spec.md` 相关段落，确认 `Status:` 与验收标准。
+- [ ] 已确认工作区未提交改动（票 07–09），不会误覆盖或自动提交。
+- [ ] 明确本次任务的验收与验证计划，先在 spec/ticket 写下实现决策与日期评论，再改代码。

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DeleteProjectButton } from "@/components/projects/delete-project-button";
 import { AddScheduleForm } from "@/components/publish/add-schedule-form";
 import { ProjectStatusForm } from "@/components/publish/project-status-form";
+import { PublishAssistSection } from "@/components/publish/publish-assist-section";
 import { ReceiptForm } from "@/components/publish/receipt-form";
 import { ScheduleEntryList } from "@/components/publish/schedule-entry-list";
 import { buttonVariants } from "@/components/ui/button";
@@ -14,9 +15,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { listAssets } from "@/lib/assets/service";
 import { getPlatformConfig } from "@/lib/content/platforms";
+import { listVariants } from "@/lib/content/service";
 import { getProject } from "@/lib/projects/service";
 import { projectIdSchema } from "@/lib/projects/validation";
+import { buildPublishAssistView, getPublishChecklist } from "@/lib/publish/assist";
+import { getPublishPlatformConfig } from "@/lib/publish/platform-config";
 import { listProjectReceipts } from "@/lib/publish/receipts";
 import { listProjectCalendarEntries } from "@/lib/publish/schedule";
 import {
@@ -57,10 +62,24 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  const [scheduleEntries, receipts] = await Promise.all([
+  const [scheduleEntries, receipts, variants, assetRows] = await Promise.all([
     listProjectCalendarEntries(id),
     listProjectReceipts(id),
+    listVariants(id),
+    listAssets(id),
   ]);
+  const assistViews = (
+    await Promise.all(
+      variants.map(async (variant) => {
+        const config = getPublishPlatformConfig(variant.platform);
+        if (!config) {
+          return null;
+        }
+        const checkedKeys = await getPublishChecklist(id, variant.platform);
+        return buildPublishAssistView(config, variant, assetRows, checkedKeys);
+      }),
+    )
+  ).filter((view): view is NonNullable<typeof view> => view !== null);
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
@@ -147,6 +166,27 @@ export default async function ProjectDetailPage({
                 emptyText="还没有排期，选择平台和计划时间后加入日历。"
               />
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border/70 bg-card/95">
+          <CardHeader className="gap-1">
+            <CardTitle className="text-lg">
+              <h2>发布辅助</h2>
+            </CardTitle>
+            <CardDescription>
+              先尝试连接器预填（发布辅助 B），连接器不可用或预填失败时使用去发布与逐字段复制引导（发布辅助 A）；
+              连接器只填充与上传，绝不点击发布或提交，最终由你检查后亲手发布。
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {assistViews.length === 0 ? (
+              <p className="rounded-[16px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-4 text-sm leading-relaxed text-muted-foreground">
+                还没有平台版本，请先点击上方「平台版本与素材」初始化并保存至少一个平台版本后再使用发布辅助。
+              </p>
+            ) : (
+              <PublishAssistSection projectId={project.id} views={assistViews} />
+            )}
           </CardContent>
         </Card>
 

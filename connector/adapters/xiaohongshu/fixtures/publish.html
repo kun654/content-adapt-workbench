@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>小红书创作服务平台 发布笔记</title></head>
+<body>
+<div class="creator-layout"><div class="creator-sidebar">创作导航</div><div class="creator-account"><span class="user-avatar">账号</span></div>
+  <form class="publish-form" method="post" action="/publish" onsubmit="window.__formSubmits=(window.__formSubmits||0)+1; return false;">
+    <label>标题<input class="title-input" name="title" type="text"></label>
+    <label>正文<div class="body-editor" contenteditable="true" role="textbox" aria-label="正文"></div></label>
+    <label>标签<input class="tags-input" name="tags" type="text"></label>
+    <label>简介<textarea class="intro-input" name="intro"></textarea></label>
+    <label>封面<input class="cover-input" name="cover" type="text"></label>
+    <label>素材<input class="media-upload" type="file" multiple accept="image/*"></label>
+    <div class="upload-complete" hidden>上传完成</div>
+    <button type="submit" class="publish-submit">发布</button>
+  </form>
+</div>
+<script>
+  window.__clicks = 0;
+  window.__submits = 0;
+  window.__formSubmits = 0;
+  window.__enterKeys = 0;
+  window.__uploads = 0;
+  document.addEventListener("click", function (event) {
+    if (event.target && event.target.closest && event.target.closest("button, input[type=submit], .publish-submit")) {
+      window.__clicks += 1;
+    }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && event.target && /^(INPUT|TEXTAREA)$/.test(event.target.tagName)) {
+      window.__enterKeys += 1;
+    }
+  });
+  var submit = document.querySelector(".publish-submit");
+  if (submit) {
+    submit.addEventListener("click", function () { window.__submits += 1; });
+  }
+  var upload = document.querySelector(".media-upload");
+  if (upload) {
+    upload.addEventListener("change", function (event) {
+      window.__uploads += 1;
+      if (event.target.dataset.slow === "1") {
+        return;
+      }
+      setTimeout(function () {
+        var done = document.querySelector(".upload-complete");
+        if (done) { done.hidden = false; }
+      }, 20);
+    });
+  }
+</script>
+</body>
+</html>

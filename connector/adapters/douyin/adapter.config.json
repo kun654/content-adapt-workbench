@@ -1,0 +1,107 @@
+{
+  "platform": "douyin",
+  "displayName": "抖音",
+  "adapterVersion": "1.1.0",
+  "verifiedAt": null,
+  "officialUrls": {
+    "login": "https://creator.douyin.com/",
+    "works": "https://creator.douyin.com/creator-micro/content/manage"
+  },
+  "allowedHosts": ["creator.douyin.com"],
+  "structureMarkers": {
+    "urlPatterns": ["^https://creator\\.douyin\\.com/"],
+    "titleKeywords": ["抖音"],
+    "anchorSelectors": [".creator-container"]
+  },
+  "wait": {
+    "pageTimeoutMs": 30000,
+    "selectorTimeoutMs": 8000
+  },
+  "selectors": {
+    "loggedIn": ".creator-account",
+    "loggedOut": ".login-panel",
+    "captchaOrRisk": ".captcha-modal",
+    "workItem": ".content-card",
+    "emptyState": ".content-empty"
+  },
+  "fieldMap": {
+    "externalId": { "selector": ".work-id", "attribute": "data-id", "type": "text" },
+    "title": { "selector": ".work-title", "type": "text" },
+    "link": { "selector": ".work-link", "attribute": "href", "type": "url" },
+    "publishedAt": { "selector": ".create-time", "type": "datetime" },
+    "views": { "selector": ".play-count", "type": "number" },
+    "likes": { "selector": ".digg-count", "type": "number" },
+    "comments": { "selector": ".comment-count", "type": "number" },
+    "shares": { "selector": ".share-count", "type": "number" },
+    "favorites": { "selector": ".collect-count", "type": "number" },
+    "followerDelta": { "selector": ".fans-delta", "type": "number" }
+  },
+  "publish": {
+    "url": "https://creator.douyin.com/creator-micro/content/publish",
+    "structureMarkers": {
+      "urlPatterns": [
+        "^https://creator\\.douyin\\.com/"
+      ],
+      "titleKeywords": [
+        "抖音",
+        "发布"
+      ],
+      "anchorSelectors": [
+        ".creator-container",
+        ".publish-form"
+      ]
+    },
+    "fields": {
+      "title": {
+        "selector": ".publish-form .title-input",
+        "input": "input",
+        "maxLength": 30
+      },
+      "body": {
+        "selector": ".publish-form .body-editor",
+        "input": "contenteditable",
+        "maxLength": 1000
+      },
+      "tags": {
+        "selector": ".publish-form .tags-input",
+        "input": "input",
+        "maxItems": 5
+      },
+      "intro": {
+        "selector": ".publish-form .intro-input",
+        "input": "textarea",
+        "maxLength": 100
+      },
+      "coverText": {
+        "selector": ".publish-form .cover-input",
+        "input": "input",
+        "dependsOnUpload": true,
+        "maxLength": 15
+      }
+    },
+    "upload": {
+      "inputSelector": ".publish-form .media-upload",
+      "kind": "image",
+      "accept": [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/gif"
+      ],
+      "waitForSelector": ".upload-complete",
+      "waitTimeoutMs": 15000
+    },
+    "fieldOrder": [
+      "title",
+      "body",
+      "tags",
+      "intro",
+      "coverText"
+    ],
+    "manualFields": [
+      "位置",
+      "合集",
+      "发布时间"
+    ]
+  }
+}

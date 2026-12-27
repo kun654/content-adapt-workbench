@@ -1,0 +1,107 @@
+{
+  "platform": "xiaohongshu",
+  "displayName": "小红书",
+  "adapterVersion": "1.1.0",
+  "verifiedAt": null,
+  "officialUrls": {
+    "login": "https://creator.xiaohongshu.com/login",
+    "works": "https://creator.xiaohongshu.com/creator/notes"
+  },
+  "allowedHosts": ["creator.xiaohongshu.com"],
+  "structureMarkers": {
+    "urlPatterns": ["^https://creator\\.xiaohongshu\\.com/"],
+    "titleKeywords": ["小红书"],
+    "anchorSelectors": [".creator-sidebar"]
+  },
+  "wait": {
+    "pageTimeoutMs": 30000,
+    "selectorTimeoutMs": 8000
+  },
+  "selectors": {
+    "loggedIn": ".creator-layout .user-avatar",
+    "loggedOut": ".login-container .qrcode-login",
+    "captchaOrRisk": ".risk-verify-dialog",
+    "workItem": ".note-list .note-item",
+    "emptyState": ".note-list .empty-state"
+  },
+  "fieldMap": {
+    "externalId": { "selector": ".note-id", "attribute": "data-id", "type": "text" },
+    "title": { "selector": ".note-title", "type": "text" },
+    "link": { "selector": ".note-title a", "attribute": "href", "type": "url" },
+    "publishedAt": { "selector": ".publish-time", "type": "datetime" },
+    "views": { "selector": ".metric-views", "type": "number" },
+    "likes": { "selector": ".metric-likes", "type": "number" },
+    "comments": { "selector": ".metric-comments", "type": "number" },
+    "shares": { "selector": ".metric-shares", "type": "number" },
+    "favorites": { "selector": ".metric-collects", "type": "number" }
+  },
+  "publish": {
+    "url": "https://creator.xiaohongshu.com/publish/publish",
+    "structureMarkers": {
+      "urlPatterns": [
+        "^https://creator\\.xiaohongshu\\.com/"
+      ],
+      "titleKeywords": [
+        "小红书",
+        "发布笔记"
+      ],
+      "anchorSelectors": [
+        ".creator-sidebar",
+        ".publish-form"
+      ]
+    },
+    "fields": {
+      "title": {
+        "selector": ".publish-form .title-input",
+        "input": "input",
+        "maxLength": 20
+      },
+      "body": {
+        "selector": ".publish-form .body-editor",
+        "input": "contenteditable",
+        "maxLength": 1000
+      },
+      "tags": {
+        "selector": ".publish-form .tags-input",
+        "input": "input",
+        "maxItems": 10
+      },
+      "intro": {
+        "selector": ".publish-form .intro-input",
+        "input": "textarea",
+        "maxLength": 100
+      },
+      "coverText": {
+        "selector": ".publish-form .cover-input",
+        "input": "input",
+        "dependsOnUpload": true,
+        "maxLength": 20
+      }
+    },
+    "upload": {
+      "inputSelector": ".publish-form .media-upload",
+      "kind": "image",
+      "accept": [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/gif"
+      ],
+      "waitForSelector": ".upload-complete",
+      "waitTimeoutMs": 15000
+    },
+    "fieldOrder": [
+      "title",
+      "body",
+      "tags",
+      "intro",
+      "coverText"
+    ],
+    "manualFields": [
+      "位置",
+      "合集",
+      "原创声明",
+      "发布时间"
+    ]
+  }
+}

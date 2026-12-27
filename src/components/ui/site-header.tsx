@@ -1,7 +1,17 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 
-export function SiteHeader({ active }: { active?: "workspace" | "calendar" }) {
+export function SiteHeader({
+  active,
+}: {
+  active?:
+    | "dashboard"
+    | "workspace"
+    | "calendar"
+    | "reports"
+    | "data"
+    | "connections";
+}) {
   const navLinkClass = (isActive: boolean) =>
     `rounded-full px-3 py-1.5 text-sm transition-colors duration-[var(--motion-duration-fast)] ${
       isActive
@@ -18,13 +28,20 @@ export function SiteHeader({ active }: { active?: "workspace" | "calendar" }) {
             className="size-2.5 shrink-0 rounded-full bg-primary shadow-[0_0_0_4px_var(--color-brand-soft)]"
           />
           <Link
-            href="/workspace"
+            href="/"
             className="truncate text-sm font-semibold tracking-tight outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
           >
             创作工作台
           </Link>
         </div>
-        <nav aria-label="主导航" className="flex items-center gap-1">
+        <nav aria-label="主导航" className="flex flex-wrap items-center gap-1">
+          <Link
+            href="/"
+            aria-current={active === "dashboard" ? "page" : undefined}
+            className={navLinkClass(active === "dashboard")}
+          >
+            首页
+          </Link>
           <Link
             href="/workspace"
             aria-current={active === "workspace" ? "page" : undefined}
@@ -38,6 +55,27 @@ export function SiteHeader({ active }: { active?: "workspace" | "calendar" }) {
             className={navLinkClass(active === "calendar")}
           >
             发布日历
+          </Link>
+          <Link
+            href="/reports"
+            aria-current={active === "reports" ? "page" : undefined}
+            className={navLinkClass(active === "reports")}
+          >
+            周报
+          </Link>
+          <Link
+            href="/settings/data"
+            aria-current={active === "data" ? "page" : undefined}
+            className={navLinkClass(active === "data")}
+          >
+            数据
+          </Link>
+          <Link
+            href="/settings/connections"
+            aria-current={active === "connections" ? "page" : undefined}
+            className={navLinkClass(active === "connections")}
+          >
+            连接设置
           </Link>
         </nav>
         <Link href="/projects/new" className={buttonVariants({ size: "sm" })}>

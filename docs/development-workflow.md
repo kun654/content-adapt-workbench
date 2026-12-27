@@ -1,0 +1,70 @@
+# 开发与交接流程
+
+本文件把 `CLAUDE.md` 的「开发流程（每个任务开始前必做）」展开为可照着执行的清单，方便不了解项目的人或新窗口接手。项目约定冲突时以 `CLAUDE.md` 与 `.scratch/content-adapt-workbench/spec.md` 为准。
+
+## 1. 开始前先读
+
+1. `.scratch/content-adapt-workbench/spec.md`（总规格、路线、数据模型、边界与安全约束）。
+2. 对应票据 `.scratch/content-adapt-workbench/issues/<NN>-*.md`（`What to build`、`Status`、验收标准、技术说明、实现决策、Comments）。
+3. `docs/architecture.md`（分层、目录、边界规则、当前落地）。
+4. 相关说明：`docs/connector.md`（连接器/预填/回执）、`docs/rules.md`（规格/合规规则）、`docs/design-system.md`（界面）、`README.md`、`docs/status.md`、相关 `docs/adr/`。
+5. 需要改代码时再读对应源码与既有测试（先看同领域已有写法与边界测试，保持风格一致）。
+
+## 2. 先改文档，再改代码
+
+动手前先把要做的事写清楚：
+
+- **spec**（`.scratch/content-adapt-workbench/spec.md`）：涉及全局行为/数据模型/安全边界/跨票约定时，补充「实现约定」或修订对应段落。
+- **ticket**（`.scratch/content-adapt-workbench/issues/<NN>-*.md`）：在 `## 实现决策（开发前先定）`（没有则新建）写范围、方案、边界/安全约束、验收与测试计划；在 `## Comments` 追加一条带日期（`YYYY-MM-DD`）的说明。
+- 文档只写确定的事实与约束，不伪造联网来源、官方口径或实测日期；`verifiedAt` 只能在本机真实页面核对通过后手工更新。
+
+## 3. 实现与测试
+
+- 遵守全局编码准则：先思考并写明假设、不确定先提问；只写解决问题所需的最少代码，不做推测性设计；精准改动，不顺手改无关代码；发现无关死代码只提出不删除；每一行 diff 都能追溯到任务。
+- 目标驱动：加校验先写非法输入测试，修 bug 先写复现测试，重构前后测试都通过；多步骤任务先列简短计划（步骤 → 验证项）。
+- 常用落位（详见 `docs/architecture.md`）：
+  - 接入层：`src/app/**`（页面、Server Actions、Route Handlers）、`src/components/**`，不直接写 SQL/调模型。
+  - 应用服务/领域/基础设施：`src/lib/**`，按票号对应模块落位；不引入 `lib/agent`、`lib/ai`、pi 包到非 Agent 领域（有边界测试守护）。
+  - 连接器：`connector/**` 独立进程，不进入 Next 构建；选择器/URL/白名单进 `connector/adapters/<platform>/adapter.config.json`，公共流程进 `connector/adapters/common/`，夹具进 `fixtures/`；流程/选择器变化递增 `adapterVersion`；`verifiedAt` 不随夹具/配置刷新。
+  - 数据库：改 `src/lib/db/schema.ts` 后用 `npm run db:generate` 生成迁移（不要手写 `drizzle/` 迁移），新增表在 `docs/architecture.md` 记录。
+  - 测试：Vitest 用临时 SQLite/夹具，不访问真实平台、不联网；E2E 用 `e2e/fake-connector.mjs` 假连接器与系统 Edge，不启动真实浏览器连接器；新增 E2E 注意既有测试共用一个 E2E 库（workers=1），必要时在用例开头重置假连接器状态。
+
+### 票 07/09 相关硬约束（实现时必须保持）
+
+- 不自动发布/提交：预填只允许 `fill` 与 `setInputFiles`，不点击发布/提交/确认按钮、不触发回车、不调用平台发布接口；不点赞/评论/关注/私信。
+- 不绕过验证码/风控；不代理/指纹伪装；真实连接器必须可见窗口非 headless；连接器与工作台接口只监听/限制 `127.0.0.1` 并校验 Host/Origin。
+- Cookie/平台密码不写入工作台；风险确认状态与令牌只存连接器本地状态文件；浏览器 profile/状态不进 Git/备份/导出；工作台只存令牌哈希。
+- 预填素材路径限定上传根目录（默认 `data/uploads`，`CONNECTOR_UPLOAD_DIR` 对齐 `UPLOAD_DIR`），拒绝穿越/绝对路径/符号链接/缺失/非法 MIME；大文件不读入 JS 内存；上传完成后再填依赖字段。
+- 预填前复用票 05 规则阻止硬上限/高风险/站外联系方式/必填为空；未风险确认、未配对、令牌撤销、未登录/风控/页面改版/陌生内容均停止并回退辅助 A，不自动重试。
+- 回执仅唯一命中才写（链接优先，其次标题 + 窗口；歧义/未命中不写）；重复检测幂等；可手动改回 `manual`。
+- 产品文案不使用「自动发布 / 一键分发 / 绝不封号」；不复制第三方项目代码、选择器或页面脚本。
+- `verifiedAt` 仅在本机真实页面核对通过后手工更新；当前四平台 `verifiedAt: null`（真实页面核对暂停）。
+
+## 4. 完成后更新文档与票据
+
+1. `docs/architecture.md`：当前已落地、新目录/表/接口/边界说明。
+2. `README.md`、`docs/status.md`：功能清单、票据状态、最近验证结果、已知限制。
+3. `docs/connector.md`（如涉及连接器/预填/回执）、`docs/rules.md`（如涉及规则）、`.env.example`（如新增环境变量）。
+4. 票据：勾选验收项；在 `## Comments` 追加完成评论（实现摘要、验证命令与结果、未做事项/已知限制）；只有全部验证通过才把 `Status:` 按 `docs/agents/triage-labels.md` 改为 `已完成`（若未通过保持原状态并说明原因）。
+5. 若过程中发现新的风险/待办，写入票据或在完成评论如实说明，不隐瞒失败或跳过项。
+
+## 5. 验证门禁
+
+```bash
+npm run typecheck
+npm run lint
+npx vitest run
+npm run build
+npx playwright test   # 需要时/涉及页面或契约时必跑
+```
+
+- 全部通过后才算完成；失败要修复或如实汇报失败输出，不伪造通过。
+- 结束后清理自己启动的后台进程；不要提交 `.env`、`data/`、`test-results/`、`.tmp/` 等本地产物。
+- 不要自动 `git commit`，不要自动开始下一张票（除非用户明确要求）。
+
+## 6. 当前进度与下一步
+
+- 最近提交：`5efa9e6`（票 04–06 已完成）。
+- 工作区未提交：票 07、08、09 的实现、测试、迁移 `0004`–`0007` 与文档更新（详见 `docs/status.md`）。
+- 下一步：票 10「模型提供方与模型设置（复用 pi-ai）」；开始前先按本流程读 spec/票据 10/architecture/ADR，并先更新文档。
+- 真实平台页面核对暂停：四平台 `adapterVersion: 1.1.0`、`verifiedAt: null`，恢复后按 `docs/connector.md` 维护流程执行。

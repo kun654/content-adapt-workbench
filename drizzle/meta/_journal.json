@@ -29,6 +29,34 @@
       "when": 1798342569299,
       "tag": "0003_odd_revanche",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798347682446,
+      "tag": "0004_known_absorbing_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798353416738,
+      "tag": "0005_nice_alex_wilder",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798364092041,
+      "tag": "0006_glossy_nico_minoru",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798365345925,
+      "tag": "0007_volatile_purple_man",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,12 @@ import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { PublishPackAsset, PublishPackContent } from "../content/types";
 import type {
+  ConnectorBatchStatus,
+  ConnectorBatchTrigger,
+  ConnectorErrorKind,
+  TrafficSource,
+} from "../connector/types";
+import type {
   ComplianceCategory,
   ComplianceMatchType,
   ComplianceRiskLevel,
@@ -9,6 +15,7 @@ import type {
   SpecField,
   SpecMetric,
 } from "../content/rules/types";
+import type { WeeklyReportGenerationMethod, WeeklyReportSummary } from "../report/types";
 import type { ProjectStatus, ReceiptSource, ReceiptStatus } from "../publish/types";
 
 const nowMs = sql`(unixepoch() * 1000)`;
@@ -186,5 +193,124 @@ export const publishReceipts = sqliteTable(
   (table) => [
     uniqueIndex("publish_receipts_project_platform_idx").on(table.projectId, table.platform),
     index("publish_receipts_project_idx").on(table.projectId),
+  ],
+);
+
+export const publishChecklists = sqliteTable(
+  "publish_checklists",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => contentProjects.id, { onDelete: "cascade" }),
+    platform: text("platform").notNull(),
+    checkedKeysJson: text("checked_keys_json", { mode: "json" }).$type<string[]>().notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("publish_checklists_project_platform_idx").on(table.projectId, table.platform),
+  ],
+);
+
+export const connectorPairingCodes = sqliteTable(
+  "connector_pairing_codes",
+  {
+    id: text("id").primaryKey(),
+    codeHash: text("code_hash").notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    usedAt: integer("used_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("connector_pairing_codes_hash_idx").on(table.codeHash),
+    index("connector_pairing_codes_expires_idx").on(table.expiresAt),
+  ],
+);
+
+export const connectorTokens = sqliteTable(
+  "connector_tokens",
+  {
+    id: text("id").primaryKey(),
+    tokenHash: text("token_hash").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }),
+    revokedAt: integer("revoked_at", { mode: "timestamp_ms" }),
+  },
+  (table) => [uniqueIndex("connector_tokens_hash_idx").on(table.tokenHash)],
+);
+
+export const connectorSyncBatches = sqliteTable(
+  "connector_sync_batches",
+  {
+    id: text("id").primaryKey(),
+    platform: text("platform").notNull(),
+    adapterVersion: text("adapter_version").notNull(),
+    status: text("status").$type<ConnectorBatchStatus>().notNull().default("running"),
+    trigger: text("trigger").$type<ConnectorBatchTrigger>().notNull().default("manual"),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    recordCount: integer("record_count").notNull().default(0),
+    errorKind: text("error_kind").$type<ConnectorErrorKind>(),
+    errorMessage: text("error_message"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    index("connector_sync_batches_platform_started_idx").on(table.platform, table.startedAt),
+    index("connector_sync_batches_started_idx").on(table.startedAt),
+  ],
+);
+
+export const weeklyReports = sqliteTable(
+  "weekly_reports",
+  {
+    id: text("id").primaryKey(),
+    weekStart: text("week_start").notNull(),
+    weekEnd: text("week_end").notNull(),
+    contentMarkdown: text("content_markdown").notNull(),
+    summaryJson: text("summary_json", { mode: "json" }).$type<WeeklyReportSummary>().notNull(),
+    generationMethod: text("generation_method")
+      .$type<WeeklyReportGenerationMethod>()
+      .notNull()
+      .default("manual"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    index("weekly_reports_week_idx").on(table.weekStart, table.weekEnd),
+    index("weekly_reports_created_idx").on(table.createdAt),
+  ],
+);
+
+export const trafficRecords = sqliteTable(
+  "traffic_records",
+  {
+    id: text("id").primaryKey(),
+    recordKey: text("record_key").notNull(),
+    statDate: text("stat_date").notNull(),
+    platform: text("platform").notNull(),
+    contentProjectId: text("content_project_id").references(() => contentProjects.id, {
+      onDelete: "set null",
+    }),
+    externalId: text("external_id"),
+    title: text("title").notNull(),
+    link: text("link"),
+    publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    views: integer("views").notNull().default(0),
+    likes: integer("likes").notNull().default(0),
+    comments: integer("comments").notNull().default(0),
+    shares: integer("shares").notNull().default(0),
+    favorites: integer("favorites"),
+    followerDelta: integer("follower_delta"),
+    source: text("source").$type<TrafficSource>().notNull(),
+    batchId: text("batch_id").references(() => connectorSyncBatches.id, {
+      onDelete: "set null",
+    }),
+    rawJson: text("raw_json", { mode: "json" }).$type<Record<string, unknown>>(),
+    syncedAt: integer("synced_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("traffic_records_record_key_idx").on(table.recordKey),
+    index("traffic_records_platform_date_idx").on(table.platform, table.statDate),
+    index("traffic_records_project_idx").on(table.contentProjectId),
+    index("traffic_records_batch_idx").on(table.batchId),
   ],
 );

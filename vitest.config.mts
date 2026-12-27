@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "connector/**/*.test.ts"],
     exclude: ["node_modules", "e2e", ".next"],
   },
 });

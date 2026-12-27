@@ -1,0 +1,100 @@
+{
+  "platform": "wechat",
+  "displayName": "公众号",
+  "adapterVersion": "1.1.0",
+  "verifiedAt": null,
+  "officialUrls": {
+    "login": "https://mp.weixin.qq.com/",
+    "works": "https://mp.weixin.qq.com/cgi-bin/appmsgpublish?sub=list"
+  },
+  "allowedHosts": ["mp.weixin.qq.com"],
+  "structureMarkers": {
+    "urlPatterns": ["^https://mp\\.weixin\\.qq\\.com/"],
+    "titleKeywords": ["微信公众平台"],
+    "anchorSelectors": [".weui-desktop-layout"]
+  },
+  "wait": {
+    "pageTimeoutMs": 30000,
+    "selectorTimeoutMs": 8000
+  },
+  "selectors": {
+    "loggedIn": ".weui-desktop-account",
+    "loggedOut": ".login__type__container",
+    "captchaOrRisk": ".weui-desktop-dialog__wrp--risk",
+    "workItem": ".publish-list .publish-item",
+    "emptyState": ".publish-list .empty-tip"
+  },
+  "fieldMap": {
+    "externalId": { "selector": ".msg-id", "attribute": "data-id", "type": "text" },
+    "title": { "selector": ".publish-title", "type": "text" },
+    "link": { "selector": ".publish-title a", "attribute": "href", "type": "url" },
+    "publishedAt": { "selector": ".publish-date", "type": "datetime" },
+    "views": { "selector": ".read-count", "type": "number" },
+    "likes": { "selector": ".like-count", "type": "number" },
+    "comments": { "selector": ".comment-count", "type": "number" },
+    "shares": { "selector": ".share-count", "type": "number" },
+    "favorites": { "selector": ".fav-count", "type": "number" },
+    "followerDelta": { "selector": ".follower-delta", "type": "number" }
+  },
+  "publish": {
+    "url": "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=edit&type=77&isNew=1",
+    "structureMarkers": {
+      "urlPatterns": [
+        "^https://mp\\.weixin\\.qq\\.com/"
+      ],
+      "titleKeywords": [
+        "微信公众平台",
+        "新建图文"
+      ],
+      "anchorSelectors": [
+        ".weui-desktop-layout",
+        ".publish-form"
+      ]
+    },
+    "fields": {
+      "title": {
+        "selector": ".publish-form .title-input",
+        "input": "input",
+        "maxLength": 32
+      },
+      "body": {
+        "selector": ".publish-form .body-editor",
+        "input": "contenteditable",
+        "maxLength": 19999
+      },
+      "tags": {
+        "selector": ".publish-form .tags-input",
+        "input": "input",
+        "maxItems": 10
+      },
+      "intro": {
+        "selector": ".publish-form .intro-input",
+        "input": "textarea",
+        "maxLength": 120
+      }
+    },
+    "upload": {
+      "inputSelector": ".publish-form .media-upload",
+      "kind": "image",
+      "accept": [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/gif"
+      ],
+      "waitForSelector": ".upload-complete",
+      "waitTimeoutMs": 15000
+    },
+    "fieldOrder": [
+      "title",
+      "body",
+      "tags",
+      "intro"
+    ],
+    "manualFields": [
+      "封面",
+      "原创声明",
+      "原文链接"
+    ]
+  }
+}
