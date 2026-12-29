@@ -138,7 +138,7 @@ tool_call: pending ──▶ dispatching ──▶ completed / failed / uncertai
 
 ### 3.3 外部写入/发布（MCP）的本地待执行任务
 
-`external_actions` 状态为 `pending → confirmed → executing → succeeded/failed/uncertain`（另有 `cancelled/rejected/expired`）。Agent 调用写入/发布类 MCP 工具只创建 `pending` 记录，**不调用 MCP**；用户在 `/settings/data-sources` 逐条确认后服务端才执行一次；写入前原子置 `executing`，并发确认只有一个成功；调用异常/超时置 `uncertain` 不重试（`src/lib/mcp/service.ts`、`src/lib/mcp/mcp.test.ts`）。
+`external_actions` 状态为 `pending → executing → executed / failed / uncertain`（确认时在同一事务内直接置 `executing` 并写 `confirmedAt`；`pending` 还可转 `rejected` / `expired`；`confirmed` 仅保留在状态类型与显示标签中，当前流程不写入）。Agent 调用写入/发布类 MCP 工具只创建 `pending` 记录，**不调用 MCP**；用户在 `/settings/data-sources` 逐条确认后服务端才执行一次；写入前原子置 `executing`，并发确认只有一个成功；调用异常/超时置 `uncertain` 不重试（`src/lib/mcp/service.ts`、`src/lib/mcp/mcp.test.ts`）。
 
 ## 4. 关键取舍
 

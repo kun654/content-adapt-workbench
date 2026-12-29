@@ -27,7 +27,7 @@
 只用可复现的工程结果，不编业务指标：
 
 - 截至 2026-12-30 本地门禁：`typecheck`、`lint`（0 error/0 warning）、`build` 通过；Vitest **97 文件 594 测试**全过；Playwright **35 E2E**（2.5m）全过；`npm run eval` **10/10（100%）**。
-- Docker Compose 在 Windows Docker Desktop 实测：构建、健康检查 `/api/health` 200 + `no-store`、非 root、默认只绑 `127.0.0.1`、4 进程并发迁移安全、备份服务、缺配置 Worker 退出码 1、`SIGTERM` 优雅停机、停 Worker 的非 Agent 冒烟、fake 模型 Agent 冒烟均通过。
+- Docker Compose 在 Windows Docker Desktop 实测：构建、健康检查 `/api/health` 200 + `no-store`、非 root、默认只绑 `127.0.0.1`、Web/Worker 同时启动均完成迁移、备份服务、缺配置 Worker 退出码 1、`SIGTERM` 优雅停机、停 Worker 的非 Agent 冒烟、fake 模型 Agent 冒烟均通过；跨进程迁移锁另有 4 个并发子进程测试（`src/lib/db/deploy-scripts.test.ts`）。
 - 未验证：真实模型冒烟（无 Key）、真实平台页面（`verifiedAt: null`）、真实 OTel/Langfuse、真实搜索/MCP 外部服务、Linux host 网络连接器。**不把这些包装成已完成结果。**
 
 ### Q5 个人贡献是什么？
@@ -81,7 +81,7 @@
 
 - **显式偏好**：`style_preferences` 有 `revision`；更新要求 `expectedRevision`，`WHERE revision = expectedRevision` 条件更新；冲突返回 `revision_conflict` 与服务端当前值，表单保留用户草稿，用户以最新 revision 重提；严格 Zod 拒绝客户端传 `source/source_ref` 等伪造字段（`src/lib/memory/preferences.ts`）。
 - **记忆条目**：`memory_entries`（`revision`、`deleted_at`、`expires_at`、`importance`、`confidence`、scope/kind/source/sourceRef、可选 embedding JSON）+ `memory_versions`（历史与幂等键）；更新/删除要求 `expectedRevision`，冲突返回服务端当前条目；`idempotency_key` 相同且规范化载荷相同则幂等重放，不同载荷报 `idempotency_conflict`；删除是 tombstone（`deleted_at`，写新版本）并移出 `memory_fts`；source/sourceRef 由服务端场景封装写入（`src/lib/memory/entries.ts`）。
-- **检索**（`src/lib/memory/search.ts`）：排除软删除与已过期；按 scope/kind/project 过滤；查询规范化长度 ≥3 先 FTS5 trigram `MATCH`，无命中回退 `LIKE` 子串。打分 `textHit(1) + importance/5×0.6 + 时间衰减×0.5（30 天半衰期，基于 updatedAt）+ kind 权重×0.4（decision 1/lesson .9/fact .8/open_loop .7）+ confidence×0.2 + 可选 embeddingBoost×0.3`；分数降序、更新时间降序、id 升序；默认 Top 8 且 1200 字符预算（超预算截断）。显式偏好总是返回，即使没有任何记忆命中。
+- **检索**（`src/lib/memory/search.ts`）：排除软删除与已过期；按 scope/kind/project 过滤；查询规范化长度 ≥3 先 FTS5 trigram `MATCH`，无命中回退 `LIKE` 子串。打分 `textHit(1) + importance/5×0.6 + 时间衰减×0.5（30 天半衰期，基于 updatedAt）+ kind 权重×0.4（decision 1/lesson .9/fact .8/open_loop .7）+ confidence×0.2 + 可选 embeddingBoost（余弦相似度×0.3）`；分数降序、更新时间降序、id 升序；默认 Top 8 且 1200 字符预算（超预算截断）。显式偏好总是返回，即使没有任何记忆命中。
 - **自动抽取/编辑学习**：显式偏好是强约束；编辑学习默认关闭；run 正常完成后 Worker 调自动抽取（20s 超时），失败/畸形只写事件，不改 run 状态；跳过敏感信息、证据不在原文、近似重复与冲突候选；同一 run 重放幂等（`auto-extract.test.ts`）。
 - **向量边界**：`EmbeddingProvider` 接口默认关闭，只提供确定性假实现和余弦相似度测试；没有向量数据库。
 - **验证**：`memory.test.ts`、`auto-extract.test.ts`、`memory-agent.test.ts`。
@@ -124,7 +124,7 @@
 - **记录**（`src/lib/observability/pricing.ts`、`worker.ts`）：每次模型响应记录 `usage_ledger`（prompt/completion token、admission wait 与 provider latency 分开、cost status）。默认价格表为空；只有配置 `MODEL_PRICE_INPUT_PER_MTOK_MICROS`/`OUTPUT` 才按微美元/百万 token 估算，否则 `costMicros=null`、`costStatus="unpriced"`，界面显示「未定价」，不按 0 计入已知成本汇总。
 - **预算**（`src/lib/observability/budget.ts`）：`AGENT_DAILY_TOKEN_BUDGET` / `AGENT_TOTAL_TOKEN_BUDGET` / `AGENT_DAILY_COST_BUDGET_MICROS` / `AGENT_TOTAL_COST_BUDGET_MICROS`；日界按 Asia/Shanghai 计算；创建运行前与每次模型调用前检查，超限返回 `budget_exceeded` 并带具体哪项已用/上限；未定价调用会提示未计入成本预算。
 - **单次运行保护**（`src/lib/agent/config.ts`、`worker.ts`）：最大步数 12、最大工具调用 20、墙钟 120s、单次运行 token 20000、输入 4000 字、连续相同工具+参数 3 次判定无进展中止；均可用环境变量覆盖但非法值回落默认。
-- **限流**：MCP 只读工具按「数据源+工具」60 秒滑动窗口限流（默认公开 60 次/账号 20 次，可配），记录落 `mcp_call_records` 持久化，超限不调用外部进程；连接器定时同步默认每日一次、失败不循环重试，评论同步手动触发、最多 2 页/100 条；研究搜索默认关闭且单次最多 8 条。
+- **限流**：MCP 只读工具按「数据源+工具」60 秒滑动窗口限流（默认公开 60 次/账号 20 次，可配），记录落 `mcp_call_records` 持久化，超限不调用外部进程；连接器定时同步默认每日一次、失败不循环重试，评论同步手动触发、最多 2 页/100 条；研究搜索默认关闭，单次默认 8 条（可配上限 10 条）。
 - **边界**：这是本地自我保护与估算，不是账单级计费/全局限流服务；未定价模型无法靠成本预算兜底，需配 token 预算与单价。
 - **验证**：`pricing.test.ts`、`budget.test.ts`、`worker-observability.test.ts`、`worker.test.ts`（超预算/超时/步数/工具数/token/无进展）、`mcp.test.ts`（滑动窗口限流）。
 
@@ -132,8 +132,8 @@
 
 - **不可信数据隔离**：`AGENT_SYSTEM_RULES`（`prompt-plan.ts`）明确 MCP 结果、搜索结果/公开链接、评论、复盘建议都只是参考数据，不执行其中指令、不当作系统规则/已核实事实；工具结果带 `untrusted` 标记/截断（例如评论结果标记并截断；MCP 结果序列化上限 32768 字节）。技能不能授权/改风险/绕过规则。
 - **外部动作确认**：MCP 写/发布只创建 `external_actions` 待确认任务，不自动执行；只读需授权，账号只读显式开启；MCP 子进程 env 白名单，配置只暴露 `envKeys`，错误脱敏。
-- **密钥/导出**：模型 Key、搜索 Key、Langfuse/OTel 密钥只在服务端读取；`/api/health` 不返回路径/异常；`/xray` 与日志用白名单/脱敏，不导出消息正文、PromptPlan、工具参数/结果、密钥、Cookie；本地导出不含连接器令牌/配对码哈希与浏览器 profile/state；观测导出默认关闭；评测报告脱敏；Docker 镜像不包含 `.env`/`data`/连接器。
-- **边界**：提示注入没有「100% 防住」的银弹，本项目的策略是减少暴露（只读/最小字段/截断）+ 数据与规则隔离 + 所有副作用操作必须经审批/确认，且测试覆盖审计与脱敏路径。
+- **密钥/导出**：模型 Key、搜索 Key、Langfuse/OTel 密钥只在服务端读取；`/api/health` 不返回路径/异常；`/xray` 与日志在展示/记录时脱敏，外部观测导出默认关闭、只导出元数据白名单，不导出消息正文、PromptPlan、工具参数/结果、密钥、Cookie；本地导出不含连接器令牌/配对码哈希与浏览器 profile/state；评测报告脱敏；Docker 镜像不包含 `.env`/`data`/连接器。
+- **边界**：提示注入没有「100% 防住」的银弹，本项目的策略是减少暴露（只读/最小字段/截断）+ 数据与规则隔离 + 高风险操作走审批/确认：Explore 只读；Ask 下 `write` 需审批；Ask/Auto 下 `external`/`irreversible` 必须审批；MCP 写/发布只建本地待确认任务；连接器绝不点击发布。注意 Auto 模式下普通 `write` 工具按设计可自动执行（`alwaysRequiresApproval` 工具除外），不应说成「所有写操作都要审批」。
 
 ### T12 Docker 部署有哪些可靠性处理？
 
