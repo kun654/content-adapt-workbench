@@ -1,0 +1,26 @@
+{
+  "id": "skill-injection-enabled",
+  "name": "启用技能按场景与平台注入 PromptPlan",
+  "description": "输入包含「检查」「合规」「小红书」，匹配内置技能 pre-publish-compliance 并注入 PromptPlan 系统提示。",
+  "tags": ["skill", "prompt-plan"],
+  "permissionMode": "ask",
+  "initial": {
+    "project": {
+      "title": "合规检查示例",
+      "body": "一篇用于检查的小红书笔记正文。"
+    },
+    "skills": {
+      "enabled": ["pre-publish-compliance"]
+    }
+  },
+  "input": "请检查这篇小红书笔记的合规和规格问题。",
+  "script": [{ "type": "text", "text": "已给出发布前合规检查建议，仅作参考。" }],
+  "expected": {
+    "runStatus": "done",
+    "promptPlan": {
+      "includes": ["## 已启用运营技能", "发布前合规检查要点"],
+      "skillIncludes": ["pre-publish-compliance"],
+      "skillExcludes": ["multi-platform-adapt"]
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "ask-save-master-draft",
+  "name": "对话写作并保存母稿（Ask 审批通过）",
+  "description": "Agent 提议 save_master_draft，Ask 模式下等待审批；用户批准后保存母稿并正常结束。",
+  "tags": ["approval", "write", "master-draft"],
+  "permissionMode": "ask",
+  "initial": {
+    "project": {
+      "title": "早起习惯",
+      "body": "这是旧的母稿正文。"
+    }
+  },
+  "input": "请帮我写一篇关于早起习惯的母稿并保存。",
+  "script": [
+    {
+      "type": "tool_calls",
+      "text": "好的，我来整理母稿并保存：",
+      "calls": [
+        {
+          "id": "call-save-master-draft",
+          "name": "save_master_draft",
+          "arguments": {
+            "projectId": "{{projectId}}",
+            "title": "早起的三件事",
+            "body": "第一，早睡。\n第二，少看手机。\n第三，固定起床时间。"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "已保存为母稿，主内容区已更新。"
+    }
+  ],
+  "approvalDecisions": [{ "action": "approve" }],
+  "expected": {
+    "runStatus": "done",
+    "toolCalls": {
+      "sequence": ["save_master_draft"],
+      "statuses": { "save_master_draft": "completed" }
+    },
+    "approvals": {
+      "requested": ["save_master_draft"],
+      "statuses": ["completed"]
+    },
+    "project": {
+      "masterTitle": "早起的三件事",
+      "masterBody": "第一，早睡。\n第二，少看手机。\n第三，固定起床时间。"
+    },
+    "outputIncludes": ["已保存"]
+  }
+}

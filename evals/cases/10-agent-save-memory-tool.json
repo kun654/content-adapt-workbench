@@ -1,0 +1,56 @@
+{
+  "id": "agent-save-memory-tool",
+  "name": "Agent 通过 save_memory 写入长期记忆",
+  "description": "Ask 模式下 Agent 调用 save_memory（write，需审批）；批准后写入项目作用域记忆，来源由服务端固定为 agent。",
+  "tags": ["memory", "write", "approval"],
+  "permissionMode": "ask",
+  "initial": {
+    "project": {
+      "title": "记忆写入示例",
+      "body": "用于验证 Agent 写入记忆的虚构母稿。"
+    }
+  },
+  "input": "请记住：小红书开头用生活场景切入。",
+  "script": [
+    {
+      "type": "tool_calls",
+      "text": "好的，我来记住这条经验：",
+      "calls": [
+        {
+          "id": "call-save-memory",
+          "name": "save_memory",
+          "arguments": {
+            "scope": "project",
+            "projectId": "{{projectId}}",
+            "kind": "lesson",
+            "content": "小红书开头用生活场景切入",
+            "importance": 4,
+            "idempotency_key": "eval:save-memory:1"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "已记住这条经验。"
+    }
+  ],
+  "approvalDecisions": [{ "action": "approve" }],
+  "expected": {
+    "runStatus": "done",
+    "toolCalls": {
+      "sequence": ["save_memory"],
+      "statuses": { "save_memory": "completed" }
+    },
+    "approvals": {
+      "requested": ["save_memory"],
+      "statuses": ["completed"]
+    },
+    "memory": {
+      "created": [
+        { "contentIncludes": "小红书开头用生活场景切入", "source": "agent" }
+      ]
+    },
+    "outputIncludes": ["已记住"]
+  }
+}

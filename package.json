@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "connector": "node connector/index.ts",
     "worker": "tsx src/worker.ts",
+    "eval": "tsx scripts/run-eval.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/db/migrate.mjs",
     "db:backup": "node scripts/db/backup.mjs"

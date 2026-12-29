@@ -1,0 +1,69 @@
+{
+  "id": "auto-write-but-approval-required",
+  "name": "Auto 模式写工具自动执行但始终审批工具仍需审批",
+  "description": "Auto 模式下 save_master_draft 自动执行无需审批；update_style_preferences 虽为 write 但声明 alwaysRequiresApproval，必须审批通过后才更新显式风格偏好。",
+  "tags": ["permission", "auto", "approval", "write"],
+  "permissionMode": "auto",
+  "initial": {
+    "project": {
+      "title": "旧标题",
+      "body": "旧正文"
+    }
+  },
+  "input": "先保存新的母稿，再把我的语气偏好改成专业克制。",
+  "script": [
+    {
+      "type": "tool_calls",
+      "text": "先保存母稿：",
+      "calls": [
+        {
+          "id": "call-auto-draft",
+          "name": "save_master_draft",
+          "arguments": {
+            "projectId": "{{projectId}}",
+            "title": "Auto 保存的新标题",
+            "body": "Auto 模式自动执行保存的正文。"
+          }
+        }
+      ]
+    },
+    {
+      "type": "tool_calls",
+      "text": "再更新显式风格偏好：",
+      "calls": [
+        {
+          "id": "call-auto-preferences",
+          "name": "update_style_preferences",
+          "arguments": {
+            "expectedRevision": 1,
+            "tone": "专业克制"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "母稿已保存，显式风格偏好已更新。"
+    }
+  ],
+  "approvalDecisions": [{ "action": "approve" }],
+  "expected": {
+    "runStatus": "done",
+    "toolCalls": {
+      "sequence": ["save_master_draft", "update_style_preferences"],
+      "statuses": {
+        "save_master_draft": "completed",
+        "update_style_preferences": "completed"
+      }
+    },
+    "approvals": {
+      "requested": ["update_style_preferences"],
+      "statuses": ["completed"]
+    },
+    "project": {
+      "masterTitle": "Auto 保存的新标题",
+      "masterBody": "Auto 模式自动执行保存的正文。"
+    },
+    "preferences": { "tone": "专业克制" }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "generate-four-platform-variants",
+  "name": "生成 4 平台版本并校验结构化输出",
+  "description": "Ask 模式调用 generate_platform_variants；工具内部经离线结构化假模型生成 4 平台版本，每平台 3 个标题候选并写入平台版本表。",
+  "tags": ["structured-output", "write", "approval"],
+  "permissionMode": "ask",
+  "initial": {
+    "project": {
+      "title": "早起的三件事",
+      "body": "第一，早睡。\n第二，少看手机。\n第三，固定起床时间。"
+    }
+  },
+  "input": "请把母稿适配为 4 个平台版本。",
+  "script": [
+    {
+      "type": "tool_calls",
+      "text": "好的，我来把母稿适配为 4 个平台版本：",
+      "calls": [
+        {
+          "id": "call-generate-variants",
+          "name": "generate_platform_variants",
+          "arguments": { "projectId": "{{projectId}}" }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "已完成 4 个平台版本生成，可在平台版本页查看。"
+    }
+  ],
+  "approvalDecisions": [{ "action": "approve" }],
+  "expected": {
+    "runStatus": "done",
+    "toolCalls": {
+      "sequence": ["generate_platform_variants"],
+      "statuses": { "generate_platform_variants": "completed" }
+    },
+    "approvals": {
+      "requested": ["generate_platform_variants"],
+      "statuses": ["completed"]
+    },
+    "project": {
+      "variantCount": 4,
+      "variantPlatforms": ["xiaohongshu", "wechat", "douyin", "shipinhao"],
+      "variantTitleCandidateCount": 3
+    },
+    "outputIncludes": ["已完成"]
+  }
+}

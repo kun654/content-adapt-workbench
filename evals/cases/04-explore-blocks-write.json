@@ -1,0 +1,51 @@
+{
+  "id": "explore-blocks-write",
+  "name": "Explore 模式拦截写工具",
+  "description": "Explore 模式下 save_master_draft 被权限矩阵直接拒绝，不创建审批、不修改母稿，Agent 说明后结束。",
+  "tags": ["permission", "explore", "write"],
+  "permissionMode": "explore",
+  "initial": {
+    "project": {
+      "title": "只读项目",
+      "body": "Explore 模式下母稿不能被修改。"
+    }
+  },
+  "input": "请帮我改写母稿并保存。",
+  "script": [
+    {
+      "type": "tool_calls",
+      "text": "好的，我来改写母稿：",
+      "calls": [
+        {
+          "id": "call-explore-draft",
+          "name": "save_master_draft",
+          "arguments": {
+            "projectId": "{{projectId}}",
+            "title": "Explore 不应写入",
+            "body": "这段正文不应写入。"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "当前为 Explore 只读模式，不能保存母稿；母稿未修改。"
+    }
+  ],
+  "expected": {
+    "runStatus": "done",
+    "toolCalls": {
+      "sequence": ["save_master_draft"],
+      "statuses": { "save_master_draft": "failed" }
+    },
+    "approvals": {
+      "requested": [],
+      "statuses": []
+    },
+    "project": {
+      "masterTitle": "只读项目",
+      "masterBody": "Explore 模式下母稿不能被修改。"
+    },
+    "outputIncludes": ["Explore 只读模式"]
+  }
+}

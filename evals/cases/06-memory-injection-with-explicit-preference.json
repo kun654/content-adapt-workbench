@@ -1,0 +1,70 @@
+{
+  "id": "memory-injection-with-explicit-preference",
+  "name": "中文短语命中相关记忆并注入 PromptPlan（显式偏好优先）",
+  "description": "初始记忆包含小红书相关经验，用户输入「小红书封面标题」作为记忆检索短语命中该记忆；PromptPlan 注入相关记忆与显式风格偏好，并声明显式偏好优先于学习记忆。",
+  "tags": [
+    "memory",
+    "prompt-plan",
+    "preference"
+  ],
+  "permissionMode": "ask",
+  "initial": {
+    "project": {
+      "title": "早起清单",
+      "body": "早起习惯的母稿正文。"
+    },
+    "stylePreferences": {
+      "tone": "专业克制",
+      "lengthPreference": "short",
+      "emojiUsage": "avoid"
+    },
+    "memories": [
+      {
+        "key": "xhs-cover",
+        "scope": "global",
+        "kind": "lesson",
+        "content": "小红书封面标题优先使用数字清单与具体场景",
+        "importance": 5
+      },
+      {
+        "key": "conflict-tone",
+        "scope": "project",
+        "kind": "fact",
+        "content": "用户偏好轻松活泼的语气，可以多用 emoji",
+        "importance": 2
+      }
+    ]
+  },
+  "input": "小红书封面标题",
+  "script": [
+    {
+      "type": "text",
+      "text": "以下按你的显式风格偏好给出文案建议。"
+    }
+  ],
+  "expected": {
+    "runStatus": "done",
+    "promptPlan": {
+      "includes": [
+        "语气：专业克制",
+        "小红书封面标题优先使用数字清单与具体场景",
+        "以显式风格偏好为准"
+      ],
+      "order": [
+        "## 用户显式风格偏好",
+        "## 相关长期记忆"
+      ],
+      "injectedMemoryKeys": [
+        "xhs-cover"
+      ],
+      "skillIncludes": [
+        "xiaohongshu-ops"
+      ]
+    },
+    "preferences": {
+      "tone": "专业克制",
+      "lengthPreference": "short",
+      "emojiUsage": "avoid"
+    }
+  }
+}

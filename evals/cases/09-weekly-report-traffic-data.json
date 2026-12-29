@@ -1,0 +1,97 @@
+{
+  "id": "weekly-report-traffic-data",
+  "name": "周报生成基于当周流量汇总不编造数据",
+  "description": "初始化四个平台当周流量记录（小红书 1200 与公众号 300，抖音与视频号为 0，播放合计 1500），Auto 模式调用 generate_weekly_report；离线结构化假模型基于确定性汇总生成叙述，保存为 agent 周报且流量合计与种子一致。",
+  "tags": [
+    "report",
+    "traffic",
+    "auto"
+  ],
+  "permissionMode": "auto",
+  "initial": {
+    "project": {
+      "title": "周报示例项目",
+      "body": "用于验证周报流量汇总的虚构母稿。"
+    },
+    "traffic": [
+      {
+        "platform": "xiaohongshu",
+        "title": "早起清单笔记",
+        "views": 1200,
+        "likes": 80,
+        "comments": 12,
+        "shares": 6,
+        "favorites": 9
+      },
+      {
+        "platform": "wechat",
+        "title": "早起习惯长文",
+        "views": 300,
+        "likes": 10,
+        "comments": 2,
+        "shares": 1,
+        "favorites": 3
+      },
+      {
+        "platform": "douyin",
+        "title": "早起习惯短视频",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "favorites": 0
+      },
+      {
+        "platform": "shipinhao",
+        "title": "早起习惯视频号",
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "favorites": 0
+      }
+    ]
+  },
+  "input": "请生成本周运营周报。",
+  "script": [
+    {
+      "type": "tool_calls",
+      "text": "好的，我来生成本周周报：",
+      "calls": [
+        {
+          "id": "call-weekly-report",
+          "name": "generate_weekly_report",
+          "arguments": {}
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "本周周报已生成，请到周报页查看。"
+    }
+  ],
+  "expected": {
+    "runStatus": "done",
+    "toolCalls": {
+      "sequence": [
+        "generate_weekly_report"
+      ],
+      "statuses": {
+        "generate_weekly_report": "completed"
+      }
+    },
+    "approvals": {
+      "requested": [],
+      "statuses": []
+    },
+    "report": {
+      "count": 1,
+      "generationMethod": "agent",
+      "views": 1500,
+      "narrativeIncludes": "流量数据来自本地确定性汇总"
+    },
+    "outputIncludes": [
+      "周报已生成"
+    ]
+  }
+}

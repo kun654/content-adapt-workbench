@@ -1,0 +1,25 @@
+{
+  "id": "skill-injection-disabled",
+  "name": "停用技能不再注入 PromptPlan",
+  "description": "停用内置技能 pre-publish-compliance 后，相同场景的新运行 PromptPlan 不再包含该技能内容。",
+  "tags": ["skill", "prompt-plan"],
+  "permissionMode": "ask",
+  "initial": {
+    "project": {
+      "title": "合规检查示例",
+      "body": "一篇用于检查的小红书笔记正文。"
+    },
+    "skills": {
+      "disabled": ["pre-publish-compliance"]
+    }
+  },
+  "input": "请检查这篇小红书笔记的合规和规格问题。",
+  "script": [{ "type": "text", "text": "已按系统规则给出检查建议。" }],
+  "expected": {
+    "runStatus": "done",
+    "promptPlan": {
+      "excludes": ["## 已启用运营技能", "发布前合规检查要点"],
+      "skillExcludes": ["pre-publish-compliance"]
+    }
+  }
+}

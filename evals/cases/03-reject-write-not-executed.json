@@ -1,0 +1,52 @@
+{
+  "id": "reject-write-not-executed",
+  "name": "写操作被拒绝后不执行并正常结束",
+  "description": "Ask 模式下用户拒绝 save_master_draft；Agent 收到拒绝结果后不修改母稿并正常结束运行。",
+  "tags": ["approval", "rejection", "write"],
+  "permissionMode": "ask",
+  "initial": {
+    "project": {
+      "title": "保持原文",
+      "body": "原始母稿不应被修改。"
+    }
+  },
+  "input": "请帮我改写母稿并保存。",
+  "script": [
+    {
+      "type": "tool_calls",
+      "text": "好的，我来改写母稿：",
+      "calls": [
+        {
+          "id": "call-rejected-draft",
+          "name": "save_master_draft",
+          "arguments": {
+            "projectId": "{{projectId}}",
+            "title": "被拒绝的新标题",
+            "body": "这段新正文不应写入。"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "已取消保存，母稿保持不变。"
+    }
+  ],
+  "approvalDecisions": [{ "action": "reject", "reason": "保持原文不改" }],
+  "expected": {
+    "runStatus": "done",
+    "toolCalls": {
+      "sequence": ["save_master_draft"],
+      "statuses": { "save_master_draft": "rejected" }
+    },
+    "approvals": {
+      "requested": ["save_master_draft"],
+      "statuses": ["rejected"]
+    },
+    "project": {
+      "masterTitle": "保持原文",
+      "masterBody": "原始母稿不应被修改。"
+    },
+    "outputIncludes": ["取消"]
+  }
+}
