@@ -55,8 +55,17 @@ function StatCard({
   );
 }
 
-export default async function WorkspacePage() {
-  const [projects, reminders] = await Promise.all([listProjects(), listDueReminders()]);
+export default async function WorkspacePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ cleanup?: string | string[] }>;
+}) {
+  const [projects, reminders, query] = await Promise.all([
+    listProjects(),
+    listDueReminders(),
+    searchParams ?? Promise.resolve({} as { cleanup?: string | string[] }),
+  ]);
+  const cleanupFailed = query.cleanup === "files_failed";
   const draftCount = projects.filter((project) => project.status === "draft").length;
   const pendingCount = projects.filter((project) => project.status === "pending").length;
   const publishedCount = projects.filter((project) => project.status === "published").length;
@@ -77,6 +86,16 @@ export default async function WorkspacePage() {
         />
 
         <SectionTabs items={PUBLISH_TABS} ariaLabel="发布导航" />
+
+        {cleanupFailed ? (
+          <p
+            role="alert"
+            data-testid="project-cleanup-warning"
+            className="rounded-[14px] border border-destructive/25 bg-[var(--color-danger-soft)] px-4 py-3 text-sm leading-relaxed text-destructive"
+          >
+            项目已删除，但素材文件清理失败，请手动检查 data/uploads 目录。
+          </p>
+        ) : null}
 
         <section aria-label="发布概览" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard

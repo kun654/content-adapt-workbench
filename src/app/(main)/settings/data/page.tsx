@@ -5,6 +5,7 @@ import { SETTINGS_TABS } from "@/components/layout/nav";
 import Link from "next/link";
 import { CsvBatchList } from "@/components/data/csv-batch-list";
 import { CsvImportPanel } from "@/components/data/csv-import-panel";
+import { DataManagementPanel } from "@/components/data/data-management-panel";
 import { DataSourceCard, type LatestConnectorBatchView } from "@/components/data/data-source-card";
 import { DemoDataButton } from "@/components/data/demo-data-button";
 import { fetchConnectorStatus } from "@/lib/connector/client";
@@ -134,6 +135,23 @@ export default async function DataSettingsPage() {
                 />
               );
             })}
+          </div>
+        </section>
+
+        <section
+          aria-label="本地数据导出与清空"
+          data-testid="data-management-section"
+          className="rounded-xl border border-border/70 bg-card/95 p-4 text-card-foreground shadow-[var(--shadow-card)] sm:p-5"
+        >
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-xl font-bold tracking-tight">本地数据导出与清空</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                单用户本地数据维护：可随时导出 JSON 备份或重置工作台；清空前请先用
+                npm run db:backup 备份数据库。
+              </p>
+            </div>
+            <DataManagementPanel />
           </div>
         </section>
 

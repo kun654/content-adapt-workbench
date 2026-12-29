@@ -59,7 +59,7 @@
 - 连接器只做只读同步（作品/流量数据与评论）与发布页预填；连接器不会替你提交或发布内容，最终由你在浏览器中亲手发布；评论同步不允许回复、点赞、私信、删除或批量互动。
 - 不绕过验证码/风控，不自动保活刷新登录态，不使用代理或指纹伪装，不做无头/云端浏览器。
 - 浏览器只允许顶层文档导航到 4 个平台官方后台域名与工作台/本机回环地址；网络请求中的子资源（图片、样式、脚本）不做阻断，避免破坏真实页面加载。
-- 登录态仅保存在连接器 profile（默认 `data/connector-profile/`）；工作台不读取或导出 Cookie，也不保存平台密码。风险确认状态和访问令牌只保存在 `data/connector/state.json`，不进入工作台数据库、备份或数据导出包。
+- 登录态仅保存在连接器 profile（默认 `data/connector-profile/`）；工作台不读取或导出 Cookie，也不保存平台密码。风险确认状态和访问令牌只保存在 `data/connector/state.json`，不进入工作台数据库、备份、数据导出包或「清空全部数据」操作；如需清除登录态，请在连接器侧单独处理（如删除 profile 目录）。
 - 产品文案不使用「自动发布 / 一键分发 / 绝不封号」等表述。
 
 ## 4. 配对、状态与同步流程
@@ -197,7 +197,7 @@
 | `CONNECTOR_SCHEDULED_SYNC` | 开启 | 设为 `off`（或 `0`/`false`/`disabled`）关闭每日定时同步 |
 | `CONNECTOR_UPLOAD_DIR` | `data/uploads` | 连接器预填校验素材路径的上传根目录；工作台设置了 `UPLOAD_DIR` 时需与之保持一致 |
 | `CONNECTOR_STATE_PATH` | `data/connector/state.json` | 连接器本地状态文件（风险确认、令牌） |
-| `CONNECTOR_PROFILE_DIR` | `data/connector-profile` | 系统浏览器持久化 profile 目录（不进 Git/备份/导出） |
+| `CONNECTOR_PROFILE_DIR` | `data/connector-profile` | 系统浏览器持久化 profile 目录（不进 Git/备份/导出/清空全部数据） |
 | `CONNECTOR_LOCK_PATH` | `data/connector/connector.lock` | 单实例锁文件 |
 
 ## 8. 测试

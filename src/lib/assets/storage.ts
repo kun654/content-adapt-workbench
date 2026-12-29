@@ -78,3 +78,17 @@ export async function deleteProjectUploadDir(root: string, projectId: string): P
   const target = resolveProjectUploadDir(root, projectId);
   await fs.rm(target, { recursive: true, force: true });
 }
+
+export async function clearUploadRoot(root: string): Promise<void> {
+  const target = path.resolve(root);
+  const cwd = path.resolve(process.cwd());
+  if (
+    target === path.parse(target).root ||
+    target === cwd ||
+    cwd.startsWith(target + path.sep)
+  ) {
+    throw new AssetStorageError("非法的上传目录");
+  }
+  await fs.rm(target, { recursive: true, force: true });
+  await fs.mkdir(target, { recursive: true });
+}

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { contentProjects } from "@/lib/db/schema";
+import { contentProjects, memoryEntries } from "@/lib/db/schema";
 import type { ProjectInput } from "@/lib/projects/validation";
 
 export type ContentProject = {
@@ -72,5 +72,15 @@ export async function updateProjectMasterDraft(
 
 export async function deleteProject(projectId: string): Promise<void> {
   const db = await getDb();
-  await db.delete(contentProjects).where(eq(contentProjects.id, projectId));
+  db.transaction((tx) => {
+    const memoryRows = tx
+      .select({ id: memoryEntries.id })
+      .from(memoryEntries)
+      .where(eq(memoryEntries.projectId, projectId))
+      .all();
+    for (const row of memoryRows) {
+      tx.run(sql`DELETE FROM memory_fts WHERE memory_id = ${row.id}`);
+    }
+    tx.delete(contentProjects).where(eq(contentProjects.id, projectId)).run();
+  });
 }
