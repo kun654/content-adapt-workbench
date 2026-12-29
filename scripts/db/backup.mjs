@@ -14,7 +14,7 @@ const stamp = new Date().toISOString().replace(/[:.]/g, "-");
 const targetArg = process.argv[2];
 const targetPath = path.resolve(
   process.cwd(),
-  targetArg ?? path.join("data", "backups", `workbench-${stamp}.db`),
+  targetArg ?? path.join(path.dirname(sourcePath), "backups", `workbench-${stamp}.db`),
 );
 
 if (fs.existsSync(targetPath)) {

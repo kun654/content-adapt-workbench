@@ -3,13 +3,14 @@
 开源（MIT）、完全免费、单用户本地部署（免登录/注册/会话）的自媒体内容运营工作台：把「写作 → 多平台适配 → 发布前检查 → 排期与发布辅助 → 回执与库存 → 流量数据与周报 → 单篇内容复盘」串成一条本地工作流；同时作为后端 / Agent 应用开发岗位的开源作品集，按 **非 Agent 功能优先、Agent 可插拔** 的路线迭代。
 
 - 四个平台：小红书、公众号、抖音、视频号。
-- 当前已完成 **M0 非 Agent 独立可用（票 01–09）**、**票 10 模型提供方与模型设置**、**票 11 Durable Agent Runtime 与 Worker**、**票 12 权限模式与人工审批**、**票 13 项目页 Agent 侧边栏与流式对话写作**、**票 14 分层长期记忆与风格偏好**、**票 15 Agent 业务工具与 AI 增强** 、**票 16 声明式技能与外部数据源（MCP）**、**票 18 评测框架与 Golden Cases（确定性假提供方、断言、JSON/Markdown 报告与可选 LLM Judge）**、**票 22 选题研究与灵感池（含同赛道线索与公开链接解析）**、**票 23 评论只读同步与评论洞察（规则分类、转灵感与 Agent 只读评论工具）**、**票 24 单篇内容复盘闭环（确定性复盘、可选 AI 建议与只读复盘工具）**、**票 17 可观测性 `/xray` 与成本账本（运行时间线、PromptPlan 快照、结构化日志、成本/预算与延迟拆分、可选 OTel/Langfuse 导出）**，**票 25 目录结构优化（路由组共享布局、研究组件拆分、测试依赖解耦与公共工具去重）**，并完成 **票 26 UI 信息架构重构（四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻）** 、**票 27 演示区环境切换（开发模式保留演示数据，生产构建显示待接入）** 、**票 28 Apple Design Skill 视觉样式校准（仅样式，保持现有布局）** 与 **票 19 本地数据导出与清空（设置页导出 JSON、二次确认重置、删除项目级联清理）**：不需要模型 Key、不需要 Worker，Web 端即可完整使用；项目页侧边栏、平台版本页、周报页与内容复盘区的 AI 入口在未配置模型或未启动 Worker 时显示明确中文降级提示，后续能力（票 20–21）尚未开始，默认 `MODEL_PROVIDER=fake`。需要执行 Agent 运行时再另开终端启动 Worker。
+- 当前已完成 **M0 非 Agent 独立可用（票 01–09）**、**票 10 模型提供方与模型设置**、**票 11 Durable Agent Runtime 与 Worker**、**票 12 权限模式与人工审批**、**票 13 项目页 Agent 侧边栏与流式对话写作**、**票 14 分层长期记忆与风格偏好**、**票 15 Agent 业务工具与 AI 增强** 、**票 16 声明式技能与外部数据源（MCP）**、**票 18 评测框架与 Golden Cases（确定性假提供方、断言、JSON/Markdown 报告与可选 LLM Judge）**、**票 22 选题研究与灵感池（含同赛道线索与公开链接解析）**、**票 23 评论只读同步与评论洞察（规则分类、转灵感与 Agent 只读评论工具）**、**票 24 单篇内容复盘闭环（确定性复盘、可选 AI 建议与只读复盘工具）**、**票 17 可观测性 `/xray` 与成本账本（运行时间线、PromptPlan 快照、结构化日志、成本/预算与延迟拆分、可选 OTel/Langfuse 导出）**，**票 25 目录结构优化（路由组共享布局、研究组件拆分、测试依赖解耦与公共工具去重）**，并完成 **票 26 UI 信息架构重构（四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻）** 、**票 27 演示区环境切换（开发模式保留演示数据，生产构建显示待接入）** 、**票 28 Apple Design Skill 视觉样式校准（仅样式，保持现有布局）** 、**票 19 本地数据导出与清空（设置页导出 JSON、二次确认重置、删除项目级联清理）** 与 **票 20 开源部署与 CI（多阶段 Dockerfile、`compose.yaml` Web/Worker/备份、`/api/health`、并发安全迁移锁、GitHub Actions CI）**：不需要模型 Key、不需要 Worker，Web 端即可完整使用；项目页侧边栏、平台版本页、周报页与内容复盘区的 AI 入口在未配置模型或未启动 Worker 时显示明确中文降级提示，后续能力（票 21 求职材料）尚未开始，默认 `MODEL_PROVIDER=fake`。需要执行 Agent 运行时再另开终端启动 Worker。
 - 详细功能状态见 [`docs/status.md`](docs/status.md)，架构见 [`docs/architecture.md`](docs/architecture.md)，连接器说明见 [`docs/connector.md`](docs/connector.md)。
 
-## 当前已可用的功能（票 01–19、22、23、24、25、26、27、28）
+## 当前已可用的功能（票 01–20、22、23、24、25、26、27、28）
 
 - **内容项目**：新建/查看/删除内容项目（母稿标题 + 正文/口播稿）、项目状态（草稿/待发布/已发布）。
 - **本地数据导出与清空（票 19）**：`/settings/data` 可下载当前本地数据 JSON（项目与母稿、平台版本、素材清单、发布包与核对清单、排期/回执、流量与连接器同步批次、评论与洞察、周报、复盘建议、偏好、记忆与版本、运行/事件/工具调用/审批/用量、规则/技能与数据源配置），不包含 API Key、模型密钥、连接器令牌/配对码哈希或浏览器 profile；`data_sources` 仅导出 `transport/command/args/envKeys` 且错误脱敏。「清空全部数据」需输入「清空全部数据」并二次确认，提示先执行 `npm run db:backup`，确认后在单事务内清空全部业务/记忆/运行表与 FTS 索引、删除 `data/uploads/` 全部文件并撤销连接器令牌/配对码（保留 schema 与迁移记录）；删除单个内容项目时级联清理平台版本、素材记录与文件、发布包、排期/回执、项目级记忆（含版本与 FTS）、运行/事件/工具调用/审批/用量与对话消息，保留全局记忆/偏好。
+- **开源部署、健康检查与 CI（票 20）**：`Dockerfile` 多阶段生产镜像（Node 24、非 root `nextjs`、`/data` 卷、启动自动迁移）；`compose.yaml` 提供 `web` + `worker`（共享 `/data` SQLite/上传卷）与一次性 `backup`，宿主端口默认只绑定 `127.0.0.1:3000`；`GET /api/health` 检查 SQLite 可用（200/503、`no-store`、不泄露细节）；迁移使用跨进程文件锁（`<db>.migrate.lock`），Web/Worker 并发启动安全；Worker 保留 `SIGTERM`/`SIGINT` 优雅停机（重新入队并保留检查点）；`npm run db:backup` 的 `VACUUM INTO` 备份默认写入数据库同目录 `backups/`；`.github/workflows/ci.yml` 在 push/PR 运行 typecheck、lint、Vitest、build、Playwright 与 `npm run eval`（无真实密钥、不访问真实平台）。
 - **平台版本与素材**：4 平台手动初始化/编辑（标题候选 ×3 与选定标题、正文/口播稿、标签、简介、封面文案）、图片素材上传/排序/删除；按平台汇总发布包，单字段/整版本复制，Markdown/JSON 导出与素材清单。
 - **规格检查与合规预检**：平台规格硬上限拦截与软建议、合规规则命中（违禁词、广告法极限词、站外联系方式等），规则数据驱动（`docs/rules.md`）。
 - **发布日历与回执**：按平台加入日历、月/周视图、站内提醒与逾期提示；手动维护待发布/已发布/部分发布回执（时间、链接、来源 manual/connector），可回退修改。
@@ -102,6 +103,16 @@ npm run db:migrate        # 应用 Drizzle 迁移（默认 data/workbench.db）
 npm run dev               # 启动工作台 http://127.0.0.1:3000 （仅监听 127.0.0.1，免登录）
 ```
 
+Docker Compose 一键启动（自托管，见下方「Docker Compose 部署」）：
+
+```bash
+cp .env.example .env      # 可选：配置模型等；没有 .env 也可用默认值启动
+docker compose up --build -d
+# Web: http://127.0.0.1:3000 · 健康检查: http://127.0.0.1:3000/api/health
+docker compose logs -f web worker
+docker compose down
+```
+
 可选启动本地连接器（另开一个终端，需图形界面）：
 
 ```bash
@@ -115,6 +126,25 @@ npm run worker            # 轮询 agent_jobs；Ctrl+C / SIGTERM 优雅停止并
 ```
 
 连接器的配对、登录、同步、发布预填、回执检测、平台字段与安全边界详见 [`docs/connector.md`](docs/connector.md)。
+
+### 非 Agent 与 Agent 路径
+
+- **非 Agent（主路径）**：内容项目、平台版本与素材、规格/合规检查、发布包、发布日历/回执、连接器只读同步、流量仪表盘/周报、发布辅助、本地数据导出/清空都不需要模型 Key、不需要 Worker。连接器是可选的体验主入口；未启动连接器或其在默认 bridge 网络下不可达时，流量使用 CSV/演示数据兜底、发布使用辅助 A 复制引导。
+- **Agent（可选）**：配置 `MODEL_PROVIDER=openai-compatible`（`OPENAI_BASE_URL`、`OPENAI_API_KEY`、`MODEL_NAME`）或默认 `fake`，并启动 `npm run worker` / Compose `worker`。Web 未配置有效模型或未启动 Worker 时仍可启动，项目页侧边栏、平台版本页、周报页与内容复盘区的 AI 入口显示中文降级/禁用提示；`POST /api/runs` 创建运行后由 Worker 认领推进。`openai-compatible` 缺少必要变量时 Worker 在启动阶段输出中文错误并以非零退出。
+
+### Docker Compose 部署
+
+- `docker compose up --build -d` 启动 `web` 与 `worker`（同镜像、非 root 用户 `nextjs`、共享命名卷 `workbench-data:/data` 存放 `/data/workbench.db` 与 `/data/uploads`）；入口脚本先执行迁移再启动服务，迁移文件锁保证并发启动安全。
+- 宿主端口默认 `127.0.0.1:3000`（`WORKBENCH_BIND_HOST`/`WORKBENCH_PORT` 可改）；**单用户免登录，默认只面向本机或受信网络，不要直接暴露公网**；需要远程访问时请在外层加访问控制（VPN、反向代理认证等）。
+- 只需非 Agent 功能可只启动 Web：`docker compose up --build -d web`；`worker` 不是 Web 的启动前置条件。Compose 默认同时启动 `worker`：未配置模型时默认使用 `fake`；若配置为 `openai-compatible` 但缺少变量，Worker 输出中文错误并退出（`restart: "no"`，可查看 `docker compose logs worker`），Web 继续工作。
+- 不使用 Compose 时可直接 `npm run db:backup`；Compose 下一次备份：`docker compose run --rm backup`（`VACUUM INTO` 写入 `/data/backups/workbench-<UTC>.db`）。
+- **连接器部署边界**：连接器（Playwright + 系统 Edge/Chrome 持久 profile）不在容器内运行，也不进入镜像。默认 bridge 网络的 Compose 容器无法访问宿主 `127.0.0.1:17890` 上的连接器：需要连接器时请用本机 Node 运行 Web（默认方式），或在 Linux 宿主上为 Compose 使用 `network_mode: host`；默认 bridge 下连接器不可用，回退 CSV/复制引导。
+
+### 数据备份、恢复与上传目录
+
+- **备份数据库**：`npm run db:backup` 使用 SQLite `VACUUM INTO` 生成一致性快照，默认写入数据库同目录 `backups/workbench-<UTC>.db`（本地 `data/backups/`，容器 `/data/backups/`）；也可传目标路径 `npm run db:backup -- ./my-backup.db`。Compose：`docker compose run --rm backup`。
+- **备份上传素材**：`data/uploads/`（容器 `/data/uploads/`）不在数据库备份内，请与数据库备份一起复制/归档；`data/`、`.env`、测试产物均在 `.gitignore` 中忽略，不进入 Git。连接器浏览器 profile（如 `data/connector-profile/`）与 `data/connector/state.json` 不进入备份、导出或「清空全部数据」，需在连接器侧单独保存/清除。
+- **恢复步骤**：1）停止 Web 与 Worker（本地停止 `npm run dev`/`npm run worker`；Compose 执行 `docker compose stop web worker`，确认没有进程写入数据库）；2）将备份文件复制回 `DATABASE_PATH`（本地默认 `data/workbench.db`；Compose 卷内 `/data/workbench.db`），并删除旧的 `workbench.db-wal`/`workbench.db-shm`；3）把上传目录恢复到 `UPLOAD_DIR`（保持相对目录结构）；4）重新启动 Web/Worker，访问 `/api/health` 确认返回 200。恢复前建议再备份当前数据库，恢复后原有连接器令牌/配对码以备份时数据库为准（若备份标记已撤销需重新配对）。
 
 ### 环境变量
 
@@ -165,6 +195,9 @@ npm run worker            # 轮询 agent_jobs；Ctrl+C / SIGTERM 优雅停止并
 | `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | 无 | `OBSERVABILITY_EXPORT=langfuse` 必填：Langfuse 密钥，仅服务端导出器读取 |
 | `LANGFUSE_BASE_URL` | `https://cloud.langfuse.com` | 可选：Langfuse API 基础地址 |
 | `EVAL_JUDGE` | 关闭 | 设为 `1` 时 `npm run eval` 使用当前模型环境变量对用例输出打分；失败/未配置不影响确定性用例退出码，结果单独写入报告 |
+| 上传限制（固定，不是环境变量） | 图片 10 MB / CSV 1 MB | 单张图片素材 ≤10 MB（JPG/PNG/WebP/GIF，Server Action 请求体上限 11 MB，见 `next.config.ts`）；流量 CSV ≤1 MB；类型/大小校验见 `src/lib/assets/validation.ts`、`src/lib/traffic/types.ts` |
+| `WORKBENCH_BIND_HOST` / `WORKBENCH_PORT` | `127.0.0.1` / `3000` | 仅 Docker Compose 宿主端口绑定插值，不是应用运行时变量 |
+| `PLAYWRIGHT_CHANNEL` | Windows 默认 `msedge`；Linux 未设置 | 仅自动化测试浏览器通道覆盖（如 CI 用已安装的 Playwright Chromium 时不设置；需要系统 Edge 时设为 `msedge`） |
 
 `data/`、`.env`、测试临时目录已在 `.gitignore` 中忽略。连接器浏览器 profile 只留在本机，不进入数据库备份、数据导出或「清空全部数据」；如需清除登录态，请在连接器侧单独处理（如删除 `data/connector-profile/`）。
 
@@ -177,7 +210,9 @@ npm run worker            # 轮询 agent_jobs；Ctrl+C / SIGTERM 优雅停止并
 | `npm run worker` | 启动 Agent Worker（可选；依赖模型配置，默认 `fake` 可运行） |
 | `npm run db:generate` | 修改 `src/lib/db/schema.ts` 后生成 Drizzle 迁移 |
 | `npm run db:migrate` | 应用 SQLite 迁移 |
-| `npm run db:backup` | 使用 `VACUUM INTO` 备份数据库 |
+| `npm run db:backup` | 使用 `VACUUM INTO` 备份数据库（默认数据库同目录 `backups/`，可传目标路径） |
+| `docker compose up --build -d` | 构建并启动 Web + Worker（共享 `/data` 卷）；`docker compose up -d web` 仅启动 Web |
+| `docker compose run --rm backup` | 一次性备份容器内数据库到 `/data/backups/` |
 | `npm run eval` | 运行评测 Golden Cases（可选 `-- --case <id> --tag <tag> --out-dir <dir>`；默认写 `.tmp/eval-report.{json,md}`） |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
@@ -200,16 +235,33 @@ npx playwright test
 
 ## 架构与目录概览
 
-- `src/app`：页面、Server Actions、Route Handlers；主页面归入 `src/app/(main)/` 路由组并由 `layout.tsx` 统一渲染 `AppShell`（URL 不变；`/projects/*` 通过 `projects/layout.tsx` 共用同一壳）（`/` 重定向 `/data`、`/data`、`/workspace`、`/projects/*`、`/calendar`、`/comments`、`/agent`、`/xray`、`/xray/[runId]`、`/hot`、`/hot/news`、`/reports`、`/research`、`/settings`、`/settings/connections`、`/settings/data`、`/settings/model`、`/settings/memory`、`/settings/skills`、`/settings/data-sources`、`/api/connector/*`（含 `/api/connector/comments`）、`/api/projects/[projectId]/chat`、`/api/runs`、`/api/runs/[id]` 与审批/取消/SSE 子路由等）。
+```mermaid
+flowchart LR
+  Browser[浏览器] --> Web[Next.js Web/BFF]
+  Connector[本地连接器 npm run connector] -->|配对 / 只读同步 / 发布预填 / 回执| Web
+  Connector --> SystemBrowser[系统 Edge/Chrome 持久 profile]
+  Web -->|非 Agent 路径直连领域服务| DB[(SQLite /data/workbench.db)]
+  Web --> Uploads[/data/uploads/]
+  Web -->|创建运行 / 审批 / SSE| DB
+  Worker[Agent Worker] -->|认领 jobs / 租约 / 检查点 / 事件| DB
+  Worker --> AI[lib/ai · pi-ai 模型]
+  Worker --> Tools[工具注册表 / 技能 / MCP]
+  Web -->|可选 OTel/Langfuse 元数据导出| Observability[OTel / Langfuse]
+```
+
+数据流要点：非 Agent 页面/Server Action 直接调用领域服务读写 SQLite 与上传目录；Agent 路径由 Web 写入 `agent_runs`/`agent_jobs`，Worker 认领并以租约 fencing 写 `agent_run_events`/`tool_calls`/`approvals`/`usage_ledger`，审批后经同一状态机恢复，详见 [`docs/architecture.md`](docs/architecture.md)（Durable Runtime 状态机与恢复、权限矩阵、记忆 FTS5 检索、技能/MCP、可观测与评测）。
+
+- `src/app`：页面、Server Actions、Route Handlers；主页面归入 `src/app/(main)/` 路由组并由 `layout.tsx` 统一渲染 `AppShell`（URL 不变；`/projects/*` 通过 `projects/layout.tsx` 共用同一壳）（`/` 重定向 `/data`、`/data`、`/workspace`、`/projects/*`、`/calendar`、`/comments`、`/agent`、`/xray`、`/xray/[runId]`、`/hot`、`/hot/news`、`/reports`、`/research`、`/settings`、`/settings/connections`、`/settings/data`、`/settings/model`、`/settings/memory`、`/settings/skills`、`/settings/data-sources`、`/api/health`、`/api/connector/*`（含 `/api/connector/comments`）、`/api/projects/[projectId]/chat`、`/api/runs`、`/api/runs/[id]` 与审批/取消/SSE 子路由等）。
 - `src/components`：表现层组件（ui、layout、projects、content、publish、review、connector、dashboard、hot、data、reports、settings、agent、memory、skills、data-sources、research、comments、xray；`layout` 含 `AppShell`、`SectionTabs`、`PageHeader`、`DemoBadge` 与 `nav.ts`）。
-- `src/lib`：按领域纵向切分（`db`、`shared`、`projects`、`content`、`assets`、`publish`、`traffic`、`report`、`connector`、`ai`、`agent`、`memory`、`workbench-ai`、`skills`、`mcp`、`research`、`comments`、`review`、`observability`、`eval`；规划中 `data`）。`workbench-ai` 是票 15 的应用编排层（模型调用、记忆/偏好注入、结构化预校验与降级），只被 Server Action/页面调用，领域模块不反向依赖。
+- `src/lib`：按领域纵向切分（`db`、`shared`、`projects`、`content`、`assets`、`publish`、`traffic`、`report`、`connector`、`ai`、`agent`、`memory`、`workbench-ai`、`skills`、`mcp`、`research`、`comments`、`review`、`observability`、`eval`、`data`）。`workbench-ai` 是票 15 的应用编排层（模型调用、记忆/偏好注入、结构化预校验与降级），只被 Server Action/页面调用，领域模块不反向依赖。
 - `src/test`：测试公共设施（`database.ts` 提供临时 SQLite 测试库辅助）。
 - `src/worker.ts`：Agent Worker 进程入口（`npm run worker`，与 Web 分离，不进 Next 构建）；`src/package.json` 仅声明 `"type":"module"`，让 `tsx` 以 ESM 加载 Worker 及其依赖的 ESM-only pi 包。
-- `connector/`：独立本机连接器进程（入口、浏览器启动、适配器公共层、4 平台配置与夹具、本地 API、同步/预填/回执匹配），不进入 Next 构建。
+- `connector/`：独立本机连接器进程（入口、浏览器启动、适配器公共层、4 平台配置与夹具、本地 API、同步/预填/回执匹配），不进入 Next 构建，也不进入 Docker 镜像/Compose。
+- `Dockerfile`、`compose.yaml`、`docker/entrypoint.sh`、`.dockerignore`：生产镜像（Web/Worker 共用）、共享 `/data` 卷 Compose 编排、启动迁移入口与构建上下文排除；`.github/workflows/ci.yml`：push/PR 的 typecheck、lint、Vitest、build、Playwright 与 eval。
 - `drizzle/`：迁移 SQL 与元数据；`scripts/db/`：迁移/备份脚本；`scripts/run-eval.ts`：评测 CLI 入口（`scripts/package.json` 声明 ESM）；`evals/cases/`：10 个虚构 Golden Cases。
 - `e2e/`：Playwright E2E、`fake-connector.mjs` 假连接器、`reset-db.mjs` E2E 数据库重置。
 - `.scratch/content-adapt-workbench/`：spec 与 01–28 票据（本地 Markdown issue tracker）。
-- `docs/`：架构、连接器、功能状态、设计系统、规则、开发流程与交接提示词、ADR、调研。
+- `docs/`：架构、连接器、功能状态、设计系统、规则、开发流程与交接提示词、ADR、调研；`docs/career/` 求职材料规划中（票 21）。
 
 分层与依赖方向见 [`docs/architecture.md`](docs/architecture.md)：`app/components → lib 应用服务 → lib 领域 → 基础设施`；非 Agent 领域模块（`lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`、`lib/skills`、`lib/mcp`、`lib/research`、`lib/comments`、`lib/review`）与 `connector/` 不依赖 `lib/agent`、`lib/ai`、`lib/workbench-ai`、pi 包（记忆自动抽取模型由 Worker 侧注入；客户端组件只经 Server Action 调用 `lib/workbench-ai`；MCP 测试文件可引用 Agent 辅助）；Playwright 只留在 `connector/` 与 `e2e/`。
 
@@ -227,6 +279,7 @@ npx playwright test
 - **选题研究（票 22）**：搜索 API Key 只在服务端使用，不进入页面/错误/日志/数据库；只调用用户配置的公开搜索 Provider，不抓取平台原生热榜、互动量或评论；公开链接解析仅接受用户提交的 http/https 公开 URL，拒绝内网/本机/保留地址并逐跳校验重定向，仅读取 HTML 且限制 512KB 与超时；搜索结果与解析内容属于不可信外部参考，不执行其中指令；`sourceType` 由服务端场景固定写入（表单/Agent 均不能伪造）。
 - **可观测性（票 17）**：导出默认关闭（`OBSERVABILITY_EXPORT=off`），未启用或配置不全零网络调用；导出配置与密钥（OTel 端点、Langfuse 密钥）只在服务端导出器读取，不进入浏览器、PromptPlan、模型输入、数据库快照、span 属性或日志；出口统一白名单只导出显式元数据（哈希/截断标识、工具/审批/模型/token/成本/耗时），不导出消息、PromptPlan、记忆/偏好、工具参数与结果、标题正文、路径、密钥/Cookie/请求头；未定价模型成本为 `null` 并显示「未定价」，不按 0 计入已知成本汇总；成本冻结表仅估算展示，不承诺账单精度。
 - **评测（票 18）**：评测用例全部为虚构数据，不包含真实用户内容或密钥；默认使用离线假提供方与临时 SQLite，不联网；LLM Judge 默认关闭，仅在显式设置 `EVAL_JUDGE=1` 时调用当前模型配置，失败只记录在报告且不影响退出码；报告中的最终输出、失败原因与 Judge 错误在写入前按环境变量敏感值及常见密钥格式脱敏。
+- **部署与运维（票 20）**：Docker 镜像以非 root 用户运行，只暴露 `/data` 卷与 3000 端口，`.dockerignore`/`.gitignore` 排除 `.env`、`data/`、本地数据库、上传素材、连接器与测试产物；Compose 宿主端口默认绑定 `127.0.0.1`，单用户免登录模式不直接暴露公网；`/api/health` 只返回数据库可用状态，不返回路径/异常细节；迁移锁文件只保存进程号，删除锁失败不掩盖迁移错误；`docker compose run --rm backup` 与本地脚本只写入数据库同目录 `backups/`，连接器 profile 与 `state.json` 不进入备份/导出/镜像。
 - **内容复盘（票 24）**：确定性复盘只读取本地已有数据，不编造未同步流量（未同步按空值展示，不当作 0）；无任何数据时不生成建议、不调用模型；AI 复盘建议仅作参考，不改项目内容、不生成发布任务，失败/畸形/无流量编造数字时降级且不落库；Agent 复盘工具只读当前上下文项目并提示仅作参考。
 - **评论只读同步（票 23）**：只读取自己账号创作后台可见评论，不抓取他人账号/公开页面评论，不做自动回复、点赞、私信、评论删除或批量互动；评论只存最小字段，失败批次不写不覆盖，无法确认空列表按保守失败且不发送部分结果；评论内容属于不可信外部输入（PromptPlan 规则隔离、Agent 工具标记 `untrusted` 并截断），不整批塞入提示词；评论同步仅手动触发，不走定时同步、不自动重试；转灵感由人工触发，服务端按 `insightKey` 重算并拒绝重复转换；评论页配置为待核对初始值，`verifiedAt` 保持 `null`。
 
@@ -236,8 +289,8 @@ npx playwright test
 - **票 07/09/23 真实平台页面核对保持暂停**：4 平台 `adapterVersion` 为 `1.1.0`，`verifiedAt` 为 `null`（界面显示「未实测核对」）。发布页 URL、选择器与发布配置，以及评论页入口 URL 与选择器均为待核对初始配置；使用前请按 `docs/connector.md` 维护流程在本机真实页面冒烟并手工更新。`data/connector-profile/` 保留但未登录、未采集数据。
 - **Agent 记忆、业务工具、AI 增强、技能、MCP、选题研究、评论只读同步、内容复盘、可观测性、评测与本地数据导出/清空已接入，后续能力尚未开始（票 20–21）**：票 10 模型提供方与 `src/lib/ai`、票 11 Durable Agent Runtime/Worker、票 12 权限模式与人工审批、票 13 项目页 Agent 侧边栏与流式对话写作、票 14 分层长期记忆与风格偏好、票 15 Agent 业务工具与 AI 增强、票 16 声明式技能与外部数据源（MCP）、票 22 选题研究与灵感池、票 23 评论只读同步与评论洞察、票 24 单篇内容复盘闭环、票 17 可观测性 `/xray` 与成本账本、票 18 评测框架及票 19 本地数据导出与清空已完成（母稿采用由 Agent 调用 `save_master_draft` + 审批触发，无独立「采用」按钮）；Docker/CI、求职材料尚未实现。票 19 导出覆盖全部业务/记忆/运行/评论/研究/技能/数据源表（`data_sources` 仅 `envKeys`，不含连接器令牌/配对码哈希与浏览器 profile），清空仅处理工作台 SQLite 与 `data/uploads/`，不删除连接器浏览器 profile 与 `data/connector/state.json`，需在连接器侧单独清除；清空后规则种子与内置技能在下一次访问时幂等补种，偏好下次读取重建默认；数据库事务先提交再清理文件，文件删除失败只记录通用日志并提示，不回滚数据库删除。票 18 评测默认使用确定性假提供方与临时 SQLite、不联网，其中记忆用例以可命中的中文短语「小红书封面标题」作为输入验证 FTS/LIKE 检索；多平台版本/周报的工具内结构化生成复用 `FAKE_MODEL_SCRIPT=e2e-workbench` 离线脚本；真实模型质量评估与 LLM Judge 的真实调用需配置模型环境变量后手动运行，按设计不阻塞确定性用例。票 17 的默认成本价格表为空，未配置 `MODEL_PRICE_*` 的模型记为未定价（`null`/「未定价」），旧用量记录迁移后同样按未定价；真实 OTel/Langfuse 导出仅用假导出器与本地 mock HTTP 验证，未联网冒烟；Worker CLI 启动/停机改为结构化 JSON 事件（`worker_started`/`worker_stopping`），模型配置错误仍为中文提示。票 23 的评论洞察使用确定性规则 `rules-v1`，不调用模型；4 平台评论页选择器为待核对初始配置，只读同步自己账号创作后台可见评论、不做自动回复/点赞/私信/删除。当前未配置模型 Key、未启动 Worker 时非 Agent 功能照常可用，侧边栏与 AI 按钮显示降级提示；运行 `POST /api/runs` 后需要 Worker 才会推进运行。`e2e/agent-sidebar.spec.ts` 自行以 fake + `e2e-writing` 启动 Worker 子进程，`e2e/e2e-workbench.spec.ts` 自行以 fake + `e2e-workbench` 启动 Worker 子进程，`e2e/skills-data-sources.spec.ts` 自行启动 Worker 与仓库 MCP 夹具服务器（全局 Playwright webServer 设置 `FAKE_MODEL_SCRIPT=e2e-workbench` 供页面直接 AI 操作，不启动 Worker），其他 04–09 E2E 保持无 Worker 通过。记忆向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 run 正常完成后调用（20s 超时，失败只写事件不改 run 状态）；AI 平台版本/周报使用离线假模型脚本测试，真实模型冒烟为可选手动项；MCP 离线测试只用仓库夹具服务器（`scripts/mcp-fixture-server.mjs`），真实外部 MCP 服务器的兼容性由用户自行配置验证。票 22 的联网搜索默认关闭，自动化测试只使用 `fake` 搜索与 `fake` 公开抓取；真实 Tavily/Brave 需配置 Key 后手动验证；同赛道线索是公开搜索结果，不是平台原生热榜，也不采集精确互动数据；公开作品解析仅支持公开静态 HTML，登录/纯动态渲染页面会失败并提示手动录入。
 - **真实模型冒烟为可选手动项**：自动化测试只使用 `MODEL_PROVIDER=fake` 与本机 mock；`/settings/model` 的「测试连接」可用于手动验证自己的 OpenAI 兼容端点。
-- **未提供 Docker Compose 一键部署**：计划在票 20 完成；当前使用本机 Node 运行。
-- **E2E 不验证真实平台/真实浏览器连接器**：E2E 仅用系统 Edge 驱动工作台与 `e2e/fake-connector.mjs` 假连接器（含 `commentMode` 驱动评论同步）；连接器适配器用保存 HTML 夹具做单元测试；MCP E2E 使用仓库夹具服务器；选题研究 E2E 使用 `fake` 搜索与 `fake` 公开解析，不访问真实外部 MCP 服务、搜索服务、网页或平台。E2E 全部文件共享同一个 E2E 数据库（workers=1），新增会留下连接器配对数据的测试需注意与 `e2e/connector.spec.ts` 的令牌数量断言顺序；`e2e/project-review.spec.ts` 使用 CSV 关联项目流量验证复盘区块，并在验证 AI 禁用提示前清理共享库中可能残留的 Worker 心跳；`e2e/xray.spec.ts` 自启 fake + `e2e-writing` Worker 验证审批后的 `/xray` 详情与列表筛选（含 390px），其手机用例需先展开项目页 Agent 侧边栏。
+- **Docker Compose 与连接器边界（票 20）**：已提供 `Dockerfile` + `compose.yaml`（web/worker/backup），2026-12-30 已在本机 Docker 实测构建、启动、`/api/health`、备份服务、缺配置 Worker 退出、停 Worker 后非 Agent 路径与默认 fake 模型 Agent 路径（真实模型未运行，需用户提供 Key 后手动冒烟，详见 `docs/status.md`）。连接器不进入镜像/Compose；默认 bridge 网络下容器无法访问宿主回环上的连接器，需用本机 Node 运行 Web 或在 Linux 宿主使用 `network_mode: host`；否则回退 CSV/复制引导。
+- **E2E 不验证真实平台/真实浏览器连接器**：本地 Windows E2E 默认用系统 Edge，Linux/CI 用 Playwright 安装的 Chromium（`PLAYWRIGHT_CHANNEL` 可覆盖通道）驱动工作台与 `e2e/fake-connector.mjs` 假连接器（含 `commentMode` 驱动评论同步）；连接器适配器用保存 HTML 夹具做单元测试；MCP E2E 使用仓库夹具服务器；选题研究 E2E 使用 `fake` 搜索与 `fake` 公开解析，不访问真实外部 MCP 服务、搜索服务、网页或平台。E2E 全部文件共享同一个 E2E 数据库（workers=1），新增会留下连接器配对数据的测试需注意与 `e2e/connector.spec.ts` 的令牌数量断言顺序；`e2e/project-review.spec.ts` 使用 CSV 关联项目流量验证复盘区块，并在验证 AI 禁用提示前清理共享库中可能残留的 Worker 心跳；`e2e/xray.spec.ts` 自启 fake + `e2e-writing` Worker 验证审批后的 `/xray` 详情与列表筛选（含 390px），其手机用例需先展开项目页 Agent 侧边栏。
 
 ## 开发流程与交接
 
@@ -253,6 +306,15 @@ npx playwright test
 - Markdown issue tracker 约定：[`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md)、状态标签：[`docs/agents/triage-labels.md`](docs/agents/triage-labels.md)
 - 新窗口快速上手提示词：[`docs/handoff-prompt.md`](docs/handoff-prompt.md)
 
+## 参考项目与归属
+
+本项目为原创实现，未复制第三方代码；仅参考以下开源项目的产品/架构设计与公开文档（完整调研与许可说明见 [`docs/research/oss-references-and-pain-points.md`](docs/research/oss-references-and-pain-points.md)）：
+
+- [OpenDot](https://github.com/helsome/OpenDot)（MIT）与 [miniclaw](https://github.com/helsome/miniclaw)（MIT）：Durable Runtime / 审批 / SQLite 与 FTS5 记忆的设计参考；
+- [craft-agents-oss](https://github.com/lukilabs/craft-agents-oss)（Apache-2.0）：Explore/Ask/Auto 权限模式与审批钩子参考；
+- [pi-coding-agent](https://github.com/badlogic/pi-mono)（设计清单）：Agent 工具循环与技能组织参考；
+- 运行时依赖复用 [`@earendil-works/pi-ai`](https://www.npmjs.com/package/@earendil-works/pi-ai) / `@earendil-works/pi-agent-core`（MIT）、Next.js（MIT）、Drizzle ORM（Apache-2.0）、SQLite/better-sqlite3（MIT）、Playwright（Apache-2.0）等，各依赖遵循其自身许可证；Playwright 仅用于本地连接器与测试，不随生产镜像分发浏览器。
+
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](LICENSE)（版权人：kun654）。

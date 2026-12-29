@@ -8,6 +8,10 @@ import {
   E2E_UPLOAD_DIR,
 } from "./e2e/config";
 
+const configuredChannel = process.env.PLAYWRIGHT_CHANNEL?.trim();
+const browserChannel =
+  configuredChannel || (process.platform === "win32" ? "msedge" : undefined);
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
@@ -24,7 +28,7 @@ export default defineConfig({
       name: "edge",
       use: {
         ...devices["Desktop Chrome"],
-        channel: "msedge",
+        ...(browserChannel ? { channel: browserChannel } : {}),
       },
     },
   ],

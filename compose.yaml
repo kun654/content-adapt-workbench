@@ -1,0 +1,71 @@
+name: content-adapt-workbench
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: content-adapt-workbench:local
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_PATH: /data/workbench.db
+    UPLOAD_DIR: /data/uploads
+  volumes:
+    - workbench-data:/data
+  init: true
+
+services:
+  web:
+    <<: *app
+    command:
+      - node
+      - node_modules/next/dist/bin/next
+      - start
+      - -H
+      - 0.0.0.0
+      - -p
+      - "3000"
+    ports:
+      - "${WORKBENCH_BIND_HOST:-127.0.0.1}:${WORKBENCH_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+
+  worker:
+    <<: *app
+    command:
+      - node
+      - node_modules/tsx/dist/cli.mjs
+      - src/worker.ts
+    stop_grace_period: 30s
+    restart: "no"
+
+  backup:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: content-adapt-workbench:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_PATH: /data/workbench.db
+    volumes:
+      - workbench-data:/data
+    entrypoint:
+      - node
+      - scripts/db/backup.mjs
+    profiles:
+      - backup
+
+volumes:
+  workbench-data:

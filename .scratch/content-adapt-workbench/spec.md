@@ -239,6 +239,17 @@ Status: 可交给AI
 - **环境变量**（`.env.example`，不提交真实密钥）：`DATABASE_PATH`、模型提供方配置（`MODEL_PROVIDER`、`OPENAI_BASE_URL`、`OPENAI_API_KEY`、`MODEL_NAME`，仅启用 Agent/AI 时需要）、选题研究搜索配置（`RESEARCH_SEARCH_PROVIDER`、`RESEARCH_SEARCH_API_KEY`、`RESEARCH_SEARCH_ENDPOINT`、`RESEARCH_TIMEOUT_MS`、`RESEARCH_MAX_RESULTS`）、`WORKER_POLL_MS`、预算/限流配置、可选 OTel/Langfuse、连接器本机地址/端口（不写入令牌）。
 - **安全**：默认只监听本机/受信网络；上传校验类型/大小并防路径穿越；连接器配对码/令牌哈希存储、过期与撤销，连接器只监听 `127.0.0.1`；不记录密钥；提供每日/总预算与速率限制配置；不收集平台密码与 Cookie；浏览器 profile 不纳入数据库导出、备份与清空。
 
+### 开源部署与 CI（票 20 开发前确定）
+- **镜像与启动**：`Dockerfile` 多阶段（`node:24-bookworm-slim`；`deps` 安装编译工具与依赖，`builder` 执行 `next build`，`prod-deps` 用 `npm ci --omit=dev`，`runner` 仅复制生产依赖、`.next`、`public`、`src`、`scripts`、`drizzle`、`next.config.ts`、`tsconfig.json` 与入口脚本）。运行时以非 root 用户 `nextjs`（uid 1001）运行，`/data` 归其所有并声明 `VOLUME /data`；`DATABASE_PATH=/data/workbench.db`、`UPLOAD_DIR=/data/uploads`；不复制 `connector/`、`.env*`、`data/`、测试与临时产物（`.dockerignore` 排除）。入口脚本先执行迁移再 `exec` 目标命令；Web 启动命令为 `next start -H 0.0.0.0 -p 3000`（仅在容器内监听，由 Compose 的宿主端口绑定限制访问）。
+- **迁移并发安全**：`src/lib/db/migrations.ts` 的 `withMigrationLock` 在打开连接/设置 pragma/迁移前对 `<databasePath>.migrate.lock` 原子 `open(..., "wx")` 获取跨进程文件锁，等待/重试并在持锁进程已退出（`ESRCH`）或锁文件过期（默认 60s）时清理，拿锁后在回调内调用 Drizzle `migrate`（幂等读取 `__drizzle_migrations`），完成或失败后关闭并删除锁文件；`openDatabase()` 与 `scripts/db/migrate.mjs` 共用该锁，因此 Web/Worker 同时启动、重复执行迁移均安全；锁等待超时输出中文错误。
+- **健康检查**：新增 `GET /api/health`（`runtime="nodejs"`、`dynamic="force-dynamic"`、`Cache-Control: no-store`），执行 `SELECT 1` 检查 SQLite 可用；成功 200 `{status:"ok",database:"ok"}`，失败 503 `{status:"error",database:"error"}`，不返回路径/异常细节/密钥。
+- **Compose 边界**：`compose.yaml` 提供 `web`、`worker` 与一次性 `backup`（`docker compose run --rm backup`）；`web` 与 `worker` 共享命名卷 `workbench-data:/data`，均通过入口先迁移；宿主端口默认 `${WORKBENCH_BIND_HOST:-127.0.0.1}:${WORKBENCH_PORT:-3000}:3000`（默认只绑定本机，不直接暴露公网），`.env` 可选通过 `env_file` 注入（不存在也不报错）；`web` 健康检查调用 `/api/health`；`worker` 不设为 `web` 前置条件，未启动 Worker/未配置模型时 Web 照常工作；`worker` 配置缺失时保持中文错误并以非零退出。连接器（Playwright + 系统 Edge/Chrome profile）不进镜像/Compose；bridge 网络下无法访问宿主 `127.0.0.1:17890`，使用连接器时改用本机 Node Web 或 Linux host 网络，默认 bridge 下回退 CSV/复制引导。
+- **备份与恢复**：`scripts/db/backup.mjs` 默认备份到数据库同目录的 `backups/`（容器 `/data/backups/workbench-<UTC>.db`，本地 `data/backups/`），用 `VACUUM INTO` 生成一致性备份；README 说明停止写入/恢复数据库与 `uploads/` 目录、连接器 profile 与 `state.json` 不进入备份/导出。
+- **Worker 停机与模型配置**：保留既有 `SIGTERM`/`SIGINT` 处理（停止认领、安全释放租约/重新入队、保留已完成检查点，由 `runWorkerOnce` 的 `shutdownSignal` 与 `worker.test.ts` 覆盖）；`openai-compatible` 配置缺失时 `src/worker.ts` 在创建数据库前输出中文错误并退出 1（`worker-cli.test.ts` 覆盖）；Compose 为 worker 设置 `stop_grace_period: 30s`。
+- **环境变量模板**：`.env.example` 补充上传限制说明（单张图片 ≤10 MB、CSV ≤1 MB、Server Action 请求体上限 11 MB 为固定约束，不是运行时变量）、Docker Compose 使用说明与模型变量仅 Agent 需要的标注；不新增密钥/真实值。
+- **CI**：`.github/workflows/ci.yml` 在 `push`/`pull_request` 上使用 `ubuntu-latest` + Node 24：`npm ci` → `npm run typecheck` → `npm run lint` → `npx vitest run` → `npm run build` → `npx playwright install --with-deps chromium` → `npx playwright test` → `npm run eval`；`PLAYWRIGHT_CHANNEL` 可覆盖浏览器通道（本地 Windows 默认 `msedge` 系统 Edge；Linux CI 不设通道时使用已安装的 Playwright Chromium）；CI 不配置真实模型/平台密钥，只用假模型、夹具与假连接器，不访问真实平台。
+- **文档与测试**：README 增加中文 Docker Compose 快速开始、架构 Mermaid 图、非 Agent/Agent 边界、备份恢复、连接器部署边界、环境变量、参考项目归属；`docs/architecture.md` 增加部署形态/健康检查/迁移锁/CI 数据流并保持与代码一致；测试覆盖健康检查 200/503、迁移锁并发（多进程同时 `db:migrate`）、`backup` 默认路径与 Docker 构建/Compose 冒烟（本地有 Docker 时实际执行并记录）。
+
 ### 非功能要求
 - 响应式 Web：桌面为主，手机可用核心操作（查看、复制、审批、改状态、看仪表盘）。
 - 错误可恢复：模型/工具/网络错误有明确中文提示与重试入口；运行状态在刷新后可恢复。

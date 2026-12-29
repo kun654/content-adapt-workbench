@@ -1,9 +1,9 @@
-import fs from "node:fs";
 import path from "node:path";
 import Sqlite from "better-sqlite3";
 import { drizzle, type BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { MIGRATIONS_FOLDER, resolveDatabasePath } from "./config";
+import { withMigrationLock } from "./migrations";
 import * as schema from "./schema";
 
 export type Database = BetterSQLite3Database<typeof schema>;
@@ -14,19 +14,19 @@ export type OpenedDatabase = {
 };
 
 export function openDatabase(databasePath = resolveDatabasePath()): OpenedDatabase {
-  fs.mkdirSync(path.dirname(databasePath), { recursive: true });
-
-  const sqlite = new Sqlite(databasePath);
-  sqlite.pragma("journal_mode = WAL");
-  sqlite.pragma("busy_timeout = 5000");
-  sqlite.pragma("foreign_keys = ON");
-  sqlite.pragma("synchronous = NORMAL");
-
-  const db = drizzle(sqlite, { schema });
   const migrationsFolder = path.join(/* turbopackIgnore: true */ process.cwd(), MIGRATIONS_FOLDER);
-  migrate(db, { migrationsFolder });
+  return withMigrationLock(databasePath, () => {
+    const sqlite = new Sqlite(databasePath);
+    sqlite.pragma("journal_mode = WAL");
+    sqlite.pragma("busy_timeout = 5000");
+    sqlite.pragma("foreign_keys = ON");
+    sqlite.pragma("synchronous = NORMAL");
 
-  return { db, sqlite };
+    const db = drizzle(sqlite, { schema });
+    migrate(db, { migrationsFolder });
+
+    return { db, sqlite };
+  });
 }
 
 const globalForDb = globalThis as unknown as { __workbenchDb?: Promise<OpenedDatabase> };
