@@ -7,10 +7,12 @@ import { AssetValidationError } from "@/lib/assets/validation";
 import {
   ContentNotFoundError,
   ContentValidationError,
+  getVariant,
   initializeVariant,
 } from "@/lib/content/service";
 import {
   checkVariant,
+  checkVariantCompliance,
   ContentHardLimitError,
   saveVariantWithSpecCheck,
 } from "@/lib/content/rules/service";
@@ -21,7 +23,17 @@ import {
   variantInputSchema,
   type VariantFieldErrors,
 } from "@/lib/content/validation";
+import { learnFromVariantEdit } from "@/lib/memory/edit-learning";
 import { projectIdSchema } from "@/lib/projects/validation";
+import {
+  generatePlatformVariants,
+  regeneratePlatformVariant,
+  suggestCompliance,
+  toWorkbenchAiErrorMessage,
+  WorkbenchAiError,
+} from "@/lib/workbench-ai";
+import { PLATFORM_IDS, isPlatformId } from "@/lib/content/platforms";
+import { AiError, ModelConfigError } from "@/lib/ai";
 import { fieldText } from "@/lib/shared/forms";
 
 export type InitVariantState = {
@@ -105,8 +117,15 @@ export async function saveVariantAction(
     return { errors: toVariantFieldErrors(parsed.error) };
   }
 
+  const platform = fieldText(formData, "platform");
+  let before = null;
   try {
-    await saveVariantWithSpecCheck(projectId, fieldText(formData, "platform"), parsed.data);
+    before = await getVariant(projectId, platform);
+  } catch {
+    before = null;
+  }
+  try {
+    await saveVariantWithSpecCheck(projectId, platform, parsed.data);
   } catch (error) {
     if (error instanceof ContentHardLimitError) {
       return { message: error.message };
@@ -118,6 +137,24 @@ export async function saveVariantAction(
       return { message: error.message };
     }
     return { message: "保存失败，请稍后重试。" };
+  }
+
+  if (before) {
+    try {
+      const after = await getVariant(projectId, platform);
+      if (after) {
+        await learnFromVariantEdit({
+          projectId,
+          platform,
+          variantId: after.id,
+          updatedAt: after.updatedAt,
+          before,
+          after,
+        });
+      }
+    } catch {
+      // 编辑学习是读后编排增强，失败不影响平台版本保存。
+    }
   }
 
   revalidateProject(projectId);
@@ -146,6 +183,118 @@ export async function recheckVariantAction(
   }
   revalidateProject(projectId);
   return { message: "已重新检查", checkedAt: new Date().toISOString() };
+}
+
+function safeAiErrorMessage(error: unknown): string {
+  if (error instanceof WorkbenchAiError) {
+    return error.message;
+  }
+  if (error instanceof AiError || error instanceof ModelConfigError) {
+    return toWorkbenchAiErrorMessage(error);
+  }
+  if (error instanceof ContentValidationError) {
+    return `生成结果校验失败：${error.message}`;
+  }
+  if (error instanceof ContentNotFoundError) {
+    return error.message;
+  }
+  return "AI 操作失败，请稍后重试。";
+}
+
+export type AiVariantActionState = {
+  ok?: boolean;
+  message?: string;
+};
+
+export async function generateVariantsAction(
+  _previousState: AiVariantActionState | undefined,
+  formData: FormData,
+): Promise<AiVariantActionState> {
+  const projectId = fieldText(formData, "projectId");
+  if (!projectIdSchema.safeParse(projectId).success) {
+    return { ok: false, message: "项目 ID 无效。" };
+  }
+  const platform = fieldText(formData, "platform");
+  const mode = fieldText(formData, "mode");
+  const targetPlatform = isPlatformId(platform) ? platform : null;
+  if (mode === "platform" && !targetPlatform) {
+    return { ok: false, message: "不支持的平台。" };
+  }
+  try {
+    if (mode === "platform" && targetPlatform) {
+      const variant = await regeneratePlatformVariant({
+        projectId,
+        platform: targetPlatform,
+      });
+      revalidateProject(projectId);
+      return {
+        ok: true,
+        message: `已重新生成${variant.platformName}版本（批次 ${variant.batch}）。`,
+      };
+    }
+    const result = await generatePlatformVariants({
+      projectId,
+      platforms: [...PLATFORM_IDS],
+    });
+    revalidateProject(projectId);
+    return {
+      ok: true,
+      message: `已生成 ${result.variants.length} 个平台版本。`,
+    };
+  } catch (error) {
+    return { ok: false, message: safeAiErrorMessage(error) };
+  }
+}
+
+export type AiComplianceActionState = {
+  ok?: boolean;
+  status?: "ok" | "fallback";
+  suggestions?: Array<{
+    field: string;
+    riskLevel: string;
+    issue: string;
+    suggestion: string;
+  }>;
+  disclaimer?: string;
+  message?: string;
+};
+
+export async function aiComplianceAction(
+  _previousState: AiComplianceActionState | undefined,
+  formData: FormData,
+): Promise<AiComplianceActionState> {
+  const projectId = fieldText(formData, "projectId");
+  if (!projectIdSchema.safeParse(projectId).success) {
+    return { ok: false, message: "项目 ID 无效。" };
+  }
+  const platform = fieldText(formData, "platform");
+  if (!isPlatformId(platform)) {
+    return { ok: false, message: "不支持的平台。" };
+  }
+  try {
+    const report = await checkVariantCompliance(projectId, platform);
+    const ai = await suggestCompliance({ projectId, platform, report });
+    if (ai.status === "fallback") {
+      return {
+        ok: true,
+        status: "fallback",
+        suggestions: [],
+        disclaimer: ai.disclaimer,
+        message: ai.error,
+      };
+    }
+    return {
+      ok: true,
+      status: "ok",
+      suggestions: ai.suggestions,
+      disclaimer: ai.disclaimer,
+    };
+  } catch (error) {
+    if (error instanceof ContentNotFoundError) {
+      return { ok: false, message: error.message };
+    }
+    return { ok: false, message: "AI 合规建议生成失败，请稍后重试。" };
+  }
 }
 
 export async function uploadAssetAction(

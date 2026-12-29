@@ -12,12 +12,15 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "connector": "node connector/index.ts",
+    "worker": "tsx src/worker.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/db/migrate.mjs",
     "db:backup": "node scripts/db/backup.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",
+    "@earendil-works/pi-agent-core": "1.12.0",
+    "@earendil-works/pi-ai": "1.12.0",
     "better-sqlite3": "13.2.0",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
@@ -27,6 +30,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shadcn": "4.24.1",
+    "tsx": "4.23.16",
     "tw-animate-css": "1.5.0",
     "zod": "4.6.7"
   },

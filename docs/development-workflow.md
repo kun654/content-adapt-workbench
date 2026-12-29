@@ -64,7 +64,7 @@ npx playwright test   # 需要时/涉及页面或契约时必跑
 
 ## 6. 当前进度与下一步
 
-- 最近提交：`5efa9e6`（票 04–06 已完成）。
-- 工作区未提交：票 07、08、09 的实现、测试、迁移 `0004`–`0007` 与文档更新（详见 `docs/status.md`）。
-- 下一步：票 10「模型提供方与模型设置（复用 pi-ai）」；开始前先按本流程读 spec/票据 10/architecture/ADR，并先更新文档。
+- 最近提交：`151305c`（票 07–09 已完成并提交）。
+- 工作区未提交：票 10「模型提供方与模型设置（复用 pi-ai）」、票 11「Durable Agent Runtime 与 Worker」、票 12「权限模式与人工审批（HITL）」、票 13「项目页 Agent 侧边栏与流式对话写作」、票 14「分层长期记忆与风格偏好」与票 15「Agent 业务工具与 AI 增强」的实现、测试与文档更新（`@earendil-works/pi-ai@1.12.0`、`@earendil-works/pi-agent-core@1.12.0`、`src/lib/ai`、`/settings/model`、`src/lib/agent` 含 `permissions.ts`/`approvals.ts`/`canonical.ts`/`chat.ts`/`worker-heartbeat.ts`/`tools/save-master-draft.ts`/`tools/memory.ts`/`tools/{helpers,content,publish,report}.ts`、`src/lib/projects/chat-view.ts`、`src/components/agent/agent-sidebar.tsx`、`src/components/content/ai-variant-actions.tsx`、`src/components/reports/enhanced-report-button.tsx`、`src/worker.ts`、`/api/runs` 及审批/取消路由、`GET /api/projects/[projectId]/chat`、迁移 `0008`/`0009`/`0010`/`0011`、`src/lib/memory`、`src/lib/workbench-ai`、`src/lib/content/ai-schemas.ts`、`/settings/memory`、`src/app/actions/{memory,content,reports}.ts`、`src/app/projects/[id]/{page,variants/page}.tsx`、`src/app/reports/page.tsx`、`e2e/agent-sidebar.spec.ts`、`e2e/memory-settings.spec.ts`、`e2e/e2e-workbench.spec.ts`、`playwright.config.ts` 等，详见 `docs/status.md`）。
+- 下一步：票 16「声明式技能与外部数据源（MCP 只读工具）」；开始前先按本流程读 spec/票据 16/architecture/ADR，并先更新文档。
 - 真实平台页面核对暂停：四平台 `adapterVersion: 1.1.0`、`verifiedAt: null`，恢复后按 `docs/connector.md` 维护流程执行。

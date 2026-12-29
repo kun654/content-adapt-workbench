@@ -1,9 +1,9 @@
 # 功能状态清单（票据 01–21）
 
-最后更新：2026-12-27
+最后更新：2026-12-29
 
 - 项目定位：开源 MIT、完全免费、单用户免登录本地部署的自媒体内容运营工作台，同时是后端/Agent 应用开发求职作品集。
-- 路线：**非 Agent 功能优先、Agent 可插拔**（ADR 0004）。M0（票 01–09）不依赖模型 Key 与 Worker；M1–M4（票 10–21）尚未开始。
+- 路线：**非 Agent 功能优先、Agent 可插拔**（ADR 0004）。M0（票 01–09）已完成；M1 票 10（模型提供方与设置）、票 11（Durable Agent Runtime 与 Worker）、票 12（权限模式与人工审批，后端/API）与票 13（项目页 Agent 侧边栏与流式对话写作）已完成；M2 票 14（分层长期记忆与风格偏好）与票 15（Agent 业务工具与 AI 增强）已完成，票 16–21 尚未开始。
 - 票据文件：`.scratch/content-adapt-workbench/issues/NN-*.md`；总规格：`.scratch/content-adapt-workbench/spec.md`。
 
 ## 里程碑
@@ -11,8 +11,8 @@
 | 里程碑 | 范围 | 状态 |
 |---|---|---|
 | M0 非 Agent 独立可用 | 票 04–09（含前置 01–03） | 已完成（真实平台页面核对暂停，见下方待办） |
-| M1 Agent 接入与对话 | 票 10–13 | 未开始 |
-| M2 记忆与业务 AI 增强 | 票 14–15 | 未开始 |
+| M1 Agent 接入与对话 | 票 10–13 | 已完成 |
+| M2 记忆与业务 AI 增强 | 票 14–15 | 已完成 |
 | M3 工程亮点 | 票 16–18 | 未开始 |
 | M4 交付与求职 | 票 19–21 | 未开始 |
 
@@ -29,12 +29,12 @@
 | 07 | 本地创作浏览器连接器（只读同步） | 已完成 | 已实现并审查修复；**工作区未提交**；真实页面核对暂停，四平台 `verifiedAt: null` |
 | 08 | 首页仪表盘、连接器流量同步与确定性周报（CSV 兜底） | 已完成 | 已实现并审查修复；**工作区未提交**；迁移 `0004`/`0005` |
 | 09 | 发布辅助 A 与 B（连接器预填 + 回执识别） | 已完成 | 2026-12-27 完成并验证；**工作区未提交**；迁移 `0007`；`adapterVersion` 1.1.0、`verifiedAt: null` |
-| 10 | 模型提供方与模型设置（复用 pi-ai） | 可交给AI（未开始） | 下一步；M1 起点 |
-| 11 | Durable Agent Runtime 与 Worker | 可交给AI（未开始） | 依赖 10 |
-| 12 | 权限模式与人工审批（HITL） | 可交给AI（未开始） | 依赖 11 |
-| 13 | 项目页 Agent 侧边栏与流式对话写作 | 可交给AI（未开始） | 依赖 11/12 |
-| 14 | 分层长期记忆与风格偏好 | 可交给AI（未开始） | 依赖 10/11 |
-| 15 | Agent 业务工具与 AI 增强 | 可交给AI（未开始） | 依赖 11–14，复用领域服务 |
+| 10 | 模型提供方与模型设置（复用 pi-ai） | 已完成 | 2026-12-28 完成并验证；**工作区未提交**；`@earendil-works/pi-ai@1.12.0`；`/settings/model`；默认 `fake` |
+| 11 | Durable Agent Runtime 与 Worker | 已完成 | 2026-12-28 完成并验证；**工作区未提交**；迁移 `0008`；`@earendil-works/pi-agent-core@1.12.0`、`tsx@4.23.16`；`npm run worker`、`POST /api/runs`、`GET /api/runs/[id]/events` SSE、`get_project_summary`；无对话/审批 UI（票 12–13） |
+| 12 | 权限模式与人工审批（HITL） | 已完成 | 2026-12-28 完成并验证；**工作区未提交**；迁移 `0009`；`approvals` 表、权限矩阵、审批暂停/批准/拒绝/取消/过期/不确定恢复与 fencing 测试；`GET /api/runs/[id]`、approve/reject/cancel API；无审批侧边栏 UI（票 13） |
+| 13 | 项目页 Agent 侧边栏与流式对话写作 | 已完成 | 2026-12-28 完成并验证；**工作区未提交**；迁移 `0010`；对话由 `agent_runs`/`agent_run_events` 投影（无 `writing_messages`）；`agent_workers` 心跳、`GET /api/projects/[projectId]/chat`、`save_master_draft`、项目页右侧/手机可折叠侧边栏（SSE 续传/重连、审批卡片、Explore/Ask/Auto、停止/重试/降级）；`e2e/agent-sidebar.spec.ts` 自启 Worker 假脚本；显式「采用」按钮未单独做（由 Agent 工具调用 + 审批触发） |
+| 14 | 分层长期记忆与风格偏好 | 已完成 | 2026-12-29 完成并验证；**工作区未提交**；迁移 `0011`；`style_preferences`/`memory_entries`/`memory_versions`/`memory_fts`；记忆管理页 `/settings/memory`、项目页「已记住」撤销；5 个 Agent 记忆工具与 `update_style_preferences` 始终审批；Worker 在 run done 后自动抽取；编辑学习开关；`e2e/memory-settings.spec.ts` |
+| 15 | Agent 业务工具与 AI 增强 | 已完成 | 2026-12-29 完成并验证；**工作区未提交**；无新迁移；`lib/workbench-ai`、`content/ai-schemas.ts`、14 个业务工具（共 21 个）、AI 版本/合规/增强周报与降级、版本页/周报页/项目页入口、`e2e-workbench` 假模型脚本、`e2e/e2e-workbench.spec.ts` |
 | 16 | 声明式技能与外部数据源（MCP 只读工具） | 可交给AI（未开始） | 依赖 11 |
 | 17 | 可观测性 `/xray` 与成本账本 | 可交给AI（未开始） | 依赖 11 |
 | 18 | 评测框架与 Golden Cases | 可交给AI（未开始） | 依赖 11 |
@@ -44,7 +44,7 @@
 
 > 票据文件内 `Status:` 仅使用 `docs/agents/triage-labels.md` 的五种状态字符串；未完成的票保持 `可交给AI`，完成并验证后才改为 `已完成`（与 01–08 的既有写法一致）。
 
-## 已实现功能与主要入口（M0）
+## 已实现功能与主要入口（M0 + 票 10–15）
 
 | 功能 | 页面 / 入口 | 核心代码 | 状态 / 测试 |
 |---|---|---|---|
@@ -59,18 +59,39 @@
 | 发布辅助 A（跳转/复制/核对清单） | 项目页「发布辅助」 | `src/lib/publish/{platform-config,assist}.ts`、`src/components/publish/publish-assist-section.tsx` | `src/lib/publish/assist.test.ts`、`e2e/publish-assist.spec.ts` |
 | 发布辅助 B 预填（连接器） | 项目页「发布辅助」→「打开发布页并预填」 | `src/lib/publish/prefill.ts`、`src/lib/connector/client.ts`、`connector/adapters/common/prefill.ts`、`POST /prefill` | 连接器夹具测试 `prefill.test.ts`、`connector/runtime.test.ts`、`connector/server.test.ts`、`e2e/publish-assist.spec.ts` |
 | 回执自动识别 | 项目页「发布辅助」→「检测发布结果」 | `connector/adapters/common/receipt-match.ts`、`POST /detect-receipt`、`POST /api/connector/receipt`、`src/lib/connector/receipt.ts` | `receipt-match.test.ts`、`src/lib/connector/receipt.test.ts`、`connector/runtime.test.ts`、`e2e/publish-assist.spec.ts` |
+| 模型提供方与薄封装 | `src/lib/ai/`（`config` / `errors` / `runtime` / `structured` / `connection`） | `getModelRuntime`、`streamFn`、`complete`、`generateObject`、`testModelConnection`、假模型 `createFakeModelRuntime` | `src/lib/ai/*.test.ts`（含本机 mock OpenAI 兼容端点、边界与 HTML 不泄露 Key 测试） |
+| 模型设置与测试连接 | `/settings/model`、`src/app/actions/model.ts` | `src/app/settings/model/page.tsx`、`src/components/settings/` | `e2e/model-settings.spec.ts`、`connection.test.ts`、`model-settings-html.test.ts` |
+| Agent 运行账本、任务队列、租约 fencing、检查点与崩溃恢复 | `src/lib/agent/{store,fencing,state,events,prompt-plan,types,config}.ts`、迁移 `drizzle/0008_grey_gamma_corps.sql` | 五张运行时表、`recoverExpiredRuns`、`claimNextJob`、`fencedWrite` | `src/lib/agent/{store,fencing,state,config}.test.ts` |
+| Agent Worker 与工具循环 | `npm run worker`、`src/worker.ts`、`src/lib/agent/worker.ts`、`src/lib/agent/tools/` | pi-agent-core `Agent` 循环、预算/超时/无进展保护、工具注册表与 `get_project_summary` | `src/lib/agent/worker.test.ts`、`worker-cli.test.ts`、`tools/tools.test.ts` |
+| Agent 运行创建与 SSE 事件流 | `POST /api/runs`、`GET /api/runs/[id]/events` | `src/app/api/runs/**`、`listRunEvents` | `src/lib/agent/api.test.ts` |
+| 权限矩阵与工具定义指纹 | `src/lib/agent/permissions.ts`、`canonical.ts`、`tools/registry.ts` | Explore/Ask/Auto × 风险级别；`alwaysRequiresApproval`；sha256 指纹与 `executeRegistered` | `permissions.test.ts`、`tools/tools.test.ts` |
+| 审批快照、状态机、取消/过期/不确定与 fencing | `src/lib/agent/approvals.ts`、迁移 `drizzle/0009_omniscient_the_santerians.sql` | `approvals` 表、`requestApprovalFenced`、`approveApproval`、`rejectApproval`、`cancelRun`、`getRunStatusView`、`claimApprovalDispatchFenced`、`completeApprovalFenced` | `hitl.test.ts`、`state.test.ts`、`store.test.ts` |
+| 审批/运行状态 API | `GET /api/runs/[id]`、`POST /api/runs/[id]/approvals/[approvalId]/{approve,reject}`、`POST /api/runs/[id]/cancel` | `src/app/api/runs/**`、`approvals.ts` | `approvals-api.test.ts` |
+| 项目页 Agent 侧边栏与对话写作 | `/projects/[id]` 右侧「Agent 助手」 | `src/components/agent/agent-sidebar.tsx`、`src/lib/projects/chat-view.ts`、`src/lib/agent/chat.ts`、`GET /api/projects/[projectId]/chat`、`src/lib/ai/fake-scripts.ts` | `chat-view.test.ts`、`chat.test.ts`、`runtime.test.ts`、`e2e/agent-sidebar.spec.ts` |
+| 母稿采用工具 `save_master_draft` | Worker 工具循环 / 审批卡片 | `src/lib/agent/tools/save-master-draft.ts`、`updateProjectMasterDraft` | `tools.test.ts`、`chat.test.ts`、`e2e/agent-sidebar.spec.ts` |
+| Worker 心跳与可用性 | Worker 进程 / 侧边栏降级提示 | `src/lib/agent/worker-heartbeat.ts`、`src/worker.ts`、迁移 `drizzle/0010_nebulous_rocket_raccoon.sql` | `worker-heartbeat.test.ts`、`chat.test.ts` |
+| 风格偏好与长期记忆存储/检索 | `/settings/memory` | `src/lib/memory/{preferences,entries,search,prompt-injection,embeddings,edit-learning,auto-extract}.ts`、迁移 `drizzle/0011_green_scalphunter.sql` | `src/lib/memory/memory.test.ts`、`src/lib/memory/auto-extract.test.ts` |
+| 显式偏好/记忆注入 PromptPlan | Agent 每次运行组装 | `src/lib/agent/prompt-plan.ts`、`src/lib/agent/store.ts` | `store.test.ts`、`auto-extract.test.ts`（假模型断言注入文本） |
+| Agent 记忆工具与偏好提议 | Worker 工具循环 / 侧边栏审批 | `src/lib/agent/tools/memory.ts`、`src/lib/agent/permissions.ts`、`src/lib/agent/tools/registry.ts` | `memory-agent.test.ts`、`tools.test.ts` |
+| Run 结束自动抽取与编辑学习 | Worker 进程 / 平台版本保存 | `src/worker.ts`、`src/lib/memory/auto-extract.ts`、`src/lib/memory/edit-learning.ts`、`src/app/actions/content.ts` | `auto-extract.test.ts`、`memory.test.ts` |
+| 记忆管理与已记住撤销 | `/settings/memory`、项目页「已记住」 | `src/app/settings/memory/page.tsx`、`src/components/memory/`、`src/app/actions/memory.ts`、`src/app/projects/[id]/page.tsx` | `e2e/memory-settings.spec.ts`、`memory.test.ts` |
+| 业务工具注册（14 个）与薄封装 | Worker 工具循环 / 审批卡片 | `src/lib/agent/tools/{helpers,content,publish,report}.ts`、`src/lib/agent/tools/index.ts` | `tools/business-tools.test.ts`、`tools.test.ts`、`memory-agent.test.ts`、`store.test.ts` |
+| AI 平台版本生成/重生成与编辑学习 | 平台版本页「AI 适配与合规建议」、Agent 工具 | `src/lib/workbench-ai/variants.ts`、`src/lib/content/ai-schemas.ts`、`saveGeneratedVariantWithSpecCheck`、`src/components/content/ai-variant-actions.tsx` | `workbench-ai.test.ts`、`business-tools.test.ts`、`e2e/e2e-workbench.spec.ts` |
+| AI 合规建议（规则为主、AI 可选） | 平台版本页、工具 `check_compliance` | `src/lib/workbench-ai/compliance.ts`、`src/app/actions/content.ts` | `workbench-ai.test.ts`、`business-tools.test.ts` |
+| AI 增强周报与降级 | `/reports`「AI 增强周报」、工具 `generate_weekly_report` | `src/lib/workbench-ai/weekly-report.ts`、`src/lib/report/service.ts`、`src/components/reports/enhanced-report-button.tsx` | `workbench-ai.test.ts`、`business-tools.test.ts`、`e2e/e2e-workbench.spec.ts` |
+| AI 可用性检查与中文降级提示 | 平台版本页/项目页/周报页 | `src/lib/workbench-ai/availability.ts`、`src/app/actions/reports.ts`、页面组件 | `e2e/agent-sidebar.spec.ts`、`e2e/e2e-workbench.spec.ts` |
 
-## 最近一次验证（2026-12-27）
+## 最近一次验证（2026-12-29）
 
 - `npm run typecheck`：通过
 - `npm run lint`：通过
-- `npx vitest run`：40 个测试文件、209 个测试通过
+- `npx vitest run`：66 个测试文件、397 个测试通过
 - `npm run build`：通过（生产构建）
-- `npx playwright test`：17 个 E2E 通过（系统 Edge + `e2e/fake-connector.mjs`，不联网、不访问真实平台）
+- `npx playwright test`：22 个 E2E 通过（系统 Edge + `e2e/fake-connector.mjs`；`e2e/agent-sidebar.spec.ts` 自行启动 fake + `e2e-writing` Worker 子进程，`e2e/e2e-workbench.spec.ts` 自行启动 fake + `e2e-workbench` Worker 子进程；全局 Playwright webServer 设置 `MODEL_PROVIDER=fake`、`FAKE_MODEL_SCRIPT=e2e-workbench` 但不启动 Worker，04–09 等其余 E2E 无 Worker 通过；不联网、不访问真实平台）
 
 ## 待办 / 已知限制
 
 1. **真实平台页面核对（暂停）**：票 07/09 的 4 平台适配器配置为初始配置，`adapterVersion: 1.1.0`、`verifiedAt: null`；自动化测试只使用保存的 HTML 夹具与假连接器，不访问真实平台。恢复后按 `docs/connector.md` 维护流程在本机真实页面冒烟，再手工更新 `verifiedAt`。`data/connector-profile/` 保留但未登录、未采集数据。
-2. **Git 提交**：票 07、08、09 的改动及迁移 `0004`–`0007` 目前在工作区未提交；最近提交为 `5efa9e6`（票 04–06）。提交前请检查 `git status`，不要提交 `.env`、`data/`、`test-results/`、`.tmp/`。
-3. **下一步**：票 10 模型提供方与模型设置（M1 起点）；未获用户确认前不要自动开始下一张票。
-4. Agent 功能（票 10–21）与 Docker/CI（票 20）尚未实现，README/架构文档中已标注为规划。
+2. **Git 提交**：票 07–09 已提交 `151305c`；票 10–15 的改动（`src/lib/ai`（含 `fake-scripts.ts`）、`/settings/model`、`src/lib/agent`（含 `permissions.ts`、`canonical.ts`、`approvals.ts`、`chat.ts`、`worker-heartbeat.ts`、`tools/save-master-draft.ts`、`tools/memory.ts`、`tools/{helpers,content,publish,report}.ts`）、`src/lib/projects/chat-view.ts` 与 `updateProjectMasterDraft`、`src/components/agent/agent-sidebar.tsx`、`src/components/content/ai-variant-actions.tsx`、`src/components/reports/enhanced-report-button.tsx`、`src/worker.ts`、`src/package.json`、`/api/runs` 及审批/取消路由、`GET /api/projects/[projectId]/chat`、`package.json`/lock、迁移 `0008`/`0009`/`0010`/`0011`、`src/lib/memory`、`src/lib/workbench-ai`、`src/lib/content/ai-schemas.ts`、`/settings/memory`、`src/components/memory`、`src/app/actions/{memory,content,reports}.ts`、`src/app/projects/[id]/{page,variants/page}.tsx`、`src/app/reports/page.tsx`、`.env.example`、`playwright.config.ts`、`e2e/agent-sidebar.spec.ts`、`e2e/memory-settings.spec.ts`、`e2e/e2e-workbench.spec.ts`、文档与测试）目前在工作区未提交。提交前请检查 `git status`，不要提交 `.env`、`data/`、`test-results/`、`.tmp/`。
+3. **下一步**：票 16 声明式技能与外部数据源（MCP 只读工具）；未获用户确认前不要自动开始下一张票。票 13 的母稿采用路径为 Agent 调用 `save_master_draft` + 审批卡片，未另设独立「采用」按钮（验收允许二者之一）；真实模型冒烟为可选手动项（`/settings/model` 测试连接、配置真实端点后启动 Worker），未纳入自动化测试。
+4. Agent 后续功能票 16–21 与 Docker/CI（票 20）尚未实现，README/架构文档中已标注为规划；`@earendil-works/pi-ai` 与 `@earendil-works/pi-agent-core` 已锁定 1.12.0。Worker 优雅停机的 `shutdownSignal` 路径与 CLI 配置缺失退出已自动化测试；当前 Windows 开发机无法向子进程投递 POSIX `SIGTERM` 触发真实信号处理器，建议在 Linux/容器环境启动 `npm run worker` 后发 `SIGTERM` 做一次手动冒烟确认。票 12 的 `uncertain` 结果需人工核对后新发起调用，不支持修改参数复用旧审批。票 14 的向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 `runWorkerOnce` 返回 completed 后触发（20s 超时，失败只写事件不改 run 状态），`runWorkerOnce` 保持纯运行时语义。票 15 的 AI 生成/合规/增强周报使用离线 fake 脚本测试，真实模型仅可选冒烟；AI 周报失败或无数据编造时不落库并返回确定性结果；票 15 修正 `approvals-api.test.ts` 的固定时间 T0 改为相对当前时间（原值 2026-12-28 在 2026-12-29 后超过 24h 审批 TTL 导致测试误报过期）。

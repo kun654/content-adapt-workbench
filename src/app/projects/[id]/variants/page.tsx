@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AssetManager } from "@/components/content/asset-manager";
+import { AiVariantActions } from "@/components/content/ai-variant-actions";
 import { PlatformTabs } from "@/components/content/platform-tabs";
 import { VariantCheckPanel } from "@/components/content/variant-check-panel";
 import { VariantForm } from "@/components/content/variant-form";
@@ -21,6 +22,7 @@ import { listVariants } from "@/lib/content/service";
 import { getProject } from "@/lib/projects/service";
 import { projectIdSchema } from "@/lib/projects/validation";
 import { formatDateTime } from "@/lib/shared/format";
+import { getWorkbenchAiAvailability } from "@/lib/workbench-ai/availability";
 
 export const metadata: Metadata = {
   title: "平台版本与素材 · 创作工作台",
@@ -47,7 +49,11 @@ export default async function ProjectVariantsPage({
   const activePlatform = isPlatformId(requestedPlatform) ? requestedPlatform : PLATFORMS[0].id;
   const activeConfig = getPlatformConfig(activePlatform)!;
 
-  const [variants, assetRows] = await Promise.all([listVariants(id), listAssets(id)]);
+  const [variants, assetRows, aiAvailability] = await Promise.all([
+    listVariants(id),
+    listAssets(id),
+    getWorkbenchAiAvailability(),
+  ]);
   const activeVariant = variants.find((variant) => variant.platform === activePlatform) ?? null;
   const checks = activeVariant ? await checkVariant(id, activePlatform) : null;
   const assets = assetRows.map((asset) => ({
@@ -93,6 +99,26 @@ export default async function ProjectVariantsPage({
           />
         </div>
 
+        <Card className="motion-rise-in border-border/70 bg-card/95">
+          <CardHeader className="gap-2">
+            <CardTitle className="text-lg">
+              <h2>AI 适配与合规建议</h2>
+            </CardTitle>
+            <CardDescription>
+              由模型生成或重生成平台版本、给出辅助合规建议；失败不改动已有版本与手动编辑内容，规则检查与手动编辑始终可用。
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AiVariantActions
+              projectId={project.id}
+              platform={activePlatform}
+              platformName={activeConfig.name}
+              hasActiveVariant={Boolean(activeVariant)}
+              availability={aiAvailability}
+            />
+          </CardContent>
+        </Card>
+
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
           <div key={activePlatform} className="motion-rise-in min-w-0">
             <Card className="border-border/70 bg-card/95">
@@ -107,7 +133,10 @@ export default async function ProjectVariantsPage({
               </CardHeader>
               <CardContent>
                 {activeVariant ? (
-                  <VariantForm key={`${activePlatform}-${activeVariant.id}`} variant={activeVariant} />
+                  <VariantForm
+                    key={`${activePlatform}-${activeVariant.id}-${activeVariant.batch}`}
+                    variant={activeVariant}
+                  />
                 ) : (
                   <VariantInitializer projectId={project.id} platform={activePlatform} />
                 )}

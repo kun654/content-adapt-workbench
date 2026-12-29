@@ -9,6 +9,7 @@ import { DEFAULT_TIME_ZONE, toDateKey } from "@/lib/shared/time";
 import { listTrafficSummaryRecordsInRange } from "@/lib/traffic/service";
 import { buildWeeklyReport } from "./weekly-report";
 import type {
+  WeeklyReportGenerationMethod,
   WeeklyReportListRecord,
   WeeklyReportRecord,
   WeeklyReportSummary,
@@ -46,10 +47,17 @@ function toRecord(row: ReportRow): WeeklyReportRecord {
   };
 }
 
-export async function generateWeeklyReport(options?: {
+export type PreparedWeeklyReport = {
+  now: Date;
+  timeZone: string;
+  summary: WeeklyReportSummary;
+  markdown: string;
+};
+
+export async function prepareWeeklyReport(options?: {
   now?: Date;
   timeZone?: string;
-}): Promise<WeeklyReportRecord> {
+}): Promise<PreparedWeeklyReport> {
   const now = options?.now ?? new Date();
   const timeZone = options?.timeZone ?? DEFAULT_TIME_ZONE;
   const week = getWeekRange(toDateKey(now, timeZone), timeZone);
@@ -78,20 +86,42 @@ export async function generateWeeklyReport(options?: {
     timeZone,
   });
 
+  return { now, timeZone, summary, markdown };
+}
+
+export async function saveWeeklyReport(input: {
+  summary: WeeklyReportSummary;
+  markdown: string;
+  generationMethod: WeeklyReportGenerationMethod;
+  createdAt?: Date;
+}): Promise<WeeklyReportRecord> {
   const db = await getDb();
   const [row] = await db
     .insert(weeklyReports)
     .values({
       id: randomUUID(),
-      weekStart: summary.weekStart,
-      weekEnd: summary.weekEnd,
-      contentMarkdown: markdown,
-      summaryJson: summary,
-      generationMethod: "manual",
-      createdAt: now,
+      weekStart: input.summary.weekStart,
+      weekEnd: input.summary.weekEnd,
+      contentMarkdown: input.markdown,
+      summaryJson: input.summary,
+      generationMethod: input.generationMethod,
+      createdAt: input.createdAt ?? new Date(),
     })
     .returning(reportColumns);
   return toRecord(row);
+}
+
+export async function generateWeeklyReport(options?: {
+  now?: Date;
+  timeZone?: string;
+}): Promise<WeeklyReportRecord> {
+  const prepared = await prepareWeeklyReport(options);
+  return saveWeeklyReport({
+    summary: prepared.summary,
+    markdown: prepared.markdown,
+    generationMethod: "manual",
+    createdAt: prepared.now,
+  });
 }
 
 export async function listWeeklyReports(limit = 20): Promise<WeeklyReportListRecord[]> {

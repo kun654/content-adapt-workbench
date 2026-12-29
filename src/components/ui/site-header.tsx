@@ -10,7 +10,9 @@ export function SiteHeader({
     | "calendar"
     | "reports"
     | "data"
-    | "connections";
+    | "connections"
+    | "model"
+    | "memory";
 }) {
   const navLinkClass = (isActive: boolean) =>
     `rounded-full px-3 py-1.5 text-sm transition-colors duration-[var(--motion-duration-fast)] ${
@@ -76,6 +78,20 @@ export function SiteHeader({
             className={navLinkClass(active === "connections")}
           >
             连接设置
+          </Link>
+          <Link
+            href="/settings/model"
+            aria-current={active === "model" ? "page" : undefined}
+            className={navLinkClass(active === "model")}
+          >
+            模型设置
+          </Link>
+          <Link
+            href="/settings/memory"
+            aria-current={active === "memory" ? "page" : undefined}
+            className={navLinkClass(active === "memory")}
+          >
+            记忆
           </Link>
         </nav>
         <Link href="/projects/new" className={buttonVariants({ size: "sm" })}>

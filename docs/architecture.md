@@ -98,10 +98,10 @@ src/
 ## 4. 边界规则
 
 1. **非 Agent 优先与解耦**
-   - `lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector` 不 import `lib/agent`、`lib/ai`、`pi-ai`、`pi-agent-core`；`connector/` 同样不 import 这些模块；
+   - `lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory` 不 import `lib/agent`、`lib/ai`、`lib/workbench-ai`、`pi-ai`、`pi-agent-core`；`connector/` 同样不 import 这些模块；客户端组件不直接 import `lib/ai`/`lib/workbench-ai`/pi 包（只经 Server Action）；
    - Playwright 依赖只留在 `connector/`，不进入 Next 构建；Web 侧只经 `lib/connector` HTTP client 访问连接器，连接器回写只经带令牌的本机 API/ingest；
    - 页面与 Server Action 直接调用这些领域服务，不经过 Agent 运行时；无模型环境变量、无 Worker 时功能完整可用（票 04–09）；
-   - Agent 工具（票 15）只是薄适配层：校验参数、接入运行上下文/审批、调用已有服务；业务规则不写两份。
+   - Agent 工具（票 15 已落地）只是薄适配层：校验参数、接入运行上下文/审批、调用已有服务；业务规则不写两份。AI 编排（模型调用、偏好/记忆注入、结构化预校验与降级）放应用层 `lib/workbench-ai/`，领域服务不反向依赖。
 2. **接入层（app / components）**
    - 只调用 `lib/*/service`、`validation` 与基础设施只读查询；
    - 不直接写 SQL、不直接调用模型、不 import pi-agent-core；
@@ -117,26 +117,46 @@ src/
    - `db`：只被 service 与 agent runtime 使用；单用户，业务表不带 `user_id`；
    - `ai`：复用 pi-ai，不重复造 provider 接口；只放配置、错误分类/脱敏、结构化输出与连接测试；pi-ai 类型限制在 `lib/ai` 内；
    - `assets` / `observability` / `mcp`：先定义接口，本地实现/假实现可替换。
-6. **Agent 核心（`lib/agent/`）**
-   - `runtime`：run/job 状态机、认领、租约、检查点、事件、预算；
-   - `tools/`：工具注册表（名称、schema、风险级别、handler）；handler 调业务服务，不自己写 SQL；
-   - `permissions`：Explore/Ask/Auto × 风险级别矩阵，`beforeToolCall` 拦截审批；
-   - `prompt-plan`：系统规则 + 技能 + 偏好 + 检索记忆 + 项目摘要 + 工具清单；
+6. **Agent 核心（`lib/agent/`）**（票 11 已落地 runtime/worker/tools；票 12 已落地 permissions/approvals；票 13 已落地 chat/worker-heartbeat/save_master_draft 与侧边栏接入；票 14 已落地记忆工具、PromptPlan 记忆注入与自动抽取；票 15 已落地 14 个业务工具薄封装 `tools/{helpers,content,publish,report}.ts`，共 21 个工具；后续扩展待票 16+）
+   - `runtime`：run/job 状态机、认领、租约、检查点、事件、预算（`state.ts`、`fencing.ts`、`events.ts`、`store.ts`、`worker.ts`、`types.ts`、`config.ts`、`db-tx.ts`）；
+   - `tools/`：工具注册表（名称、schema、风险级别、`alwaysRequiresApproval`、sha256 工具定义指纹、handler）；注册时要求显式风险级别，handler 调业务服务，不自己写 SQL；
+   - `permissions`：Explore/Ask/Auto × 风险级别矩阵，`beforeToolCall` 拦截审批与直接拒绝；
+   - `approvals`（票 12）：`approvals` 表（与 `tool_calls` 一对一、不可变参数快照/指纹/`expires_at`/审计时间戳）、审批状态机、批准/拒绝/取消/查询服务、Worker 侧 dispatch/完成 fencing 写；API 入口 `GET /api/runs/[id]`、`POST /api/runs/[id]/approvals/[approvalId]/{approve,reject}`、`POST /api/runs/[id]/cancel`；
+   - `prompt-plan`：系统规则 + 技能 + 偏好 + 检索记忆 + 项目摘要 + 工具清单（票 14 已注入显式风格偏好强约束、相关记忆与记忆规则，并在快照记录 `stylePreferences`/`injectedMemoryIds`/`injectedMemories`）；
    - 业务代码不反向依赖 Agent 核心；只有入口（Server Action / Worker）调用 runtime。
+   - 模型只经 `lib/ai` 接入：Worker/Agent 使用 `getModelRuntime()` 返回的 `model` 与 `streamFn`（满足 pi-agent-core `StreamFn` 形态），`streamFn` 的入参/出参类型由 `lib/ai` 重导出或在 `lib/ai` 内消费，非 Agent 模块不直接依赖 pi 包。
+   - 租约 fencing：`agent_jobs.attempts` 每次成功认领 +1，与 `lease_owner` 组成单调 fencing token；所有受保护写通过 `fencedWrite(db, lease, fn)` 在 `BEGIN IMMEDIATE` 事务内先条件更新 `agent_jobs`（`id/status='running'/lease_owner/attempts`，changes===1）再写入；旧租约写入抛 `LeaseLostError`，Worker 仅本地告警并停止。运行时选型（`pi-agent-core` + 自建 durable，暂不采用实验性 `pi-durable`）见 `docs/adr/0005-agent-runtime-pi-agent-core-vs-pi-durable.md`。
+   - 恢复语义：`recoverExpiredRuns(now)` 扫描过期 `running` job；存在 `tool_calls.status='dispatching'` 或 `approvals.status='dispatching'` 时置 `uncertain`、run `failed(error_kind="uncertain")`、job `done`，写 `approval.uncertain`（含 `approval_id` 等）与 `run.failed`（不重试）；否则 job/run 回 `queued` 并写 `run.requeued(reason="lease_expired")`；新 Worker 认领有进展检查点时写 `run.resumed`，已完成的工具调用按 `idempotency_key` 回放结果不重复执行。检查点在 toolResult 消息落库时保存（不含 system 的 pi-ai `Message[]`、`completedToolCalls`、`usage`、`step`）。
+   - 审批语义（票 12）：`beforeToolCall` 在 pi 完成 Zod 校验后按权限矩阵判定；需审批时在租约事务内写 `approvals(pending)`、保存暂停后检查点、run `waiting_approval`、job `waiting` 并清空租约，中止当前轮；批准只允许 `pending` 且未过期且 run `waiting_approval`，恢复 `approved`/run `running`/job `queued`；Worker 认领后校验工具存在、定义指纹与过期时间，fencing 下抢占 `dispatching` 标记，事务外按快照执行，随后同一事务落库结果/检查点/`completed`；拒绝把「用户拒绝，原因/备注」写入检查点作为工具结果继续循环；过期在执行批准/拒绝/取消事务内判定并失败运行；已有 `dispatching` 时取消返回冲突，结果照常记录；所有审批迁移使用带旧状态条件的 `UPDATE`。
+
+7. **模型接入（`lib/ai/`，票 10 已完成）**
+   - `config.ts`：解析 `MODEL_PROVIDER`（`fake` 默认 / `openai-compatible`）与 `OPENAI_BASE_URL`、`OPENAI_API_KEY`、`MODEL_NAME`；提供不含 Key 的 `PublicModelConfig` 与 `ModelConfigError`。
+   - `runtime.ts`：经 pi-ai `createModels/createProvider + openAICompletionsApi`（OpenAI 兼容，非官方域名使用通用 compat 开关）或 `fauxProvider`（确定性假模型，可脚本化文本/工具/错误/延迟）创建运行时；对外暴露 `model`、`streamFn`、`stream`、`complete`，事件协议沿用 pi-ai `AssistantMessageEventStream`；在流出出口统一脱敏、分类（`AiError`）并即时收口超时/取消。
+   - `errors.ts`：错误分类 `provider/rate_limit/timeout/invalid_output/cancelled`、中文标签与消息脱敏（Key、Authorization/Bearer/x-api-key、`sk-` 形状 token），不写日志。
+   - `structured.ts`：`generateObject` 提示 + JSON 提取 + Zod 校验，失败抛 `invalid_output`；`connection.ts`：`testModelConnection` 极短提示测试连接并返回中文分类结果。
+
+8. **业务 AI 应用编排（`lib/workbench-ai/`，票 15 已完成）**
+   - 位于领域服务与工具/Server Action 之间的应用层：可 import `lib/ai`、领域服务、`lib/memory` 与 Worker 心跳；领域模块不反向 import，客户端组件只经 Server Action 调用。
+   - `variants.ts`：4 平台/单平台 AI 适配生成；读取母稿、平台调性/规格摘要、显式风格偏好与按母稿标题检索的相关记忆；`generateObject` 结构化输出 + Zod 校验（`src/lib/content/ai-schemas.ts`）；要求目标平台集合精确匹配，全部平台先通过 `variantInputSchema` 与硬上限预校验后才调用新增领域函数 `saveGeneratedVariantWithSpecCheck`/`saveGeneratedVariant` 写入（已有平台 `batch+1`，新平台 `batch=1`）；任何失败不破坏旧版本。`updateVariantWithLearning`/`selectVariantTitleWithLearning` 复用 `saveVariantWithSpecCheck` 并调用编辑学习。
+   - `compliance.ts`：先复用规则检查，AI 建议为可选辅助（Zod 校验最多 8 条）；模型缺失/失败/畸形时返回规则结果与 `status="fallback"` 中文错误，始终带规则免责声明与 AI 辅助声明（不是法律意见、不承诺不被处置）。
+   - `weekly-report.ts`：复用 `lib/report` 新增 `prepareWeeklyReport` 只读确定性构建；模型生成叙述与 1–5 条下周建议（Zod 校验）；无流量数据时若输出包含具体流量数字判为不合规并降级；成功时追加 Markdown 章节/写入 summary 并保存 `generation_method=agent`；模型失败/校验失败不落库，返回确定性周报（`fallback: true`）与明确中文错误。
+   - `availability.ts`：服务端检查公开模型配置有效性与 Worker 心跳（`getWorkerAvailability`），供平台版本页/项目页/周报页禁用 AI 按钮并显示中文提示；未导出到 `index.ts`。
+   - `errors.ts`：`WorkbenchAiError`、`AiCallOptions`、脱敏中文错误映射。测试：`workbench-ai.test.ts`、`tools/business-tools.test.ts`、`e2e/e2e-workbench.spec.ts`；领域层 `saveGeneratedVariant`、`saveGeneratedVariantWithSpecCheck`、`prepareWeeklyReport`/`saveWeeklyReport`、`ai-schemas.ts` 不含 Agent/AI 依赖。
 
 ## 5. 模块与票据对应
 
 | 模块 | 票据 |
 |---|---|
 | `lib/db` | 03 SQLite 切换 |
-| `lib/content` + `lib/assets` | 04 版本/素材/发布包、05 检查、15 AI 适配 |
+| `lib/content` + `lib/assets` | 04 版本/素材/发布包、05 检查、15 AI 适配 schema/批次写入 |
 | `lib/publish`（日历/回执/库存/发布辅助） | 06 日历回执、09 发布辅助/回执识别、15 工具 |
 | `lib/traffic` + `lib/report` + `components/dashboard` | 08 仪表盘/周报、15 AI 周报 |
 | `connector/` + `lib/connector` + 连接器 API/设置页 | 07 本地创作浏览器连接器、09 发布预填 |
 | `lib/ai` | 10 模型提供方与设置 |
-| `lib/agent`（runtime、worker、tools） | 11 Runtime、12 审批、15 业务工具 |
-| `app/projects/[id]` + `components/agent` | 13 侧边栏与对话 |
-| `lib/memory` | 14 长期记忆与偏好 |
+| `lib/agent`（runtime、worker、tools、permissions、approvals） | 11 Runtime/Worker（已完成）、12 权限与审批（已完成）、15 业务工具（已完成） |
+| `lib/workbench-ai` + 版本页/周报页 AI 入口 | 15 AI 改编/合规建议/增强周报与降级（已完成） |
+| `app/projects/[id]` + `components/agent` | 13 侧边栏与对话（已完成） |
+| `lib/memory` | 14 长期记忆与偏好（已完成） |
 | `lib/skills` + `lib/mcp` | 16 技能与 MCP |
 | `lib/observability` + `app/xray` | 17 可观测与成本 |
 | `lib/eval` + `evals/` | 18 评测 |
@@ -144,9 +164,9 @@ src/
 | `Dockerfile`、`compose.yaml`、CI | 20 开源部署 |
 | `docs/career/` | 21 求职材料 |
 
-## 6. 当前已落地（票 01–09）
+## 6. 当前已落地（票 01–15）
 
-- `src/app`（首页仪表盘 `/`、projects、workspace、calendar、reports、settings/connections、settings/data、单用户免登录）、`src/components`（projects、content、publish、connector、dashboard、data、reports、ui）。
+- `src/app`（首页仪表盘 `/`、projects、workspace、calendar、reports、settings/connections、settings/data、settings/model、settings/memory、单用户免登录）、`src/components`（projects、content、publish、connector、dashboard、data、reports、settings、agent、memory、ui）。
 - `src/lib/db`（SQLite + Drizzle + 迁移 + 备份脚本）、`src/lib/projects`、`src/lib/shared`（含 `time.ts` 本地时区解析/UTC 转换）。
 - `src/lib/content`（平台版本、素材/发布包、规则规格与合规检查）、`src/lib/assets`、`src/lib/publish`（排期/日历边界、回执、库存状态、站内提醒、发布辅助 A 视图与核对清单 `assist.ts`、平台发布入口配置 `platform-config.ts`、预填编排/回执匹配窗口 `prefill.ts`；数据不依赖 Agent）。
 - `src/lib/connector`（共享类型、配对/令牌、ingest 校验与幂等落库、连接器 HTTP client（含预填/回执检测）、回执回写服务 `receipt.ts`、回环校验）与 `/api/connector/pair`、`/api/connector/ingest`、`/api/connector/receipt`、`/settings/connections`、`src/app/actions/connector.ts`、`src/components/connector`。
@@ -155,5 +175,10 @@ src/
 - 首页仪表盘 `/`：流量汇总卡片（总计与 4 平台，标注来源/数据时间，7/30 天趋势与空状态）、按平台内容/排期、近 7/30 天发布队列与即将到期提醒、最近内容；数据源状态与「高级 / 兜底导入」在 `/settings/data`（连接器立即同步、失败保留旧数据提示、CSV 导入预览/错误行/批次清除、演示数据）；`/reports` 生成/复制/导出 Markdown 周报（`/api/reports/[reportId]/markdown`）与历史列表。
 - 发布能力：`/calendar` 月/周视图与新建/改期/删除排期，项目页按平台加入日历并维护回执，`/workspace` 展示逾期/24 小时内提醒与「标记已发布」快捷入口；项目状态独立于平台回执。
 - 发布辅助（票 09）：项目详情页「发布辅助」卡片按已初始化平台版本展示。**辅助 A**：配置化「去发布」入口（缺失/非法回退平台主页）、按字段顺序的复制引导与「已复制」勾选、发布前核对清单（按 `publish_checklists` 表持久化，迁移 `drizzle/0007_volatile_purple_man.sql`，可重置）。**辅助 B**：点击「打开发布页并预填」经 `src/lib/publish/prefill.ts` 复用票 05 规则阻断硬错误并检查连接器风险确认/配对/令牌，调用连接器 `POST /prefill`（只 `fill`/`setInputFiles`，绝不点击/提交）；逐字段结果、需手动项、适配器版本与 `verifiedAt` 展示，失败回退辅助 A；「检测发布结果」调用连接器 `POST /detect-receipt`，唯一命中时连接器带令牌调用工作台 `POST /api/connector/receipt` 写入 `publish_receipts`（来源 `connector`，幂等，可手动改回 `manual`），未命中/歧义不写。
-- `scripts/db/`、`e2e/`（启动前 `reset-db.mjs` 清空 E2E 库，`fake-connector.mjs` 假连接器驱动连接器与发布辅助 E2E）、`drizzle/`、`docs/adr/0002-sqlite-and-durable-agent-runtime.md`、`docs/adr/0003-single-user-local-no-auth.md`、`docs/adr/0004-non-agent-first-and-agent-decoupling.md`、`docs/connector.md`、`docs/rules.md`、`docs/design-system.md`、`docs/status.md`（功能状态清单）、`docs/development-workflow.md`（开发/交接流程）、`README.md`。
-- 下一步：票 10（模型提供方与设置，M1 起点）；票 07/09 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0）。
+- `src/lib/ai`（票 10）：`config.ts`（环境变量解析、公开配置、`ModelConfigError`）、`errors.ts`（`AiError` 分类、中文标签、脱敏）、`runtime.ts`（pi-ai 1.12.0：`openai-compatible` 经 `createProvider + openAICompletionsApi`，`fake` 经 `fauxProvider`；`model`/`streamFn`/`stream`/`complete`、用量结构 `AiUsage`、流出口脱敏与超时/取消收口）、`structured.ts`（`generateObject` + `parseModelJson`）、`connection.ts`（`testModelConnection`）、`index.ts`（barrel）及边界/契约测试；`src/app/settings/model/page.tsx`、`src/components/settings/`（模型配置摘要 + 客户端测试按钮）、`src/app/actions/model.ts`（唯一引入 `lib/ai` 的 Server Action）、`e2e/model-settings.spec.ts`；`SiteHeader` 新增「模型设置」。非 Agent 模块与客户端组件不引用 `lib/ai`/pi 包（`src/lib/ai/boundary.test.ts` 守护）。
+- `src/lib/agent` 与 Worker（票 11/12）：`types.ts`、`config.ts`、`db-tx.ts`、`state.ts`（运行/工具/审批状态机）、`fencing.ts`（租约校验、fencing 事务、心跳）、`events.ts`（只追加事件与 `(run_id, seq)` 唯一）、`prompt-plan.ts`、`store.ts`（创建运行、恢复回收、认领、fencing 写工具调用/用量/检查点）、`worker.ts`（pi-agent-core `Agent` 循环、权限判定与审批暂停/恢复、预算/超时/无进展保护、优雅停机重入队）、`permissions.ts`（Explore/Ask/Auto × 风险矩阵）、`canonical.ts`（规范化 JSON 与稳定性序列化）、`approvals.ts`（审批快照/状态条件迁移、批准/拒绝/取消、查询视图、Worker dispatch/完成 fencing 写）、`tools/registry.ts`（Zod 校验、统一错误结构、工具定义指纹、`executeRegistered`）与 `tools/get-project-summary.ts`（`get_project_summary` 只读工具）、`index.ts`；SQLite 新表 `agent_runs`、`agent_jobs`（状态 `queued/running/waiting/done`）、`agent_run_events`、`tool_calls`、`usage_ledger`（迁移 `drizzle/0008_grey_gamma_corps.sql`）与 `approvals`（迁移 `drizzle/0009_omniscient_the_santerians.sql`，`tool_call_id` 唯一外键、外键按运行级联、事件与幂等键唯一）；接口 `POST /api/runs`（支持可选 `permissionMode`）、`GET /api/runs/[id]`、`POST /api/runs/[id]/approvals/[approvalId]/approve`、`POST /api/runs/[id]/approvals/[approvalId]/reject`、`POST /api/runs/[id]/cancel` 与 `GET /api/runs/[id]/events` SSE；独立入口 `src/worker.ts`（`npm run worker`，`tsx@4.23.16`；`src/package.json` 仅含 `"type":"module"` 保证 ESM 加载 pi 包）；依赖新增 `@earendil-works/pi-agent-core@1.12.0`。测试覆盖临时 SQLite + 假模型 + 可控时钟与租约接管（`src/lib/agent/*.test.ts`）。
+- 项目页 Agent 侧边栏（票 13）：`src/lib/agent/chat.ts`（`getProjectChatState` 从 `agent_runs`/`agent_run_events` 投影最近 50 个运行的消息、工具步骤、审批与 `lastEventSeq`，无 `writing_messages`，并返回公开模型摘要与 Worker 可用性）、`src/lib/projects/chat-view.ts`（纯类型与事件 reducer/中文标签，无 agent/ai 依赖）、`src/lib/agent/worker-heartbeat.ts` 与 `src/worker.ts`（`agent_workers` 心跳表，30 秒过期判断；迁移 `drizzle/0010_nebulous_rocket_raccoon.sql`）、`src/lib/agent/tools/save-master-draft.ts`（`save_master_draft`，`write` 风险，仅当前运行上下文项目，调用 `src/lib/projects/service.ts` 的 `updateProjectMasterDraft`；PromptPlan 规则要求写/改母稿调用它，未收到成功结果不得声称已保存）、`src/components/agent/agent-sidebar.tsx`（项目页右侧约 390px 粘性侧边栏/手机可折叠、SSE 流式/重连/`seq` 去重、审批卡片、Explore/Ask/Auto、停止运行、错误重试/重新检测、模型配置/Worker 不可用中文降级）、`GET /api/projects/[projectId]/chat`（`Cache-Control: no-store`，不存在 404）；项目页 `force-dynamic` 且不 import `lib/agent`/`lib/ai`；`src/lib/ai/fake-scripts.ts` 提供测试专用 `FAKE_MODEL_SCRIPT=e2e-writing` 确定性假模型脚本（未设置保持原 fake 行为）；取消运行扩展到 `queued`；`tool.completed` 事件补向后兼容的 `error_message`。测试：`chat-view.test.ts`、`chat.test.ts`、`worker-heartbeat.test.ts`、`tools.test.ts`、`runtime.test.ts` 与 `e2e/agent-sidebar.spec.ts`（自行启动 fake + `e2e-writing` Worker 子进程；其余 E2E 无 Worker 通过）。
+- 分层长期记忆与风格偏好（票 14）：迁移 `drizzle/0011_green_scalphunter.sql` 新增 `style_preferences`（固定单行默认值 + revision CAS）、`memory_entries`、`memory_versions`（动作/快照/唯一幂等键）与 `memory_fts`（FTS5 trigram 虚拟表，应用层写事务内同步）；`src/lib/memory/` 提供 `preferences.ts`（偏好读取与 CAS 更新）、`entries.ts`（严格 Zod 校验、服务端 provenance 封装、revision CAS、幂等重放/冲突、软删除 tombstone、版本历史、列表/来源与运行辅助）、`search.ts`（显式偏好恒返回、scope/kind/过期/软删除过滤、FTS5/LIKE 回退、综合评分、Top K/字符预算、可选 embedding 加权）、`prompt-injection.ts`、`embeddings.ts`（`EmbeddingProvider` + 确定性假实现 + 余弦相似度，默认关闭）、`edit-learning.ts`（平台版本保存后按字段变化生成 `edit_learning` 记忆）、`auto-extract.ts`（最终文本证据校验、敏感/闲聊/猜测过滤、去重与偏好冲突跳过、最多 3 条、`auto_extracted` 写入、事件与用量）、`labels.ts` 与 `index.ts`；`src/lib/agent/tools/memory.ts` 注册 5 个记忆工具（`update_style_preferences` 声明 `alwaysRequiresApproval`）；`src/worker.ts` 在 run completed 后调用自动抽取（保持 `runWorkerOnce` 纯运行时语义）；`/settings/memory` 管理页与客户端表单、`src/app/actions/memory.ts`、`SiteHeader`「记忆」、项目页「已记住」撤销区块；`saveVariantAction` 保存后调用编辑学习。测试：`src/lib/memory/memory.test.ts`、`memory-agent.test.ts`、`auto-extract.test.ts`、`e2e/memory-settings.spec.ts` 与 `lib/memory` 生产代码边界守护。
+- `scripts/db/`、`e2e/`（启动前 `reset-db.mjs` 清空 E2E 库，`fake-connector.mjs` 假连接器驱动连接器与发布辅助 E2E）、`drizzle/`、`docs/adr/0002-sqlite-and-durable-agent-runtime.md`、`docs/adr/0003-single-user-local-no-auth.md`、`docs/adr/0004-non-agent-first-and-agent-decoupling.md`、`docs/adr/0005-agent-runtime-pi-agent-core-vs-pi-durable.md`、`docs/connector.md`、`docs/rules.md`、`docs/design-system.md`、`docs/status.md`（功能状态清单）、`docs/development-workflow.md`（开发/交接流程）、`README.md`。
+- Agent 业务工具与 AI 增强（票 15）：`src/lib/content/ai-schemas.ts`（平台版本/合规建议/周报叙述 Zod schema 与合规声明常量）；`src/lib/content/service.ts` 新增 `saveGeneratedVariant`（批次递增写入，原手动 `saveVariant` 行为不变）、`src/lib/content/rules/service.ts` 新增 `saveGeneratedVariantWithSpecCheck`；`src/lib/report/service.ts` 拆分 `prepareWeeklyReport`（只读确定性构建）与 `saveWeeklyReport`（指定生成方式落库，原 `generateWeeklyReport` 保持 manual/兼容）；`src/lib/workbench-ai/{variants,compliance,weekly-report,errors,availability,index}.ts`（AI 适配/合规/周报编排、预校验、无数据防编造、降级与可用性）；`src/lib/agent/tools/{helpers,content,publish,report}.ts` 与 `index.ts` 注册 14 个业务工具（`generate_platform_variants`、`regenerate_platform_variant`、`update_variant`、`select_title`、`build_publish_pack`、`list_project_assets`、`check_platform_spec`、`check_compliance`、`schedule_publish`、`update_publish_receipt`、`update_project_status`、`list_schedule`、`get_traffic_summary`、`generate_weekly_report`；共 21 工具，显式风险级别，项目上下文校验与真实项目存在性，工具错误统一映射，`update_publish_receipt` 拒绝 `source` 字段并固定 manual，`list_project_assets` 不返回 `storagePath`）；`src/lib/projects/chat-view.ts` 工具中文标签与 `src/lib/agent/prompt-plan.ts` 业务工具使用规则；`src/lib/ai/fake-scripts.ts` 新增 `FAKE_MODEL_SCRIPT=e2e-workbench`（结构化输出 + 对话工具调用）与 `runtime.ts` 支持；`src/app/actions/content.ts`（`generateVariantsAction`、`aiComplianceAction`）与 `src/app/actions/reports.ts`（`generateEnhancedWeeklyReportAction`）；`src/components/content/ai-variant-actions.tsx`、`src/components/reports/enhanced-report-button.tsx`、项目页/平台版本页/周报页 AI 入口与不可用禁用中文提示（`getWorkbenchAiAvailability` 检查模型配置与 Worker 心跳），原 04–09 手动路径未改；无新数据库迁移。测试：`src/lib/workbench-ai/workbench-ai.test.ts`、`src/lib/agent/tools/business-tools.test.ts`、`src/lib/ai/boundary.test.ts`（新增 `lib/workbench-ai` 与客户端约束）、`e2e/e2e-workbench.spec.ts`（自启 fake + `e2e-workbench` Worker 覆盖侧边栏审批适配 4 平台→编辑/切换/重生成→检查/合规→排期/回执→AI 增强周报并刷新保留）；`playwright.config.ts` webServer 环境设置 `MODEL_PROVIDER=fake`/`FAKE_MODEL_SCRIPT=e2e-workbench`（不启动 Worker，04–09 手动 E2E 继续通过）。
+- 下一步：票 16（声明式技能与外部数据源 / MCP 只读工具）；票 07/09 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0）。

@@ -53,6 +53,23 @@ export async function createProject(input: ProjectInput): Promise<ContentProject
   return project;
 }
 
+export async function updateProjectMasterDraft(
+  projectId: string,
+  input: ProjectInput,
+): Promise<ContentProject | null> {
+  const db = await getDb();
+  const [project] = await db
+    .update(contentProjects)
+    .set({
+      title: input.title,
+      body: input.body,
+      updatedAt: new Date(),
+    })
+    .where(eq(contentProjects.id, projectId))
+    .returning(projectColumns);
+  return project ?? null;
+}
+
 export async function deleteProject(projectId: string): Promise<void> {
   const db = await getDb();
   await db.delete(contentProjects).where(eq(contentProjects.id, projectId));

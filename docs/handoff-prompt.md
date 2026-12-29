@@ -8,14 +8,14 @@
 一、项目定位
 - 开源 MIT、完全免费、单用户本地部署、免登录/注册/会话；同时是后端/Agent 应用开发简历与求职作品集。
 - 技术栈：Next.js 16.5.3（App Router/Server Actions）、React 19.3.1、TypeScript、Tailwind 4.3.3 + shadcn/ui、Zod 4.6.7、Drizzle ORM 0.45.4 + drizzle-kit 0.31.11、better-sqlite3 13.2.0（SQLite WAL）、Vitest 5.1.2、Playwright 1.66.1（E2E 用系统 Edge；连接器用可见窗口系统 Edge/Chrome）、Node 24.21.0、Windows Git Bash。
-- 路线：非 Agent 功能优先，Agent 可插拔（ADR 0004）。M0 票 01–09 已完成且不需要模型 Key/Worker；M1–M4 票 10–21 尚未开始。
+- 路线：非 Agent 功能优先，Agent 可插拔（ADR 0004）。M0 票 01–09、M1 票 10–13、M2 票 14–15 已完成；M3–M4 票 16–21 尚未开始。
 
 二、当前进度（以 docs/status.md 为准）
-- 最近提交：5efa9e6（票 04–06）。
-- 票 07（本地创作浏览器连接器只读同步）、08（首页仪表盘/流量/周报/CSV 兜底）、09（发布辅助 A 复制引导/核对清单 + B 连接器预填/回执识别）均已实现并验证，但尚未 git commit；迁移 0004–0007 在工作区。不要自动 commit。
-- 票 09 验证（2026-12-27）：typecheck、lint、build 通过；Vitest 40 文件 209 测试通过；Playwright 17 测试通过（本机假连接器，不联网/不访问真实平台）。
+- 最近提交：151305c（票 07–09 已完成并提交）。
+- 票 10–15（模型设置、Durable Agent Runtime/Worker、权限与审批、项目页侧边栏、分层记忆与风格偏好、Agent 业务工具与 AI 增强）均已实现并验证，但尚未 git commit；迁移 0008–0011 在工作区。不要自动 commit。
+- 票 15 验证（2026-12-29）：typecheck、lint、build 通过；Vitest 66 文件 397 测试通过；Playwright 22 测试通过（本机假连接器 + 离线 fake 模型脚本，不联网/不访问真实平台）。
 - 真实平台页面核对暂停：四平台 adapterVersion 均为 1.1.0，verifiedAt 为 null（界面显示「未实测核对」），data/connector-profile 保留但未登录未采集。
-- 下一步默认是票 10（模型提供方与设置，复用 pi-ai），但不要自动开始下一张票，先等用户确认。
+- 下一步默认是票 16（声明式技能与外部数据源 / MCP 只读工具），但不要自动开始下一张票，先等用户确认。
 
 三、开发流程（必须遵守）
 1. 先改文档再改代码：动手前读 spec、对应 ticket、docs/architecture.md 与相关说明/ADR；涉及全局行为/数据模型/安全约束先更新 spec，把范围、实现决策、边界、验收与测试计划写进 ticket 的「实现决策」并在「## Comments」追加带日期（YYYY-MM-DD）说明。
@@ -35,11 +35,11 @@
 - verifiedAt 只在本机真实页面核对通过后手工更新；改夹具/配置不刷新；当前保持 null。
 
 五、架构与文件地图
-- src/app：页面与 Server Actions/Route Handlers（/ 首页仪表盘、/workspace、/projects/*、/calendar、/reports、/settings/connections、/settings/data、/api/connector/{pair,ingest,receipt}）。
-- src/components：ui、projects、content、publish（含 publish-assist-section.tsx）、connector、dashboard、data、reports。
-- src/lib：db、shared、projects、content（含 rules/ 规格与合规规则）、assets、publish（schedule/receipts/inventory/assist/platform-config/prefill）、traffic、report、connector（types/client/pairing/ingest/http/receipt）；规划中 ai、agent、memory、skills、mcp、observability、eval、data。
+- src/app：页面与 Server Actions/Route Handlers（/ 首页仪表盘、/workspace、/projects/*、/calendar、/reports、/settings/{connections,data,model,memory}、/api/connector/{pair,ingest,receipt}、/api/runs 及审批/取消/SSE、/api/projects/[projectId]/chat）。
+- src/components：ui、projects、content（含 ai-variant-actions.tsx）、publish（含 publish-assist-section.tsx）、connector、dashboard、data、reports（含 enhanced-report-button.tsx）、settings、agent、memory。
+- src/lib：db、shared、projects（含 chat-view.ts）、content（含 rules/ 与 ai-schemas.ts）、assets、publish（schedule/receipts/inventory/assist/platform-config/prefill）、traffic、report、connector（types/client/pairing/ingest/http/receipt）、ai、agent（runtime/worker/tools/permissions/approvals/chat）、memory、workbench-ai（票 15 AI 应用编排）；规划中 skills、mcp、observability、eval、data。
 - connector/：独立本机连接器进程（index.ts、browser.ts、runtime.ts、server.ts、sync、workbench-client.ts、adapters/common/*、adapters/<platform>/adapter.config.json 与 fixtures/）；不进入 Next 构建，不依赖 lib/agent、lib/ai、pi 包；Playwright 只在 connector/。
-- 边界：app/components → lib 应用服务 → 领域 → 基础设施，单向依赖；非 Agent 模块不 import lib/agent、lib/ai、pi 包（有边界测试）。
+- 边界：app/components → lib 应用服务 → 领域 → 基础设施，单向依赖；非 Agent 模块与客户端组件不 import lib/agent、lib/ai、lib/workbench-ai、pi 包（有边界测试，客户端只经 Server Action 调用）。
 - 文档：docs/architecture.md、docs/connector.md、docs/status.md、docs/development-workflow.md、docs/design-system.md、docs/rules.md、docs/adr/；票据在 .scratch/content-adapt-workbench/。
 
 六、常用命令
@@ -57,5 +57,5 @@
 
 - [ ] 已读 `CLAUDE.md`、`docs/status.md`、`docs/development-workflow.md`、`docs/architecture.md`。
 - [ ] 已读目标票据与 `spec.md` 相关段落，确认 `Status:` 与验收标准。
-- [ ] 已确认工作区未提交改动（票 07–09），不会误覆盖或自动提交。
+- [ ] 已确认工作区未提交改动（票 10–15），不会误覆盖或自动提交。
 - [ ] 明确本次任务的验收与验证计划，先在 spec/ticket 写下实现决策与日期评论，再改代码。

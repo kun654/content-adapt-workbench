@@ -8,6 +8,7 @@ import {
   ContentNotFoundError,
   ContentValidationError,
   getVariant,
+  saveGeneratedVariant,
   saveVariant,
   type PlatformVariant,
 } from "../service";
@@ -162,6 +163,32 @@ export async function checkVariant(
     spec: evaluateSpecRules(fields, platformRules, platform),
     compliance: evaluateCompliance(fields, rules, platform),
   };
+}
+
+export async function saveGeneratedVariantWithSpecCheck(
+  projectId: string,
+  platform: string,
+  input: unknown,
+): Promise<PlatformVariant> {
+  if (!isPlatformId(platform)) {
+    throw new ContentValidationError({ platform: "不支持的平台" });
+  }
+  const parsed = variantInputSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new ContentValidationError(toVariantFieldErrors(parsed.error));
+  }
+  const project = await getProject(projectId);
+  if (!project) {
+    throw new ContentNotFoundError("项目不存在");
+  }
+  await ensureRuleSeeds();
+  const rules = await queryPlatformRules(platform);
+  const report = evaluateSpecRules(specFieldsFromVariant(parsed.data), rules, platform);
+  const violations = getHardLimitViolations(report);
+  if (violations.length > 0) {
+    throw new ContentHardLimitError(violations);
+  }
+  return saveGeneratedVariant(projectId, platform, parsed.data);
 }
 
 // 保存前检查：存在硬上限超限时拦截保存并给出原因；软建议只提示不拦截。

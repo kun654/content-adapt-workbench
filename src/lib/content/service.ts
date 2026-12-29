@@ -155,6 +155,60 @@ function createInitialVariant(
   };
 }
 
+export async function saveGeneratedVariant(
+  projectId: string,
+  platform: string,
+  input: VariantInput,
+): Promise<PlatformVariant> {
+  if (!isPlatformId(platform)) {
+    throw new ContentValidationError({ platform: "不支持的平台" });
+  }
+  const parsed = variantInputSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new ContentValidationError(toVariantFieldErrors(parsed.error));
+  }
+  const project = await getProject(projectId);
+  if (!project) {
+    throw new ContentNotFoundError("项目不存在");
+  }
+  const existing = await getVariant(projectId, platform);
+  const now = new Date();
+  const fields = {
+    titleCandidates: parsed.data.titleCandidates,
+    selectedTitleIndex: parsed.data.selectedTitleIndex,
+    body: parsed.data.body,
+    tags: parsed.data.tags,
+    intro: parsed.data.intro,
+    coverText: parsed.data.coverText,
+  };
+  const db = await getDb();
+  if (existing) {
+    const [row] = await db
+      .update(platformVariants)
+      .set({
+        ...fields,
+        batch: existing.batch + 1,
+        updatedAt: now,
+      })
+      .where(eq(platformVariants.id, existing.id))
+      .returning(variantColumns);
+    return toVariant(row);
+  }
+  const [row] = await db
+    .insert(platformVariants)
+    .values({
+      id: randomUUID(),
+      projectId,
+      platform,
+      ...fields,
+      batch: 1,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning(variantColumns);
+  return toVariant(row);
+}
+
 export async function saveVariant(projectId: string, platform: string, input: unknown): Promise<PlatformVariant> {
   if (!isPlatformId(platform)) {
     throw new ContentValidationError({ platform: "不支持的平台" });

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyButton } from "@/components/publish/copy-button";
+import { EnhancedReportButton } from "@/components/reports/enhanced-report-button";
 import { GenerateReportButton } from "@/components/reports/generate-report-button";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -18,6 +19,7 @@ import {
   type WeeklyReportRecord,
 } from "@/lib/report/types";
 import { formatDateTime, formatWeekRangeLabel } from "@/lib/shared/format";
+import { getWorkbenchAiAvailability } from "@/lib/workbench-ai/availability";
 
 export const metadata: Metadata = {
   title: "周报 · 创作工作台",
@@ -29,7 +31,10 @@ export default async function ReportsPage({
   searchParams: Promise<{ report?: string | string[] }>;
 }) {
   const query = await searchParams;
-  const reports = await listWeeklyReports(20);
+  const [reports, aiAvailability] = await Promise.all([
+    listWeeklyReports(20),
+    getWorkbenchAiAvailability(),
+  ]);
   const requestedId = typeof query.report === "string" ? query.report : "";
 
   let current: WeeklyReportRecord | null = null;
@@ -54,7 +59,10 @@ export default async function ReportsPage({
               基础周报由确定性汇总生成（不调用模型），包含本周发布与回执、流量汇总、表现最好内容、数据缺失提示与基础待办建议；生成后保存在本地，刷新后仍在。
             </p>
           </div>
-          <GenerateReportButton />
+          <div className="flex flex-wrap items-start gap-2">
+            <GenerateReportButton />
+            <EnhancedReportButton availability={aiAvailability} />
+          </div>
         </div>
 
         {!current ? (

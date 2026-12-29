@@ -39,6 +39,8 @@ export default defineConfig({
         UPLOAD_DIR: E2E_UPLOAD_DIR,
         NEXT_TELEMETRY_DISABLED: "1",
         CONNECTOR_URL: E2E_FAKE_CONNECTOR_URL,
+        MODEL_PROVIDER: "fake",
+        FAKE_MODEL_SCRIPT: "e2e-workbench",
       },
     },
     {

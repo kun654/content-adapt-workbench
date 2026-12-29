@@ -1,13 +1,16 @@
+import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { forgetMemoryEntryAction } from "@/app/actions/memory";
+import { AgentSidebar } from "@/components/agent/agent-sidebar";
 import { DeleteProjectButton } from "@/components/projects/delete-project-button";
 import { AddScheduleForm } from "@/components/publish/add-schedule-form";
 import { ProjectStatusForm } from "@/components/publish/project-status-form";
 import { PublishAssistSection } from "@/components/publish/publish-assist-section";
 import { ReceiptForm } from "@/components/publish/receipt-form";
 import { ScheduleEntryList } from "@/components/publish/schedule-entry-list";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -18,6 +21,8 @@ import {
 import { listAssets } from "@/lib/assets/service";
 import { getPlatformConfig } from "@/lib/content/platforms";
 import { listVariants } from "@/lib/content/service";
+import { listRecentAutoMemoriesForProject } from "@/lib/memory/entries";
+import { formatMemoryKindLabel } from "@/lib/memory/labels";
 import { getProject } from "@/lib/projects/service";
 import { projectIdSchema } from "@/lib/projects/validation";
 import { buildPublishAssistView, getPublishChecklist } from "@/lib/publish/assist";
@@ -32,10 +37,13 @@ import {
 } from "@/lib/publish/types";
 import { formatDateTime } from "@/lib/shared/format";
 import { toDateTimeLocalValue } from "@/lib/shared/time";
+import { getWorkbenchAiAvailability } from "@/lib/workbench-ai/availability";
 
 export const metadata: Metadata = {
   title: "内容项目 · 创作工作台",
 };
+
+export const dynamic = "force-dynamic";
 
 function receiptBadgeClass(status: ReceiptStatus): string {
   if (status === "published") {
@@ -62,12 +70,15 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  const [scheduleEntries, receipts, variants, assetRows] = await Promise.all([
-    listProjectCalendarEntries(id),
-    listProjectReceipts(id),
-    listVariants(id),
-    listAssets(id),
-  ]);
+  const [scheduleEntries, receipts, variants, assetRows, recentAutoMemories, aiAvailability] =
+    await Promise.all([
+      listProjectCalendarEntries(id),
+      listProjectReceipts(id),
+      listVariants(id),
+      listAssets(id),
+      listRecentAutoMemoriesForProject(id, { limit: 5 }),
+      getWorkbenchAiAvailability(),
+    ]);
   const assistViews = (
     await Promise.all(
       variants.map(async (variant) => {
@@ -83,7 +94,7 @@ export default async function ProjectDetailPage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
         <Link
           href="/workspace"
           className="w-fit rounded-full border border-border/70 bg-card/70 px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-card hover:text-foreground"
@@ -91,7 +102,9 @@ export default async function ProjectDetailPage({
           ← 返回工作台
         </Link>
 
-        <Card className="border-border/70 bg-card/95">
+        <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
+          <div className="flex min-w-0 flex-1 flex-col gap-5">
+            <Card className="border-border/70 bg-card/95">
           <CardHeader className="gap-2">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <CardTitle className="text-2xl font-bold tracking-[-0.02em] sm:text-[28px] sm:leading-[34px]">
@@ -132,12 +145,42 @@ export default async function ProjectDetailPage({
               </p>
             </div>
 
+            <div data-testid="project-ai-entry" className="rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium">AI 平台适配与合规建议</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    在平台版本页生成/重生成 4 平台版本或获取 AI 合规建议；模型或 Worker 不可用时手动功能不受影响。
+                  </p>
+                </div>
+                {aiAvailability.available ? (
+                  <Link
+                    href={`/projects/${project.id}/variants`}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    前往 AI 适配
+                  </Link>
+                ) : null}
+              </div>
+              {!aiAvailability.available && aiAvailability.message ? (
+                <p
+                  role="status"
+                  data-testid="project-ai-unavailable-hint"
+                  className="mt-2 text-xs leading-relaxed text-muted-foreground"
+                >
+                  {aiAvailability.message}
+                </p>
+              ) : null}
+            </div>
+
             <div>
               <h2 className="mb-2 text-[13px] font-medium tracking-wide text-muted-foreground">
                 母稿正文/口播稿
               </h2>
               <div className="rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/70 p-5">
-                <p className="text-[15px] leading-7 whitespace-pre-wrap">{project.body}</p>
+                <p data-testid="master-draft-body" className="text-[15px] leading-7 whitespace-pre-wrap">
+                  {project.body}
+                </p>
               </div>
             </div>
             <div className="flex justify-end border-t border-border/60 pt-4">
@@ -145,6 +188,50 @@ export default async function ProjectDetailPage({
             </div>
           </CardContent>
         </Card>
+
+        {recentAutoMemories.length > 0 ? (
+          <Card className="border-border/70 bg-card/95" data-testid="remembered-section">
+            <CardHeader className="gap-1">
+              <CardTitle className="text-lg">
+                <h2>已记住</h2>
+              </CardTitle>
+              <CardDescription>
+                Agent 运行完成后自动抽取的长期记忆摘要；可在这里撤销（软删除），撤销后不再参与检索。
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="flex flex-col gap-2.5" aria-label="已记住的条目">
+                {recentAutoMemories.map((memory) => (
+                  <li
+                    key={memory.id}
+                    data-testid="remembered-memory"
+                    className="flex flex-wrap items-start justify-between gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <span className="rounded-full bg-[var(--color-brand-soft)] px-2 py-0.5 font-medium text-[var(--color-brand-ink)]">
+                          {formatMemoryKindLabel(memory.kind)}
+                        </span>
+                        <span>{formatDateTime(memory.createdAt)}</span>
+                        <span className="break-all">来源运行：{memory.sourceRef}</span>
+                      </div>
+                      <p className="mt-1.5 break-words text-sm leading-relaxed">{memory.content}</p>
+                    </div>
+                    <form action={forgetMemoryEntryAction}>
+                      <input type="hidden" name="memoryId" value={memory.id} />
+                      <input type="hidden" name="expectedRevision" value={memory.revision} />
+                      <input type="hidden" name="idempotencyKey" value={`manual:${randomUUID()}`} />
+                      <input type="hidden" name="projectId" value={project.id} />
+                      <Button type="submit" variant="outline" size="xs">
+                        撤销
+                      </Button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        ) : null}
 
         <Card className="border-border/70 bg-card/95">
           <CardHeader className="gap-1">
@@ -266,6 +353,10 @@ export default async function ProjectDetailPage({
             </ul>
           </CardContent>
         </Card>
+          </div>
+
+          <AgentSidebar projectId={project.id} />
+        </div>
       </main>
     </div>
   );

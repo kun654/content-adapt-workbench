@@ -77,6 +77,8 @@ export type WeeklyReportSummary = {
   missingPlatforms: PlatformId[];
   notes: string[];
   suggestions: string[];
+  aiNarrative?: string;
+  aiSuggestions?: string[];
 };
 
 export type WeeklyReportRecord = {

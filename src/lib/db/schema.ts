@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { PublishPackAsset, PublishPackContent } from "../content/types";
 import type {
   ConnectorBatchStatus,
@@ -17,6 +17,29 @@ import type {
 } from "../content/rules/types";
 import type { WeeklyReportGenerationMethod, WeeklyReportSummary } from "../report/types";
 import type { ProjectStatus, ReceiptSource, ReceiptStatus } from "../publish/types";
+import type {
+  AgentCheckpoint,
+  AgentErrorKind,
+  AgentJobStatus,
+  AgentPermissionMode,
+  AgentRunStatus,
+  AgentStrategy,
+  ApprovalStatus,
+  PromptPlan,
+  StoredToolResult,
+  ToolCallStatus,
+  ToolRiskLevel,
+} from "../agent/types";
+import type {
+  MemoryEmojiUsage,
+  MemoryEntrySnapshot,
+  MemoryKind,
+  MemoryLengthPreference,
+  MemoryScope,
+  MemorySource,
+  MemoryStructuredFields,
+  MemoryVersionAction,
+} from "../memory/types";
 
 const nowMs = sql`(unixepoch() * 1000)`;
 
@@ -277,6 +300,248 @@ export const weeklyReports = sqliteTable(
   (table) => [
     index("weekly_reports_week_idx").on(table.weekStart, table.weekEnd),
     index("weekly_reports_created_idx").on(table.createdAt),
+  ],
+);
+
+export const agentRuns = sqliteTable(
+  "agent_runs",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => contentProjects.id, { onDelete: "cascade" }),
+    input: text("input").notNull(),
+    strategy: text("strategy").$type<AgentStrategy>().notNull().default("grounded_agent_loop"),
+    permissionMode: text("permission_mode").$type<AgentPermissionMode>().notNull().default("ask"),
+    status: text("status").$type<AgentRunStatus>().notNull().default("queued"),
+    promptPlanJson: text("prompt_plan_json", { mode: "json" }).$type<PromptPlan>(),
+    checkpointJson: text("checkpoint_json", { mode: "json" }).$type<AgentCheckpoint>(),
+    model: text("model"),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    costMicros: integer("cost_micros").notNull().default(0),
+    errorKind: text("error_kind").$type<AgentErrorKind>(),
+    errorMessage: text("error_message"),
+    leaseOwner: text("lease_owner"),
+    leaseExpiresAt: integer("lease_expires_at", { mode: "timestamp_ms" }),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    index("agent_runs_project_idx").on(table.projectId),
+    index("agent_runs_status_idx").on(table.status),
+    index("agent_runs_created_idx").on(table.createdAt),
+  ],
+);
+
+export const agentJobs = sqliteTable(
+  "agent_jobs",
+  {
+    id: text("id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => agentRuns.id, { onDelete: "cascade" }),
+    status: text("status").$type<AgentJobStatus>().notNull().default("queued"),
+    attempts: integer("attempts").notNull().default(0),
+    availableAt: integer("available_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    leaseOwner: text("lease_owner"),
+    leaseExpiresAt: integer("lease_expires_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("agent_jobs_run_id_idx").on(table.runId),
+    index("agent_jobs_status_available_idx").on(table.status, table.availableAt),
+    index("agent_jobs_lease_idx").on(table.status, table.leaseExpiresAt),
+  ],
+);
+
+export const agentWorkers = sqliteTable(
+  "agent_workers",
+  {
+    id: text("id").primaryKey(),
+    lastSeenAt: integer("last_seen_at", { mode: "timestamp_ms" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [index("agent_workers_last_seen_idx").on(table.lastSeenAt)],
+);
+
+export const agentRunEvents = sqliteTable(
+  "agent_run_events",
+  {
+    id: text("id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => agentRuns.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    type: text("type").notNull(),
+    payloadJson: text("payload_json", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("agent_run_events_run_seq_idx").on(table.runId, table.seq),
+    index("agent_run_events_run_idx").on(table.runId),
+  ],
+);
+
+export const toolCalls = sqliteTable(
+  "tool_calls",
+  {
+    id: text("id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => agentRuns.id, { onDelete: "cascade" }),
+    toolName: text("tool_name").notNull(),
+    riskLevel: text("risk_level").$type<ToolRiskLevel>().notNull().default("read"),
+    argumentsJson: text("arguments_json", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull(),
+    resultJson: text("result_json", { mode: "json" }).$type<StoredToolResult | null>(),
+    status: text("status").$type<ToolCallStatus>().notNull().default("pending"),
+    idempotencyKey: text("idempotency_key").notNull(),
+    errorMessage: text("error_message"),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("tool_calls_idempotency_key_idx").on(table.idempotencyKey),
+    index("tool_calls_run_idx").on(table.runId),
+    index("tool_calls_run_status_idx").on(table.runId, table.status),
+  ],
+);
+
+export const approvals = sqliteTable(
+  "approvals",
+  {
+    id: text("id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => agentRuns.id, { onDelete: "cascade" }),
+    toolCallId: text("tool_call_id")
+      .notNull()
+      .references(() => toolCalls.id, { onDelete: "cascade" }),
+    toolName: text("tool_name").notNull(),
+    riskLevel: text("risk_level").$type<ToolRiskLevel>().notNull(),
+    argumentsJson: text("arguments_json", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull(),
+    definitionFingerprint: text("definition_fingerprint").notNull(),
+    status: text("status").$type<ApprovalStatus>().notNull().default("pending"),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    reason: text("reason"),
+    decidedAt: integer("decided_at", { mode: "timestamp_ms" }),
+    dispatchedAt: integer("dispatched_at", { mode: "timestamp_ms" }),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    cancelledAt: integer("cancelled_at", { mode: "timestamp_ms" }),
+    uncertainAt: integer("uncertain_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("approvals_tool_call_id_idx").on(table.toolCallId),
+    index("approvals_run_idx").on(table.runId),
+    index("approvals_status_idx").on(table.status),
+    index("approvals_expires_idx").on(table.expiresAt),
+  ],
+);
+
+export const usageLedger = sqliteTable(
+  "usage_ledger",
+  {
+    id: text("id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => agentRuns.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    promptTokens: integer("prompt_tokens").notNull().default(0),
+    completionTokens: integer("completion_tokens").notNull().default(0),
+    costMicros: integer("cost_micros").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    index("usage_ledger_run_idx").on(table.runId),
+    index("usage_ledger_created_idx").on(table.createdAt),
+  ],
+);
+
+export const stylePreferences = sqliteTable("style_preferences", {
+  id: text("id").primaryKey(),
+  tone: text("tone").notNull().default(""),
+  lengthPreference: text("length_preference")
+    .$type<MemoryLengthPreference>()
+    .notNull()
+    .default("medium"),
+  emojiUsage: text("emoji_usage").$type<MemoryEmojiUsage>().notNull().default("sparing"),
+  tagCount: integer("tag_count"),
+  commonPhrasesJson: text("common_phrases_json", { mode: "json" })
+    .$type<string[]>()
+    .notNull()
+    .default([]),
+  bannedWordsJson: text("banned_words_json", { mode: "json" })
+    .$type<string[]>()
+    .notNull()
+    .default([]),
+  learnFromEdits: integer("learn_from_edits", { mode: "boolean" }).notNull().default(false),
+  autoMemoryEnabled: integer("auto_memory_enabled", { mode: "boolean" }).notNull().default(true),
+  revision: integer("revision").notNull().default(1),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+});
+
+export const memoryEntries = sqliteTable(
+  "memory_entries",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id").references(() => contentProjects.id, { onDelete: "cascade" }),
+    scope: text("scope").$type<MemoryScope>().notNull(),
+    kind: text("kind").$type<MemoryKind>().notNull(),
+    content: text("content").notNull(),
+    structuredJson: text("structured_json", { mode: "json" }).$type<MemoryStructuredFields | null>(),
+    source: text("source").$type<MemorySource>().notNull(),
+    sourceRef: text("source_ref").notNull(),
+    confidence: real("confidence").notNull().default(0.5),
+    importance: integer("importance").notNull().default(3),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }),
+    revision: integer("revision").notNull().default(1),
+    embeddingJson: text("embedding_json", { mode: "json" }).$type<number[] | null>(),
+    deletedAt: integer("deleted_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    index("memory_entries_scope_idx").on(table.scope),
+    index("memory_entries_kind_idx").on(table.kind),
+    index("memory_entries_deleted_at_idx").on(table.deletedAt),
+    index("memory_entries_project_idx").on(table.projectId),
+    index("memory_entries_source_idx").on(table.source),
+  ],
+);
+
+export const memoryVersions = sqliteTable(
+  "memory_versions",
+  {
+    id: text("id").primaryKey(),
+    memoryId: text("memory_id")
+      .notNull()
+      .references(() => memoryEntries.id, { onDelete: "cascade" }),
+    revision: integer("revision").notNull(),
+    action: text("action").$type<MemoryVersionAction>().notNull(),
+    snapshotJson: text("snapshot_json", { mode: "json" }).$type<MemoryEntrySnapshot>().notNull(),
+    contentHash: text("content_hash").notNull(),
+    idempotencyKey: text("idempotency_key").notNull(),
+    changedBy: text("changed_by").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("memory_versions_idempotency_key_idx").on(table.idempotencyKey),
+    uniqueIndex("memory_versions_memory_revision_idx").on(table.memoryId, table.revision),
+    index("memory_versions_memory_idx").on(table.memoryId),
   ],
 );
 
