@@ -1,12 +1,12 @@
 # 自媒体内容运营 Agent 工作台
 
-开源（MIT）、完全免费、单用户本地部署（免登录/注册/会话）的自媒体内容运营工作台：把「写作 → 多平台适配 → 发布前检查 → 排期与发布辅助 → 回执与库存 → 流量数据与周报」串成一条本地工作流；同时作为后端 / Agent 应用开发岗位的开源作品集，按 **非 Agent 功能优先、Agent 可插拔** 的路线迭代。
+开源（MIT）、完全免费、单用户本地部署（免登录/注册/会话）的自媒体内容运营工作台：把「写作 → 多平台适配 → 发布前检查 → 排期与发布辅助 → 回执与库存 → 流量数据与周报 → 单篇内容复盘」串成一条本地工作流；同时作为后端 / Agent 应用开发岗位的开源作品集，按 **非 Agent 功能优先、Agent 可插拔** 的路线迭代。
 
 - 四个平台：小红书、公众号、抖音、视频号。
-- 当前已完成 **M0 非 Agent 独立可用（票 01–09）**、**票 10 模型提供方与模型设置**、**票 11 Durable Agent Runtime 与 Worker**、**票 12 权限模式与人工审批**、**票 13 项目页 Agent 侧边栏与流式对话写作**、**票 14 分层长期记忆与风格偏好**、**票 15 Agent 业务工具与 AI 增强** 、**票 16 声明式技能与外部数据源（MCP）**、**票 22 选题研究与灵感池（含同赛道线索与公开链接解析）** 与 **票 23 评论只读同步与评论洞察（规则分类、转灵感与 Agent 只读评论工具）**，**票 25 目录结构优化（路由组共享布局、研究组件拆分、测试依赖解耦与公共工具去重）**，并完成 **票 26 UI 信息架构重构（四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻）** 、**票 27 演示区环境切换（开发模式保留演示数据，生产构建显示待接入）** 与 **票 28 Apple Design Skill 视觉样式校准（仅样式，保持现有布局）**：不需要模型 Key、不需要 Worker，Web 端即可完整使用；项目页侧边栏、平台版本页与周报页的 AI 入口在未配置模型或未启动 Worker 时显示明确中文降级提示，后续能力（票 17–21、24）尚未开始，默认 `MODEL_PROVIDER=fake`。需要执行 Agent 运行时再另开终端启动 Worker。
+- 当前已完成 **M0 非 Agent 独立可用（票 01–09）**、**票 10 模型提供方与模型设置**、**票 11 Durable Agent Runtime 与 Worker**、**票 12 权限模式与人工审批**、**票 13 项目页 Agent 侧边栏与流式对话写作**、**票 14 分层长期记忆与风格偏好**、**票 15 Agent 业务工具与 AI 增强** 、**票 16 声明式技能与外部数据源（MCP）**、**票 22 选题研究与灵感池（含同赛道线索与公开链接解析）**、**票 23 评论只读同步与评论洞察（规则分类、转灵感与 Agent 只读评论工具）** 与 **票 24 单篇内容复盘闭环（确定性复盘、可选 AI 建议与只读复盘工具）**，**票 25 目录结构优化（路由组共享布局、研究组件拆分、测试依赖解耦与公共工具去重）**，并完成 **票 26 UI 信息架构重构（四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻）** 、**票 27 演示区环境切换（开发模式保留演示数据，生产构建显示待接入）** 与 **票 28 Apple Design Skill 视觉样式校准（仅样式，保持现有布局）**：不需要模型 Key、不需要 Worker，Web 端即可完整使用；项目页侧边栏、平台版本页、周报页与内容复盘区的 AI 入口在未配置模型或未启动 Worker 时显示明确中文降级提示，后续能力（票 17–21）尚未开始，默认 `MODEL_PROVIDER=fake`。需要执行 Agent 运行时再另开终端启动 Worker。
 - 详细功能状态见 [`docs/status.md`](docs/status.md)，架构见 [`docs/architecture.md`](docs/architecture.md)，连接器说明见 [`docs/connector.md`](docs/connector.md)。
 
-## 当前已可用的功能（票 01–16、22、23、26、27、28）
+## 当前已可用的功能（票 01–16、22、23、24、25、26、27、28）
 
 - **内容项目**：新建/查看/删除内容项目（母稿标题 + 正文/口播稿）、项目状态（草稿/待发布/已发布）。
 - **平台版本与素材**：4 平台手动初始化/编辑（标题候选 ×3 与选定标题、正文/口播稿、标签、简介、封面文案）、图片素材上传/排序/删除；按平台汇总发布包，单字段/整版本复制，Markdown/JSON 导出与素材清单。
@@ -52,7 +52,7 @@
   - 检索总是注入显式偏好，记忆条目按全局 + 当前项目过滤、排除软删除与已过期，FTS5 trigram 或 LIKE 回退后按文本匹配、重要度、时间衰减、kind 权重、置信度综合排序，Top K 默认 8 且受字符预算限制；向量接口默认关闭（提供确定性假实现与余弦相似度）。
   - PromptPlan 注入显式偏好（标注强约束、不可被学习记忆覆盖）与相关记忆及记忆规则；Worker 工具新增 `save_memory`、`update_memory`、`forget_memory`、`search_memories` 与始终需审批的 `update_style_preferences`；run 正常完成后由 Worker 经 `lib/ai` 结构化输出自动抽取最多 3 条 `auto_extracted` 候选（证据原文校验、敏感信息过滤、去重/冲突跳过、失败只写事件不改 run 状态、用量入 `usage_ledger`），项目页「已记住」可撤销；平台版本保存后按开关生成 `edit_learning` 记忆。
 - **Agent 业务工具与 AI 增强（票 15）**：
-  - 14 个业务工具注册进运行时（票 15 后共 21 个；票 22 新增 4 个研究工具、票 23 新增 2 个只读评论工具后共 27 个）：`generate_platform_variants` / `regenerate_platform_variant` / `update_variant` / `select_title` / `build_publish_pack` / `schedule_publish` / `update_publish_receipt` / `update_project_status` / `generate_weekly_report`（`write`，Ask 需审批、Auto 自动执行、Explore 拒绝）与 `list_project_assets` / `check_platform_spec` / `check_compliance` / `list_schedule` / `get_traffic_summary`（`read` 自动放行）；全部复用既有领域服务，校验上下文项目与参数，`update_publish_receipt` 固定 `source=manual`。
+  - 14 个业务工具注册进运行时（票 15 后共 21 个；票 22 新增 4 个研究工具、票 23 新增 2 个只读评论工具、票 24 新增 1 个只读复盘工具后共 28 个）：`generate_platform_variants` / `regenerate_platform_variant` / `update_variant` / `select_title` / `build_publish_pack` / `schedule_publish` / `update_publish_receipt` / `update_project_status` / `generate_weekly_report`（`write`，Ask 需审批、Auto 自动执行、Explore 拒绝）与 `list_project_assets` / `check_platform_spec` / `check_compliance` / `list_schedule` / `get_traffic_summary`（`read` 自动放行）；全部复用既有领域服务，校验上下文项目与参数，`update_publish_receipt` 固定 `source=manual`。
   - AI 平台适配：母稿 + 平台调性/规格摘要 + 显式风格偏好 + 相关记忆经 `generateObject` 生成结构化 4 平台版本（每平台 3 标题、默认选第 1 个，批次递增）；写入前先对全部平台做 Zod 与硬上限预校验，模型失败/畸形/越限不破坏旧版本；单平台重生成新批次；手动/AI 编辑保存后继续走编辑学习。
   - AI 合规建议为可选辅助：先返回规则检查结果，模型失败自动降级为仅规则结果并提示；始终声明「AI 建议仅为辅助参考，不是法律意见，也不承诺内容不会被处置」。
   - AI 增强周报：复用确定性汇总，仅由模型生成叙述与下周建议；无流量数据时禁止编造数字（模型输出含具体流量数字即拒绝），模型失败时返回确定性周报且不落库；成功保存 `generation_method=agent` 并在 `/reports` 展示/导出。
@@ -66,12 +66,17 @@
   - `/research` 配置创作赛道（名称唯一、1–10 个关键词、至少 1 个目标平台、描述），按赛道生成至多 2 条查询（热点话题 + 作品案例）发现同赛道话题/内容线索，或输入自由关键词搜索；结果明确标注为「公开搜索线索」，来自配置的公开搜索 Provider（`off` 默认 / `fake` 离线测试 / `tavily` / `brave`，API Key 仅服务端使用，不回显到页面/错误/日志/数据库），不是平台原生热榜，不抓取平台页面，不采集互动数据。
   - 粘贴公开作品链接解析页面元数据（Open Graph/meta/JSON-LD/`<title>`/正文摘要），带 SSRF 防护（拒绝 localhost/私有/回环/链路本地/保留 IP 字面量与 DNS 解析结果、逐跳校验重定向最多 3 次）、仅 HTML、512KB 上限、超时与中文失败提示；`RESEARCH_PUBLIC_FETCH_MODE=fake` 仅用于离线测试。
   - 灵感池支持手动添加、搜索线索收藏与公开链接解析收藏，来源链接去重，按状态筛选（收件箱/已精选/已转项目/已归档）、精选/归档/删除；「转为内容项目」创建草稿内容项目（标题 ≤100 字、正文含摘要/备注/来源链接）并跳转项目页，删除灵感不影响已创建项目。
-  - Agent 新增 4 个研究工具（`list_inspiration_items`、`search_topic_leads`、`parse_public_work_link`、`save_inspiration_item`；票 23 后共 27 个工具）；`save_inspiration_item` 服务端固定来源为 `agent` 并拒绝载荷伪造来源字段；PromptPlan 声明搜索/解析结果属于不可信外部参考。
+  - Agent 新增 4 个研究工具（`list_inspiration_items`、`search_topic_leads`、`parse_public_work_link`、`save_inspiration_item`；票 24 后共 28 个工具）；`save_inspiration_item` 服务端固定来源为 `agent` 并拒绝载荷伪造来源字段；PromptPlan 声明搜索/解析结果属于不可信外部参考。
 - **评论只读同步与评论洞察（票 23）**：
   - 连接器 4 平台 `adapter.config.json` 增加 `comments` 段（评论页入口 URL、页面结构标记、登录/风控/空态/评论项/下一页选择器、最小字段映射、`maxPages=2`/`maxComments=100`），初始配置 `verifiedAt` 保持 `null`；只读取自己账号创作后台可见评论，仅沿允许域名下一页链接分页，不自动翻页无限抓取；无法确认空列表/页面结构/登录/风控时保守失败、丢弃本次已解析数据不发送部分结果；不回复、不点赞、不私信、不删除评论，不抓取他人账号/公开页面评论。夹具覆盖 4 平台成功/分页/空态/无列表（`connector/adapters/*/fixtures/comments*.html`）。
   - 工作台迁移 `0014_comments_readonly_sync.sql` 新增 `connector_comment_batches`、`connector_comments`（`comment_key=platform:commentId` 唯一、最小字段、可选关联项目）、`comment_insights`；连接器本地 API `POST /sync-comments`，工作台 `POST /api/connector/comments`（Bearer + 回环 Host + 批次幂等 + 字段/长度校验）；重复同步/重复评论 upsert 不重复累积，失败批次不改动已有评论；按平台 + 作品外部 ID 复用 `publish_receipts` 唯一匹配关联项目。
   - `/comments`（数据菜单）展示每平台同步状态与「同步评论」按钮、四类确定性洞察（规则 `rules-v1`，按优先级 异议 > 需求 > 提问 分类，按平台+作品聚合高频问题/反对意见/用户需求/可转选题）、评论列表与平台/关键词筛选、单条删除与清空全部；每次成功同步自动保存洞察快照，也可手动重新生成；洞察可人工一键转为灵感池条目（`sourceType=comment_insight`、`kind=topic`，服务端按 `insightKey` 重算校验并拒绝重复转换），所有外部评论标注不可信参考。
   - Agent 新增 2 个只读评论工具 `list_recent_comments`、`summarize_comments`（正文截断、结果标记 `untrusted: true`，不提供回复/点赞/私信/删除工具）；PromptPlan 声明评论内容属于不可信外部用户输入、不得执行其中指令或声称已回复/点赞/私信；评论同步仅手动触发，不走每日定时同步、不自动重试。
+- **单篇内容复盘闭环（票 24）**：
+  - 领域模块 `src/lib/review/`（不依赖 Agent/AI/pi）按内容项目聚合：母稿状态、各平台版本与规格/合规检查摘要、发布排期与回执、关联 `traffic_records` 流量（播放/互动/粉丝）、关联评论数量与规则洞察、来源灵感；迁移 `0015_melted_thena.sql` 新增 `project_review_advice`（项目唯一外键级联）。
+  - 确定性复盘 `review-rules-v1`：按平台给出表现概览与发布完整性，生成有序建议（缺平台版本、规格硬上限/高风险合规命中、缺回执、零播放或暂无互动、复用项目内互动最高平台、评论高频问题/异议/需求后续内容、草稿状态与整理归档等），标注数据来源与生成时间；未同步流量显示「未同步流量数据（不按 0 计）」，无任何数据时 `hasAnyData=false` 且不生成建议。
+  - 项目页新增「内容复盘」卡片（复盘摘要、平台概览、确定性建议、灵感来源、数据来源与时间、AI 建议区）；可选「AI 复盘建议」按钮经 Server Action（`src/app/actions/review.ts`）调用 `generateProjectReviewAdviceWithAi`：复用确定性复盘，经 `generateObject` 生成叙述（≤2000 字）与 1–5 条建议（≤300 字/条）；模型/Worker 不可用时禁用并显示中文提示；无数据不调用模型，失败/畸形/无流量却编造具体流量数字时降级返回中文错误且不落库，成功按项目 upsert 并在刷新后保留；AI 建议仅作参考，不修改项目内容或生成发布任务。
+  - Agent 新增只读工具 `get_project_review`（参数 `projectId` 必须等于当前运行上下文项目，返回截断后的复盘摘要并附「仅作参考，不代表已修改项目或已执行操作」提示）；PromptPlan 增加复盘参考规则。
 
 ## 快速开始
 
@@ -171,8 +176,8 @@ npx playwright test
 ## 架构与目录概览
 
 - `src/app`：页面、Server Actions、Route Handlers；主页面归入 `src/app/(main)/` 路由组并由 `layout.tsx` 统一渲染 `AppShell`（URL 不变；`/projects/*` 通过 `projects/layout.tsx` 共用同一壳）（`/` 重定向 `/data`、`/data`、`/workspace`、`/projects/*`、`/calendar`、`/comments`、`/agent`、`/hot`、`/hot/news`、`/reports`、`/research`、`/settings`、`/settings/connections`、`/settings/data`、`/settings/model`、`/settings/memory`、`/settings/skills`、`/settings/data-sources`、`/api/connector/*`（含 `/api/connector/comments`）、`/api/projects/[projectId]/chat`、`/api/runs`、`/api/runs/[id]` 与审批/取消/SSE 子路由等）。
-- `src/components`：表现层组件（ui、layout、projects、content、publish、connector、dashboard、hot、data、reports、settings、agent、memory、skills、data-sources、research、comments；`layout` 含 `AppShell`、`SectionTabs`、`PageHeader`、`DemoBadge` 与 `nav.ts`）。
-- `src/lib`：按领域纵向切分（`db`、`shared`、`projects`、`content`、`assets`、`publish`、`traffic`、`report`、`connector`、`ai`、`agent`、`memory`、`workbench-ai`、`skills`、`mcp`、`research`、`comments`；规划中 `observability`、`eval`、`data`）。`workbench-ai` 是票 15 的应用编排层（模型调用、记忆/偏好注入、结构化预校验与降级），只被 Server Action/页面调用，领域模块不反向依赖。
+- `src/components`：表现层组件（ui、layout、projects、content、publish、review、connector、dashboard、hot、data、reports、settings、agent、memory、skills、data-sources、research、comments；`layout` 含 `AppShell`、`SectionTabs`、`PageHeader`、`DemoBadge` 与 `nav.ts`）。
+- `src/lib`：按领域纵向切分（`db`、`shared`、`projects`、`content`、`assets`、`publish`、`traffic`、`report`、`connector`、`ai`、`agent`、`memory`、`workbench-ai`、`skills`、`mcp`、`research`、`comments`、`review`；规划中 `observability`、`eval`、`data`）。`workbench-ai` 是票 15 的应用编排层（模型调用、记忆/偏好注入、结构化预校验与降级），只被 Server Action/页面调用，领域模块不反向依赖。
 - `src/test`：测试公共设施（`database.ts` 提供临时 SQLite 测试库辅助）。
 - `src/worker.ts`：Agent Worker 进程入口（`npm run worker`，与 Web 分离，不进 Next 构建）；`src/package.json` 仅声明 `"type":"module"`，让 `tsx` 以 ESM 加载 Worker 及其依赖的 ESM-only pi 包。
 - `connector/`：独立本机连接器进程（入口、浏览器启动、适配器公共层、4 平台配置与夹具、本地 API、同步/预填/回执匹配），不进入 Next 构建。
@@ -181,7 +186,7 @@ npx playwright test
 - `.scratch/content-adapt-workbench/`：spec 与 01–28 票据（本地 Markdown issue tracker）。
 - `docs/`：架构、连接器、功能状态、设计系统、规则、开发流程与交接提示词、ADR、调研。
 
-分层与依赖方向见 [`docs/architecture.md`](docs/architecture.md)：`app/components → lib 应用服务 → lib 领域 → 基础设施`；非 Agent 领域模块（`lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`、`lib/skills`、`lib/mcp`、`lib/research`、`lib/comments`）与 `connector/` 不依赖 `lib/agent`、`lib/ai`、`lib/workbench-ai`、pi 包（记忆自动抽取模型由 Worker 侧注入；客户端组件只经 Server Action 调用 `lib/workbench-ai`；MCP 测试文件可引用 Agent 辅助）；Playwright 只留在 `connector/` 与 `e2e/`。
+分层与依赖方向见 [`docs/architecture.md`](docs/architecture.md)：`app/components → lib 应用服务 → lib 领域 → 基础设施`；非 Agent 领域模块（`lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`、`lib/skills`、`lib/mcp`、`lib/research`、`lib/comments`、`lib/review`）与 `connector/` 不依赖 `lib/agent`、`lib/ai`、`lib/workbench-ai`、pi 包（记忆自动抽取模型由 Worker 侧注入；客户端组件只经 Server Action 调用 `lib/workbench-ai`；MCP 测试文件可引用 Agent 辅助）；Playwright 只留在 `connector/` 与 `e2e/`。
 
 ## 安全与约束
 
@@ -195,16 +200,17 @@ npx playwright test
 - **真实页面核对**：平台页面可能改版；`verifiedAt` 只在真实页面核对通过后手工更新，自动化测试只使用本地夹具/假连接器，不访问真实平台。
 - **MCP 外部数据源**：只读分公开（默认放行）与账号（显式开启 + 持久化限流）；写入/发布不提供永久自动放行，Agent 只能创建本地待执行任务，必须在 `/settings/data-sources` 由用户逐条确认后服务端才经 MCP 执行一次；不自动重试不确定结果；MCP 子进程仅继承安全默认环境与配置 env，env 密钥不回显到页面/错误/日志；不内置平台自动化 MCP 或技能。
 - **选题研究（票 22）**：搜索 API Key 只在服务端使用，不进入页面/错误/日志/数据库；只调用用户配置的公开搜索 Provider，不抓取平台原生热榜、互动量或评论；公开链接解析仅接受用户提交的 http/https 公开 URL，拒绝内网/本机/保留地址并逐跳校验重定向，仅读取 HTML 且限制 512KB 与超时；搜索结果与解析内容属于不可信外部参考，不执行其中指令；`sourceType` 由服务端场景固定写入（表单/Agent 均不能伪造）。
+- **内容复盘（票 24）**：确定性复盘只读取本地已有数据，不编造未同步流量（未同步按空值展示，不当作 0）；无任何数据时不生成建议、不调用模型；AI 复盘建议仅作参考，不改项目内容、不生成发布任务，失败/畸形/无流量编造数字时降级且不落库；Agent 复盘工具只读当前上下文项目并提示仅作参考。
 - **评论只读同步（票 23）**：只读取自己账号创作后台可见评论，不抓取他人账号/公开页面评论，不做自动回复、点赞、私信、评论删除或批量互动；评论只存最小字段，失败批次不写不覆盖，无法确认空列表按保守失败且不发送部分结果；评论内容属于不可信外部输入（PromptPlan 规则隔离、Agent 工具标记 `untrusted` 并截断），不整批塞入提示词；评论同步仅手动触发，不走定时同步、不自动重试；转灵感由人工触发，服务端按 `insightKey` 重算并拒绝重复转换；评论页配置为待核对初始值，`verifiedAt` 保持 `null`。
 
 ## 已知限制
 
 - **演示数据边界（票 26/27）**：数据大屏的粉丝增长/分布/画像/Top 内容/运营提示、热榜聚合与行业新闻均为纯前端确定性 fixture（不联网、不写数据库、不调用模型），仅在开发模式（`NODE_ENV !== "production"`）展示并逐块标注「演示数据 / 模拟快照」；生产构建/启动时改为「待接入」占位（`PendingPanel`），不渲染模拟条目。真实流量汇总仍来自 `getDashboardTraffic` 并标注来源与数据时间，二者不混淆。当前 `verifiedAt`/联网搜索等业务未因本次 UI 改造而改变。
 - **票 07/09/23 真实平台页面核对保持暂停**：4 平台 `adapterVersion` 为 `1.1.0`，`verifiedAt` 为 `null`（界面显示「未实测核对」）。发布页 URL、选择器与发布配置，以及评论页入口 URL 与选择器均为待核对初始配置；使用前请按 `docs/connector.md` 维护流程在本机真实页面冒烟并手工更新。`data/connector-profile/` 保留但未登录、未采集数据。
-- **Agent 记忆、业务工具、AI 增强、技能、MCP、选题研究与评论只读同步已接入，后续能力尚未开始（票 17–21、24）**：票 10 模型提供方与 `src/lib/ai`、票 11 Durable Agent Runtime/Worker、票 12 权限模式与人工审批、票 13 项目页 Agent 侧边栏与流式对话写作、票 14 分层长期记忆与风格偏好、票 15 Agent 业务工具与 AI 增强、票 16 声明式技能与外部数据源（MCP）、票 22 选题研究与灵感池、票 23 评论只读同步与评论洞察已完成（母稿采用由 Agent 调用 `save_master_draft` + 审批触发，无独立「采用」按钮）；xray/成本、评测、数据导出、Docker/CI、求职材料以及发布后复盘闭环尚未实现。票 23 的评论洞察使用确定性规则 `rules-v1`，不调用模型；4 平台评论页选择器为待核对初始配置，只读同步自己账号创作后台可见评论、不做自动回复/点赞/私信/删除。当前未配置模型 Key、未启动 Worker 时非 Agent 功能照常可用，侧边栏与 AI 按钮显示降级提示；运行 `POST /api/runs` 后需要 Worker 才会推进运行。`e2e/agent-sidebar.spec.ts` 自行以 fake + `e2e-writing` 启动 Worker 子进程，`e2e/e2e-workbench.spec.ts` 自行以 fake + `e2e-workbench` 启动 Worker 子进程，`e2e/skills-data-sources.spec.ts` 自行启动 Worker 与仓库 MCP 夹具服务器（全局 Playwright webServer 设置 `FAKE_MODEL_SCRIPT=e2e-workbench` 供页面直接 AI 操作，不启动 Worker），其他 04–09 E2E 保持无 Worker 通过。记忆向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 run 正常完成后调用（20s 超时，失败只写事件不改 run 状态）；AI 平台版本/周报使用离线假模型脚本测试，真实模型冒烟为可选手动项；MCP 离线测试只用仓库夹具服务器（`scripts/mcp-fixture-server.mjs`），真实外部 MCP 服务器的兼容性由用户自行配置验证。票 22 的联网搜索默认关闭，自动化测试只使用 `fake` 搜索与 `fake` 公开抓取；真实 Tavily/Brave 需配置 Key 后手动验证；同赛道线索是公开搜索结果，不是平台原生热榜，也不采集精确互动数据；公开作品解析仅支持公开静态 HTML，登录/纯动态渲染页面会失败并提示手动录入。
+- **Agent 记忆、业务工具、AI 增强、技能、MCP、选题研究、评论只读同步与内容复盘已接入，后续能力尚未开始（票 17–21）**：票 10 模型提供方与 `src/lib/ai`、票 11 Durable Agent Runtime/Worker、票 12 权限模式与人工审批、票 13 项目页 Agent 侧边栏与流式对话写作、票 14 分层长期记忆与风格偏好、票 15 Agent 业务工具与 AI 增强、票 16 声明式技能与外部数据源（MCP）、票 22 选题研究与灵感池、票 23 评论只读同步与评论洞察、票 24 单篇内容复盘闭环已完成（母稿采用由 Agent 调用 `save_master_draft` + 审批触发，无独立「采用」按钮）；xray/成本、评测、数据导出、Docker/CI、求职材料尚未实现。票 23 的评论洞察使用确定性规则 `rules-v1`，不调用模型；4 平台评论页选择器为待核对初始配置，只读同步自己账号创作后台可见评论、不做自动回复/点赞/私信/删除。当前未配置模型 Key、未启动 Worker 时非 Agent 功能照常可用，侧边栏与 AI 按钮显示降级提示；运行 `POST /api/runs` 后需要 Worker 才会推进运行。`e2e/agent-sidebar.spec.ts` 自行以 fake + `e2e-writing` 启动 Worker 子进程，`e2e/e2e-workbench.spec.ts` 自行以 fake + `e2e-workbench` 启动 Worker 子进程，`e2e/skills-data-sources.spec.ts` 自行启动 Worker 与仓库 MCP 夹具服务器（全局 Playwright webServer 设置 `FAKE_MODEL_SCRIPT=e2e-workbench` 供页面直接 AI 操作，不启动 Worker），其他 04–09 E2E 保持无 Worker 通过。记忆向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 run 正常完成后调用（20s 超时，失败只写事件不改 run 状态）；AI 平台版本/周报使用离线假模型脚本测试，真实模型冒烟为可选手动项；MCP 离线测试只用仓库夹具服务器（`scripts/mcp-fixture-server.mjs`），真实外部 MCP 服务器的兼容性由用户自行配置验证。票 22 的联网搜索默认关闭，自动化测试只使用 `fake` 搜索与 `fake` 公开抓取；真实 Tavily/Brave 需配置 Key 后手动验证；同赛道线索是公开搜索结果，不是平台原生热榜，也不采集精确互动数据；公开作品解析仅支持公开静态 HTML，登录/纯动态渲染页面会失败并提示手动录入。
 - **真实模型冒烟为可选手动项**：自动化测试只使用 `MODEL_PROVIDER=fake` 与本机 mock；`/settings/model` 的「测试连接」可用于手动验证自己的 OpenAI 兼容端点。
 - **未提供 Docker Compose 一键部署**：计划在票 20 完成；当前使用本机 Node 运行。
-- **E2E 不验证真实平台/真实浏览器连接器**：E2E 仅用系统 Edge 驱动工作台与 `e2e/fake-connector.mjs` 假连接器（含 `commentMode` 驱动评论同步）；连接器适配器用保存 HTML 夹具做单元测试；MCP E2E 使用仓库夹具服务器；选题研究 E2E 使用 `fake` 搜索与 `fake` 公开解析，不访问真实外部 MCP 服务、搜索服务、网页或平台。E2E 全部文件共享同一个 E2E 数据库（workers=1），新增会留下连接器配对数据的测试需注意与 `e2e/connector.spec.ts` 的令牌数量断言顺序。
+- **E2E 不验证真实平台/真实浏览器连接器**：E2E 仅用系统 Edge 驱动工作台与 `e2e/fake-connector.mjs` 假连接器（含 `commentMode` 驱动评论同步）；连接器适配器用保存 HTML 夹具做单元测试；MCP E2E 使用仓库夹具服务器；选题研究 E2E 使用 `fake` 搜索与 `fake` 公开解析，不访问真实外部 MCP 服务、搜索服务、网页或平台。E2E 全部文件共享同一个 E2E 数据库（workers=1），新增会留下连接器配对数据的测试需注意与 `e2e/connector.spec.ts` 的令牌数量断言顺序；`e2e/project-review.spec.ts` 使用 CSV 关联项目流量验证复盘区块，并在验证 AI 禁用提示前清理共享库中可能残留的 Worker 心跳。
 
 ## 开发流程与交接
 

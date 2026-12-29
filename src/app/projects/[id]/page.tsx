@@ -10,6 +10,7 @@ import { ProjectStatusForm } from "@/components/publish/project-status-form";
 import { PublishAssistSection } from "@/components/publish/publish-assist-section";
 import { ReceiptForm } from "@/components/publish/receipt-form";
 import { ScheduleEntryList } from "@/components/publish/schedule-entry-list";
+import { ProjectReviewSection } from "@/components/review/project-review-section";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -24,6 +25,7 @@ import { listVariants } from "@/lib/content/service";
 import { listRecentAutoMemoriesForProject } from "@/lib/memory/entries";
 import { formatMemoryKindLabel } from "@/lib/memory/labels";
 import { getProject } from "@/lib/projects/service";
+import { getProjectReview } from "@/lib/review";
 import { projectIdSchema } from "@/lib/projects/validation";
 import { buildPublishAssistView, getPublishChecklist } from "@/lib/publish/assist";
 import { getPublishPlatformConfig } from "@/lib/publish/platform-config";
@@ -70,15 +72,23 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  const [scheduleEntries, receipts, variants, assetRows, recentAutoMemories, aiAvailability] =
-    await Promise.all([
-      listProjectCalendarEntries(id),
-      listProjectReceipts(id),
-      listVariants(id),
-      listAssets(id),
-      listRecentAutoMemoriesForProject(id, { limit: 5 }),
-      getWorkbenchAiAvailability(),
-    ]);
+  const [
+    scheduleEntries,
+    receipts,
+    variants,
+    assetRows,
+    recentAutoMemories,
+    aiAvailability,
+    review,
+  ] = await Promise.all([
+    listProjectCalendarEntries(id),
+    listProjectReceipts(id),
+    listVariants(id),
+    listAssets(id),
+    listRecentAutoMemoriesForProject(id, { limit: 5 }),
+    getWorkbenchAiAvailability(),
+    getProjectReview(id),
+  ]);
   const assistViews = (
     await Promise.all(
       variants.map(async (variant) => {
@@ -232,6 +242,8 @@ export default async function ProjectDetailPage({
             </CardContent>
           </Card>
         ) : null}
+
+        <ProjectReviewSection review={review} availability={aiAvailability} />
 
         <Card className="border-border/70 bg-card/95">
           <CardHeader className="gap-1">

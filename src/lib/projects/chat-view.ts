@@ -184,6 +184,7 @@ const TOOL_LABELS: Record<string, string> = {
   search_topic_leads: "搜索选题线索",
   parse_public_work_link: "解析公开作品链接",
   save_inspiration_item: "收藏灵感",
+  get_project_review: "读取内容复盘",
 };
 
 export function isRunActiveStatus(status: string): boolean {

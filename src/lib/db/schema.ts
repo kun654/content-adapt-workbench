@@ -367,6 +367,23 @@ export const commentInsights = sqliteTable(
   (table) => [index("comment_insights_generated_at_idx").on(table.generatedAt)],
 );
 
+export const projectReviewAdvice = sqliteTable(
+  "project_review_advice",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => contentProjects.id, { onDelete: "cascade" }),
+    narrative: text("narrative").notNull(),
+    suggestionsJson: text("suggestions_json", { mode: "json" }).$type<string[]>().notNull(),
+    model: text("model").notNull(),
+    generatedAt: integer("generated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [uniqueIndex("project_review_advice_project_idx").on(table.projectId)],
+);
+
 export const weeklyReports = sqliteTable(
   "weekly_reports",
   {

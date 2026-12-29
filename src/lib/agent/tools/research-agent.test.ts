@@ -57,6 +57,7 @@ describe("选题研究 Agent 工具", () => {
       ["save_inspiration_item", "write"],
       ["list_recent_comments", "read"],
       ["summarize_comments", "read"],
+      ["get_project_review", "read"],
     ];
     for (const [name, riskLevel] of expected) {
       expect(registry.get(name), name).toMatchObject({

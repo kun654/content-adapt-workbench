@@ -38,6 +38,7 @@ import {
 } from "./research";
 import { registerMcpTools } from "./mcp";
 import { ToolRegistry } from "./registry";
+import { getProjectReviewTool } from "./review";
 import { saveMasterDraftTool } from "./save-master-draft";
 
 export { getProjectSummaryTool } from "./get-project-summary";
@@ -73,6 +74,7 @@ export {
 } from "./research";
 export { saveMasterDraftTool } from "./save-master-draft";
 export { listRecentCommentsTool, summarizeCommentsTool } from "./comments";
+export { getProjectReviewTool } from "./review";
 export { registerMcpTools } from "./mcp";
 export {
   TOOL_ERROR_CODES,
@@ -118,6 +120,7 @@ export function createDefaultToolRegistry(): ToolRegistry {
   registry.register(saveInspirationItemTool);
   registry.register(listRecentCommentsTool);
   registry.register(summarizeCommentsTool);
+  registry.register(getProjectReviewTool);
   return registry;
 }
 

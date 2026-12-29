@@ -9,6 +9,7 @@ import {
 } from "@/lib/workbench-ai";
 import { getProject } from "@/lib/projects/service";
 import { ResearchError } from "@/lib/research/errors";
+import { ReviewNotFoundError, ReviewValidationError } from "@/lib/review";
 import { ToolExecutionError, type ToolContext } from "./registry";
 
 export async function assertProjectInScope(
@@ -53,6 +54,12 @@ export function mapToolError(error: unknown): never {
         : "tool_error",
       error.message,
     );
+  }
+  if (error instanceof ReviewValidationError) {
+    throw new ToolExecutionError("validation_error", error.message);
+  }
+  if (error instanceof ReviewNotFoundError) {
+    throw new ToolExecutionError("tool_error", error.message);
   }
   if (error instanceof WorkbenchAiError) {
     throw new ToolExecutionError(

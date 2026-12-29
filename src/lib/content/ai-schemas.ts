@@ -96,5 +96,17 @@ export const weeklyReportNarrativeSchema = z
 
 export type WeeklyReportNarrative = z.infer<typeof weeklyReportNarrativeSchema>;
 
+export const projectReviewAdviceSchema = z
+  .object({
+    narrative: z.string().trim().min(1).max(2000),
+    suggestions: z
+      .array(z.string().trim().min(1).max(300))
+      .min(1)
+      .max(5),
+  })
+  .strict();
+
+export type ProjectReviewAdvice = z.infer<typeof projectReviewAdviceSchema>;
+
 export const AI_COMPLIANCE_DISCLAIMER =
   "AI 建议仅为辅助参考，不是法律意见，也不承诺内容不会被处置；请以平台规则与人工判断为准。";

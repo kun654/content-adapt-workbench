@@ -61,12 +61,12 @@ npx playwright test   # 需要时/涉及页面或契约时必跑
 
 - 全部通过后才算完成；失败要修复或如实汇报失败输出，不伪造通过。
 - 结束后清理自己启动的后台进程；不要提交 `.env`、`data/`、`test-results/`、`.tmp/` 等本地产物。
-- 每张票验证通过并更新文档后，自动 `git commit` 到本地 `main` 并 `git push origin main`（用户明确授权的流程；push 失败保留本地 commit 并告知重试命令）；不要自动开始下一张票。
+- 每张票验证通过并更新文档后，自动 `git commit` 到本地 `main` 并 `git push origin main`（用户明确授权的流程；push 失败保留本地 commit 并告知重试命令）。用户最新指令为「把剩下的按依赖开发完，每ticket实现后我都会检查，你测试与审查后逐一优化与提交」，因此剩余票 17→18→19→20→21 按依赖逐票完成、验证、提交推送并汇报，不必每票停下等待选择；用户仍可在任意票后检查或插入反馈。
 
 ## 6. 当前进度与下一步
 
-- 最近提交：票 28 已提交 `9bd819e`、票 27 已提交 `870b039`；更早 `19c713c`（票 26）、`e73763a`（票 16/22/25）、`c87187f`（票 10–15）、`151305c`（票 07–09）；票 23 已完成并验证，提交后以 `git log -1` / `git status` 为准。
-- 票 23「评论只读同步与评论洞察」已完成并验证：迁移 `0014_comments_readonly_sync.sql`（`connector_comment_batches`/`connector_comments`/`comment_insights`）；连接器 4 平台 `comments` 配置、只读分页 `fetchOwnComments`、16 个评论夹具与 `POST /sync-comments`；工作台 `src/lib/comments`（规则 `rules-v1` 分类聚合、批次/评论幂等、失败不覆盖、转灵感 `comment_insight` 并拒绝重复转换）、`POST /api/connector/comments`、`/comments` 数据页签与 `components/comments`、Agent 2 个只读评论工具（共 27 个）与 PromptPlan 不可信评论规则；只读同步自己账号创作后台可见评论，不做回复/点赞/私信/删除，`verifiedAt` 保持 `null`。2026-12-30 门禁：typecheck/lint 通过、Vitest 78 文件 501 测试、build 通过、Playwright 28 E2E 通过。
-- 更早：票 26「UI 信息架构重构」、票 27「演示区仅开发模式展示、生产构建显示待接入」与票 28「按 Apple Design Skill 统一全站视觉样式（保持现有布局）」已完成（仅 UI/样式，无 schema/迁移/Server Action/API/业务变更）。
-- 下一步：等待用户选择下一张票（票 24「发布后复盘闭环」、票 17「可观测性 `/xray` 与成本账本」，或票 18–21），不要自动开始下一张票。开始前先按本流程读 spec/对应票据/architecture/ADR，并先更新文档。
+- 最近提交：票 28 已提交 `9bd819e`、票 27 已提交 `870b039`；更早 `19c713c`（票 26）、`e73763a`（票 16/22/25）、`c87187f`（票 10–15）、`151305c`（票 07–09）；票 23 已提交 `33c179d`；票 24 已完成并验证，提交后以 `git log -1` / `git status` 为准。
+- 票 24「单篇内容复盘闭环」已完成并验证：迁移 `0015_melted_thena.sql`（`project_review_advice`）；`src/lib/review`（规则 `review-rules-v1` 聚合版本检查/排期/回执/关联流量/评论洞察/灵感，未同步流量不按 0、无数据不生成建议）、`src/lib/workbench-ai/review.ts`（AI 建议成功落库、失败/畸形/无数据/无流量编造数字降级不落库）、项目页「内容复盘」区块与 AI 按钮禁用提示、Agent 只读工具 `get_project_review`（共 28 个）与 PromptPlan 参考规则、`e2e/project-review.spec.ts`。2026-12-30 门禁：typecheck/lint 通过、Vitest 81 文件 516 测试、build 通过、Playwright 30 E2E 通过。
+- 更早：票 23「评论只读同步与评论洞察」、票 26「UI 信息架构重构」、票 27「演示区仅开发模式展示、生产构建显示待接入」与票 28「按 Apple Design Skill 统一全站视觉样式（保持现有布局）」已完成。
+- 下一步：按依赖顺序继续票 17「可观测性 `/xray` 与成本账本」→ 票 18「评测」→ 票 19「本地数据导出与清空（纳入 `project_review_advice`）」→ 票 20「开源部署与 CI」→ 票 21「求职材料」。每票开始前先按本流程读 spec/对应票据/architecture/ADR，并先更新文档。
 - 真实平台页面核对暂停：四平台 `adapterVersion: 1.1.0`、`verifiedAt: null`（评论页配置同为待核对初始配置），恢复后按 `docs/connector.md` 维护流程执行。

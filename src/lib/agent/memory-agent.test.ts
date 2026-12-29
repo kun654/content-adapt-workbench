@@ -57,7 +57,7 @@ function parsePayload(result: { details: unknown }): ToolPayload {
 }
 
 describe("Agent 记忆工具注册与校验", () => {
-  it("默认注册表包含全部 25 个工具与预期风险级别，偏好工具始终需审批", () => {
+  it("默认注册表包含全部 28 个工具与预期风险级别，偏好工具始终需审批", () => {
     const registry = createDefaultToolRegistry();
     expect(registry.list().map((tool) => [tool.name, tool.riskLevel])).toEqual([
       ["get_project_summary", "read"],
@@ -87,6 +87,7 @@ describe("Agent 记忆工具注册与校验", () => {
       ["save_inspiration_item", "write"],
       ["list_recent_comments", "read"],
       ["summarize_comments", "read"],
+      ["get_project_review", "read"],
     ]);
     expect(registry.get("update_style_preferences")).toMatchObject({
       alwaysRequiresApproval: true,

@@ -204,6 +204,7 @@ export function listInspirationItems(
     status?: InspirationStatus;
     kind?: InspirationKind;
     trackId?: string;
+    projectId?: string;
     limit?: number;
   } = {},
 ): InspirationItem[] {
@@ -211,6 +212,7 @@ export function listInspirationItems(
   if (filter.status) conditions.push(eq(inspirationItems.status, filter.status));
   if (filter.kind) conditions.push(eq(inspirationItems.kind, filter.kind));
   if (filter.trackId) conditions.push(eq(inspirationItems.trackId, filter.trackId));
+  if (filter.projectId) conditions.push(eq(inspirationItems.projectId, filter.projectId));
   const limit = Math.min(Math.max(filter.limit ?? 200, 1), 500);
   const query = db.select().from(inspirationItems);
   const rows =

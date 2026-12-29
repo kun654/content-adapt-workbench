@@ -38,6 +38,7 @@ export function listComments(
   filter: {
     platform?: string;
     workExternalId?: string;
+    contentProjectId?: string;
     keyword?: string;
     limit?: number;
   } = {},
@@ -48,6 +49,9 @@ export function listComments(
   }
   if (filter.workExternalId) {
     conditions.push(eq(connectorComments.workExternalId, filter.workExternalId));
+  }
+  if (filter.contentProjectId) {
+    conditions.push(eq(connectorComments.contentProjectId, filter.contentProjectId));
   }
   const keyword = filter.keyword?.trim();
   if (keyword) {

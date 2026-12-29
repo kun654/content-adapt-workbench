@@ -3,7 +3,7 @@
 最后更新：2026-12-30
 
 - 项目定位：开源 MIT、完全免费、单用户免登录本地部署的自媒体内容运营工作台，同时是后端/Agent 应用开发求职作品集。
-- 路线：**非 Agent 功能优先、Agent 可插拔**（ADR 0004）。M0（票 01–09）已完成；M1 票 10（模型提供方与设置）、票 11（Durable Agent Runtime 与 Worker）、票 12（权限模式与人工审批，后端/API）与票 13（项目页 Agent 侧边栏与流式对话写作）已完成；M2 票 14（分层长期记忆与风格偏好）与票 15（Agent 业务工具与 AI 增强）已完成；M3 票 16（声明式技能与外部数据源）已完成，票 17–21 尚未开始；M5 创作者闭环扩展（票 22–24）中票 22（选题研究与灵感池）与票 23（评论只读同步与评论洞察）已完成，票 24（发布后复盘闭环）可交给AI 尚未开始；另完成票 25（代码审查与目录结构优化）、票 26（UI 信息架构重构：四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻，仅 UI 不改业务，等待用户界面反馈迭代）与票 27（演示区仅开发模式展示，生产构建显示「待接入」占位）、票 28（按 Apple Design Skill 统一全站视觉样式，保持现有布局）。
+- 路线：**非 Agent 功能优先、Agent 可插拔**（ADR 0004）。M0（票 01–09）已完成；M1 票 10（模型提供方与设置）、票 11（Durable Agent Runtime 与 Worker）、票 12（权限模式与人工审批，后端/API）与票 13（项目页 Agent 侧边栏与流式对话写作）已完成；M2 票 14（分层长期记忆与风格偏好）与票 15（Agent 业务工具与 AI 增强）已完成；M3 票 16（声明式技能与外部数据源）已完成，票 17–21 尚未开始；M5 创作者闭环扩展（票 22–24）中票 22（选题研究与灵感池）、票 23（评论只读同步与评论洞察）与票 24（单篇内容复盘闭环）均已完成；票 17–21 尚未开始；另完成票 25（代码审查与目录结构优化）、票 26（UI 信息架构重构：四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻，仅 UI 不改业务，等待用户界面反馈迭代）与票 27（演示区仅开发模式展示，生产构建显示「待接入」占位）、票 28（按 Apple Design Skill 统一全站视觉样式，保持现有布局）。
 - 票据文件：`.scratch/content-adapt-workbench/issues/NN-*.md`；总规格：`.scratch/content-adapt-workbench/spec.md`。
 
 ## 里程碑
@@ -13,9 +13,9 @@
 | M0 非 Agent 独立可用 | 票 04–09（含前置 01–03） | 已完成（真实平台页面核对暂停，见下方待办） |
 | M1 Agent 接入与对话 | 票 10–13 | 已完成 |
 | M2 记忆与业务 AI 增强 | 票 14–15 | 已完成 |
-| M3 工程亮点 | 票 16–18 | 进行中（票 16 已完成） |
+| M3 工程亮点 | 票 16–18 | 进行中（票 16 已完成，票 17–18 未开始） |
 | M4 交付与求职 | 票 19–21 | 未开始 |
-| M5 创作者闭环扩展 | 票 22–24 | 进行中（票 22、23 已完成，票 24 未开始） |
+| M5 创作者闭环扩展 | 票 22–24 | 已完成 |
 
 ## 票据状态
 
@@ -44,7 +44,7 @@
 | 21 | 简历与面试材料（求职包装） | 可交给AI（未开始） | 功能完成后再用实际代码与指标生成 |
 | 22 | 选题研究与灵感池（热点/同赛道线索/公开链接解析） | 已完成 | 2026-12-29 完成并验证；**工作区未提交**；迁移 `0013`（`research_tracks`/`inspiration_items`）；`src/lib/research`、`/research`、`src/components/research`、Agent 4 个研究工具（共 25 个）；`e2e/research-inspiration.spec.ts` |
 | 23 | 评论只读同步与评论洞察 | 已完成 | 2026-12-30 完成并验证；迁移 `0014_comments_readonly_sync.sql`（`connector_comment_batches`/`connector_comments`/`comment_insights`）；4 平台 `adapter.config.json` 增加 `comments` 段 + 16 个评论夹具 + `fetchOwnComments` 只读分页/保守失败 + `POST /sync-comments`；`src/lib/comments`（规则 `rules-v1` 分类与聚合、批次/评论幂等 upsert、失败不覆盖、转灵感 `sourceType=comment_insight` 并拒绝重复转换）、`POST /api/connector/comments`、`/comments` 数据页签与 `components/comments`、2 个 Agent 只读评论工具（共 27 个）与 PromptPlan 不可信评论规则；`e2e/data-comments.spec.ts`；只读同步自己账号创作后台可见评论，不回复/点赞/私信/删除、不抓取他人/公开页面；`verifiedAt` 保持 `null` |
-| 24 | 发布后复盘闭环（路线图） | 可交给AI（未开始） | 聚合项目排期/回执/流量并给确定性建议，可选 AI 增强 |
+| 24 | 单篇内容复盘闭环 | 已完成 | 2026-12-30 完成并验证；迁移 `0015_melted_thena.sql` 新增 `project_review_advice`；`src/lib/review/`（规则 `review-rules-v1` 聚合版本检查/排期/回执/关联流量/评论洞察/灵感，未同步流量不按 0、无数据不生成建议）、`src/lib/workbench-ai/review.ts`（AI 建议成功落库、失败/畸形/无数据/无流量编造数字降级不落库）、项目页「内容复盘」区块与 AI 按钮禁用提示、Agent 只读工具 `get_project_review`（共 28 个工具）与 PromptPlan 参考规则；`e2e/project-review.spec.ts` |
 | 25 | 代码审查与目录结构优化（路由组布局/组件拆分/测试与工具去重） | 已完成 | 2026-12-29 完成并验证；`src/app/(main)/` 路由组 + 共享 `layout.tsx`；顶栏迁至 `components/layout/`（`usePathname` + `resolveActiveNav`）；测试库辅助迁至 `src/test/database.ts`；`isHttpUrl`/SQLite 唯一约束判断去重；`components/research/` 按职责拆分；无 schema/权限/安全边界变化 |
 | 26 | UI 信息架构重构（四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻） | 已完成 | 2026-12-29 完成并验证；仅 UI，无 schema/迁移/Server Action/API/业务变更；`AppShell`（桌面左侧栏/手机底部导航）、`SectionTabs`、`PageHeader`、`DemoBadge`；四主菜单发布 `/workspace`（含日历/项目）、数据 `/data`（含周报，`/` 重定向）、Agent 对话 `/agent`、热点 `/hot`（含行业新闻、选题研究）；`/settings` 总览 + 6 设置子页统一子导航；数据大屏/热榜/行业新闻为确定性演示数据并逐块标注，真实流量汇总保留旧 testid；`e2e/ui-shell.spec.ts` 等 |
 | 27 | 演示区仅开发模式展示，生产构建显示待接入 | 已完成 | 2026-12-30 完成并验证；新增 `lib/shared/demo-mode.ts`（`isDemoSectionsEnabled`，`NODE_ENV !== "production"`）与 `components/layout/pending-panel.tsx`（`PendingPanel`/`PendingBadge`）；`/data` 演示概览、`/hot`、`/hot/news` 开发模式保留演示数据，生产 build/start 渲染待接入占位且不渲染模拟条目；真实流量汇总与票 08 `/settings/data` 演示流量兜底不变；无 schema/API/业务改动；`demo-mode.test.ts`、`pending-panel.test.ts` 与生产冒烟 |
@@ -52,7 +52,7 @@
 
 > 票据文件内 `Status:` 仅使用 `docs/agents/triage-labels.md` 的五种状态字符串；未完成的票保持 `可交给AI`，完成并验证后才改为 `已完成`（与 01–08 的既有写法一致）。
 
-## 已实现功能与主要入口（M0 + 票 10–16、22、23）
+## 已实现功能与主要入口（M0 + 票 10–16、22、23、24）
 
 | 功能 | 页面 / 入口 | 核心代码 | 状态 / 测试 |
 |---|---|---|---|
@@ -105,18 +105,21 @@
 | 连接器评论只读同步（票 23） | `/comments` 同步按钮、`POST /sync-comments`、`POST /api/connector/comments` | `connector/adapters/common/comments.ts`、`connector/sync-comments.ts`、`connector/adapters/*/adapter.config.json` + `fixtures/comments*.html`、`src/app/api/connector/comments/route.ts` | `connector/adapters/common/{config,adapter}.test.ts`、`connector/sync-comments.test.ts`、`connector/{runtime,server,workbench-client}.test.ts`、`src/lib/connector/api.test.ts`、`e2e/data-comments.spec.ts` |
 | 评论洞察、转灵感与评论管理（票 23） | `/comments`（数据菜单） | `src/lib/comments/`（`service`/`insights`/`ingest`/`validation`）、`src/app/(main)/comments/page.tsx`、`src/components/comments/comments-sync-panel.tsx`、`src/app/actions/comments.ts`、迁移 `0014` | `src/lib/comments/comments.test.ts`、`e2e/data-comments.spec.ts` |
 | Agent 评论只读工具（2 个，票 23） | Worker 工具循环 / 审批卡片 | `src/lib/agent/tools/comments.ts`（`list_recent_comments`、`summarize_comments`）、`src/lib/agent/tools/index.ts`、`src/lib/agent/prompt-plan.ts` | `src/lib/agent/tools/comments-agent.test.ts`、`tools.test.ts`、`memory-agent.test.ts`、`store.test.ts` |
+| 单篇内容复盘与确定性建议（票 24） | 项目页「内容复盘」区块 | `src/lib/review/`（`build.ts` 规则 `review-rules-v1`、`service.ts`）、迁移 `0015`、`src/lib/traffic/service.ts`（`getProjectTrafficSummary`） | `src/lib/review/review.test.ts`、`e2e/project-review.spec.ts` |
+| AI 复盘建议与降级（票 24） | 项目页「AI 复盘建议」按钮 | `src/lib/workbench-ai/review.ts`、`src/lib/content/ai-schemas.ts`（`projectReviewAdviceSchema`）、`src/app/actions/review.ts`、`src/components/review/` | `src/lib/workbench-ai/review.test.ts`、`e2e/project-review.spec.ts` |
+| Agent 内容复盘只读工具（票 24） | Worker 工具循环 / 审批卡片 | `src/lib/agent/tools/review.ts`（`get_project_review`）、`src/lib/agent/tools/index.ts`、`src/lib/agent/prompt-plan.ts` | `src/lib/agent/tools/review-agent.test.ts`、`tools.test.ts`、`memory-agent.test.ts`、`store.test.ts` |
 
-## 最近一次验证（2026-12-30，票 23）
+## 最近一次验证（2026-12-30，票 24）
 
 - `npm run typecheck`：通过
 - `npm run lint`：通过（0 error / 0 warning）
-- `npx vitest run`：78 个测试文件、501 个测试全部通过
-- `npm run build`：通过（路由包含 `/comments`、`/api/connector/comments` 等）
-- `npx playwright test`：28 个 E2E 通过（含新增 `e2e/data-comments.spec.ts`；系统 Edge + 假连接器 + 离线 fake 模型/搜索，不联网、不访问真实平台；覆盖评论同步幂等、失败不写、洞察分类、转灵感与重复拒绝、筛选、删除/清空、刷新持久化与 390px 无横向滚动，以及既有连接器/发布辅助/UI/Agent 流程）
+- `npx vitest run`：81 个测试文件、516 个测试全部通过（新增 `src/lib/review/review.test.ts`、`src/lib/workbench-ai/review.test.ts`、`src/lib/agent/tools/review-agent.test.ts`）
+- `npm run build`：通过（路由包含 `/projects/[id]` 内容复盘区块等）
+- `npx playwright test`：30 个 E2E 通过（含新增 `e2e/project-review.spec.ts`：排期/回执/CSV 关联流量 → 复盘摘要与建议 → AI 不可用禁用提示 → 刷新仍在、空状态与未同步流量不按 0 计、390px 无横向滚动；系统 Edge + 假连接器 + 离线 fake 模型/搜索，不联网、不访问真实平台）
 
 ## 待办 / 已知限制
 
 1. **真实平台页面核对（暂停）**：票 07/09 的 4 平台适配器配置为初始配置，`adapterVersion: 1.1.0`、`verifiedAt: null`；自动化测试只使用保存的 HTML 夹具与假连接器，不访问真实平台。恢复后按 `docs/connector.md` 维护流程在本机真实页面冒烟，再手工更新 `verifiedAt`。`data/connector-profile/` 保留但未登录、未采集数据。
-2. **Git 提交**：票 07–09 已提交 `151305c`，票 10–15 已提交 `c87187f`，票 16/22/25 已提交 `e73763a`，票 26 已提交 `19c713c`，票 27、票 28 已提交 `870b039`、`9bd819e`；票 23 已完成并验证，按用户流程自动提交到 `main` 并推送 `origin`（不提交 `.env`、`data/`、`test-results/`、`.tmp/`；提交后以 `git log -1` 为准）。
-3. **下一步**：票 23 评论只读同步与洞察已完成；等待用户选择下一张票（票 24 发布后复盘闭环 / 票 17 可观测性 `/xray` 与成本账本，或票 18–21），未获用户确认前不要自动开始下一张票。真实平台页面核对（票 07/09/23）保持暂停，四平台 `verifiedAt: null`；重复的界面迭代仍可继续按用户反馈处理。票 13 的母稿采用路径为 Agent 调用 `save_master_draft` + 审批卡片，未另设独立「采用」按钮（验收允许二者之一）；真实模型冒烟为可选手动项（`/settings/model` 测试连接、配置真实端点后启动 Worker），未纳入自动化测试。
-4. 票 22 的联网搜索默认 `off`，自动化测试只使用 `fake` 搜索与 `fake` 公开解析；真实 Tavily/Brave 需配置 `RESEARCH_SEARCH_API_KEY` 后手动验证。同赛道线索属于公开搜索结果，不是平台原生热榜，也不采集精确互动数据；公开作品解析仅支持公开静态 HTML，登录页/纯动态渲染页面会失败并提示手动录入。票 23 只读同步自己账号创作后台可见评论，不抓取他人账号/公开页面评论，不做自动回复/点赞/私信/评论删除或批量互动；评论只存最小字段、内容作为不可信外部数据隔离，`/comments` 规则 `rules-v1` 为确定性分类不做模型调用，4 平台评论页选择器为待核对初始配置（`verifiedAt: null`）。票 24 尚未实现。Agent 后续功能票 17–21 与 Docker/CI（票 20）尚未实现，README/架构文档中已标注为规划；`@earendil-works/pi-ai` 与 `@earendil-works/pi-agent-core` 已锁定 1.12.0。Worker 优雅停机的 `shutdownSignal` 路径与 CLI 配置缺失退出已自动化测试；当前 Windows 开发机无法向子进程投递 POSIX `SIGTERM` 触发真实信号处理器，建议在 Linux/容器环境启动 `npm run worker` 后发 `SIGTERM` 做一次手动冒烟确认。票 12 的 `uncertain` 结果需人工核对后新发起调用，不支持修改参数复用旧审批。票 14 的向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 `runWorkerOnce` 返回 completed 后触发（20s 超时，失败只写事件不改 run 状态），`runWorkerOnce` 保持纯运行时语义。票 15 的 AI 生成/合规/增强周报使用离线 fake 脚本测试，真实模型仅可选冒烟；AI 周报失败或无数据编造时不落库并返回确定性结果；票 15 修正 `approvals-api.test.ts` 的固定时间 T0 改为相对当前时间（原值 2026-12-28 在 2026-12-29 后超过 24h 审批 TTL 导致测试误报过期）。票 16 的 MCP stdio 子进程使用 SDK 默认安全环境 + 配置 env，不继承工作台密钥；写入/发布工具只创建本地 `external_actions` 待执行任务，需在 `/settings/data-sources` 逐条人工确认后才经 MCP 执行一次；修改数据源配置会清空工具缓存与已有授权，需重新测试连接并授权；MCP 功能在离线测试中使用仓库夹具服务器，真实外部 MCP 服务器的兼容性由用户自行配置验证。
+2. **Git 提交**：票 07–09 已提交 `151305c`，票 10–15 已提交 `c87187f`，票 16/22/25 已提交 `e73763a`，票 26 已提交 `19c713c`，票 27、票 28 已提交 `870b039`、`9bd819e`，票 23 已提交 `33c179d`；票 24 已完成并验证，按用户流程自动提交到 `main` 并推送 `origin`（不提交 `.env`、`data/`、`test-results/`、`.tmp/`；提交后以 `git log -1` 为准）。
+3. **下一步**：票 24 单篇内容复盘闭环已完成（M5 创作者闭环扩展结束）；按用户要求「把剩下的按依赖开发完…逐一优化与提交」，继续票 17 可观测性 `/xray` 与成本账本，随后票 18 评测、票 19 本地数据导出与清空（纳入 `project_review_advice`）、票 20 开源部署与 CI、票 21 求职材料。真实平台页面核对（票 07/09/23）保持暂停，四平台 `verifiedAt: null`；重复的界面迭代仍可继续按用户反馈处理。票 13 的母稿采用路径为 Agent 调用 `save_master_draft` + 审批卡片，未另设独立「采用」按钮（验收允许二者之一）；真实模型冒烟为可选手动项（`/settings/model` 测试连接、配置真实端点后启动 Worker），未纳入自动化测试。
+4. 票 22 的联网搜索默认 `off`，自动化测试只使用 `fake` 搜索与 `fake` 公开解析；真实 Tavily/Brave 需配置 `RESEARCH_SEARCH_API_KEY` 后手动验证。同赛道线索属于公开搜索结果，不是平台原生热榜，也不采集精确互动数据；公开作品解析仅支持公开静态 HTML，登录页/纯动态渲染页面会失败并提示手动录入。票 23 只读同步自己账号创作后台可见评论，不抓取他人账号/公开页面评论，不做自动回复/点赞/私信/评论删除或批量互动；评论只存最小字段、内容作为不可信外部数据隔离，`/comments` 规则 `rules-v1` 为确定性分类不做模型调用，4 平台评论页选择器为待核对初始配置（`verifiedAt: null`）。票 24 素材复盘只读聚合本地数据、不编造未同步流量（不按 0）、无数据不生成建议且不调用模型；AI 复盘建议仅作参考，失败/畸形/无流量编造数字降级且不落库，自动化测试使用离线假模型；`e2e/project-review.spec.ts` 在验证 AI 禁用提示前清理共享 E2E 库中可能残留的 Worker 心跳。Agent 后续功能票 17–21 与 Docker/CI（票 20）尚未实现，README/架构文档中已标注为规划；`@earendil-works/pi-ai` 与 `@earendil-works/pi-agent-core` 已锁定 1.12.0。Worker 优雅停机的 `shutdownSignal` 路径与 CLI 配置缺失退出已自动化测试；当前 Windows 开发机无法向子进程投递 POSIX `SIGTERM` 触发真实信号处理器，建议在 Linux/容器环境启动 `npm run worker` 后发 `SIGTERM` 做一次手动冒烟确认。票 12 的 `uncertain` 结果需人工核对后新发起调用，不支持修改参数复用旧审批。票 14 的向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 `runWorkerOnce` 返回 completed 后触发（20s 超时，失败只写事件不改 run 状态），`runWorkerOnce` 保持纯运行时语义。票 15 的 AI 生成/合规/增强周报使用离线 fake 脚本测试，真实模型仅可选冒烟；AI 周报失败或无数据编造时不落库并返回确定性结果；票 15 修正 `approvals-api.test.ts` 的固定时间 T0 改为相对当前时间（原值 2026-12-28 在 2026-12-29 后超过 24h 审批 TTL 导致测试误报过期）。票 16 的 MCP stdio 子进程使用 SDK 默认安全环境 + 配置 env，不继承工作台密钥；写入/发布工具只创建本地 `external_actions` 待执行任务，需在 `/settings/data-sources` 逐条人工确认后才经 MCP 执行一次；修改数据源配置会清空工具缓存与已有授权，需重新测试连接并授权；MCP 功能在离线测试中使用仓库夹具服务器，真实外部 MCP 服务器的兼容性由用户自行配置验证。

@@ -18,3 +18,7 @@ export {
   generateWeeklyReportWithAi,
   type EnhancedWeeklyReportResult,
 } from "./weekly-report";
+export {
+  generateProjectReviewAdviceWithAi,
+  type ProjectReviewAiResult,
+} from "./review";

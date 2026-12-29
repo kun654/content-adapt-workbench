@@ -91,6 +91,24 @@ export async function getTrafficSummaryForRange(
   return summarizeTraffic(records, { startKey, endKey });
 }
 
+export async function getProjectTrafficSummary(
+  projectId: string,
+): Promise<TrafficSummary | null> {
+  const db = await getDb();
+  const records = await db
+    .select(summaryRecordColumns)
+    .from(trafficRecords)
+    .where(eq(trafficRecords.contentProjectId, projectId));
+  if (records.length === 0) {
+    return null;
+  }
+  const dates = records.map((record) => record.statDate).sort();
+  return summarizeTraffic(records, {
+    startKey: dates[0],
+    endKey: dates[dates.length - 1],
+  });
+}
+
 export async function getDashboardTraffic(
   days: TrafficRangeDays,
   now = new Date(),

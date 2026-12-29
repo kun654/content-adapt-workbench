@@ -35,7 +35,7 @@
                                                       └→ 模型经 lib/ai（pi-ai）
 ```
 
-- **非 Agent 路径是主路径**：页面与 Server Action 直接调用 `lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector` 等领域服务；不 import `lib/agent`/`lib/ai`，不依赖模型环境变量或 Worker 进程。
+- **非 Agent 路径是主路径**：页面与 Server Action 直接调用 `lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/review` 等领域服务；不 import `lib/agent`/`lib/ai`，不依赖模型环境变量或 Worker 进程。
 - **本地连接器是可选的体验主入口**：连接器同步为主数据源，未启动/未登录时流量回退 CSV/演示数据、发布回退复制引导；连接器只读同步与预填，不自动提交，登录态仅在浏览器 profile，不写入工作台数据库。连接器只监听 `127.0.0.1`，使用连接器时 Web 必须与连接器同机回环运行（本机 Node 运行 Web，或 Linux 宿主 Compose 使用 host 网络）；默认 bridge 网络的 Docker Compose 不支持连接器。
 - **Agent 路径可选**：Web 与 Worker 是两个入口、一套 lib；Worker 未启动或模型未配置时，非 Agent 页面和 E2E 照常可用；Agent 入口显示明确降级/错误状态。
 - 依赖方向单向：`app/components → lib 应用服务 → lib 领域 → lib 基础设施`；`lib/agent` 只能作为入口侧的外层，调用领域服务，不能被领域服务反向依赖。基础设施不认识页面/React；领域不认识 Drizzle 之外的 Agent 类型；`connector/` 是独立进程边界，不进入 Next 构建。
@@ -51,7 +51,7 @@ src/
 │   │   ├── workspace/  calendar/  data/  comments/  agent/  hot/  reports/  research/
 │   │   ├── hot/news/          #   行业新闻（演示数据）
 │   │   └── settings/          #   总览 `/settings` + connections / data / data-sources / memory / model / skills
-│   ├── actions/               #   表单/操作入口（projects.ts…）
+│   ├── actions/               #   表单/操作入口（projects.ts、review.ts…）
 │   ├── api/                   #   SSE 事件、health、连接器配对/ingest 等 Route Handlers
 │   ├── projects/              #   项目页面（layout.tsx 共用 AppShell；新建/详情/变体/发布包）
 │   ├── layout.tsx  error.tsx  not-found.tsx  globals.css
@@ -61,7 +61,7 @@ src/
 │   ├── layout/                #   AppShell、SectionTabs、PageHeader、DemoBadge、PendingPanel/PendingBadge、NAV_ITEMS 与 resolveActiveNav 纯函数
 │   ├── dashboard/             #   真实流量汇总 + 确定性演示数据（demo-data/demo-overview/demo-fan-chart/sparkline）
 │   ├── hot/                   #   热榜聚合与行业新闻演示数据及筛选组件
-│   └── projects/  content/  publish/  agent/  settings/  research/  comments/
+│   └── projects/  content/  publish/  review/  agent/  settings/  research/  comments/
 ├── test/                      # 测试公共设施（database.ts：临时 SQLite 测试库）
 ├── worker.ts                  # Worker 进程入口（npm run worker，可选）
 └── lib/                       # 核心代码，按领域纵向切分
@@ -82,6 +82,7 @@ src/
     ├── mcp/                   # 基础设施：MCP 客户端、分级授权、限流审计与待执行任务（票 16 已落地）
     ├── research/              # 领域：选题赛道、公开搜索线索、公开链接解析与灵感池（票 22 已落地）
     ├── comments/              # 领域：评论只读同步入库、规则洞察、转灵感（票 23 已落地；无 Agent）
+    ├── review/                # 领域：单篇内容复盘聚合、确定性建议与 AI 建议存储（票 24 已落地；无 Agent）
     ├── observability/         # 基础设施：JSON 日志、成本计算、trace 导出器
     └── eval/                  # 工程质量：评测运行器、断言、报告
 ```
@@ -110,7 +111,7 @@ src/
 ## 4. 边界规则
 
 1. **非 Agent 优先与解耦**
-   - `lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`、`lib/skills`、`lib/mcp`、`lib/research`、`lib/comments` 不 import `lib/agent`、`lib/ai`、`lib/workbench-ai`、`pi-ai`、`pi-agent-core`；`connector/` 同样不 import 这些模块；客户端组件不直接 import `lib/ai`/`lib/workbench-ai`/pi 包（只经 Server Action）；
+   - `lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`、`lib/skills`、`lib/mcp`、`lib/research`、`lib/comments`、`lib/review` 不 import `lib/agent`、`lib/ai`、`lib/workbench-ai`、`pi-ai`、`pi-agent-core`；`connector/` 同样不 import 这些模块；客户端组件不直接 import `lib/ai`/`lib/workbench-ai`/pi 包（只经 Server Action）；
    - Playwright 依赖只留在 `connector/`，不进入 Next 构建；Web 侧只经 `lib/connector` HTTP client 访问连接器，连接器回写只经带令牌的本机 API/ingest；
    - 页面与 Server Action 直接调用这些领域服务，不经过 Agent 运行时；无模型环境变量、无 Worker 时功能完整可用（票 04–09）；
    - Agent 工具（票 15 已落地）只是薄适配层：校验参数、接入运行上下文/审批、调用已有服务；业务规则不写两份。AI 编排（模型调用、偏好/记忆注入、结构化预校验与降级）放应用层 `lib/workbench-ai/`，领域服务不反向依赖。
@@ -130,13 +131,13 @@ src/
    - `db`：只被 service 与 agent runtime 使用；单用户，业务表不带 `user_id`；
    - `ai`：复用 pi-ai，不重复造 provider 接口；只放配置、错误分类/脱敏、结构化输出与连接测试；pi-ai 类型限制在 `lib/ai` 内；
    - `assets`：本地文件实现可替换；`mcp`（票 16）：stdio MCP 客户端、工具 schema 转换、能力分级授权、持久化限流审计、写/发布待执行任务，环境变量与错误脱敏；`observability`（票 17 待做）先定义接口，本地实现可替换。
-6. **Agent 核心（`lib/agent/`）**（票 11 已落地 runtime/worker/tools；票 12 已落地 permissions/approvals；票 13 已落地 chat/worker-heartbeat/save_master_draft 与侧边栏接入；票 14 已落地记忆工具、PromptPlan 记忆注入与自动抽取；票 15 已落地 14 个业务工具薄封装 `tools/{helpers,content,publish,report}.ts`，共 21 个工具；票 16 已落地 `tools/mcp.ts` 动态 MCP 工具注册、`external_read` 风险与 `proposalOnly` 提议工具；票 22 已落地 4 个选题研究工具，共 25 个工具；票 23 已落地 2 个只读评论工具，共 27 个工具；后续扩展待票 17+）
+6. **Agent 核心（`lib/agent/`）**（票 11 已落地 runtime/worker/tools；票 12 已落地 permissions/approvals；票 13 已落地 chat/worker-heartbeat/save_master_draft 与侧边栏接入；票 14 已落地记忆工具、PromptPlan 记忆注入与自动抽取；票 15 已落地 14 个业务工具薄封装 `tools/{helpers,content,publish,report}.ts`，共 21 个工具；票 16 已落地 `tools/mcp.ts` 动态 MCP 工具注册、`external_read` 风险与 `proposalOnly` 提议工具；票 22 已落地 4 个选题研究工具，共 25 个工具；票 23 已落地 2 个只读评论工具，共 27 个工具；票 24 已落地只读复盘工具 `get_project_review`，共 28 个工具；后续扩展待票 17+）
    - `runtime`：run/job 状态机、认领、租约、检查点、事件、预算（`state.ts`、`fencing.ts`、`events.ts`、`store.ts`、`worker.ts`、`types.ts`、`config.ts`、`db-tx.ts`）；
    - `tools/`：工具注册表（名称、schema、风险级别、`alwaysRequiresApproval`、sha256 工具定义指纹、handler）；注册时要求显式风险级别，handler 调业务服务，不自己写 SQL；
    - `permissions`：Explore/Ask/Auto × 风险级别矩阵，`beforeToolCall` 拦截审批与直接拒绝；
    - `approvals`（票 12）：`approvals` 表（与 `tool_calls` 一对一、不可变参数快照/指纹/`expires_at`/审计时间戳）、审批状态机、批准/拒绝/取消/查询服务、Worker 侧 dispatch/完成 fencing 写；API 入口 `GET /api/runs/[id]`、`POST /api/runs/[id]/approvals/[approvalId]/{approve,reject}`、`POST /api/runs/[id]/cancel`；
    - `prompt-plan`：系统规则 + 技能 + 偏好 + 检索记忆 + 项目摘要 + 工具清单（票 14 已注入显式风格偏好强约束、相关记忆与记忆规则，并在快照记录 `stylePreferences`/`injectedMemoryIds`/`injectedMemories`；票 16 按运行场景/项目平台匹配启用技能并注入正文，快照记录 `skills` 与 `dataSourceTools`）；
-   - `tools/mcp.ts`（票 16）：`createRuntimeToolRegistry` 默认注册 27 个内置工具 + 当前有效授权的 MCP 工具；Worker 按 PromptPlan 快照 `dataSourceTools` 仅注册对应工具并复核当前授权；只读工具为 `external_read`，写/发布工具为 `external` + `proposalOnly`（仅本地创建 `external_actions`，不连接 MCP）；权限矩阵 Explore 允许只读、拒绝提议工具，Ask/Auto 允许只读与提议（提议不弹审批，因无外部副作用）；MCP 工具结果作为不可信数据写入系统规则。
+   - `tools/mcp.ts`（票 16）：`createRuntimeToolRegistry` 默认注册 28 个内置工具 + 当前有效授权的 MCP 工具；Worker 按 PromptPlan 快照 `dataSourceTools` 仅注册对应工具并复核当前授权；只读工具为 `external_read`，写/发布工具为 `external` + `proposalOnly`（仅本地创建 `external_actions`，不连接 MCP）；权限矩阵 Explore 允许只读、拒绝提议工具，Ask/Auto 允许只读与提议（提议不弹审批，因无外部副作用）；MCP 工具结果作为不可信数据写入系统规则。
    - 业务代码不反向依赖 Agent 核心；只有入口（Server Action / Worker）调用 runtime。
    - 模型只经 `lib/ai` 接入：Worker/Agent 使用 `getModelRuntime()` 返回的 `model` 与 `streamFn`（满足 pi-agent-core `StreamFn` 形态），`streamFn` 的入参/出参类型由 `lib/ai` 重导出或在 `lib/ai` 内消费，非 Agent 模块不直接依赖 pi 包。
    - 租约 fencing：`agent_jobs.attempts` 每次成功认领 +1，与 `lease_owner` 组成单调 fencing token；所有受保护写通过 `fencedWrite(db, lease, fn)` 在 `BEGIN IMMEDIATE` 事务内先条件更新 `agent_jobs`（`id/status='running'/lease_owner/attempts`，changes===1）再写入；旧租约写入抛 `LeaseLostError`，Worker 仅本地告警并停止。运行时选型（`pi-agent-core` + 自建 durable，暂不采用实验性 `pi-durable`）见 `docs/adr/0005-agent-runtime-pi-agent-core-vs-pi-durable.md`。
@@ -154,7 +155,8 @@ src/
    - `variants.ts`：4 平台/单平台 AI 适配生成；读取母稿、平台调性/规格摘要、显式风格偏好与按母稿标题检索的相关记忆；`generateObject` 结构化输出 + Zod 校验（`src/lib/content/ai-schemas.ts`）；要求目标平台集合精确匹配，全部平台先通过 `variantInputSchema` 与硬上限预校验后才调用新增领域函数 `saveGeneratedVariantWithSpecCheck`/`saveGeneratedVariant` 写入（已有平台 `batch+1`，新平台 `batch=1`）；任何失败不破坏旧版本。`updateVariantWithLearning`/`selectVariantTitleWithLearning` 复用 `saveVariantWithSpecCheck` 并调用编辑学习。
    - `compliance.ts`：先复用规则检查，AI 建议为可选辅助（Zod 校验最多 8 条）；模型缺失/失败/畸形时返回规则结果与 `status="fallback"` 中文错误，始终带规则免责声明与 AI 辅助声明（不是法律意见、不承诺不被处置）。
    - `weekly-report.ts`：复用 `lib/report` 新增 `prepareWeeklyReport` 只读确定性构建；模型生成叙述与 1–5 条下周建议（Zod 校验）；无流量数据时若输出包含具体流量数字判为不合规并降级；成功时追加 Markdown 章节/写入 summary 并保存 `generation_method=agent`；模型失败/校验失败不落库，返回确定性周报（`fallback: true`）与明确中文错误。
-   - `availability.ts`：服务端检查公开模型配置有效性与 Worker 心跳（`getWorkerAvailability`），供平台版本页/项目页/周报页禁用 AI 按钮并显示中文提示；未导出到 `index.ts`。
+   - `review.ts`（票 24）：`generateProjectReviewAdviceWithAi(projectId)` 复用 `lib/review` 的 `getProjectReview` 确定性结果；无数据不调用模型直接返回降级提示且不落库；`generateObject` + `projectReviewAdviceSchema`（叙述 ≤2000 字、1–5 条建议每条 ≤300 字）；无流量数据时若输出包含具体流量数字（复用 `containsFabricatedTrafficNumbers`）拒绝并降级；失败/畸形不落库，成功按项目 upsert `project_review_advice` 并返回带 `aiAdvice` 的复盘。
+   - `availability.ts`：服务端检查公开模型配置有效性与 Worker 心跳（`getWorkerAvailability`），供平台版本页/项目页/周报页/复盘区禁用 AI 按钮并显示中文提示；未导出到 `index.ts`。
    - `errors.ts`：`WorkbenchAiError`、`AiCallOptions`、脱敏中文错误映射。测试：`workbench-ai.test.ts`、`tools/business-tools.test.ts`、`e2e/e2e-workbench.spec.ts`；领域层 `saveGeneratedVariant`、`saveGeneratedVariantWithSpecCheck`、`prepareWeeklyReport`/`saveWeeklyReport`、`ai-schemas.ts` 不含 Agent/AI 依赖。
 
 ## 5. 模块与票据对应
@@ -174,6 +176,7 @@ src/
 | `lib/skills` + `lib/mcp` | 16 技能与 MCP（已完成） |
 | `lib/research` + `app/(main)/research` + `components/research` | 22 选题研究与灵感池（已完成） |
 | `lib/comments` + `app/(main)/comments` + `components/comments` + 连接器评论同步 | 23 评论只读同步与洞察（已完成） |
+| `lib/review` + `components/review` + `workbench-ai/review.ts` + 项目页内容复盘 | 24 单篇内容复盘闭环（已完成） |
 | `app/(main)` 路由组/布局、`components/layout`、`src/test/database.ts`、`lib/db/errors.ts`、研究 UI 拆分 | 25 代码审查与目录结构优化（已完成） |
 | `app-shell.tsx`、`section-tabs.tsx`、`page-header.tsx`、`demo-badge.tsx`、`/data`、`/agent`、`/hot`、`/hot/news`、`/settings` 总览、`components/dashboard` 演示数据、`components/hot` | 26 UI 信息架构重构（已完成） |
 | `lib/shared/demo-mode.ts`、`components/layout/pending-panel.tsx`、`/data`、`/hot`、`/hot/news` 环境切换 | 27 演示区仅开发模式展示、生产待接入（已完成） |
@@ -184,7 +187,7 @@ src/
 | `Dockerfile`、`compose.yaml`、CI | 20 开源部署 |
 | `docs/career/` | 21 求职材料 |
 
-## 6. 当前已落地（票 01–16、22、23、25、26、27、28）
+## 6. 当前已落地（票 01–16、22、23、24、25、26、27、28）
 
 - `src/app`（主页面在 `(main)/` 路由组：`/` 重定向到数据大屏 `/data`、workspace、calendar、comments、agent、hot、hot/news、reports、research、settings 总览与 6 个设置子页，共享 `(main)/layout.tsx` 的 `AppShell`；`projects/*` 共用 `projects/layout.tsx` 的 `AppShell`；单用户免登录）、`src/components`（layout、projects、content、publish、connector、dashboard、hot、data、reports、settings、agent、memory、skills、data-sources、research、comments、ui）、`src/test/database.ts`。
 - `src/lib/db`（SQLite + Drizzle + 迁移 + 备份脚本）、`src/lib/projects`、`src/lib/shared`（含 `time.ts` 本地时区解析/UTC 转换）。
@@ -208,4 +211,5 @@ src/
 - 演示区环境边界（票 27）：`src/lib/shared/demo-mode.ts` 的 `isDemoSectionsEnabled()` 以 `process.env.NODE_ENV !== "production"` 判断；`/data` 顶部演示概览、`/hot` 热榜、`/hot/news` 行业新闻仅在开发/测试模式渲染演示数据与标识，生产构建/启动时改为 `PendingPanel`（`src/components/layout/pending-panel.tsx`，含 `PendingBadge` 与待接入项列表）且不调用演示数据函数或渲染演示条目，页头徽标/说明同步切换。真实流量汇总/平台排期/发布队列、`getDashboardTraffic` 与票 08 `/settings/data` 演示流量兜底不变，无 schema/迁移/API/业务改动。测试：`src/lib/shared/demo-mode.test.ts`、`src/components/layout/pending-panel.test.ts`；生产模式以 `npm run start` 冒烟验证三页均为待接入（Vitest 75 文件 468 测试、Playwright 27 项）。
 - Apple Design Skill 样式校准（票 28，仅样式层、无 schema/迁移/Server Action/API/业务变更）：`src/app/globals.css` 对齐 `apple-design-skill` Web tokens 与 HIG —— 浅色画布 `#f2f2f7`/纯黑主文字、`--color-brand-fill`（`#0071ec`/`#0974df`）主按钮、状态/品牌文字按实际表面与 tinted 底重算（浅/深色全部文字组合 ≥4.5:1）；深色 Token 改为 CSS 原生 `@media (prefers-color-scheme: dark)`（不依赖 `.dark` 类或 JS，不提供应用内切换）；`prefers-reduced-transparency: reduce` 回退不透明表面、`prefers-contrast: more` 增强次要文字/分隔线、保留 `prefers-reduced-motion`；`.glass-surface`/`.glass-surface-strong` 使用 0.5px 边框 + 1px 顶部高光 + 24px blur/180% saturate（先写 `-webkit-` 再写标准属性以保留编译后的 `backdrop-filter`），仅用于侧栏/移动顶栏/移动底栏/浮层/工具提示；共享组件按 web-build 规格调整：`Button`（14px 圆角、semibold、实色主按钮、`touch-hit` 触控最小 44px）、`SectionTabs`/时间范围/平台切换/日历视图（Apple 分段控件 track/selected 滑块与扩展命中区）、`Input`/`Textarea`（44px 高、`--color-fill-2` 底、`--color-placeholder`）、`Card`（22px 圆角、16px 内边距）、`Alert`（去内容层 backdrop blur）、`AppShell`（侧栏行 ≥44px/10px 圆角、移动底栏 28px 圆角/4px padding、44px 设置按钮）、`PageHeader`（28/34 手机、34/41 桌面）；全站类名归一化圆角 10/14/22/pill、移除减弱对比度的文字透明度与旧焦点 ring、改用未分层全局 3px 焦点环（输入 2px）；`docs/design-system.md` 同步并记录对比度数值。
 - 评论只读同步与洞察（票 23）：迁移 `drizzle/0014_comments_readonly_sync.sql` 新增 `connector_comment_batches`（同步批次，独立于流量批次）、`connector_comments`（`comment_key=platform:commentId` 唯一、最小字段、可选关联项目、原始 JSON 可空）与 `comment_insights`（来源范围/规则版本/结构化洞察/时间戳）；`src/lib/comments/`（`types/errors/validation/service/insights/ingest`）规则 `rules-v1` 按优先级 异议 > 需求 > 提问 分类并聚合为高频问题/反对意见/用户需求/可转选题，每次成功同步自动保存快照且可手动重新生成；按平台 + 作品外部 ID 复用 `publish_receipts` 唯一匹配关联项目；评论以 `comment_key` upsert（跨批次不重复、失败批次不改动评论）；转为灵感写入 `inspiration_items`（`sourceType=comment_insight`、`kind=topic`，服务端按 `insightKey` 重算并拒绝重复转换）；`POST /api/connector/comments`（Bearer + 回环 Host + 批次幂等 + 字段/长度校验）、`/comments` 页面与 `src/components/comments/`（同步状态与按钮、四类洞察、评论列表平台/关键词筛选、单条删除/清空全部，外部评论标注不可信参考）、`src/app/actions/comments.ts`；连接器 4 平台 `comments` 配置与 `fetchOwnComments` 只读分页（确认风控/登录/结构/列表或空态，无法确认按保守失败不发送数据，仅沿允许域名下一页链接且受 `maxPages`/`maxComments` 上限保护），`POST /sync-comments` 与 `connector/sync-comments.ts`，不通知定时调度器；Agent 只读工具 `list_recent_comments`、`summarize_comments`（截断、标记 `untrusted: true`、不提供回复/点赞/私信/删除工具，共 27 工具），PromptPlan 增加不可信评论规则；`src/lib/ai/boundary.test.ts` 守护 `lib/comments` 非 Agent 边界。测试：`connector/adapters/common/config.test.ts`、`adapter.test.ts`、`connector/sync-comments.test.ts`、`connector/{runtime,server,workbench-client}.test.ts`、`src/lib/comments/comments.test.ts`、`src/lib/connector/api.test.ts`、`src/lib/agent/tools/comments-agent.test.ts`、`e2e/data-comments.spec.ts`。
-- 下一步：票 23 已完成；等待用户选择票 24 发布后复盘闭环 / 票 17 可观测性 `/xray` 与成本账本（或票 18–21）；票 07/09/23 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0，评论页配置同为待核对初始配置）。
+- 单篇内容复盘闭环（票 24）：迁移 `drizzle/0015_melted_thena.sql` 新增 `project_review_advice`（项目唯一外键级联、叙述、建议 JSON、模型名、生成时间）；`src/lib/review/`（`types.ts`、`build.ts` 纯聚合/建议 `review-rules-v1`、`service.ts` 读取并调用既有服务、`index.ts`，不依赖 Agent/AI）；复用 `lib/publish` 排期/回执、`lib/content` 版本与 `checkVariant` 检查摘要、`lib/traffic/service.ts` 新增的 `getProjectTrafficSummary`（复用 `summarizeTraffic`）、`lib/comments` 新增按 `contentProjectId` 过滤的评论与 `buildCommentInsights`、`lib/research` 新增按 `projectId` 过滤的来源灵感；未同步流量平台 `traffic: null` 并显示「未同步流量数据（不按 0 计）」，无数据时 `hasAnyData=false` 且不生成建议；确定性建议覆盖缺平台版本、规格/合规风险、缺回执、零播放/无互动、复用项目内互动最高平台、评论高频问题/异议/需求、草稿状态与归档提示；`src/lib/workbench-ai/review.ts` 的 `generateProjectReviewAdviceWithAi` 与 `projectReviewAdviceSchema`、`src/app/actions/review.ts` 的 `generateProjectReviewAdviceAction`；项目页「内容复盘」区块（`src/components/review/project-review-section.tsx` + `project-review-ai-button.tsx`，摘要、平台概览、确定性建议、灵感来源、数据来源与时间、AI 建议与不可用提示）；Agent 只读工具 `get_project_review`（`src/lib/agent/tools/review.ts`，仅当前上下文项目，结果截断并附参考提示；PromptPlan 增加复盘仅作参考规则，内置工具共 28 个），`src/lib/ai/boundary.test.ts` 守护 `lib/review`。测试：`src/lib/review/review.test.ts`、`src/lib/workbench-ai/review.test.ts`、`src/lib/agent/tools/review-agent.test.ts`、`e2e/project-review.spec.ts`。
+- 下一步：票 24 已完成（M5 创作者闭环扩展结束）；按依赖顺序继续票 17 可观测性 `/xray` 与成本账本，随后票 18 评测、票 19 本地数据导出与清空、票 20 开源部署与 CI、票 21 求职材料；票 07/09/23 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0，评论页配置同为待核对初始配置）。

@@ -210,6 +210,7 @@ describe("save_master_draft 写工具", () => {
       ["save_inspiration_item", "write"],
       ["list_recent_comments", "read"],
       ["summarize_comments", "read"],
+      ["get_project_review", "read"],
     ]);
     expect(registry.get("save_master_draft")).toMatchObject({
       name: "save_master_draft",

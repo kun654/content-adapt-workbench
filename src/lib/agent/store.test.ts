@@ -107,6 +107,7 @@ describe("创建运行", () => {
       expect.objectContaining({ name: "save_inspiration_item", riskLevel: "write" }),
       expect.objectContaining({ name: "list_recent_comments", riskLevel: "read" }),
       expect.objectContaining({ name: "summarize_comments", riskLevel: "read" }),
+      expect.objectContaining({ name: "get_project_review", riskLevel: "read" }),
     ]);
     expect(run?.promptPlanJson?.recentMessages).toEqual([
       { role: "user", content: "请总结这个项目" },
