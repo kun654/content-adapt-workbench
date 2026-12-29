@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 const roots = [
   "src/lib/traffic",
   "src/lib/report",
-  "src/app/reports",
-  "src/app/settings/data",
+  "src/app/(main)/reports",
+  "src/app/(main)/settings/data",
   "src/app/actions/traffic.ts",
   "src/app/actions/reports.ts",
   "src/app/api/reports",
@@ -63,8 +63,8 @@ describe("流量、周报与仪表盘与 Agent / Next 构建解耦", () => {
 
   it("页面、组件与流量/周报模块不引入真实浏览器自动化，也不直接引用 connector/ 目录进程代码", () => {
     const files = [
-      ...listSourceFiles("src/app/reports"),
-      ...listSourceFiles("src/app/settings/data"),
+      ...listSourceFiles("src/app/(main)/reports"),
+      ...listSourceFiles("src/app/(main)/settings/data"),
       ...listSourceFiles("src/components/dashboard"),
       ...listSourceFiles("src/components/data"),
       ...listSourceFiles("src/components/reports"),

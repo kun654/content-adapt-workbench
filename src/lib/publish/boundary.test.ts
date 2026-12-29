@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const roots = [
   "src/lib/publish",
   "src/app/actions/publish.ts",
-  "src/app/calendar",
+  "src/app/(main)/calendar",
   "src/components/publish",
 ];
 

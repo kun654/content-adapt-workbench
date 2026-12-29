@@ -37,6 +37,7 @@ export const TOOL_RISK_LEVELS = [
   "write",
   "irreversible",
   "external",
+  "external_read",
 ] as const;
 
 export type ToolRiskLevel = (typeof TOOL_RISK_LEVELS)[number];
@@ -99,6 +100,15 @@ export type PromptPlanTool = {
   name: string;
   description: string;
   riskLevel: ToolRiskLevel;
+  proposalOnly?: boolean;
+};
+
+export type PromptPlanSkill = {
+  slug: string;
+  name: string;
+  version: number;
+  appliesTo: string[];
+  tools: string[] | null;
 };
 
 export type PromptPlanInjectedMemory = {
@@ -121,6 +131,8 @@ export type PromptPlan = {
   };
   injectedMemoryIds: string[];
   injectedMemories: PromptPlanInjectedMemory[];
+  skills?: PromptPlanSkill[];
+  dataSourceTools?: string[];
   systemPrompt: string;
   builtAt: number;
 };

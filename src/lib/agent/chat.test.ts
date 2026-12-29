@@ -9,15 +9,15 @@ import { getProjectChatState } from "./chat";
 import { DEFAULT_AGENT_CONFIG, type AgentConfig } from "./config";
 import { listRunEvents } from "./events";
 import { createAgentRun } from "./store";
-import { setupAgentDatabase, type AgentTestDatabase } from "./test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import { createDefaultToolRegistry } from "./tools";
 import { touchWorkerHeartbeat } from "./worker-heartbeat";
 import { runWorkerOnce } from "./worker";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-agent-chat-");
+  testDb = await setupTestDatabase("workbench-agent-chat-");
 });
 
 afterAll(async () => {

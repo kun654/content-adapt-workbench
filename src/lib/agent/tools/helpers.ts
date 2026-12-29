@@ -8,6 +8,7 @@ import {
   WorkbenchAiError,
 } from "@/lib/workbench-ai";
 import { getProject } from "@/lib/projects/service";
+import { ResearchError } from "@/lib/research/errors";
 import { ToolExecutionError, type ToolContext } from "./registry";
 
 export async function assertProjectInScope(
@@ -44,6 +45,14 @@ export function mapToolError(error: unknown): never {
     throw new ToolExecutionError("validation_error", error.message, {
       fieldErrors: error.fieldErrors,
     });
+  }
+  if (error instanceof ResearchError) {
+    throw new ToolExecutionError(
+      error.code === "validation_error" || error.code === "conflict"
+        ? "validation_error"
+        : "tool_error",
+      error.message,
+    );
   }
   if (error instanceof WorkbenchAiError) {
     throw new ToolExecutionError(

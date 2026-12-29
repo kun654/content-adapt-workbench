@@ -33,6 +33,7 @@ Status: 可交给AI
 8. **可靠的 Agent 运行时**：运行账本、事件流、任务队列、租约与心跳、工具调用幂等、检查点、崩溃恢复、人工审批（Explore / Ask / Auto 模式 + 风险级别）、预算与步数上限；Web 侧边栏通过 SSE 流式展示文字、工具步骤与审批卡片。
 9. **可观测与评测**：`/xray` 页面查看每次运行的 PromptPlan 快照、时间线、工具参数/结果、审批、token/成本/延迟；结构化日志与可选的 OTel/Langfuse 导出接口；自建评测脚本 + Golden Cases + 确定性假模型 + 可选 LLM Judge 报告。
 10. **开源与部署**：MIT LICENSE、README、架构文档、Docker Compose（`web` + `worker` + SQLite 卷；本地连接器运行在有图形界面的本机，不在容器内）、健康检查、启动迁移、优雅停机、`VACUUM INTO` 备份、CI。
+11. **选题研究与灵感池**：用户配置赛道（关键词 + 目标平台），按赛道或自由关键词调用可配置的搜索 Provider 发现公开热点话题与同赛道内容线索（明确标注为公开搜索线索，不伪称平台原生热榜或互动数据），也可粘贴公开作品链接解析标题/摘要/作者/发布时间等元数据；结果收藏进本地灵感池，支持状态管理、删除与一键转为内容项目。核心功能不依赖模型 Key/Worker。
 
 **路线与里程碑**（2026-12-26 调整；对应票据 04–21）：
 
@@ -41,6 +42,7 @@ Status: 可交给AI
 - **M2 记忆与业务 AI 增强（票 14–15）**：长期记忆/风格偏好 → Agent 业务工具与 AI 增强（版本生成/重生成、AI 合规建议、排期/回执工具、AI 周报叙述）。
 - **M3 工程亮点（票 16–18）**：技能与 MCP → `/xray` 与成本账本 → 评测框架。
 - **M4 交付与求职（票 19–21）**：本地数据导出与清空 → 开源部署与 CI → 简历与面试材料（Claim–Evidence、架构讲解、演示脚本）。
+- **M5 创作者闭环扩展（票 22–24）**：选题研究与灵感池（热点/同赛道线索 + 公开链接解析）→ 评论只读同步与评论洞察 → 单篇内容复盘闭环；先完成核心非 Agent 路径，再按需接入 Agent 工具。
 
 ## User Stories
 
@@ -68,7 +70,7 @@ Status: 可交给AI
 22. 作为创作者，我想在首页看到最新内容、平台卡片、发布队列/日历与流量数据，以便一眼掌握运营状态。
 23. 作为创作者，我想通过连接器自动同步各平台的流量与作品数据，在连接器不可用时导入 CSV 或使用演示数据兜底，看到播放/互动/粉丝等卡片，以便不依赖平台官方 API 也能复盘。
 24. 作为创作者，我想让 Agent 基于流量与发布数据生成运营周报和下周建议，并导出 Markdown，以便减少手工整理。
-25. 作为创作者，我想启用/停用内置或自定义的运营技能（如「小红书爆款标题」「公众号长文」「周报」），以及接入外部数据源（CSV、演示数据、MCP 只读工具），以便扩展 Agent 能力。
+25. 作为创作者，我想启用/停用内置或自定义的运营技能（如「小红书运营」「公众号长文」「多平台适配」「运营周报」「发布前合规检查」），以及接入外部数据源（MCP：公开只读默认放行、账号只读需我主动开启并限流、写入/发布只能生成待执行任务由我逐次确认），以便在可控边界内扩展 Agent 能力。
 26. 作为自托管用户，我想用一条 Docker Compose 命令启动 Web + Worker + SQLite（连接器可选；使用连接器时 Web 需与连接器同机回环运行，如本机 Node 运行 Web 或 Linux 宿主 Compose 使用 host 网络，默认 bridge 网络下回退 CSV/复制引导），配置模型环境变量即可使用，并能备份/恢复数据库，以便个人部署省事。
 27. 作为自托管用户，我想在模型调用失败、限流或运行超时时看到明确原因并可重试，且已有内容不被破坏，以便知道该怎么办。
 28. 作为本地用户，我想导出全部本地数据，或清空内容/对话/素材/记忆/运行记录，以便备份或彻底重置。
@@ -76,6 +78,10 @@ Status: 可交给AI
 30. 作为维护者/面试官，我想在 `/xray` 看到每次运行的 PromptPlan、工具调用、审批、token/成本/延迟与错误，并能运行评测脚本查看 Golden Cases 通过率，以便验证与讲解系统行为。
 31. 作为项目作者，我想项目具备 MIT 许可证、清晰的架构文档、可复现的演示与可验证的指标，以便作为后端/Agent 岗位的作品集。
 32. 作为本地用户，我想打开工作台就能直接使用，不需要注册或登录账号，以便个人使用省事。
+33. 作为创作者，我想配置自己的内容赛道（名称、关键词、目标平台），按赛道或自由关键词搜索公开热点话题与同赛道内容线索，以便获得可执行的创作参考方向；我理解这些是公开搜索线索，不是平台原生热榜或精确互动数据。
+34. 作为创作者，我想粘贴一个公开作品链接，解析标题、摘要、作者、发布时间与封面等页面元数据并收藏，以便拆解参考作品而不用手工摘录。
+35. 作为创作者，我想在灵感池里筛选、标记、归档、删除收藏的选题/作品/想法，并把其中一条一键转为内容项目继续写作，以便选题到成稿不断层。
+36. 作为创作者，我想让 Agent 读取灵感池、搜索同赛道线索、解析公开链接并把有用线索收藏为灵感，以便在对话中辅助选题，同时清楚外部搜索结果只是不可信的参考内容。
 
 ## Implementation Decisions
 
@@ -99,7 +105,8 @@ Status: 可交给AI
 - **Agent 运行时**：`agent_runs`（内容项目、触发输入、策略、权限模式、状态、检查点 JSON、模型、token/成本、错误、租约归属与到期时间、时间戳）；`agent_run_events`（`run_id` + 递增 `seq` 唯一，事件类型、JSON 载荷）；`tool_calls`（运行、工具名、风险级别、参数、结果、状态、幂等键唯一）；`approvals`（运行、工具调用唯一外键、工具名、风险级别、不可变校验参数 JSON 快照、工具定义指纹 sha256、状态 `pending/approved/dispatching/completed/uncertain/rejected/expired/cancelled`、`expires_at`、原因/备注、决定/dispatch/完成/取消/uncertain 时间、创建/更新时间）；`agent_jobs`（运行、状态 queued/running/waiting/done、尝试次数、可用时间、租约）；`agent_workers`（Worker 心跳：`id=owner`、`last_seen_at`、时间戳，供侧边栏判断 Worker 是否可用）；`usage_ledger`（运行、提供方、模型、prompt/completion tokens、费用微单位、时间）。
 - **记忆**：`style_preferences`（单行：语气、篇幅、emoji、标签数量、常用表达、禁用词、是否从编辑学习默认否、自动记忆开关默认开、revision）；`memory_entries`（可选项目、scope `global/project`、kind `fact/decision/lesson/open_loop`、内容、结构化 JSON（自动抽取条目含 `evidence_quote`）、来源（`manual/edit_learning/agent/auto_extracted`）与来源引用、置信度、重要度、可选 `expires_at`、revision、软删除时间）；`memory_versions`（记忆 id、revision、内容快照、变更者、时间）；`memory_fts`（FTS5 虚拟表，`tokenize='trigram'`，与 `memory_entries` 同步）。
 - **内容业务**：项目对话不新增 `writing_messages` 表，由 `agent_runs` + `agent_run_events`（`message.user` / `assistant.delta` / `assistant.message`）与 `tool_calls`/`approvals` 投影，消息含项目、角色、内容、关联 `run_id`、事件 `seq` 与时间，按 `agent_runs.project_id` 归属级联；`platform_variants`（项目、平台、标题候选与选定、正文、标签、简介、封面文案、编辑状态、批次）；`assets`（项目、文件名、MIME、大小、存储路径、排序）；`publish_packs`（项目、版本、结构化内容与图片清单）；`calendar_entries`（项目、平台、计划时间、提醒状态）；`publish_receipts`（项目、平台、状态、发布时间/链接、来源 `manual/connector`）；`platform_rule_profiles`（平台、规则项、硬上限/软建议、来源与更新时间）；`compliance_rules`（词表/风险项、等级、建议、来源）；`traffic_records`（日期、平台、可选内容项目、外部作品/项目标识、标题、链接、播放/互动/粉丝等指标、来源 `connector/csv/demo`、同步批次、原始 JSON）；`connector_sync_batches`（平台、`adapter_version`、触发方式、状态 `running/succeeded/failed/login_required`、开始/完成时间、记录数、`error_kind`、中文错误信息）；`weekly_reports`（周起止、Markdown、数据摘要、生成方式 `manual/agent`）。
-- **技能与数据源**：`skills`（slug、名称、描述、Markdown 正文、启用、版本、内置标志）；`data_sources`（类型 `mcp`、名称、配置 JSON、状态；外部数据源为 MCP 只读工具，流量 CSV/demo 走 `traffic_records`）。
+- **技能与数据源**：`skills`（slug 唯一、名称、描述、Markdown 正文、适用场景/平台 `applies_to`、可选工具提示 `tools`、启用、版本、内置标志、时间戳）、`skill_versions`（技能版本快照历史）；`data_sources`（类型 `mcp`、名称、stdio 配置 JSON（命令/参数/敏感 env 只写不回显）、启用、状态与最近测试时间/错误、已发现工具缓存）；`mcp_tool_grants`（数据源 + 工具名唯一，能力分级 `public_read/account_read/write/publish` 与启用状态）；`mcp_call_records`（MCP 读取调用审计与持久化限流计数）；`external_actions`（MCP 写入/发布待执行任务：数据源/工具/能力、不可变参数 JSON 与哈希、幂等键唯一、状态 `pending/confirmed/executing/executed/failed/rejected/expired/uncertain`、过期/确认/执行时间、结果与脱敏错误）。流量 CSV/demo 仍走 `traffic_records`。
+- **选题研究与灵感池**：`research_tracks`（名称唯一、关键词 JSON、目标平台 JSON、描述、时间戳）；`inspiration_items`（标题、摘要/备注、可选来源链接与唯一索引、来源 `manual/search/public_parse/agent`、类型 `topic/work/idea`、可选平台与赛道、来源站点/作者/发布时间/封面、标签 JSON、状态 `inbox/shortlisted/converted/archived`、可选关联内容项目、元数据 JSON、时间戳）；搜索 Provider 配置与 API Key 只从服务端环境变量读取，不落库、不回显。
 - **连接器配对**：`connector_pairing_codes`（一次性配对码哈希、过期时间、使用时间）与 `connector_tokens`（访问令牌哈希、可撤销、最后使用时间）；登录态只留在本机浏览器 profile，不进入工作台数据库。
 - 单用户：业务表不带 `user_id`，不实现登录/注册/会话；工具与 service 仍校验 `projectId` 等业务参数指向的资源真实存在，不信任模型参数直接操作任意路径。
 
@@ -110,7 +117,7 @@ Status: 可交给AI
 - **事件流**：事件只追加，`(run_id, seq)` 唯一；SSE 端点按 `seq` 轮询推送（约 250–500ms）并支持 `Last-Event-ID` 断点续传；页面刷新/重连可恢复。
 - **执行策略**：记录 `strategy` 字段：`fast_tool_route` / `grounded_agent_loop` / `guarded_hitl` / `async_event_pipeline` / `multi_agent_orchestrator`（仅预留枚举，不实现多 Agent 编排）。MVP 实现单一主 Agent 的 grounded loop + HITL 授权；按是否命中需审批工具与是否异步进入 `guarded_hitl` / `grounded_agent_loop`，快速确定性命令可走 `fast_tool_route`（可选，不承诺）。
 - **预算与限流**：每次运行限制最大步数、最大工具调用数、墙钟超时、最大输出 token；按日与总 token/成本预算（环境变量配置）；输入长度限制；无进展保护（连续重复工具调用/无状态变化时中止）；错误分类（提供方错误/限流/工具错误/校验失败/取消/超时）并写入运行记录；仅幂等步骤自动重试，退避有上限。
-- **PromptPlan**：每轮由结构化组件组装：系统规则（含记忆写入规则）、本次技能、项目状态摘要、显式风格偏好、检索到的记忆、可用工具清单、近期消息；快照记录到运行（供 `/xray` 查看，敏感信息脱敏）。
+- **PromptPlan**：每轮由结构化组件组装：系统规则（含记忆写入规则与技能/MCP 规则）、本次按场景与平台匹配的技能正文、项目状态摘要、显式风格偏好、检索到的记忆、可用工具清单（含已授权 MCP 工具）、近期消息；快照记录到运行（含注入技能 slug/版本与启用的数据源工具名，供 `/xray` 查看，敏感信息脱敏）。
 
 ### 模型提供方（票 10 已完成）
 - 复用 pi-ai 统一接口与 faux provider；配置集中 `src/lib/ai/config.ts`：`MODEL_PROVIDER=fake|openai-compatible`（默认 `fake`），`openai-compatible` 下 `OPENAI_BASE_URL`、`OPENAI_API_KEY`、`MODEL_NAME` 必填，缺失给出中文错误。
@@ -124,9 +131,10 @@ Status: 可交给AI
 
 ### 权限与人工审批（票 12 已完成）
 - **权限模式**：`Explore` 只读（只读工具与规划）；`Ask` 只读 + draft 自动，`write` / `external` / `irreversible` 需审批；`Auto` 只读 + draft + write 自动，`external` / `irreversible` 仍需审批；声明 `alwaysRequiresApproval` 的 write 工具（修改显式风格偏好）在 Ask/Auto 均需审批。
-- **工具风险级别**：`read`（查询）、`draft`（生成草稿/不落库或仅草稿区）、`write`（修改业务数据）、`irreversible`（删除/不可恢复操作）、`external`（外部网络/第三方数据源/MCP）；工具可额外声明 `alwaysRequiresApproval`。
+- **工具风险级别**：`read`（查询）、`draft`（生成草稿/不落库或仅草稿区）、`write`（修改业务数据）、`irreversible`（删除/不可恢复操作）、`external`（外部网络/第三方数据源/MCP 写入发布）、`external_read`（已授权 MCP 只读，受工具授权与限流约束，不按普通 `external` 每次审批）；工具可额外声明 `alwaysRequiresApproval` 或 `proposalOnly`（仅创建待人工确认任务，不直接执行外部副作用）。
 - **审批流程**：`beforeToolCall` 判定需要审批时，不执行工具，写入 `approvals`（pending）与事件，运行进入 `waiting_approval`；用户批准后恢复运行并执行；拒绝后把「用户已拒绝」作为工具结果返回给 Agent，让其调整方案或结束；审批操作校验运行与审批状态（重复/过期/取消处理）；审批绑定不可变调用快照，副作用前用条件更新抢占 dispatch，`uncertain` 不自动重试；记录完整审计。
 - 外部工具（如 MCP、未来任何外部集成）默认至少 `external` 风险，不可绕过审批模式直接执行；连接器同步/预填不属于 Agent 工具，不经 Agent 调用。
+- **MCP 分级策略（票 16，2026-12-29 用户确认）**：只读 MCP 工具细分为 `public_read`（公开数据；用户确认分类并启用数据源后默认放行）与 `account_read`（账号数据；用户按数据源 + 工具显式开启后才可用）；两者均注册为 `external_read` 风险，在 Explore/Ask/Auto 下放行但每次执行前复核数据源/工具授权与当前能力，并受持久化滑动窗口限流（默认公开只读 60 次/分钟、账号只读 20 次/分钟，按数据源 + 工具计数写入 `mcp_call_records`，Worker 重启不绕过）、超时、结果大小上限与审计约束。写入/发布工具（`write`/`publish`）不注册为可直接执行的外部工具，只注册为 `proposalOnly` 提议工具：Explore 拒绝创建任务，Ask/Auto 仅可在本地写入 `external_actions` 待执行任务（不连接 MCP、不产生外部副作用），用户必须在数据源设置页逐条人工确认后由服务端执行一次；不提供任何永久自动放行开关。确认执行使用 pending→executing 条件更新防重入、参数哈希/不可变快照防篡改、24h 过期、幂等键防重复；调用返回错误或超时后结果记为 `uncertain` 不自动重试，需人工核对。MCP 服务器自报的 `readOnlyHint` 仅作为分类建议，不用于自动授权；密钥/环境变量值只在服务端执行时使用，不回显页面、不写入错误/日志。
 - 实现约定（2026-12-28 票 12 开发前确定）：权限矩阵集中在 `src/lib/agent/permissions.ts`（`explore` 仅 `read` 放行、其余直接拒绝不建审批；`ask` 放行 `read/draft`；`auto` 放行 `read/draft/write`，`external/irreversible` 审批；非拒绝调用再按 `alwaysRequiresApproval` 强制审批）。`approvals` 表与 `tool_calls` 一一对应（`tool_call_id` 唯一外键），保存 Zod 校验后递归键排序规范化的参数 JSON 快照与工具定义指纹（sha256(规范化 JSON `{name, riskLevel, parameters: z.toJSONSchema(schema)}`)），`expires_at = 创建 + 24h`。审批状态机 `pending → approved | rejected | expired | cancelled`、`approved → dispatching | cancelled`、`dispatching → completed | uncertain`，全部迁移用带旧状态条件的 `UPDATE` 且 `changes === 1`。Worker `beforeToolCall` 在 pi 完成参数 Zod 校验后判定：需要审批时在租约 fencing 事务内建 pending 审批、写 `approval.requested`、保存含当前 assistant 工具调用消息的检查点、run `running → waiting_approval`、job `running → waiting` 并清空租约，随后中止当前轮并忽略中止产生的错误 toolResult；审批批准（仅 pending、未过期、run `waiting_approval`）在同事务置 `approved/decidedAt`、run `waiting_approval → running`、job `waiting → queued`、写 `approval.approved`；Worker 认领 job `queued` 且 run 为 `queued|running` 时继续 `attempts` 递增与 fencing，发现 `approved` 审批先校验工具存在/指纹/未过期（失败则 fencing 下置审批 `cancelled`、tool_call `failed`、run 明确原因失败 `tool_error`），通过后 fencing 事务条件抢占 `approved → dispatching` 与 tool_call `pending → dispatching` 并写 `approval.dispatched`，在事务外按快照工具名/参数执行，随后同一 fencing 事务提交 toolResult 检查点、tool_call、审批 `completed`、`approval.completed` 与 `tool.completed` 并继续 Agent 循环。拒绝在事务内置 `rejected`、tool_call `rejected`、向检查点追加「用户拒绝，原因/备注」错误 toolResult、run `running`、job `queued` 并写事件。过期在批准/拒绝事务内判定：置 `expired`、tool_call `failed`、run `failed(error_kind="cancelled")`、job `done` 并返回冲突，不执行工具；查询视图对过期 pending 按 `expired` 展示。取消运行取消 `pending` 与未写 dispatch 标记的 `approved` 审批（`cancelled`，pending tool_call 置 `failed`）并置 run `failed(cancelled)`、job `done`；存在 `dispatching` 审批时不取消该审批并返回冲突，结果照常记录。恢复回收发现 `tool_calls` 或 `approvals` 为 `dispatching` 时不重试，置两者 `uncertain`（`uncertainAt`）、run `failed(error_kind="uncertain")`、job `done`，同事务写 `approval.uncertain`（含 `approval_id`、`tool_call_id`、`tool_name`、`model_tool_call_id` 与「结果不确定，请人工核对」）与 `run.failed`，不写 `run.requeued`。查询/接口：`getRunStatusView`、`approveApproval`、`rejectApproval`、`cancelRun`；`GET /api/runs/[id]`、`POST /api/runs/[id]/approvals/[approvalId]/approve`、`POST .../reject`（可选 `{reason}`）、`POST /api/runs/[id]/cancel`，不存在 404、状态冲突/过期/已处理/取消/uncertain 409。`createAgentRun` 接受可选 `permissionMode`（默认 `ask`）并记录在运行与 `run.queued` 事件。审批侧边栏 UI 已于票 13 完成（见下条）。
 
   - 项目页 Agent 侧边栏约定（2026-12-28 票 13 开发前确定，已完成并验证）：对话由运行账本投影，不新增 `writing_messages`；新增 `agent_workers` 心跳表与 `GET /api/projects/[projectId]/chat`（最近 50 个运行的消息/工具步骤/审批/`lastEventSeq`、公开模型摘要、Worker 可用性，无 Key，`Cache-Control: no-store`，不存在 404）；Worker 启动/轮询/运行心跳更新心跳表，30 秒过期视为不可用，侧边栏显示中文降级与「重新检测」，模型配置无效优先显示配置错误与 `/settings/model` 链接；失败运行「重试」以原输入/权限模式新建运行。取消运行扩展到 `queued`（`queued→failed(error_kind="cancelled")`，job 置 `done`）。新增 `save_master_draft` 工具（`write` 风险，参数 `{projectId,title,body}`，`projectId` 必须等于运行上下文项目，标题/正文复用 `projectSchema` 校验，调用 `updateProjectMasterDraft` 领域服务更新 `content_projects`，成功返回 `{id,title,body,updatedAt}`；Ask 审批、Auto 自动、Explore 拒绝并提示；PromptPlan 规则要求写/改母稿调用该工具，未收到成功结果不得声称已保存）；`tool.completed` 载荷补 `error_message`（向后兼容）供侧边栏摘要。项目页 `force-dynamic`，客户端组件只走 API 与纯函数 `src/lib/projects/chat-view.ts`，不 import `lib/agent`/`lib/ai`；桌面主内容 + 右侧约 390px 粘性侧边栏，手机端顶部按钮折叠切换无横向溢出；SSE 按 `lastEventSeq` 订阅并处理 `Last-Event-ID` 重连/`seq` 去重，审批操作后重拉状态并重订阅，母稿更新后 `router.refresh()` 保持侧边栏状态；测试专用 `FAKE_MODEL_SCRIPT=e2e-writing` 提供确定性写稿/工具调用/拒绝/修订回复，E2E spec 自行启动与关闭 Worker 子进程（全局 Playwright webServer 不启动 Worker，保证 04–09 E2E 无 Worker 通过）。
@@ -136,6 +144,20 @@ Status: 可交给AI
 - 初始运行时工具（票 11）只有只读 `get_project_summary`，用于打通运行时链路；票 13 增加 `save_master_draft`（`write`，仅当前项目）作为母稿采用工具。
 - 业务工具（票 15）是已有领域服务的薄封装：读取项目与状态、保存/更新母稿、生成/重生成平台版本、编辑字段与选定标题、规格检查、合规检查（含可选 AI 建议）、生成发布包、上传/列出素材（上传由 Web 表单完成，工具只读清单）、排期/更新回执/改内容状态、查询流量数据（含连接器同步结果汇总）、生成周报（AI 增强版）、读取已启用技能；不在工具里重复实现领域规则，也不直接驱动连接器浏览器。
   - 实现约定（2026-12-29 票 15 开发前确定）：结构化输出 Zod schema 放 `src/lib/content/ai-schemas.ts`；模型调用/降级编排在 `src/lib/workbench-ai/`（可依赖 `lib/ai`、领域服务与 `lib/memory`，领域模块不得反向 import）；`lib/agent/tools/` 薄封装只做上下文项目校验与错误映射。工具风险：`read` = `list_project_assets/check_platform_spec/check_compliance/list_schedule/get_traffic_summary`；`write` = `generate_platform_variants/regenerate_platform_variant/update_variant/select_title/build_publish_pack/schedule_publish/update_publish_receipt/update_project_status/generate_weekly_report`。生成/重生成先对全部目标平台做 Zod 与硬上限预校验，全部通过后才递增 `batch` 写入，失败不改旧版本；回执工具不接受 `source`（固定 manual）；合规 AI 失败与周报 AI 失败均降级保留确定性/规则结果并给出脱敏中文错误，周报成功保存 `generation_method='agent'`、无流量数据时校验不编造数字；`FAKE_MODEL_SCRIPT=e2e-workbench` 提供确定性结构化与工具调用脚本。版本页/周报页 AI 按钮在模型无效或 Worker 心跳不可用时禁用并给出中文提示，手动路径不受影响。
+
+### 技能与 MCP（票 16 开发前确定）
+- **技能声明与匹配**：内置技能文件放仓库 `skills/*.md`（frontmatter：`slug`、`name`、`description`、`applies_to`、`tools` 可选），至少 5 个内置技能；启动/首次使用时幂等同步到 `skills` 表（仅缺失时插入，不覆盖用户停用或修改），同时写 `skill_versions` 版本 1 快照。用户可在 `/settings/skills` 启用/停用、新建/编辑自定义技能并查看版本历史（版本递增 + 快照）；内置技能只允许启用/停用，不覆盖其内容。运行创建时按输入场景（`chat`/`adapt`/`check`/`report`，关键词识别）与项目平台（已有平台版本或输入提到的平台）匹配启用技能，将正文注入 PromptPlan 并记录 `skills`（slug/name/version/appliesTo/tools）与 `dataSourceTools`；技能仅作提示词指导，不能授予工具权限、改变风险级别或执行代码，`tools` 仅作参考提示。
+- **MCP 客户端与配置**：`src/lib/mcp/` 使用锁定版本 `@modelcontextprotocol/sdk@1.32.3` 的 stdio 客户端；`data_sources.config_json` 保存 stdio 配置（`command`、`args`、`env`），页面只显示 env 键名并提示已配置，不回显值；编辑时 env 留空保持原值。执行时只继承安全默认环境变量 + 配置 env，不泄露工作台环境中的模型 Key；每次调用独立启动并在 finally 关闭/回收子进程；错误消息替换配置 env 值并截断，不写日志；支持 `MCP_TIMEOUT_MS`（默认 10000ms）与结果大小上限（默认 32KB，超出截断并标记）。工具 inputSchema 用 `z.fromJSONSchema` 转为 Zod 并在执行前校验；工具名命名空间为 `mcp__<sourceShortId>__<tool>`（provider 安全字符，展示描述标注来源名称）。
+- **授权与执行**：测试连接列出 MCP 工具并把描述/inputSchema/annotations 缓存到 `data_sources.tools_json`；分类建议仅基于工具名/annotations 生成且必须由用户在页面保存确认（`mcp_tool_grants`）。`public_read` 授权启用且数据源启用后注册为 `external_read` 工具可直接调用；`account_read` 仅在用户显式勾选启用后注册，并强制限流；`write`/`publish` 授予“允许生成待执行任务”后注册为 `proposalOnly` + `external` 工具，执行仅创建 `external_actions`（幂等键 `runId:toolCallId`、参数哈希、24h 过期），绝不连接 MCP。`/settings/data-sources` 展示待执行任务列表，确认动作在事务中条件占位 `pending→executing` 后调用 MCP；成功写 `executed` 与截断结果，MCP 返回 `isError` 记 `failed`，调用异常/超时记 `uncertain` 且不自动重试；拒绝写 `rejected`；过期不可确认。所有 MCP 读取/任务执行写 `mcp_call_records` 审计；限流按数据源 + 工具统计最近 60 秒调用次数，超限返回中文错误且不调用 MCP。Worker 每次运行按 PromptPlan 中记录的数据源工具名与当前仍有效的授权构造 MCP 工具；授权撤销后运行中调用被拒绝。
+- **测试与假模型**：`skills/*.md` 与 `scripts/mcp-fixture-server.mjs`（2 个只读工具 + 写入/发布工具，写入结果可回显/落测试日志）；单测覆盖技能解析/匹配/版本/停用、MCP 配置与密钥脱敏、测试连接、工具授权/限流/结果截断/超时/崩溃、写任务确认/拒绝/过期/重复确认/uncertain、Agent 工具风险与提案不执行；`e2e/e2e-workbench` 假模型脚本识别 PromptPlan 中自定义技能标记并回显，用于 E2E 验证启用技能注入、停用后新运行不含，并覆盖 `/settings/skills` 新建/编辑/版本/停用与 `/settings/data-sources` 添加/测试连接/授权/待执行任务确认（不访问真实外部网络，仅本机夹具子进程）。
+
+### 选题研究与灵感池（票 22 开发前确定）
+- **模块与配置**：`src/lib/research/` 为非 Agent 领域模块（不 import `lib/agent`、`lib/ai`、pi 包）；`config.ts` 从服务端环境变量读取搜索配置：`RESEARCH_SEARCH_PROVIDER`（`off` 默认 / `fake` / `tavily` / `brave`）、`RESEARCH_SEARCH_API_KEY`、可选 `RESEARCH_SEARCH_ENDPOINT`、`RESEARCH_TIMEOUT_MS`（默认 10000）、`RESEARCH_MAX_RESULTS`（默认 8，限制 1–10）。页面只展示是否已配置与提供方名称；错误消息脱敏（替换 Key 并截断），API Key 不进入页面、日志、数据库或错误消息。`RESEARCH_PUBLIC_FETCH_MODE=fake` 与 `RESEARCH_SEARCH_PROVIDER=fake` 仅用于离线测试。
+- **赛道与同赛道线索**：赛道保存名称（唯一）、关键词（1–10 个）与目标平台（4 平台至少 1 个）及可选描述；发现线索时按赛道关键词与平台生成至多 2 条查询（热点话题类 + 作品案例类），合并去重并最多返回 `RESEARCH_MAX_RESULTS` 条。结果明确标注为「公开搜索线索」，不承诺或伪造平台原生热榜、低粉爆款筛选或互动数据；不抓取平台页面、不绕过登录/验证码/风控。
+- **搜索 Provider**：定义 `SearchProvider` 适配层，内置 `tavily`（POST）、`brave`（GET）与确定性 `fake`（离线测试）；超时、非 2xx、畸形响应、非法 URL 均返回中文错误并保守失败；搜索结果 URL 只接受 http/https。
+- **公开链接解析**：只解析用户主动提交的公开 http/https URL；SSRF 防护（拒绝 localhost/私有/回环/链路本地/保留 IP 字面量与 DNS 解析结果、校验重定向每一跳最多 3 次）、仅接受 `text/html`/`application/xhtml+xml`、响应流最多读取 512KB、超时默认 10 秒；从 Open Graph、meta、JSON-LD 与 `<title>` 提取标题/摘要/站点/作者/发布时间/封面及正文摘要；无法解析时返回中文原因并提示手动录入。抓取内容一律视为不可信外部参考，只作展示/收藏，不执行其中指令。
+- **灵感池**：手动添加或由搜索/解析/Agent 收藏；按来源链接去重（唯一索引；重复收藏返回中文提示）；`sourceType` 由服务端场景固定写入，公开表单不接受来源伪造。状态 `inbox/shortlisted/converted/archived`；`convertInspirationToProject` 复用项目创建语义（标题截断至 100 字、正文由摘要/备注/来源链接组成且至少非空），写入 `project_id` 并标记 `converted`，在项目页继续编辑。删除灵感不影响已创建项目。
+- **界面与 Agent**：页面 `/research`（顶栏「选题研究」）包含 Provider 状态、赛道管理、搜索/赛道线索发现与收藏、公开链接解析收藏、手动添加、灵感池筛选与状态/删除/转项目操作；客户端组件只经 Server Actions 调用。Agent 新增只读工具 `list_inspiration_items`（`read`）、`search_topic_leads`（`external_read`）、`parse_public_work_link`（`external_read`）与写入 `save_inspiration_item`（`write`，服务端固定 `sourceType=agent`）；搜索结果与解析内容作为不可信数据写入系统规则。
 
 ### 长期记忆
 - **两层与写入来源**：显式 `style_preferences`（用户手动维护或审批确认 Agent 提议的修改，永远优先；编辑学习与自动抽取不可修改）与 `memory_entries`（来源 `manual/edit_learning/agent/auto_extracted`，均带 `source` 与 `source_ref` 溯源，用户可查看、编辑、软删除）。
@@ -170,7 +192,7 @@ Status: 可交给AI
 ### 开源、部署与安全
 - **许可**：MIT LICENSE；README（中文为主，含功能、截图/演示、架构、快速开始、环境变量、自托管、评测、已知限制与风险声明）。
 - **Docker Compose**：`web`（Next.js）与 `worker`（Node）共享 `/data` 卷存放 `workbench.db` 与 `uploads`；启动时执行迁移；`/api/health` 健康检查；`SIGTERM` 优雅停机（Worker 完成当前步骤或安全释放租约）；可选 `backup` 一次性服务执行 `VACUUM INTO`。连接器不在容器内，运行在有图形界面的本机（`npm run connector`），使用系统浏览器与本地 profile 目录（如 `data/connector-profile/`）。连接器只监听 `127.0.0.1`；使用连接器时 Web 必须与连接器同机回环运行——以本机 Node 进程运行 Web（`npm run dev`/`npm start`），或 Linux 宿主上的 Compose 使用 host 网络模式（`network_mode: host`）；默认 bridge 网络的 Compose 中容器无法访问宿主回环上的连接器，此时连接器不可用，流量回退 CSV/演示数据、发布回退辅助 A。连接器回传工作台通过 `WORKBENCH_URL`（默认 `http://127.0.0.1:3000`）。
-- **环境变量**（`.env.example`，不提交真实密钥）：`DATABASE_PATH`、模型提供方配置（`MODEL_PROVIDER`、`OPENAI_BASE_URL`、`OPENAI_API_KEY`、`MODEL_NAME`，仅启用 Agent/AI 时需要）、`WORKER_POLL_MS`、预算/限流配置、可选 OTel/Langfuse、连接器本机地址/端口（不写入令牌）。
+- **环境变量**（`.env.example`，不提交真实密钥）：`DATABASE_PATH`、模型提供方配置（`MODEL_PROVIDER`、`OPENAI_BASE_URL`、`OPENAI_API_KEY`、`MODEL_NAME`，仅启用 Agent/AI 时需要）、选题研究搜索配置（`RESEARCH_SEARCH_PROVIDER`、`RESEARCH_SEARCH_API_KEY`、`RESEARCH_SEARCH_ENDPOINT`、`RESEARCH_TIMEOUT_MS`、`RESEARCH_MAX_RESULTS`）、`WORKER_POLL_MS`、预算/限流配置、可选 OTel/Langfuse、连接器本机地址/端口（不写入令牌）。
 - **安全**：默认只监听本机/受信网络；上传校验类型/大小并防路径穿越；连接器配对码/令牌哈希存储、过期与撤销，连接器只监听 `127.0.0.1`；不记录密钥；提供每日/总预算与速率限制配置；不收集平台密码与 Cookie；浏览器 profile 不纳入数据库导出、备份与清空。
 
 ### 非功能要求
@@ -191,6 +213,8 @@ Status: 可交给AI
 - **接缝 9（非 Agent 解耦）**：静态 import/依赖边界检查确保 `lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector` 与 `connector/` 不引用 `lib/agent`、`lib/ai` 或 pi 包，且 Playwright 不进入 Next 构建；在无模型环境变量、无 Worker 的进程中 `build` 与 04–09 E2E 通过。
 - **接缝 5（业务纯函数/服务）**：规格检查（硬上限 vs 软建议）、合规词表匹配、状态流转、发布包内容、CSV 解析与汇总、确定性周报数据构建（无数据不编造）。
 - **接缝 6（工具与权限）**：工具参数校验、风险级别映射、Ask/Auto/Explore 放行与拦截矩阵、非法/不存在的项目 id 拒绝、幂等键。
+- **接缝 10（技能与 MCP）**：技能 frontmatter 解析、内置幂等同步不覆盖用户修改、自定义技能版本历史、按场景/平台匹配注入 PromptPlan、停用后新运行不含且不能授权/改风险；MCP 夹具服务器测试连接、stdio 生命周期回收、env 不回显/错误脱敏、公开只读默认放行、账号只读显式开启+持久化限流、超时/崩溃/结果截断、写入/发布仅生成待确认任务、逐条确认只执行一次、拒绝/过期/重复确认/调用异常记 uncertain 不自动重试、非授权工具不注册、提案不产生外部副作用。
+- **接缝 11（选题研究与灵感池）**：临时 SQLite + 注入假搜索/假抓取测试——赛道校验（关键词/平台/重名）、搜索 Provider 请求构造/结果解析/超时/错误脱敏且不泄露 Key、同赛道查询生成与去重、公开链接 URL/SSRF/重定向/内容类型/大小限制与元数据提取、来源去重、状态变更、删除与转项目（关联项目/状态/重定向）；`fake` Provider 与离线解析用于无需联网的 E2E（`/research` 创建赛道→按赛道发现线索→收藏→解析公开链接收藏→手动添加→转项目并进入项目页→刷新仍在→删除/归档）；Agent 工具风险矩阵与 `sourceType=agent` 防伪造。
 - **接缝 7（评测脚本）**：Golden Cases 运行器在假模型下确定性通过/失败并输出报告；失败用例退出码非零。
 - **接缝 8（本地创作浏览器连接器）**：用 4 平台创作后台/发布页保存的 HTML/JSON 夹具与假连接器 HTTP 服务测试——登录态检测、只读数据提取与落库去重、发布页逐字段预填、绝不触发提交/发布、回执唯一匹配与歧义不写、选择器缺失/页面改版报错停用；健康检查错误分类与保守失败（空列表/结构不匹配不写空数据、不覆盖旧数据）；预填前规格/合规硬错误阻止、未登录停止、未完成风险确认时拒绝预填/不打开平台页面、上传走文件输入且等上传完成再填依赖字段、重复预填不重复追加/上传、页面已有陌生内容停止；选择器由 `adapter.config.json` 驱动（改配置可切换夹具目标）、配置 schema 缺项/非法报错、页面结构标记不匹配报错；状态接口/预填响应/批次正确暴露 `adapterVersion`、`verifiedAt`、`adapter_version`；配对码一次性换令牌与取数/ingest 接口的过期、重复使用、撤销、未配对拒绝；CI 不联网、不启动真实平台浏览器。
 - **工具**：Vitest 单元/集成；Playwright E2E；测试数据库使用临时 SQLite 文件；不引入额外测试框架。
@@ -201,10 +225,10 @@ Status: 可交给AI
 - **多用户与账号体系**：注册、登录、会话、JWT、多租户、团队协作与权限（明确单用户本地部署，免登录）。
 - **自动提交/自动发布**：任何平台上的自动点击发布、自动提交表单、官方 API 自动发布、非官方 RPA/群控、桌面客户端托管、云端或无头浏览器托管、账号托管、保存平台密码或把 Cookie 导出到工作台。允许的唯一自动化范围是票 07/09：本机可见浏览器连接器只读同步自己账号的数据，以及发布页预填（绝不提交），且用户主动确认风险。
 - 浏览器扩展路线（MV3 扩展不做）；连接器只支持 4 平台，不做 B 站、知乎、快手、海外平台；连接器不做多账号切换/矩阵、自动互动（点赞/评论/关注/私信）、自动回复或规避验证码/风控。
-- 通用爬虫/采集他人数据或评论/私信、商单管理、AI 选题雷达；流量自动获取仅限本地连接器只读同步自己 4 平台创作后台数据，CSV/演示数据仅兜底。
+- 通用爬虫/绕过登录、验证码或风控采集他人数据、评论/私信抓取、商单管理；AI 选题雷达限定为票 22 的「用户配置赛道 + 可配置公开搜索 Provider + 用户主动提交公开链接的元数据解析 + 本地灵感池」，不内置平台原生热榜/互动数据抓取或竞品监控；流量自动获取仅限本地连接器只读同步自己 4 平台创作后台数据，CSV/演示数据仅兜底。
 - 视频转码/裁剪/多比例成片、图片编辑/裁剪/压缩/水印、自动封面成图（只做封面文案建议 + 素材清单）。
 - 多 Agent 编排的实际实现、跨进程分布式执行、多实例横向扩展、Postgres/Redis 等外部基础设施。
-- 通用技能市场 / 任意代码执行插件；MCP 只接入只读工具适配器，不做写入型 MCP 与自动授权。
+- 通用技能市场 / 任意代码执行插件；MCP 不做写入/发布的自动执行或永久自动放行（写入/发布只能生成待执行任务并由人工逐次确认后执行一次），不接入非 stdio 传输（HTTP/SSE 后续可选）。
 - 微调模型、复杂风格模型；从编辑学习只做轻量记忆条目且默认关闭。
 - 原生 App / 小程序（只做响应式 Web）。
 - 首个版本不做移动端 PWA 离线能力（可后续追加，不阻塞主线）。

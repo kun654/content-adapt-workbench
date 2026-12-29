@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Message } from "@/lib/ai";
 import { getDb } from "@/lib/db";
 import { buildMemoryPromptContext } from "@/lib/memory/prompt-injection";
+import { resolveSkillsForRun } from "@/lib/skills";
 import { agentJobs, agentRuns, approvals, toolCalls, usageLedger } from "@/lib/db/schema";
 import { getProject } from "@/lib/projects/service";
 import { modelToolCallIdOf } from "./approvals";
@@ -21,7 +22,7 @@ import {
   updateRunStatusTx,
   type AgentRunRow,
 } from "./state";
-import { createDefaultToolRegistry, type ToolRegistry } from "./tools";
+import { createRuntimeToolRegistry, type ToolRegistry } from "./tools";
 import type {
   AgentCheckpoint,
   AgentLease,
@@ -86,7 +87,15 @@ export async function createAgentRun(
 
   const now = options.now?.() ?? new Date();
   const permissionMode: AgentPermissionMode = parsed.data.permissionMode ?? "ask";
-  const registry = options.registry ?? createDefaultToolRegistry();
+  const db = options.db ?? (await getDb());
+  const runtimeRegistry = options.registry
+    ? { registry: options.registry, mcpToolNames: [] as string[] }
+    : await createRuntimeToolRegistry({ db });
+  const registry = runtimeRegistry.registry;
+  const resolvedSkills = resolveSkillsForRun(
+    { db, projectId: project.id, input: parsed.data.input },
+    { now },
+  );
   const userMessage: Message = {
     role: "user",
     content: parsed.data.input,
@@ -99,7 +108,6 @@ export async function createAgentRun(
     completedToolCalls: [],
     usage: { inputTokens: 0, outputTokens: 0, costMicros: 0 },
   };
-  const db = options.db ?? (await getDb());
   const memoryContext = await buildMemoryPromptContext({
     projectId: project.id,
     query: parsed.data.input,
@@ -112,6 +120,7 @@ export async function createAgentRun(
       name: tool.name,
       description: tool.description,
       riskLevel: tool.riskLevel,
+      ...(tool.proposalOnly ? { proposalOnly: true } : {}),
     })),
     messages: [userMessage],
     now: now.getTime(),
@@ -121,6 +130,8 @@ export async function createAgentRun(
       memoriesText: memoryContext.memoriesText,
       injectedMemories: memoryContext.injectedMemories,
     },
+    skills: resolvedSkills,
+    dataSourceTools: runtimeRegistry.mcpToolNames,
   });
 
   return db.transaction(

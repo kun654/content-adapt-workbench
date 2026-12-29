@@ -26,6 +26,13 @@ import {
   generateWeeklyReportTool,
   getTrafficSummaryTool,
 } from "./report";
+import {
+  listInspirationItemsTool,
+  parsePublicWorkLinkTool,
+  saveInspirationItemTool,
+  searchTopicLeadsTool,
+} from "./research";
+import { registerMcpTools } from "./mcp";
 import { ToolRegistry } from "./registry";
 import { saveMasterDraftTool } from "./save-master-draft";
 
@@ -54,7 +61,14 @@ export {
   updatePublishReceiptTool,
 } from "./publish";
 export { generateWeeklyReportTool, getTrafficSummaryTool } from "./report";
+export {
+  listInspirationItemsTool,
+  parsePublicWorkLinkTool,
+  saveInspirationItemTool,
+  searchTopicLeadsTool,
+} from "./research";
 export { saveMasterDraftTool } from "./save-master-draft";
+export { registerMcpTools } from "./mcp";
 export {
   TOOL_ERROR_CODES,
   ToolExecutionError,
@@ -93,5 +107,21 @@ export function createDefaultToolRegistry(): ToolRegistry {
   registry.register(listScheduleTool);
   registry.register(getTrafficSummaryTool);
   registry.register(generateWeeklyReportTool);
+  registry.register(listInspirationItemsTool);
+  registry.register(searchTopicLeadsTool);
+  registry.register(parsePublicWorkLinkTool);
+  registry.register(saveInspirationItemTool);
   return registry;
+}
+
+export async function createRuntimeToolRegistry(input: {
+  db: import("@/lib/db").Database;
+  onlyMcpToolNames?: string[];
+}): Promise<{ registry: ToolRegistry; mcpToolNames: string[] }> {
+  const registry = createDefaultToolRegistry();
+  const mcpToolNames = await registerMcpTools(registry, {
+    db: input.db,
+    onlyMcpToolNames: input.onlyMcpToolNames,
+  });
+  return { registry, mcpToolNames };
 }

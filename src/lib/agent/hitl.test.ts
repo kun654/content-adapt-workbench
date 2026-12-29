@@ -25,15 +25,15 @@ import {
   recoverExpiredRuns,
   saveCheckpointFenced,
 } from "./store";
-import { setupAgentDatabase, type AgentTestDatabase } from "./test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import { ToolRegistry, toolSuccessResult } from "./tools";
 import type { AgentPermissionMode } from "./types";
 import { runWorkerOnce } from "./worker";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-agent-hitl-");
+  testDb = await setupTestDatabase("workbench-agent-hitl-");
 });
 
 afterAll(async () => {

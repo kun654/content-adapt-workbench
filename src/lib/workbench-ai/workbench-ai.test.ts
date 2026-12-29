@@ -10,7 +10,7 @@ import { getVariant, listVariants } from "@/lib/content/service";
 import { checkVariantCompliance } from "@/lib/content/rules/service";
 import { createManualMemory, listMemoryEntries } from "@/lib/memory/entries";
 import { getStylePreferences, updateStylePreferences } from "@/lib/memory/preferences";
-import { setupAgentDatabase, type AgentTestDatabase } from "@/lib/agent/test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import { createProject } from "@/lib/projects/service";
 import { prepareWeeklyReport } from "@/lib/report/service";
 import {
@@ -22,10 +22,10 @@ import {
   updateVariantWithLearning,
 } from "./index";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-ai-");
+  testDb = await setupTestDatabase("workbench-ai-");
 });
 
 afterAll(async () => {

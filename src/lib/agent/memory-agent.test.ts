@@ -8,7 +8,7 @@ import {
 import { approveApproval } from "@/lib/agent/approvals";
 import { DEFAULT_AGENT_CONFIG } from "@/lib/agent/config";
 import { createAgentRun } from "@/lib/agent/store";
-import { setupAgentDatabase, type AgentTestDatabase } from "@/lib/agent/test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import { createDefaultToolRegistry } from "@/lib/agent/tools";
 import { decideToolPermission } from "@/lib/agent/permissions";
 import { runWorkerOnce } from "@/lib/agent/worker";
@@ -23,10 +23,10 @@ import {
 import { getStylePreferences } from "@/lib/memory/preferences";
 import { listMemoryEntries } from "@/lib/memory/entries";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-agent-memory-");
+  testDb = await setupTestDatabase("workbench-agent-memory-");
 });
 
 afterAll(async () => {
@@ -57,7 +57,7 @@ function parsePayload(result: { details: unknown }): ToolPayload {
 }
 
 describe("Agent 记忆工具注册与校验", () => {
-  it("默认注册表包含全部 21 个工具与预期风险级别，偏好工具始终需审批", () => {
+  it("默认注册表包含全部 25 个工具与预期风险级别，偏好工具始终需审批", () => {
     const registry = createDefaultToolRegistry();
     expect(registry.list().map((tool) => [tool.name, tool.riskLevel])).toEqual([
       ["get_project_summary", "read"],
@@ -81,6 +81,10 @@ describe("Agent 记忆工具注册与校验", () => {
       ["list_schedule", "read"],
       ["get_traffic_summary", "read"],
       ["generate_weekly_report", "write"],
+      ["list_inspiration_items", "read"],
+      ["search_topic_leads", "external_read"],
+      ["parse_public_work_link", "external_read"],
+      ["save_inspiration_item", "write"],
     ]);
     expect(registry.get("update_style_preferences")).toMatchObject({
       alwaysRequiresApproval: true,

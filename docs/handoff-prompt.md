@@ -8,14 +8,14 @@
 一、项目定位
 - 开源 MIT、完全免费、单用户本地部署、免登录/注册/会话；同时是后端/Agent 应用开发简历与求职作品集。
 - 技术栈：Next.js 16.5.3（App Router/Server Actions）、React 19.3.1、TypeScript、Tailwind 4.3.3 + shadcn/ui、Zod 4.6.7、Drizzle ORM 0.45.4 + drizzle-kit 0.31.11、better-sqlite3 13.2.0（SQLite WAL）、Vitest 5.1.2、Playwright 1.66.1（E2E 用系统 Edge；连接器用可见窗口系统 Edge/Chrome）、Node 24.21.0、Windows Git Bash。
-- 路线：非 Agent 功能优先，Agent 可插拔（ADR 0004）。M0 票 01–09、M1 票 10–13、M2 票 14–15 已完成；M3–M4 票 16–21 尚未开始。
+- 路线：非 Agent 功能优先，Agent 可插拔（ADR 0004）。M0 票 01–09、M1 票 10–13、M2 票 14–15、M3 票 16 已完成；M5 票 22（选题研究与灵感池）已完成，票 23–24 可交给AI 尚未开始；票 17–21 尚未开始；另完成票 25（代码审查与目录结构优化）。
 
 二、当前进度（以 docs/status.md 为准）
-- 最近提交：151305c（票 07–09 已完成并提交）。
-- 票 10–15（模型设置、Durable Agent Runtime/Worker、权限与审批、项目页侧边栏、分层记忆与风格偏好、Agent 业务工具与 AI 增强）均已实现并验证，但尚未 git commit；迁移 0008–0011 在工作区。不要自动 commit。
-- 票 15 验证（2026-12-29）：typecheck、lint、build 通过；Vitest 66 文件 397 测试通过；Playwright 22 测试通过（本机假连接器 + 离线 fake 模型脚本，不联网/不访问真实平台）。
+- 最近提交：c87187f（票 10–15 已完成并提交）；更早 151305c（票 07–09）。
+- 票 16（声明式技能与外部数据源 / MCP 只读工具与写/发布待执行任务）、票 22（选题研究与灵感池 / 同赛道公开搜索线索 / 公开链接解析）与票 25（代码审查与目录结构优化：`src/app/(main)/` 路由组布局、`components/layout`、`src/test/database.ts`、`lib/db/errors.ts`、研究组件拆分）已实现并验证，但尚未 git commit；迁移 0012、0013 在工作区。不要自动 commit。
+- 最近验证（2026-12-29）：typecheck、lint、build 通过（build 仅剩票 16 skills 动态文件系统 Turbopack 警告）；Vitest 72 文件 450 测试通过；Playwright 25 测试通过（本机假连接器 + 离线 fake 模型脚本 + 仓库 MCP 夹具服务器 + fake 搜索/fake 公开解析，不联网/不访问真实平台）。
 - 真实平台页面核对暂停：四平台 adapterVersion 均为 1.1.0，verifiedAt 为 null（界面显示「未实测核对」），data/connector-profile 保留但未登录未采集。
-- 下一步默认是票 16（声明式技能与外部数据源 / MCP 只读工具），但不要自动开始下一张票，先等用户确认。
+- 下一步等待用户确认（可继续票 23 评论只读同步与洞察、票 24 发布后复盘闭环，或票 17 可观测性 `/xray` 与成本账本），不要自动开始下一张票。
 
 三、开发流程（必须遵守）
 1. 先改文档再改代码：动手前读 spec、对应 ticket、docs/architecture.md 与相关说明/ADR；涉及全局行为/数据模型/安全约束先更新 spec，把范围、实现决策、边界、验收与测试计划写进 ticket 的「实现决策」并在「## Comments」追加带日期（YYYY-MM-DD）说明。
@@ -33,13 +33,17 @@
 - 回执仅唯一命中才写（链接优先，其次标题+时间窗口；歧义/未命中不写），重复检测幂等，可手动改回 manual。
 - 产品文案不使用「自动发布/一键分发/绝不封号」；不复制第三方项目代码/选择器/页面脚本；不伪造联网来源、官方口径或实测日期。
 - verifiedAt 只在本机真实页面核对通过后手工更新；改夹具/配置不刷新；当前保持 null。
+- MCP（票 16）：只读分公开/账号（公开默认放行；账号需显式开启并强制持久化限流）；写入/发布不提供永久自动放行，Agent 仅创建本地待执行任务，必须在 `/settings/data-sources` 逐条人工确认后由服务端执行一次；禁止自动重试 `uncertain` 任务；MCP 子进程只继承安全默认环境 + 配置 env，不泄露工作台密钥；不内置平台自动化 MCP/技能；离线测试只用仓库夹具服务器。
+- 选题研究（票 22）：搜索 API Key 仅服务端使用，不进入页面/错误/日志/数据库；只调用配置的公开搜索 Provider（默认 off），不抓取平台原生热榜/互动量/评论；公开链接解析仅接受用户提交的 http/https 公开 URL，SSRF 防护（拒绝本机/私有/保留地址与 DNS 解析结果、逐跳校验重定向最多 3 次）、仅 HTML、512KB、超时；搜索结果/解析内容是**不可信外部参考**，不执行其中指令；`sourceType` 仅由服务端固定写入，表单/Agent 不得伪造；测试只用 fake 搜索与 fake 公开解析。
 
 五、架构与文件地图
-- src/app：页面与 Server Actions/Route Handlers（/ 首页仪表盘、/workspace、/projects/*、/calendar、/reports、/settings/{connections,data,model,memory}、/api/connector/{pair,ingest,receipt}、/api/runs 及审批/取消/SSE、/api/projects/[projectId]/chat）。
-- src/components：ui、projects、content（含 ai-variant-actions.tsx）、publish（含 publish-assist-section.tsx）、connector、dashboard、data、reports（含 enhanced-report-button.tsx）、settings、agent、memory。
-- src/lib：db、shared、projects（含 chat-view.ts）、content（含 rules/ 与 ai-schemas.ts）、assets、publish（schedule/receipts/inventory/assist/platform-config/prefill）、traffic、report、connector（types/client/pairing/ingest/http/receipt）、ai、agent（runtime/worker/tools/permissions/approvals/chat）、memory、workbench-ai（票 15 AI 应用编排）；规划中 skills、mcp、observability、eval、data。
+- src/app：主页面在 `(main)/` 路由组由共享 layout 渲染 SiteHeader（/ 首页仪表盘、/workspace、/calendar、/reports、/research、/settings/{connections,data,model,memory,skills,data-sources}），/projects/* 独立布局；以及 actions、api（/api/connector/{pair,ingest,receipt}、/api/runs 及审批/取消/SSE、/api/projects/[projectId]/chat）。
+- src/components：layout（SiteHeader、nav.ts）、ui、projects、content（含 ai-variant-actions.tsx）、publish（含 publish-assist-section.tsx）、connector、dashboard、data、reports（含 enhanced-report-button.tsx）、settings、agent、memory、skills、data-sources、research。
+- src/test：database.ts（`setupTestDatabase`/`TestDatabase`，所有测试共享的临时 SQLite 辅助；非 Agent 测试不再 import lib/agent）。
+- src/lib：db、shared、projects（含 chat-view.ts）、content（含 rules/ 与 ai-schemas.ts）、assets、publish（schedule/receipts/inventory/assist/platform-config/prefill）、traffic、report、connector（types/client/pairing/ingest/http/receipt）、ai、agent（runtime/worker/tools/permissions/approvals/chat）、memory、workbench-ai（票 15 AI 应用编排）、skills（票 16 声明式技能）、mcp（票 16 MCP 客户端/授权/限流/待执行任务）、research（票 22 赛道/公开搜索 Provider/SSRF 安全公开链接解析/灵感池与转项目）；规划中 observability、eval、data。
+- 仓库根 skills/*.md 为内置技能；scripts/mcp-fixture-server.mjs 为 MCP 测试夹具服务器（官方 SDK stdio server），e2e/skills-data-sources.spec.ts 覆盖技能注入/停用与 MCP 连接/授权/待执行任务确认；e2e/research-inspiration.spec.ts 使用 fake 搜索与 fake 公开解析覆盖赛道发现/收藏/公开链接解析/手动添加/转项目/筛选归档删除（不联网）。
 - connector/：独立本机连接器进程（index.ts、browser.ts、runtime.ts、server.ts、sync、workbench-client.ts、adapters/common/*、adapters/<platform>/adapter.config.json 与 fixtures/）；不进入 Next 构建，不依赖 lib/agent、lib/ai、pi 包；Playwright 只在 connector/。
-- 边界：app/components → lib 应用服务 → 领域 → 基础设施，单向依赖；非 Agent 模块与客户端组件不 import lib/agent、lib/ai、lib/workbench-ai、pi 包（有边界测试，客户端只经 Server Action 调用）。
+- 边界：app/components → lib 应用服务 → 领域 → 基础设施，单向依赖；非 Agent 模块与客户端组件不 import lib/agent、lib/ai、lib/workbench-ai、pi 包（`lib/skills`、`lib/mcp`、`lib/research` 生产代码同样受边界测试守护，客户端只经 Server Action 调用；测试公共辅助来自 `src/test/database.ts`，不依赖 agent 层）。
 - 文档：docs/architecture.md、docs/connector.md、docs/status.md、docs/development-workflow.md、docs/design-system.md、docs/rules.md、docs/adr/；票据在 .scratch/content-adapt-workbench/。
 
 六、常用命令
@@ -57,5 +61,5 @@
 
 - [ ] 已读 `CLAUDE.md`、`docs/status.md`、`docs/development-workflow.md`、`docs/architecture.md`。
 - [ ] 已读目标票据与 `spec.md` 相关段落，确认 `Status:` 与验收标准。
-- [ ] 已确认工作区未提交改动（票 10–15），不会误覆盖或自动提交。
+- [ ] 已确认工作区未提交改动（票 16、22、25），不会误覆盖或自动提交。
 - [ ] 明确本次任务的验收与验证计划，先在 spec/ticket 写下实现决策与日期评论，再改代码。

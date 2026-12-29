@@ -180,6 +180,10 @@ const TOOL_LABELS: Record<string, string> = {
   list_schedule: "查看排期与回执",
   get_traffic_summary: "查询流量汇总",
   generate_weekly_report: "生成增强周报",
+  list_inspiration_items: "查询灵感池",
+  search_topic_leads: "搜索选题线索",
+  parse_public_work_link: "解析公开作品链接",
+  save_inspiration_item: "收藏灵感",
 };
 
 export function isRunActiveStatus(status: string): boolean {

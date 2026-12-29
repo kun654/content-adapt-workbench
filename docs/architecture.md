@@ -45,18 +45,25 @@
 ```
 src/
 ├── app/                       # 接入层：路由、页面、Server Actions、API
+│   ├── (main)/                #   主页面路由组（URL 不变，layout.tsx 统一渲染 SiteHeader）
+│   │   ├── layout.tsx         #   主布局：SiteHeader + children
+│   │   ├── page.tsx           #   首页仪表盘 `/`
+│   │   ├── workspace/  calendar/  reports/  research/
+│   │   └── settings/          #   connections / data / data-sources / memory / model / skills
 │   ├── actions/               #   表单/操作入口（projects.ts…）
 │   ├── api/                   #   SSE 事件、health、连接器配对/ingest 等 Route Handlers
-│   ├── projects/[id]/         #   项目页（主内容 + Agent 侧边栏）
-│   ├── calendar/  reports/    #   日历、周报等非 Agent 页面
-│   └── xray/                  #   运行可观测页
+│   ├── projects/[id]/         #   项目页（主内容 + Agent 侧边栏，独立布局与返回入口）
+│   ├── layout.tsx  error.tsx  not-found.tsx  globals.css
+│   └── xray/                  #   运行可观测页（票 17 规划）
 ├── components/                # 表现层：只接收 props、不直接查库
 │   ├── ui/                    #   shadcn 基础组件
-│   └── projects/  content/  dashboard/  publish/  agent/  settings/
+│   ├── layout/                #   顶栏 SiteHeader、NAV_ITEMS 与 resolveActiveNav 纯函数
+│   └── projects/  content/  dashboard/  publish/  agent/  settings/  research/
+├── test/                      # 测试公共设施（database.ts：临时 SQLite 测试库）
 ├── worker.ts                  # Worker 进程入口（npm run worker，可选）
 └── lib/                       # 核心代码，按领域纵向切分
-    ├── db/                    # 基础设施：schema、连接、迁移、备份
-    ├── shared/                # 跨领域无依赖工具（format、forms）
+    ├── db/                    # 基础设施：schema、连接、迁移、备份、SQLite 错误判断（errors.ts）
+    ├── shared/                # 跨领域无依赖工具（format、forms、links、time）
     ├── projects/              # 领域：内容项目基础 CRUD
     ├── content/               # 领域：平台版本、规则检查、发布包（无 Agent）
     ├── assets/                # 基础设施：素材存储接口 + 本地实现
@@ -68,8 +75,9 @@ src/
     ├── ai/                    # 基础设施：pi-ai 薄封装（配置、错误脱敏、结构化输出）
     ├── agent/                 # Agent 核心：runtime、worker loop、tools、permissions、prompt-plan、events
     ├── memory/                # 领域：偏好、记忆条目/版本、FTS5 检索、注入、run 后自动抽取
-    ├── skills/                # 领域：技能解析、匹配、注入
-    ├── mcp/                   # 基础设施：MCP 客户端与只读工具注册
+    ├── skills/                # 领域：技能解析、匹配、注入（票 16 已落地）
+    ├── mcp/                   # 基础设施：MCP 客户端、分级授权、限流审计与待执行任务（票 16 已落地）
+    ├── research/              # 领域：选题赛道、公开搜索线索、公开链接解析与灵感池（票 22 已落地）
     ├── observability/         # 基础设施：JSON 日志、成本计算、trace 导出器
     └── eval/                  # 工程质量：评测运行器、断言、报告
 ```
@@ -98,11 +106,12 @@ src/
 ## 4. 边界规则
 
 1. **非 Agent 优先与解耦**
-   - `lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory` 不 import `lib/agent`、`lib/ai`、`lib/workbench-ai`、`pi-ai`、`pi-agent-core`；`connector/` 同样不 import 这些模块；客户端组件不直接 import `lib/ai`/`lib/workbench-ai`/pi 包（只经 Server Action）；
+   - `lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`、`lib/skills`、`lib/mcp`、`lib/research` 不 import `lib/agent`、`lib/ai`、`lib/workbench-ai`、`pi-ai`、`pi-agent-core`；`connector/` 同样不 import 这些模块；客户端组件不直接 import `lib/ai`/`lib/workbench-ai`/pi 包（只经 Server Action）；
    - Playwright 依赖只留在 `connector/`，不进入 Next 构建；Web 侧只经 `lib/connector` HTTP client 访问连接器，连接器回写只经带令牌的本机 API/ingest；
    - 页面与 Server Action 直接调用这些领域服务，不经过 Agent 运行时；无模型环境变量、无 Worker 时功能完整可用（票 04–09）；
    - Agent 工具（票 15 已落地）只是薄适配层：校验参数、接入运行上下文/审批、调用已有服务；业务规则不写两份。AI 编排（模型调用、偏好/记忆注入、结构化预校验与降级）放应用层 `lib/workbench-ai/`，领域服务不反向依赖。
 2. **接入层（app / components）**
+   - 主页面位于 `src/app/(main)/` 路由组，由共享 `layout.tsx` 渲染 `SiteHeader`；`projects/*` 独立布局并保留返回入口；顶栏激活态由 `usePathname` + `resolveActiveNav` 计算；
    - 只调用 `lib/*/service`、`validation` 与基础设施只读查询；
    - 不直接写 SQL、不直接调用模型、不 import pi-agent-core；
    - 不实现登录/会话；项目 id 等资源参数由服务端校验存在性与格式；
@@ -116,13 +125,14 @@ src/
 5. **基础设施层**
    - `db`：只被 service 与 agent runtime 使用；单用户，业务表不带 `user_id`；
    - `ai`：复用 pi-ai，不重复造 provider 接口；只放配置、错误分类/脱敏、结构化输出与连接测试；pi-ai 类型限制在 `lib/ai` 内；
-   - `assets` / `observability` / `mcp`：先定义接口，本地实现/假实现可替换。
-6. **Agent 核心（`lib/agent/`）**（票 11 已落地 runtime/worker/tools；票 12 已落地 permissions/approvals；票 13 已落地 chat/worker-heartbeat/save_master_draft 与侧边栏接入；票 14 已落地记忆工具、PromptPlan 记忆注入与自动抽取；票 15 已落地 14 个业务工具薄封装 `tools/{helpers,content,publish,report}.ts`，共 21 个工具；后续扩展待票 16+）
+   - `assets`：本地文件实现可替换；`mcp`（票 16）：stdio MCP 客户端、工具 schema 转换、能力分级授权、持久化限流审计、写/发布待执行任务，环境变量与错误脱敏；`observability`（票 17 待做）先定义接口，本地实现可替换。
+6. **Agent 核心（`lib/agent/`）**（票 11 已落地 runtime/worker/tools；票 12 已落地 permissions/approvals；票 13 已落地 chat/worker-heartbeat/save_master_draft 与侧边栏接入；票 14 已落地记忆工具、PromptPlan 记忆注入与自动抽取；票 15 已落地 14 个业务工具薄封装 `tools/{helpers,content,publish,report}.ts`，共 21 个工具；票 16 已落地 `tools/mcp.ts` 动态 MCP 工具注册、`external_read` 风险与 `proposalOnly` 提议工具；票 22 已落地 4 个选题研究工具，共 25 个工具；后续扩展待票 17+）
    - `runtime`：run/job 状态机、认领、租约、检查点、事件、预算（`state.ts`、`fencing.ts`、`events.ts`、`store.ts`、`worker.ts`、`types.ts`、`config.ts`、`db-tx.ts`）；
    - `tools/`：工具注册表（名称、schema、风险级别、`alwaysRequiresApproval`、sha256 工具定义指纹、handler）；注册时要求显式风险级别，handler 调业务服务，不自己写 SQL；
    - `permissions`：Explore/Ask/Auto × 风险级别矩阵，`beforeToolCall` 拦截审批与直接拒绝；
    - `approvals`（票 12）：`approvals` 表（与 `tool_calls` 一对一、不可变参数快照/指纹/`expires_at`/审计时间戳）、审批状态机、批准/拒绝/取消/查询服务、Worker 侧 dispatch/完成 fencing 写；API 入口 `GET /api/runs/[id]`、`POST /api/runs/[id]/approvals/[approvalId]/{approve,reject}`、`POST /api/runs/[id]/cancel`；
-   - `prompt-plan`：系统规则 + 技能 + 偏好 + 检索记忆 + 项目摘要 + 工具清单（票 14 已注入显式风格偏好强约束、相关记忆与记忆规则，并在快照记录 `stylePreferences`/`injectedMemoryIds`/`injectedMemories`）；
+   - `prompt-plan`：系统规则 + 技能 + 偏好 + 检索记忆 + 项目摘要 + 工具清单（票 14 已注入显式风格偏好强约束、相关记忆与记忆规则，并在快照记录 `stylePreferences`/`injectedMemoryIds`/`injectedMemories`；票 16 按运行场景/项目平台匹配启用技能并注入正文，快照记录 `skills` 与 `dataSourceTools`）；
+   - `tools/mcp.ts`（票 16）：`createRuntimeToolRegistry` 默认注册 25 个内置工具 + 当前有效授权的 MCP 工具；Worker 按 PromptPlan 快照 `dataSourceTools` 仅注册对应工具并复核当前授权；只读工具为 `external_read`，写/发布工具为 `external` + `proposalOnly`（仅本地创建 `external_actions`，不连接 MCP）；权限矩阵 Explore 允许只读、拒绝提议工具，Ask/Auto 允许只读与提议（提议不弹审批，因无外部副作用）；MCP 工具结果作为不可信数据写入系统规则。
    - 业务代码不反向依赖 Agent 核心；只有入口（Server Action / Worker）调用 runtime。
    - 模型只经 `lib/ai` 接入：Worker/Agent 使用 `getModelRuntime()` 返回的 `model` 与 `streamFn`（满足 pi-agent-core `StreamFn` 形态），`streamFn` 的入参/出参类型由 `lib/ai` 重导出或在 `lib/ai` 内消费，非 Agent 模块不直接依赖 pi 包。
    - 租约 fencing：`agent_jobs.attempts` 每次成功认领 +1，与 `lease_owner` 组成单调 fencing token；所有受保护写通过 `fencedWrite(db, lease, fn)` 在 `BEGIN IMMEDIATE` 事务内先条件更新 `agent_jobs`（`id/status='running'/lease_owner/attempts`，changes===1）再写入；旧租约写入抛 `LeaseLostError`，Worker 仅本地告警并停止。运行时选型（`pi-agent-core` + 自建 durable，暂不采用实验性 `pi-durable`）见 `docs/adr/0005-agent-runtime-pi-agent-core-vs-pi-durable.md`。
@@ -157,16 +167,18 @@ src/
 | `lib/workbench-ai` + 版本页/周报页 AI 入口 | 15 AI 改编/合规建议/增强周报与降级（已完成） |
 | `app/projects/[id]` + `components/agent` | 13 侧边栏与对话（已完成） |
 | `lib/memory` | 14 长期记忆与偏好（已完成） |
-| `lib/skills` + `lib/mcp` | 16 技能与 MCP |
+| `lib/skills` + `lib/mcp` | 16 技能与 MCP（已完成） |
+| `lib/research` + `app/(main)/research` + `components/research` | 22 选题研究与灵感池（已完成） |
+| `app/(main)` 路由组/布局、`components/layout`、`src/test/database.ts`、`lib/db/errors.ts`、研究 UI 拆分 | 25 代码审查与目录结构优化（已完成） |
 | `lib/observability` + `app/xray` | 17 可观测与成本 |
 | `lib/eval` + `evals/` | 18 评测 |
 | `lib/data` | 19 本地数据导出与清空 |
 | `Dockerfile`、`compose.yaml`、CI | 20 开源部署 |
 | `docs/career/` | 21 求职材料 |
 
-## 6. 当前已落地（票 01–15）
+## 6. 当前已落地（票 01–16、22、25）
 
-- `src/app`（首页仪表盘 `/`、projects、workspace、calendar、reports、settings/connections、settings/data、settings/model、settings/memory、单用户免登录）、`src/components`（projects、content、publish、connector、dashboard、data、reports、settings、agent、memory、ui）。
+- `src/app`（主页面在 `(main)/` 路由组：首页仪表盘 `/`、workspace、calendar、reports、research、settings/connections、settings/data、settings/model、settings/memory、settings/skills、settings/data-sources，共享 `(main)/layout.tsx` 顶栏；`projects/*` 独立布局；单用户免登录）、`src/components`（layout、projects、content、publish、connector、dashboard、data、reports、settings、agent、memory、skills、data-sources、research、ui）、`src/test/database.ts`。
 - `src/lib/db`（SQLite + Drizzle + 迁移 + 备份脚本）、`src/lib/projects`、`src/lib/shared`（含 `time.ts` 本地时区解析/UTC 转换）。
 - `src/lib/content`（平台版本、素材/发布包、规则规格与合规检查）、`src/lib/assets`、`src/lib/publish`（排期/日历边界、回执、库存状态、站内提醒、发布辅助 A 视图与核对清单 `assist.ts`、平台发布入口配置 `platform-config.ts`、预填编排/回执匹配窗口 `prefill.ts`；数据不依赖 Agent）。
 - `src/lib/connector`（共享类型、配对/令牌、ingest 校验与幂等落库、连接器 HTTP client（含预填/回执检测）、回执回写服务 `receipt.ts`、回环校验）与 `/api/connector/pair`、`/api/connector/ingest`、`/api/connector/receipt`、`/settings/connections`、`src/app/actions/connector.ts`、`src/components/connector`。
@@ -175,10 +187,13 @@ src/
 - 首页仪表盘 `/`：流量汇总卡片（总计与 4 平台，标注来源/数据时间，7/30 天趋势与空状态）、按平台内容/排期、近 7/30 天发布队列与即将到期提醒、最近内容；数据源状态与「高级 / 兜底导入」在 `/settings/data`（连接器立即同步、失败保留旧数据提示、CSV 导入预览/错误行/批次清除、演示数据）；`/reports` 生成/复制/导出 Markdown 周报（`/api/reports/[reportId]/markdown`）与历史列表。
 - 发布能力：`/calendar` 月/周视图与新建/改期/删除排期，项目页按平台加入日历并维护回执，`/workspace` 展示逾期/24 小时内提醒与「标记已发布」快捷入口；项目状态独立于平台回执。
 - 发布辅助（票 09）：项目详情页「发布辅助」卡片按已初始化平台版本展示。**辅助 A**：配置化「去发布」入口（缺失/非法回退平台主页）、按字段顺序的复制引导与「已复制」勾选、发布前核对清单（按 `publish_checklists` 表持久化，迁移 `drizzle/0007_volatile_purple_man.sql`，可重置）。**辅助 B**：点击「打开发布页并预填」经 `src/lib/publish/prefill.ts` 复用票 05 规则阻断硬错误并检查连接器风险确认/配对/令牌，调用连接器 `POST /prefill`（只 `fill`/`setInputFiles`，绝不点击/提交）；逐字段结果、需手动项、适配器版本与 `verifiedAt` 展示，失败回退辅助 A；「检测发布结果」调用连接器 `POST /detect-receipt`，唯一命中时连接器带令牌调用工作台 `POST /api/connector/receipt` 写入 `publish_receipts`（来源 `connector`，幂等，可手动改回 `manual`），未命中/歧义不写。
-- `src/lib/ai`（票 10）：`config.ts`（环境变量解析、公开配置、`ModelConfigError`）、`errors.ts`（`AiError` 分类、中文标签、脱敏）、`runtime.ts`（pi-ai 1.12.0：`openai-compatible` 经 `createProvider + openAICompletionsApi`，`fake` 经 `fauxProvider`；`model`/`streamFn`/`stream`/`complete`、用量结构 `AiUsage`、流出口脱敏与超时/取消收口）、`structured.ts`（`generateObject` + `parseModelJson`）、`connection.ts`（`testModelConnection`）、`index.ts`（barrel）及边界/契约测试；`src/app/settings/model/page.tsx`、`src/components/settings/`（模型配置摘要 + 客户端测试按钮）、`src/app/actions/model.ts`（唯一引入 `lib/ai` 的 Server Action）、`e2e/model-settings.spec.ts`；`SiteHeader` 新增「模型设置」。非 Agent 模块与客户端组件不引用 `lib/ai`/pi 包（`src/lib/ai/boundary.test.ts` 守护）。
+- `src/lib/ai`（票 10）：`config.ts`（环境变量解析、公开配置、`ModelConfigError`）、`errors.ts`（`AiError` 分类、中文标签、脱敏）、`runtime.ts`（pi-ai 1.12.0：`openai-compatible` 经 `createProvider + openAICompletionsApi`，`fake` 经 `fauxProvider`；`model`/`streamFn`/`stream`/`complete`、用量结构 `AiUsage`、流出口脱敏与超时/取消收口）、`structured.ts`（`generateObject` + `parseModelJson`）、`connection.ts`（`testModelConnection`）、`index.ts`（barrel）及边界/契约测试；`src/app/(main)/settings/model/page.tsx`、`src/components/settings/`（模型配置摘要 + 客户端测试按钮）、`src/app/actions/model.ts`（唯一引入 `lib/ai` 的 Server Action）、`e2e/model-settings.spec.ts`；`SiteHeader` 新增「模型设置」。非 Agent 模块与客户端组件不引用 `lib/ai`/pi 包（`src/lib/ai/boundary.test.ts` 守护）。
 - `src/lib/agent` 与 Worker（票 11/12）：`types.ts`、`config.ts`、`db-tx.ts`、`state.ts`（运行/工具/审批状态机）、`fencing.ts`（租约校验、fencing 事务、心跳）、`events.ts`（只追加事件与 `(run_id, seq)` 唯一）、`prompt-plan.ts`、`store.ts`（创建运行、恢复回收、认领、fencing 写工具调用/用量/检查点）、`worker.ts`（pi-agent-core `Agent` 循环、权限判定与审批暂停/恢复、预算/超时/无进展保护、优雅停机重入队）、`permissions.ts`（Explore/Ask/Auto × 风险矩阵）、`canonical.ts`（规范化 JSON 与稳定性序列化）、`approvals.ts`（审批快照/状态条件迁移、批准/拒绝/取消、查询视图、Worker dispatch/完成 fencing 写）、`tools/registry.ts`（Zod 校验、统一错误结构、工具定义指纹、`executeRegistered`）与 `tools/get-project-summary.ts`（`get_project_summary` 只读工具）、`index.ts`；SQLite 新表 `agent_runs`、`agent_jobs`（状态 `queued/running/waiting/done`）、`agent_run_events`、`tool_calls`、`usage_ledger`（迁移 `drizzle/0008_grey_gamma_corps.sql`）与 `approvals`（迁移 `drizzle/0009_omniscient_the_santerians.sql`，`tool_call_id` 唯一外键、外键按运行级联、事件与幂等键唯一）；接口 `POST /api/runs`（支持可选 `permissionMode`）、`GET /api/runs/[id]`、`POST /api/runs/[id]/approvals/[approvalId]/approve`、`POST /api/runs/[id]/approvals/[approvalId]/reject`、`POST /api/runs/[id]/cancel` 与 `GET /api/runs/[id]/events` SSE；独立入口 `src/worker.ts`（`npm run worker`，`tsx@4.23.16`；`src/package.json` 仅含 `"type":"module"` 保证 ESM 加载 pi 包）；依赖新增 `@earendil-works/pi-agent-core@1.12.0`。测试覆盖临时 SQLite + 假模型 + 可控时钟与租约接管（`src/lib/agent/*.test.ts`）。
 - 项目页 Agent 侧边栏（票 13）：`src/lib/agent/chat.ts`（`getProjectChatState` 从 `agent_runs`/`agent_run_events` 投影最近 50 个运行的消息、工具步骤、审批与 `lastEventSeq`，无 `writing_messages`，并返回公开模型摘要与 Worker 可用性）、`src/lib/projects/chat-view.ts`（纯类型与事件 reducer/中文标签，无 agent/ai 依赖）、`src/lib/agent/worker-heartbeat.ts` 与 `src/worker.ts`（`agent_workers` 心跳表，30 秒过期判断；迁移 `drizzle/0010_nebulous_rocket_raccoon.sql`）、`src/lib/agent/tools/save-master-draft.ts`（`save_master_draft`，`write` 风险，仅当前运行上下文项目，调用 `src/lib/projects/service.ts` 的 `updateProjectMasterDraft`；PromptPlan 规则要求写/改母稿调用它，未收到成功结果不得声称已保存）、`src/components/agent/agent-sidebar.tsx`（项目页右侧约 390px 粘性侧边栏/手机可折叠、SSE 流式/重连/`seq` 去重、审批卡片、Explore/Ask/Auto、停止运行、错误重试/重新检测、模型配置/Worker 不可用中文降级）、`GET /api/projects/[projectId]/chat`（`Cache-Control: no-store`，不存在 404）；项目页 `force-dynamic` 且不 import `lib/agent`/`lib/ai`；`src/lib/ai/fake-scripts.ts` 提供测试专用 `FAKE_MODEL_SCRIPT=e2e-writing` 确定性假模型脚本（未设置保持原 fake 行为）；取消运行扩展到 `queued`；`tool.completed` 事件补向后兼容的 `error_message`。测试：`chat-view.test.ts`、`chat.test.ts`、`worker-heartbeat.test.ts`、`tools.test.ts`、`runtime.test.ts` 与 `e2e/agent-sidebar.spec.ts`（自行启动 fake + `e2e-writing` Worker 子进程；其余 E2E 无 Worker 通过）。
 - 分层长期记忆与风格偏好（票 14）：迁移 `drizzle/0011_green_scalphunter.sql` 新增 `style_preferences`（固定单行默认值 + revision CAS）、`memory_entries`、`memory_versions`（动作/快照/唯一幂等键）与 `memory_fts`（FTS5 trigram 虚拟表，应用层写事务内同步）；`src/lib/memory/` 提供 `preferences.ts`（偏好读取与 CAS 更新）、`entries.ts`（严格 Zod 校验、服务端 provenance 封装、revision CAS、幂等重放/冲突、软删除 tombstone、版本历史、列表/来源与运行辅助）、`search.ts`（显式偏好恒返回、scope/kind/过期/软删除过滤、FTS5/LIKE 回退、综合评分、Top K/字符预算、可选 embedding 加权）、`prompt-injection.ts`、`embeddings.ts`（`EmbeddingProvider` + 确定性假实现 + 余弦相似度，默认关闭）、`edit-learning.ts`（平台版本保存后按字段变化生成 `edit_learning` 记忆）、`auto-extract.ts`（最终文本证据校验、敏感/闲聊/猜测过滤、去重与偏好冲突跳过、最多 3 条、`auto_extracted` 写入、事件与用量）、`labels.ts` 与 `index.ts`；`src/lib/agent/tools/memory.ts` 注册 5 个记忆工具（`update_style_preferences` 声明 `alwaysRequiresApproval`）；`src/worker.ts` 在 run completed 后调用自动抽取（保持 `runWorkerOnce` 纯运行时语义）；`/settings/memory` 管理页与客户端表单、`src/app/actions/memory.ts`、`SiteHeader`「记忆」、项目页「已记住」撤销区块；`saveVariantAction` 保存后调用编辑学习。测试：`src/lib/memory/memory.test.ts`、`memory-agent.test.ts`、`auto-extract.test.ts`、`e2e/memory-settings.spec.ts` 与 `lib/memory` 生产代码边界守护。
 - `scripts/db/`、`e2e/`（启动前 `reset-db.mjs` 清空 E2E 库，`fake-connector.mjs` 假连接器驱动连接器与发布辅助 E2E）、`drizzle/`、`docs/adr/0002-sqlite-and-durable-agent-runtime.md`、`docs/adr/0003-single-user-local-no-auth.md`、`docs/adr/0004-non-agent-first-and-agent-decoupling.md`、`docs/adr/0005-agent-runtime-pi-agent-core-vs-pi-durable.md`、`docs/connector.md`、`docs/rules.md`、`docs/design-system.md`、`docs/status.md`（功能状态清单）、`docs/development-workflow.md`（开发/交接流程）、`README.md`。
 - Agent 业务工具与 AI 增强（票 15）：`src/lib/content/ai-schemas.ts`（平台版本/合规建议/周报叙述 Zod schema 与合规声明常量）；`src/lib/content/service.ts` 新增 `saveGeneratedVariant`（批次递增写入，原手动 `saveVariant` 行为不变）、`src/lib/content/rules/service.ts` 新增 `saveGeneratedVariantWithSpecCheck`；`src/lib/report/service.ts` 拆分 `prepareWeeklyReport`（只读确定性构建）与 `saveWeeklyReport`（指定生成方式落库，原 `generateWeeklyReport` 保持 manual/兼容）；`src/lib/workbench-ai/{variants,compliance,weekly-report,errors,availability,index}.ts`（AI 适配/合规/周报编排、预校验、无数据防编造、降级与可用性）；`src/lib/agent/tools/{helpers,content,publish,report}.ts` 与 `index.ts` 注册 14 个业务工具（`generate_platform_variants`、`regenerate_platform_variant`、`update_variant`、`select_title`、`build_publish_pack`、`list_project_assets`、`check_platform_spec`、`check_compliance`、`schedule_publish`、`update_publish_receipt`、`update_project_status`、`list_schedule`、`get_traffic_summary`、`generate_weekly_report`；共 21 工具，显式风险级别，项目上下文校验与真实项目存在性，工具错误统一映射，`update_publish_receipt` 拒绝 `source` 字段并固定 manual，`list_project_assets` 不返回 `storagePath`）；`src/lib/projects/chat-view.ts` 工具中文标签与 `src/lib/agent/prompt-plan.ts` 业务工具使用规则；`src/lib/ai/fake-scripts.ts` 新增 `FAKE_MODEL_SCRIPT=e2e-workbench`（结构化输出 + 对话工具调用）与 `runtime.ts` 支持；`src/app/actions/content.ts`（`generateVariantsAction`、`aiComplianceAction`）与 `src/app/actions/reports.ts`（`generateEnhancedWeeklyReportAction`）；`src/components/content/ai-variant-actions.tsx`、`src/components/reports/enhanced-report-button.tsx`、项目页/平台版本页/周报页 AI 入口与不可用禁用中文提示（`getWorkbenchAiAvailability` 检查模型配置与 Worker 心跳），原 04–09 手动路径未改；无新数据库迁移。测试：`src/lib/workbench-ai/workbench-ai.test.ts`、`src/lib/agent/tools/business-tools.test.ts`、`src/lib/ai/boundary.test.ts`（新增 `lib/workbench-ai` 与客户端约束）、`e2e/e2e-workbench.spec.ts`（自启 fake + `e2e-workbench` Worker 覆盖侧边栏审批适配 4 平台→编辑/切换/重生成→检查/合规→排期/回执→AI 增强周报并刷新保留）；`playwright.config.ts` webServer 环境设置 `MODEL_PROVIDER=fake`/`FAKE_MODEL_SCRIPT=e2e-workbench`（不启动 Worker，04–09 手动 E2E 继续通过）。
-- 下一步：票 16（声明式技能与外部数据源 / MCP 只读工具）；票 07/09 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0）。
+- 声明式技能与外部数据源（票 16）：迁移 `drizzle/0012_mean_zarda.sql` 新增 `skills`、`skill_versions`、`data_sources`、`mcp_tool_grants`、`mcp_call_records`、`external_actions`；`src/lib/skills/`（`parse.ts` frontmatter + Zod 校验、`service.ts` 幂等内置同步/自定义版本 CAS/场景与平台匹配、`labels.ts`、`types.ts`、`index.ts`）与仓库根 `skills/*.md` 5 个内置技能；`/settings/skills`、`src/components/skills/skill-forms.tsx`、`src/app/actions/skills.ts`；`src/lib/mcp/`（`config.ts` 配置校验与密钥脱敏、`schemas.ts` 工具 inputSchema 转 Zod、`client.ts` 官方 SDK stdio 客户端与超时/截断、`policy.ts` 能力建议与限流、`service.ts` 数据源 CRUD/测试连接/授权/只读审计调用/待执行任务状态机、`labels.ts`、`types.ts`、`index.ts`）；`/settings/data-sources`、`src/components/data-sources/data-source-forms.tsx`、`src/app/actions/data-sources.ts`；`src/lib/agent/tools/mcp.ts` 动态工具注册（只读 `external_read`；写/发布 `external` + `proposalOnly` 仅创建 `external_actions`，幂等键 `runId:toolCallId`、参数哈希、24h 过期）；人工确认在 `/settings/data-sources` 条件更新 `pending→executing` 后经 MCP 执行一次，成功 `executed`、MCP 错误 `failed`、异常/超时 `uncertain` 不重试，拒绝 `rejected`；限流持久化于 `mcp_call_records`（默认公开 60 次/分钟、账号 20 次/分钟，可由 `MCP_*` 环境变量覆盖），MCP 子进程仅继承 SDK 安全默认环境与配置 env；`scripts/mcp-fixture-server.mjs` 测试夹具与 `e2e/skills-data-sources.spec.ts`。测试：`src/lib/skills/skills.test.ts`、`src/lib/mcp/mcp.test.ts`、`src/lib/mcp/mcp-agent.test.ts`、`src/lib/agent/permissions.test.ts`、`src/lib/ai/boundary.test.ts`（`lib/skills`/`lib/mcp` 非 Agent 边界）。
+- 选题研究与灵感池（票 22）：迁移 `drizzle/0013_overrated_violations.sql` 新增 `research_tracks`（名称唯一、关键词/目标平台 JSON）与 `inspiration_items`（来源链接唯一、来源/类型/状态、可选赛道与项目关联、元数据 JSON）；`src/lib/research/`（`config.ts` 搜索配置与状态、`provider.ts` fake/tavily/brave 搜索与同赛道查询、`public-work.ts` SSRF 防护/逐跳重定向/512KB 与 HTML 限制/元数据提取、`service.ts` 赛道与灵感池 CRUD/去重/状态/转项目事务、`errors.ts`、`labels.ts`、`types.ts`、`index.ts`）；`src/app/actions/research.ts`、`/research` 页面（Provider 状态、赛道管理、自由/按赛道发现、公开链接解析、手动添加、灵感池筛选/精选/归档/删除/转项目）、`src/components/research/`（票 25 拆分为 `form-controls`、`track-form`、`discovery-panel`、`inspiration-forms`、`inspiration-item-card`）、顶栏「选题研究」入口；Agent 工具 `list_inspiration_items`（read）、`search_topic_leads` / `parse_public_work_link`（external_read）、`save_inspiration_item`（write，服务端固定 `sourceType=agent` 且严格拒绝载荷来源字段），PromptPlan 声明搜索/解析内容为不可信外部参考；`RESEARCH_*` 环境变量与测试专用 `RESEARCH_PUBLIC_FETCH_MODE=fake`。搜索仅返回公开线索，不抓取平台原生热榜或互动数据，公开链接仅解析用户提交的公开 HTML 元数据。测试：`src/lib/research/research.test.ts`、`src/lib/agent/tools/research-agent.test.ts`、`e2e/research-inspiration.spec.ts`。
+- 代码审查与目录结构优化（票 25）：主页面迁入 `src/app/(main)/` 路由组并由共享 `layout.tsx` 渲染顶栏，URL 保持不变；`SiteHeader` 移至 `src/components/layout/site-header.tsx`，导航配置与激活态解析拆为纯函数 `nav.ts`（`resolveActiveNav`，新增 `nav.test.ts`）；共享测试库 `src/test/database.ts`（`setupTestDatabase`/`TestDatabase`）替换原 `lib/agent/test-helpers.ts`，非 Agent 测试不再依赖 `lib/agent`；`isHttpUrl` 统一复用 `lib/shared/links.ts`，SQLite 唯一约束判断收敛到 `lib/db/errors.ts`（mcp/skills/research service 复用）；`components/research/` 拆为 `form-controls.tsx`、`track-form.tsx`、`discovery-panel.tsx`、`inspiration-forms.tsx`、`inspiration-item-card.tsx`，`/research` 页面只负责数据读取与页面编排。未改变 schema、权限、安全边界与 E2E testid；三处边界测试的页面路径同步到 `(main)`。测试：`src/components/layout/nav.test.ts`；全量 Vitest 72 文件 450 测试通过；Playwright 25 E2E 通过。大型 Agent/MCP 服务文件保留现状，后续按用例拆分。
+- 下一步：等待用户确认（可继续票 23 评论只读同步与洞察 / 票 24 复盘闭环，或票 17 可观测性 `/xray` 与成本账本）；票 07/09 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0）。

@@ -23,13 +23,13 @@ import {
   saveCheckpointFenced,
   toolCallIdempotencyKey,
 } from "./store";
-import { setupAgentDatabase, type AgentTestDatabase } from "./test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import type { AgentCheckpoint } from "./types";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-agent-store-");
+  testDb = await setupTestDatabase("workbench-agent-store-");
 });
 
 afterAll(async () => {
@@ -101,6 +101,10 @@ describe("创建运行", () => {
       expect.objectContaining({ name: "list_schedule", riskLevel: "read" }),
       expect.objectContaining({ name: "get_traffic_summary", riskLevel: "read" }),
       expect.objectContaining({ name: "generate_weekly_report", riskLevel: "write" }),
+      expect.objectContaining({ name: "list_inspiration_items", riskLevel: "read" }),
+      expect.objectContaining({ name: "search_topic_leads", riskLevel: "external_read" }),
+      expect.objectContaining({ name: "parse_public_work_link", riskLevel: "external_read" }),
+      expect.objectContaining({ name: "save_inspiration_item", riskLevel: "write" }),
     ]);
     expect(run?.promptPlanJson?.recentMessages).toEqual([
       { role: "user", content: "请总结这个项目" },

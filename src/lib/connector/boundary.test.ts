@@ -7,7 +7,7 @@ const connectorRoots = [
   "src/lib/connector",
   "src/app/api/connector",
   "src/app/actions/connector.ts",
-  "src/app/settings/connections",
+  "src/app/(main)/settings/connections",
   "src/components/connector",
 ];
 
@@ -96,7 +96,7 @@ describe("连接器与 Agent / Next 构建解耦边界", () => {
 
     const copyFiles = [
       ...listSourceFiles("connector"),
-      ...listSourceFiles("src/app/settings/connections"),
+      ...listSourceFiles("src/app/(main)/settings/connections"),
       ...listSourceFiles("src/components/connector"),
       ...listSourceFiles("src/app/actions/connector.ts"),
     ];

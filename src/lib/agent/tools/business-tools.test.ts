@@ -6,19 +6,19 @@ import { checkVariantSpec } from "@/lib/content/rules/service";
 import { getDb } from "@/lib/db";
 import { weeklyReports } from "@/lib/db/schema";
 import { decideToolPermission } from "@/lib/agent/permissions";
-import { setupAgentDatabase, type AgentTestDatabase } from "@/lib/agent/test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import { listProjectCalendarEntries } from "@/lib/publish/schedule";
 import { listProjectReceipts } from "@/lib/publish/receipts";
 import { getWeeklyReport, listWeeklyReports } from "@/lib/report/service";
 import { getDashboardTraffic } from "@/lib/traffic/service";
 import { createDefaultToolRegistry } from "./index";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 const originalUploadDir = process.env.UPLOAD_DIR;
 const originalScript = process.env.FAKE_MODEL_SCRIPT;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-business-tools-");
+  testDb = await setupTestDatabase("workbench-business-tools-");
   process.env.UPLOAD_DIR = path.join(testDb.tempRoot, "uploads");
 });
 

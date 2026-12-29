@@ -5,12 +5,19 @@ import { ToolRegistry } from "./tools/registry";
 import type { AgentPermissionMode, ToolRiskLevel } from "./types";
 
 describe("权限矩阵", () => {
-  const riskLevels: ToolRiskLevel[] = ["read", "draft", "write", "external", "irreversible"];
+  const riskLevels: ToolRiskLevel[] = [
+    "read",
+    "draft",
+    "write",
+    "external",
+    "external_read",
+    "irreversible",
+  ];
 
-  it("Explore 仅放行 read，其余直接拒绝（不进入审批）", () => {
+  it("Explore 放行 read 与 external_read，其余直接拒绝（不进入审批）", () => {
     for (const riskLevel of riskLevels) {
       const decision = decideToolPermission({ mode: "explore", riskLevel });
-      if (riskLevel === "read") {
+      if (riskLevel === "read" || riskLevel === "external_read") {
         expect(decision.action).toBe("allow");
       } else {
         expect(decision.action).toBe("deny");
@@ -21,10 +28,10 @@ describe("权限矩阵", () => {
     }
   });
 
-  it("Ask 放行 read/draft，其余进入审批", () => {
+  it("Ask 放行 read/draft/external_read，其余进入审批", () => {
     for (const riskLevel of riskLevels) {
       const decision = decideToolPermission({ mode: "ask", riskLevel });
-      if (riskLevel === "read" || riskLevel === "draft") {
+      if (riskLevel === "read" || riskLevel === "draft" || riskLevel === "external_read") {
         expect(decision.action).toBe("allow");
       } else {
         expect(decision.action).toBe("require_approval");
@@ -32,7 +39,7 @@ describe("权限矩阵", () => {
     }
   });
 
-  it("Auto 放行 read/draft/write，external/irreversible 进入审批", () => {
+  it("Auto 放行 read/draft/write/external_read，external/irreversible 进入审批", () => {
     for (const riskLevel of riskLevels) {
       const decision = decideToolPermission({ mode: "auto", riskLevel });
       if (riskLevel === "external" || riskLevel === "irreversible") {
@@ -41,6 +48,26 @@ describe("权限矩阵", () => {
         expect(decision.action).toBe("allow");
       }
     }
+  });
+
+  it("proposalOnly 提议工具：Explore 拒绝，Ask/Auto 直接允许；alwaysRequiresApproval 仍强制审批", () => {
+    expect(
+      decideToolPermission({ mode: "explore", riskLevel: "external", proposalOnly: true }).action,
+    ).toBe("deny");
+    expect(
+      decideToolPermission({ mode: "ask", riskLevel: "external", proposalOnly: true }).action,
+    ).toBe("allow");
+    expect(
+      decideToolPermission({ mode: "auto", riskLevel: "external", proposalOnly: true }).action,
+    ).toBe("allow");
+    expect(
+      decideToolPermission({
+        mode: "ask",
+        riskLevel: "external",
+        proposalOnly: true,
+        alwaysRequiresApproval: true,
+      }).action,
+    ).toBe("require_approval");
   });
 
   it("alwaysRequiresApproval 在 Ask/Auto 下强制审批，Explore 仍拒绝非 read", () => {

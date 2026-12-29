@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PLATFORM_IDS } from "@/lib/content/platforms";
 import { projectIdSchema } from "@/lib/projects/validation";
+import { isHttpUrl } from "@/lib/shared/links";
 import { parseDateTimeInput } from "@/lib/shared/time";
 import {
   PROJECT_STATUSES,
@@ -14,14 +15,6 @@ export const MAX_RECEIPT_LINK_LENGTH = 2048;
 const platformSchema = z.enum(PLATFORM_IDS, { error: "不支持的平台" });
 const entryIdSchema = z.string().uuid({ error: "排期 ID 无效" });
 
-export function isHttpUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
 
 const scheduledAtSchema = z
   .string({ error: "请选择计划时间" })

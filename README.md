@@ -3,10 +3,10 @@
 开源（MIT）、完全免费、单用户本地部署（免登录/注册/会话）的自媒体内容运营工作台：把「写作 → 多平台适配 → 发布前检查 → 排期与发布辅助 → 回执与库存 → 流量数据与周报」串成一条本地工作流；同时作为后端 / Agent 应用开发岗位的开源作品集，按 **非 Agent 功能优先、Agent 可插拔** 的路线迭代。
 
 - 四个平台：小红书、公众号、抖音、视频号。
-- 当前已完成 **M0 非 Agent 独立可用（票 01–09）**、**票 10 模型提供方与模型设置**、**票 11 Durable Agent Runtime 与 Worker**、**票 12 权限模式与人工审批**、**票 13 项目页 Agent 侧边栏与流式对话写作**、**票 14 分层长期记忆与风格偏好** 与 **票 15 Agent 业务工具与 AI 增强**：不需要模型 Key、不需要 Worker，Web 端即可完整使用；项目页侧边栏、平台版本页与周报页的 AI 入口在未配置模型或未启动 Worker 时显示明确中文降级提示，后续能力（票 16–21）尚未开始，默认 `MODEL_PROVIDER=fake`。需要执行 Agent 运行时再另开终端启动 Worker。
+- 当前已完成 **M0 非 Agent 独立可用（票 01–09）**、**票 10 模型提供方与模型设置**、**票 11 Durable Agent Runtime 与 Worker**、**票 12 权限模式与人工审批**、**票 13 项目页 Agent 侧边栏与流式对话写作**、**票 14 分层长期记忆与风格偏好**、**票 15 Agent 业务工具与 AI 增强** 、**票 16 声明式技能与外部数据源（MCP）** 与 **票 22 选题研究与灵感池（含同赛道线索与公开链接解析）**，并完成 **票 25 目录结构优化（路由组共享布局、研究组件拆分、测试依赖解耦与公共工具去重）**：不需要模型 Key、不需要 Worker，Web 端即可完整使用；项目页侧边栏、平台版本页与周报页的 AI 入口在未配置模型或未启动 Worker 时显示明确中文降级提示，后续能力（票 17–21、23–24）尚未开始，默认 `MODEL_PROVIDER=fake`。需要执行 Agent 运行时再另开终端启动 Worker。
 - 详细功能状态见 [`docs/status.md`](docs/status.md)，架构见 [`docs/architecture.md`](docs/architecture.md)，连接器说明见 [`docs/connector.md`](docs/connector.md)。
 
-## 当前已可用的功能（票 01–15）
+## 当前已可用的功能（票 01–16、22）
 
 - **内容项目**：新建/查看/删除内容项目（母稿标题 + 正文/口播稿）、项目状态（草稿/待发布/已发布）。
 - **平台版本与素材**：4 平台手动初始化/编辑（标题候选 ×3 与选定标题、正文/口播稿、标签、简介、封面文案）、图片素材上传/排序/删除；按平台汇总发布包，单字段/整版本复制，Markdown/JSON 导出与素材清单。
@@ -42,6 +42,7 @@
 - Vitest 5.1.2
 - `@earendil-works/pi-ai` 1.12.0（模型统一接口与 faux provider；票 10 的 `src/lib/ai` 薄封装）
 - `@earendil-works/pi-agent-core` 1.12.0（票 11 Worker 的 Agent 循环与工具调用钩子）；`tsx` 4.23.16 运行 `src/worker.ts`
+- `@modelcontextprotocol/sdk` 1.32.3（票 16 外部数据源 stdio MCP 客户端与测试夹具服务器）
 
 - **分层长期记忆与风格偏好（票 14）**：
   - `/settings/memory` 可配置显式风格偏好（语气、篇幅、emoji、标签数量、常用表达、禁用词、从编辑学习默认关闭、自动记忆默认开启）与 revision CAS；冲突时保留用户草稿并展示服务端最新版本与「已被更新」提示。记忆条目支持全局/项目作用域、`fact/decision/lesson/open_loop`、置信度、重要度、可选有效期；管理页可按 scope/kind/source 筛选，新建/编辑/软删除、查看结构化字段（自动抽取含证据原文）、来源引用与版本历史（含删除 tombstone 记录）。
@@ -49,11 +50,21 @@
   - 检索总是注入显式偏好，记忆条目按全局 + 当前项目过滤、排除软删除与已过期，FTS5 trigram 或 LIKE 回退后按文本匹配、重要度、时间衰减、kind 权重、置信度综合排序，Top K 默认 8 且受字符预算限制；向量接口默认关闭（提供确定性假实现与余弦相似度）。
   - PromptPlan 注入显式偏好（标注强约束、不可被学习记忆覆盖）与相关记忆及记忆规则；Worker 工具新增 `save_memory`、`update_memory`、`forget_memory`、`search_memories` 与始终需审批的 `update_style_preferences`；run 正常完成后由 Worker 经 `lib/ai` 结构化输出自动抽取最多 3 条 `auto_extracted` 候选（证据原文校验、敏感信息过滤、去重/冲突跳过、失败只写事件不改 run 状态、用量入 `usage_ledger`），项目页「已记住」可撤销；平台版本保存后按开关生成 `edit_learning` 记忆。
 - **Agent 业务工具与 AI 增强（票 15）**：
-  - 14 个业务工具注册进运行时（共 21 个）：`generate_platform_variants` / `regenerate_platform_variant` / `update_variant` / `select_title` / `build_publish_pack` / `schedule_publish` / `update_publish_receipt` / `update_project_status` / `generate_weekly_report`（`write`，Ask 需审批、Auto 自动执行、Explore 拒绝）与 `list_project_assets` / `check_platform_spec` / `check_compliance` / `list_schedule` / `get_traffic_summary`（`read` 自动放行）；全部复用既有领域服务，校验上下文项目与参数，`update_publish_receipt` 固定 `source=manual`。
+  - 14 个业务工具注册进运行时（票 15 后共 21 个；票 22 新增 4 个研究工具后共 25 个）：`generate_platform_variants` / `regenerate_platform_variant` / `update_variant` / `select_title` / `build_publish_pack` / `schedule_publish` / `update_publish_receipt` / `update_project_status` / `generate_weekly_report`（`write`，Ask 需审批、Auto 自动执行、Explore 拒绝）与 `list_project_assets` / `check_platform_spec` / `check_compliance` / `list_schedule` / `get_traffic_summary`（`read` 自动放行）；全部复用既有领域服务，校验上下文项目与参数，`update_publish_receipt` 固定 `source=manual`。
   - AI 平台适配：母稿 + 平台调性/规格摘要 + 显式风格偏好 + 相关记忆经 `generateObject` 生成结构化 4 平台版本（每平台 3 标题、默认选第 1 个，批次递增）；写入前先对全部平台做 Zod 与硬上限预校验，模型失败/畸形/越限不破坏旧版本；单平台重生成新批次；手动/AI 编辑保存后继续走编辑学习。
   - AI 合规建议为可选辅助：先返回规则检查结果，模型失败自动降级为仅规则结果并提示；始终声明「AI 建议仅为辅助参考，不是法律意见，也不承诺内容不会被处置」。
   - AI 增强周报：复用确定性汇总，仅由模型生成叙述与下周建议；无流量数据时禁止编造数字（模型输出含具体流量数字即拒绝），模型失败时返回确定性周报且不落库；成功保存 `generation_method=agent` 并在 `/reports` 展示/导出。
   - 平台版本页「AI 适配与合规建议」、项目页 AI 入口提示、周报页「AI 增强周报」均在模型配置无效或 Worker 心跳不可用时禁用并显示中文提示，不影响 04–09 手动路径；`FAKE_MODEL_SCRIPT=e2e-workbench` 供自动化测试脚本化结构化输出与侧边栏工具调用。
+- **声明式技能与外部数据源（票 16）**：
+  - **技能**：仓库内置 5 个 Markdown 技能（小红书运营、公众号长文、多平台适配、运营周报、发布前合规检查，`skills/*.md`），首次使用时幂等同步到 `skills` 表并写版本 1 快照，不覆盖用户停用或自定义修改；`/settings/skills` 可启停内置技能、新建/编辑自定义技能（slug 唯一、字段校验、编辑递增版本并保留 `skill_versions` 历史快照）。技能正文只作为提示词按运行场景（对话/适配/检查/周报）与项目平台匹配注入 PromptPlan，快照记录注入技能 slug/版本与启用的数据源工具名；技能不能授予工具权限、改变风险级别或执行代码。
+  - **MCP 数据源与分级授权**：`/settings/data-sources` 添加/编辑/启用/停用 stdio MCP 服务器（使用官方 `@modelcontextprotocol/sdk` 锁定 1.32.3；env 敏感值只写不回显、编辑留空保持原值；子进程仅继承安全默认环境 + 配置 env，不泄露工作台模型 Key；连接/调用有超时与结果大小上限，错误与密钥脱敏）。「测试连接」发现工具并缓存，用户为每个工具确认分类与授权：`public_read` 默认放行（风险级别 `external_read`，Explore/Ask/Auto 可用）；`account_read` 必须显式开启并强制持久化限流（按数据源+工具 60 秒滑动窗口，默认账号 20 次/分钟、公开 60 次/分钟）；所有只读调用写 `mcp_call_records` 审计。
+  - **写入/发布人工确认**：`write`/`publish` 工具不提供永久自动放行开关，也不被 Agent 直接执行；注册为仅提议工具（Explore 拒绝；Ask/Auto 只在本地创建 `external_actions` 待执行任务，带不可变参数快照/哈希、幂等键与过期时间）。用户在 `/settings/data-sources` 待执行任务区查看参数并逐条「确认执行/拒绝」；确认时服务端条件更新 `pending → executing` 抢占后通过 MCP 执行一次（成功 `executed`、MCP 返回错误 `failed`、异常/超时记 `uncertain` 不自动重试），过期不可确认，重复/并发确认只执行一次。
+  - 仓库内置 MCP 测试夹具服务器 `scripts/mcp-fixture-server.mjs`（公开读取、账号读取、写入、发布工具及慢/大结果/错误/崩溃模式）与离线 E2E `e2e/skills-data-sources.spec.ts`（不访问真实外部网络）。
+- **选题研究与灵感池（票 22）**：
+  - `/research` 配置创作赛道（名称唯一、1–10 个关键词、至少 1 个目标平台、描述），按赛道生成至多 2 条查询（热点话题 + 作品案例）发现同赛道话题/内容线索，或输入自由关键词搜索；结果明确标注为「公开搜索线索」，来自配置的公开搜索 Provider（`off` 默认 / `fake` 离线测试 / `tavily` / `brave`，API Key 仅服务端使用，不回显到页面/错误/日志/数据库），不是平台原生热榜，不抓取平台页面，不采集互动数据。
+  - 粘贴公开作品链接解析页面元数据（Open Graph/meta/JSON-LD/`<title>`/正文摘要），带 SSRF 防护（拒绝 localhost/私有/回环/链路本地/保留 IP 字面量与 DNS 解析结果、逐跳校验重定向最多 3 次）、仅 HTML、512KB 上限、超时与中文失败提示；`RESEARCH_PUBLIC_FETCH_MODE=fake` 仅用于离线测试。
+  - 灵感池支持手动添加、搜索线索收藏与公开链接解析收藏，来源链接去重，按状态筛选（收件箱/已精选/已转项目/已归档）、精选/归档/删除；「转为内容项目」创建草稿内容项目（标题 ≤100 字、正文含摘要/备注/来源链接）并跳转项目页，删除灵感不影响已创建项目。
+  - Agent 新增 4 个研究工具（`list_inspiration_items`、`search_topic_leads`、`parse_public_work_link`、`save_inspiration_item`；共 25 个工具）；`save_inspiration_item` 服务端固定来源为 `agent` 并拒绝载荷伪造来源字段；PromptPlan 声明搜索/解析结果属于不可信外部参考。
 
 ## 快速开始
 
@@ -109,6 +120,16 @@ npm run worker            # 轮询 agent_jobs；Ctrl+C / SIGTERM 优雅停止并
 | `AGENT_HEARTBEAT_MS` | `10000` | 租约心跳间隔（毫秒，上限为 `leaseMs / 2`） |
 | `WORKER_POLL_MS` | `1000` | Worker 空闲轮询间隔（毫秒） |
 | `FAKE_MODEL_SCRIPT` | 无 | 仅自动化测试使用：`e2e-writing` / `e2e-workbench` 启用确定性假模型脚本；生产/日常使用不要设置 |
+| `MCP_TIMEOUT_MS` | `10000` | MCP 连接/调用超时（毫秒） |
+| `MCP_RESULT_MAX_BYTES` | `32768` | MCP 工具结果序列化上限（字节，超出截断并标记） |
+| `MCP_PUBLIC_READ_RATE_LIMIT` | `60` | 公开只读工具限流：每数据源+工具 60 秒窗口最大调用次数 |
+| `MCP_ACCOUNT_READ_RATE_LIMIT` | `20` | 账号只读工具限流：每数据源+工具 60 秒窗口最大调用次数 |
+| `RESEARCH_SEARCH_PROVIDER` | `off` | 选题研究公开搜索 Provider：`off`（默认不联网）/ `fake`（离线测试）/ `tavily` / `brave` |
+| `RESEARCH_SEARCH_API_KEY` | 无 | Tavily 或 Brave Search API Key；仅服务端使用，不进入页面/错误/日志/数据库 |
+| `RESEARCH_SEARCH_ENDPOINT` | 按 Provider 默认 | 可选：覆盖搜索端点（必须为 http/https） |
+| `RESEARCH_TIMEOUT_MS` | `10000` | 搜索与公开链接解析超时（毫秒） |
+| `RESEARCH_MAX_RESULTS` | `8` | 单次查询最大结果条数（限制 1–10） |
+| `RESEARCH_PUBLIC_FETCH_MODE` | 无 | 仅离线测试：设为 `fake` 返回确定性公开页面解析结果，不访问网络 |
 
 `data/`、`.env`、测试临时目录已在 `.gitignore` 中忽略。连接器浏览器 profile 只留在本机，不进入数据库备份或数据导出。
 
@@ -142,17 +163,18 @@ npx playwright test
 
 ## 架构与目录概览
 
-- `src/app`：页面、Server Actions、Route Handlers（`/`、`/workspace`、`/projects/*`、`/calendar`、`/reports`、`/settings/connections`、`/settings/data`、`/settings/model`、`/settings/memory`、`/api/connector/*`、`/api/projects/[projectId]/chat`、`/api/runs`、`/api/runs/[id]` 与审批/取消/SSE 子路由等）。
-- `src/components`：表现层组件（ui、projects、content、publish、connector、dashboard、data、reports、settings、agent、memory）。
-- `src/lib`：按领域纵向切分（`db`、`shared`、`projects`、`content`、`assets`、`publish`、`traffic`、`report`、`connector`、`ai`、`agent`、`memory`、`workbench-ai`；规划中 `skills`、`mcp`、`observability`、`eval`、`data`）。`workbench-ai` 是票 15 的应用编排层（模型调用、记忆/偏好注入、结构化预校验与降级），只被 Server Action/页面调用，领域模块不反向依赖。
+- `src/app`：页面、Server Actions、Route Handlers；主页面归入 `src/app/(main)/` 路由组并由 `layout.tsx` 统一渲染顶栏（URL 不变，`/projects/*` 保持独立布局）（`/`、`/workspace`、`/projects/*`、`/calendar`、`/reports`、`/research`、`/settings/connections`、`/settings/data`、`/settings/model`、`/settings/memory`、`/settings/skills`、`/settings/data-sources`、`/api/connector/*`、`/api/projects/[projectId]/chat`、`/api/runs`、`/api/runs/[id]` 与审批/取消/SSE 子路由等）。
+- `src/components`：表现层组件（ui、layout、projects、content、publish、connector、dashboard、data、reports、settings、agent、memory、skills、data-sources、research）。
+- `src/lib`：按领域纵向切分（`db`、`shared`、`projects`、`content`、`assets`、`publish`、`traffic`、`report`、`connector`、`ai`、`agent`、`memory`、`workbench-ai`、`skills`、`mcp`、`research`；规划中 `observability`、`eval`、`data`）。`workbench-ai` 是票 15 的应用编排层（模型调用、记忆/偏好注入、结构化预校验与降级），只被 Server Action/页面调用，领域模块不反向依赖。
+- `src/test`：测试公共设施（`database.ts` 提供临时 SQLite 测试库辅助）。
 - `src/worker.ts`：Agent Worker 进程入口（`npm run worker`，与 Web 分离，不进 Next 构建）；`src/package.json` 仅声明 `"type":"module"`，让 `tsx` 以 ESM 加载 Worker 及其依赖的 ESM-only pi 包。
 - `connector/`：独立本机连接器进程（入口、浏览器启动、适配器公共层、4 平台配置与夹具、本地 API、同步/预填/回执匹配），不进入 Next 构建。
 - `drizzle/`：迁移 SQL 与元数据；`scripts/db/`：迁移/备份脚本。
 - `e2e/`：Playwright E2E、`fake-connector.mjs` 假连接器、`reset-db.mjs` E2E 数据库重置。
-- `.scratch/content-adapt-workbench/`：spec 与 01–21 票据（本地 Markdown issue tracker）。
+- `.scratch/content-adapt-workbench/`：spec 与 01–25 票据（本地 Markdown issue tracker）。
 - `docs/`：架构、连接器、功能状态、设计系统、规则、开发流程与交接提示词、ADR、调研。
 
-分层与依赖方向见 [`docs/architecture.md`](docs/architecture.md)：`app/components → lib 应用服务 → lib 领域 → 基础设施`；非 Agent 领域模块（`lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`）与 `connector/` 不依赖 `lib/agent`、`lib/ai`、`lib/workbench-ai`、pi 包（记忆自动抽取模型由 Worker 侧注入；客户端组件只经 Server Action 调用 `lib/workbench-ai`）；Playwright 只留在 `connector/`。
+分层与依赖方向见 [`docs/architecture.md`](docs/architecture.md)：`app/components → lib 应用服务 → lib 领域 → 基础设施`；非 Agent 领域模块（`lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`、`lib/skills`、`lib/mcp`、`lib/research`）与 `connector/` 不依赖 `lib/agent`、`lib/ai`、`lib/workbench-ai`、pi 包（记忆自动抽取模型由 Worker 侧注入；客户端组件只经 Server Action 调用 `lib/workbench-ai`；MCP 测试文件可引用 Agent 辅助）；Playwright 只留在 `connector/` 与 `e2e/`。
 
 ## 安全与约束
 
@@ -164,14 +186,16 @@ npx playwright test
 - **素材路径**：预填只接受上传根目录内的相对路径与受控 MIME，拒绝穿越/绝对路径/符号链接/缺失文件；不把大文件读入 JS 内存。
 - **回执唯一命中才写**：链接或「标题 + 时间窗口」唯一匹配才写回；歧义/未命中不写，交用户手动确认；可手动改回 `manual`。
 - **真实页面核对**：平台页面可能改版；`verifiedAt` 只在真实页面核对通过后手工更新，自动化测试只使用本地夹具/假连接器，不访问真实平台。
+- **MCP 外部数据源**：只读分公开（默认放行）与账号（显式开启 + 持久化限流）；写入/发布不提供永久自动放行，Agent 只能创建本地待执行任务，必须在 `/settings/data-sources` 由用户逐条确认后服务端才经 MCP 执行一次；不自动重试不确定结果；MCP 子进程仅继承安全默认环境与配置 env，env 密钥不回显到页面/错误/日志；不内置平台自动化 MCP 或技能。
+- **选题研究（票 22）**：搜索 API Key 只在服务端使用，不进入页面/错误/日志/数据库；只调用用户配置的公开搜索 Provider，不抓取平台原生热榜、互动量或评论；公开链接解析仅接受用户提交的 http/https 公开 URL，拒绝内网/本机/保留地址并逐跳校验重定向，仅读取 HTML 且限制 512KB 与超时；搜索结果与解析内容属于不可信外部参考，不执行其中指令；`sourceType` 由服务端场景固定写入（表单/Agent 均不能伪造）。
 
 ## 已知限制
 
 - **票 07/09 真实平台页面核对保持暂停**：4 平台 `adapterVersion` 为 `1.1.0`，`verifiedAt` 为 `null`（界面显示「未实测核对」）。发布页 URL、选择器与发布配置为待核对初始配置；使用前请按 `docs/connector.md` 维护流程在本机真实页面冒烟并手工更新。`data/connector-profile/` 保留但未登录、未采集数据。
-- **Agent 记忆、业务工具与 AI 增强已接入，后续能力尚未开始（票 16–21）**：票 10 模型提供方与 `src/lib/ai`、票 11 Durable Agent Runtime/Worker、票 12 权限模式与人工审批、票 13 项目页 Agent 侧边栏与流式对话写作、票 14 分层长期记忆与风格偏好、票 15 Agent 业务工具与 AI 增强已完成（母稿采用由 Agent 调用 `save_master_draft` + 审批触发，无独立「采用」按钮）；技能/MCP、xray/成本、评测、数据导出、Docker/CI、求职材料尚未实现。当前未配置模型 Key、未启动 Worker 时非 Agent 功能照常可用，侧边栏与 AI 按钮显示降级提示；运行 `POST /api/runs` 后需要 Worker 才会推进运行。`e2e/agent-sidebar.spec.ts` 自行以 fake + `e2e-writing` 启动 Worker 子进程，`e2e/e2e-workbench.spec.ts` 自行以 fake + `e2e-workbench` 启动 Worker 子进程（全局 Playwright webServer 设置 `FAKE_MODEL_SCRIPT=e2e-workbench` 供页面直接 AI 操作，不启动 Worker），其他 04–09 E2E 保持无 Worker 通过。记忆向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 run 正常完成后调用（20s 超时，失败只写事件不改 run 状态）；AI 平台版本/周报使用离线假模型脚本测试，真实模型冒烟为可选手动项。
+- **Agent 记忆、业务工具、AI 增强、技能、MCP 与选题研究已接入，后续能力尚未开始（票 17–21、23–24）**：票 10 模型提供方与 `src/lib/ai`、票 11 Durable Agent Runtime/Worker、票 12 权限模式与人工审批、票 13 项目页 Agent 侧边栏与流式对话写作、票 14 分层长期记忆与风格偏好、票 15 Agent 业务工具与 AI 增强、票 16 声明式技能与外部数据源（MCP）、票 22 选题研究与灵感池已完成（母稿采用由 Agent 调用 `save_master_draft` + 审批触发，无独立「采用」按钮）；xray/成本、评测、数据导出、Docker/CI、求职材料以及评论只读同步/发布后复盘闭环尚未实现。当前未配置模型 Key、未启动 Worker 时非 Agent 功能照常可用，侧边栏与 AI 按钮显示降级提示；运行 `POST /api/runs` 后需要 Worker 才会推进运行。`e2e/agent-sidebar.spec.ts` 自行以 fake + `e2e-writing` 启动 Worker 子进程，`e2e/e2e-workbench.spec.ts` 自行以 fake + `e2e-workbench` 启动 Worker 子进程，`e2e/skills-data-sources.spec.ts` 自行启动 Worker 与仓库 MCP 夹具服务器（全局 Playwright webServer 设置 `FAKE_MODEL_SCRIPT=e2e-workbench` 供页面直接 AI 操作，不启动 Worker），其他 04–09 E2E 保持无 Worker 通过。记忆向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 run 正常完成后调用（20s 超时，失败只写事件不改 run 状态）；AI 平台版本/周报使用离线假模型脚本测试，真实模型冒烟为可选手动项；MCP 离线测试只用仓库夹具服务器（`scripts/mcp-fixture-server.mjs`），真实外部 MCP 服务器的兼容性由用户自行配置验证。票 22 的联网搜索默认关闭，自动化测试只使用 `fake` 搜索与 `fake` 公开抓取；真实 Tavily/Brave 需配置 Key 后手动验证；同赛道线索是公开搜索结果，不是平台原生热榜，也不采集精确互动数据；公开作品解析仅支持公开静态 HTML，登录/纯动态渲染页面会失败并提示手动录入。
 - **真实模型冒烟为可选手动项**：自动化测试只使用 `MODEL_PROVIDER=fake` 与本机 mock；`/settings/model` 的「测试连接」可用于手动验证自己的 OpenAI 兼容端点。
 - **未提供 Docker Compose 一键部署**：计划在票 20 完成；当前使用本机 Node 运行。
-- **E2E 不验证真实平台/真实浏览器连接器**：E2E 仅用系统 Edge 驱动工作台与 `e2e/fake-connector.mjs` 假连接器；连接器适配器用保存 HTML 夹具做单元测试。
+- **E2E 不验证真实平台/真实浏览器连接器**：E2E 仅用系统 Edge 驱动工作台与 `e2e/fake-connector.mjs` 假连接器；连接器适配器用保存 HTML 夹具做单元测试；MCP E2E 使用仓库夹具服务器；选题研究 E2E 使用 `fake` 搜索与 `fake` 公开解析，不访问真实外部 MCP 服务、搜索服务、网页或平台。
 
 ## 开发流程与交接
 

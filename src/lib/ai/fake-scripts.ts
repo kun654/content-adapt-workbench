@@ -237,6 +237,34 @@ function workbenchChatResponder(context: Parameters<FauxResponseFactory>[0]): As
     if (structured) {
       return fauxAssistantMessage(structured);
     }
+    const skillMarker = systemText.match(/E2E_SKILL_MARKER_[A-Za-z0-9_-]+/);
+    if (skillMarker) {
+      return fauxAssistantMessage(`已按技能执行：${skillMarker[0]}`);
+    }
+    if (/mcp/i.test(text) && /写|笔记|发布|帖子/.test(text)) {
+      const mcpTools = [...systemText.matchAll(/^- (mcp__[A-Za-z0-9_-]+)（风险级别：external）：/gm)].map(
+        (match) => match[1],
+      );
+      const wantsPublish = /发布/.test(text);
+      const target = wantsPublish
+        ? mcpTools.find((name) => name.includes("publish"))
+        : mcpTools.find((name) => name.includes("write_note"));
+      if (target) {
+        return fauxAssistantMessage(
+          [
+            fauxText("好的，我来为这次外部操作创建待执行任务："),
+            fauxToolCall(
+              target,
+              wantsPublish
+                ? { title: "MCP 测试帖子" }
+                : { title: "MCP 测试笔记", body: "来自 E2E 的正文" },
+              { id: `call-mcp-${wantsPublish ? "publish" : "write"}` },
+            ),
+          ],
+          { stopReason: "toolUse" },
+        );
+      }
+    }
     const projectId = parseProjectId(systemText);
     const platformEntries: Array<[string, string]> = [
       ["小红书", "xiaohongshu"],
@@ -276,10 +304,16 @@ function workbenchChatResponder(context: Parameters<FauxResponseFactory>[0]): As
   if (last.role === "toolResult") {
     const resultText = blockText(last.content);
     if (!last.isError) {
+      if (resultText.includes("pendingAction") || resultText.includes("待执行任务")) {
+        return fauxAssistantMessage("已创建待执行任务，请到数据源设置页人工确认后再执行。");
+      }
       return fauxAssistantMessage("已完成平台版本的生成或更新，可在平台版本页查看。");
     }
     if (/Explore|只读模式|只允许只读/.test(resultText)) {
       return fauxAssistantMessage("当前为 Explore 只读模式，不能生成或修改平台版本。");
+    }
+    if (/not_granted|tool_disabled|未授权|已停用/.test(resultText)) {
+      return fauxAssistantMessage("MCP 工具未授权或数据源已停用，无法调用。");
     }
     if (/user_rejected|用户拒绝/.test(resultText)) {
       return fauxAssistantMessage("已取消本次生成，现有平台版本保持不变。");

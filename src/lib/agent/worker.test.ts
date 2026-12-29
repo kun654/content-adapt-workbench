@@ -21,16 +21,16 @@ import {
   markToolCallDispatchingFenced,
   saveCheckpointFenced,
 } from "./store";
-import { setupAgentDatabase, type AgentTestDatabase } from "./test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import { getProjectSummaryTool } from "./tools/get-project-summary";
 import { ToolRegistry, toolSuccessResult } from "./tools";
 import type { AgentCheckpoint } from "./types";
 import { runWorkerOnce } from "./worker";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-agent-worker-");
+  testDb = await setupTestDatabase("workbench-agent-worker-");
 });
 
 afterAll(async () => {

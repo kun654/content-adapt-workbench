@@ -41,6 +41,8 @@ export default defineConfig({
         CONNECTOR_URL: E2E_FAKE_CONNECTOR_URL,
         MODEL_PROVIDER: "fake",
         FAKE_MODEL_SCRIPT: "e2e-workbench",
+        RESEARCH_SEARCH_PROVIDER: "fake",
+        RESEARCH_PUBLIC_FETCH_MODE: "fake",
       },
     },
     {

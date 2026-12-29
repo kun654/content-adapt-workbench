@@ -8,12 +8,12 @@ import {
   toolErrorResult,
   toolSuccessResult,
 } from "./registry";
-import { setupAgentDatabase, type AgentTestDatabase } from "../test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-agent-tools-");
+  testDb = await setupTestDatabase("workbench-agent-tools-");
 });
 
 afterAll(async () => {
@@ -204,6 +204,10 @@ describe("save_master_draft 写工具", () => {
       ["list_schedule", "read"],
       ["get_traffic_summary", "read"],
       ["generate_weekly_report", "write"],
+      ["list_inspiration_items", "read"],
+      ["search_topic_leads", "external_read"],
+      ["parse_public_work_link", "external_read"],
+      ["save_inspiration_item", "write"],
     ]);
     expect(registry.get("save_master_draft")).toMatchObject({
       name: "save_master_draft",

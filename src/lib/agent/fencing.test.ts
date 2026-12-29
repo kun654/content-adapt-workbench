@@ -21,13 +21,13 @@ import {
   saveCheckpointFenced,
   toolCallIdempotencyKey,
 } from "./store";
-import { setupAgentDatabase, type AgentTestDatabase } from "./test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import type { AgentLease } from "./types";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-agent-fencing-");
+  testDb = await setupTestDatabase("workbench-agent-fencing-");
 });
 
 afterAll(async () => {

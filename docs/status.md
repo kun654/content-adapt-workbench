@@ -1,9 +1,9 @@
-# 功能状态清单（票据 01–21）
+# 功能状态清单（票据 01–25）
 
 最后更新：2026-12-29
 
 - 项目定位：开源 MIT、完全免费、单用户免登录本地部署的自媒体内容运营工作台，同时是后端/Agent 应用开发求职作品集。
-- 路线：**非 Agent 功能优先、Agent 可插拔**（ADR 0004）。M0（票 01–09）已完成；M1 票 10（模型提供方与设置）、票 11（Durable Agent Runtime 与 Worker）、票 12（权限模式与人工审批，后端/API）与票 13（项目页 Agent 侧边栏与流式对话写作）已完成；M2 票 14（分层长期记忆与风格偏好）与票 15（Agent 业务工具与 AI 增强）已完成，票 16–21 尚未开始。
+- 路线：**非 Agent 功能优先、Agent 可插拔**（ADR 0004）。M0（票 01–09）已完成；M1 票 10（模型提供方与设置）、票 11（Durable Agent Runtime 与 Worker）、票 12（权限模式与人工审批，后端/API）与票 13（项目页 Agent 侧边栏与流式对话写作）已完成；M2 票 14（分层长期记忆与风格偏好）与票 15（Agent 业务工具与 AI 增强）已完成；M3 票 16（声明式技能与外部数据源）已完成，票 17–21 尚未开始；M5 创作者闭环扩展（票 22–24）中票 22（选题研究与灵感池）已完成，票 23–24 可交给AI 尚未开始；另完成票 25（代码审查与目录结构优化）。
 - 票据文件：`.scratch/content-adapt-workbench/issues/NN-*.md`；总规格：`.scratch/content-adapt-workbench/spec.md`。
 
 ## 里程碑
@@ -13,8 +13,9 @@
 | M0 非 Agent 独立可用 | 票 04–09（含前置 01–03） | 已完成（真实平台页面核对暂停，见下方待办） |
 | M1 Agent 接入与对话 | 票 10–13 | 已完成 |
 | M2 记忆与业务 AI 增强 | 票 14–15 | 已完成 |
-| M3 工程亮点 | 票 16–18 | 未开始 |
+| M3 工程亮点 | 票 16–18 | 进行中（票 16 已完成） |
 | M4 交付与求职 | 票 19–21 | 未开始 |
+| M5 创作者闭环扩展 | 票 22–24 | 进行中（票 22 已完成，票 23–24 未开始） |
 
 ## 票据状态
 
@@ -35,16 +36,20 @@
 | 13 | 项目页 Agent 侧边栏与流式对话写作 | 已完成 | 2026-12-28 完成并验证；**工作区未提交**；迁移 `0010`；对话由 `agent_runs`/`agent_run_events` 投影（无 `writing_messages`）；`agent_workers` 心跳、`GET /api/projects/[projectId]/chat`、`save_master_draft`、项目页右侧/手机可折叠侧边栏（SSE 续传/重连、审批卡片、Explore/Ask/Auto、停止/重试/降级）；`e2e/agent-sidebar.spec.ts` 自启 Worker 假脚本；显式「采用」按钮未单独做（由 Agent 工具调用 + 审批触发） |
 | 14 | 分层长期记忆与风格偏好 | 已完成 | 2026-12-29 完成并验证；**工作区未提交**；迁移 `0011`；`style_preferences`/`memory_entries`/`memory_versions`/`memory_fts`；记忆管理页 `/settings/memory`、项目页「已记住」撤销；5 个 Agent 记忆工具与 `update_style_preferences` 始终审批；Worker 在 run done 后自动抽取；编辑学习开关；`e2e/memory-settings.spec.ts` |
 | 15 | Agent 业务工具与 AI 增强 | 已完成 | 2026-12-29 完成并验证；**工作区未提交**；无新迁移；`lib/workbench-ai`、`content/ai-schemas.ts`、14 个业务工具（共 21 个）、AI 版本/合规/增强周报与降级、版本页/周报页/项目页入口、`e2e-workbench` 假模型脚本、`e2e/e2e-workbench.spec.ts` |
-| 16 | 声明式技能与外部数据源（MCP 只读工具） | 可交给AI（未开始） | 依赖 11 |
+| 16 | 声明式技能与外部数据源（MCP 只读工具） | 已完成 | 2026-12-29 完成并验证；**工作区未提交**；迁移 `0012`（`skills`/`skill_versions`/`data_sources`/`mcp_tool_grants`/`mcp_call_records`/`external_actions`）；`@modelcontextprotocol/sdk@1.32.3`；`src/lib/skills`、`skills/*.md` 5 内置技能、`/settings/skills`；`src/lib/mcp`、`/settings/data-sources`、动态 MCP 工具注册（公开/账号只读 `external_read` + 持久化限流 + 审计；写/发布 `proposalOnly` 仅创建待执行任务、人工逐条确认执行一次）；夹具 `scripts/mcp-fixture-server.mjs`；`e2e/skills-data-sources.spec.ts` |
 | 17 | 可观测性 `/xray` 与成本账本 | 可交给AI（未开始） | 依赖 11 |
 | 18 | 评测框架与 Golden Cases | 可交给AI（未开始） | 依赖 11 |
 | 19 | 本地数据导出与清空 | 可交给AI（未开始） | 已有部分数据页/备份脚本基础 |
 | 20 | 开源发布、Docker 一键部署与 CI | 可交给AI（未开始） | README/LICENSE 已补齐；Docker/CI 未做 |
 | 21 | 简历与面试材料（求职包装） | 可交给AI（未开始） | 功能完成后再用实际代码与指标生成 |
+| 22 | 选题研究与灵感池（热点/同赛道线索/公开链接解析） | 已完成 | 2026-12-29 完成并验证；**工作区未提交**；迁移 `0013`（`research_tracks`/`inspiration_items`）；`src/lib/research`、`/research`、`src/components/research`、Agent 4 个研究工具（共 25 个）；`e2e/research-inspiration.spec.ts` |
+| 23 | 评论只读同步与洞察（路线图） | 可交给AI（未开始） | 依赖连接器；只读同步评论并汇总，不做自动回复 |
+| 24 | 发布后复盘闭环（路线图） | 可交给AI（未开始） | 聚合项目排期/回执/流量并给确定性建议，可选 AI 增强 |
+| 25 | 代码审查与目录结构优化（路由组布局/组件拆分/测试与工具去重） | 已完成 | 2026-12-29 完成并验证；**工作区未提交**；`src/app/(main)/` 路由组 + 共享 `layout.tsx`；顶栏迁至 `components/layout/`（`usePathname` + `resolveActiveNav`）；测试库辅助迁至 `src/test/database.ts`；`isHttpUrl`/SQLite 唯一约束判断去重；`components/research/` 按职责拆分；无 schema/权限/安全边界变化 |
 
 > 票据文件内 `Status:` 仅使用 `docs/agents/triage-labels.md` 的五种状态字符串；未完成的票保持 `可交给AI`，完成并验证后才改为 `已完成`（与 01–08 的既有写法一致）。
 
-## 已实现功能与主要入口（M0 + 票 10–15）
+## 已实现功能与主要入口（M0 + 票 10–16、22）
 
 | 功能 | 页面 / 入口 | 核心代码 | 状态 / 测试 |
 |---|---|---|---|
@@ -60,7 +65,7 @@
 | 发布辅助 B 预填（连接器） | 项目页「发布辅助」→「打开发布页并预填」 | `src/lib/publish/prefill.ts`、`src/lib/connector/client.ts`、`connector/adapters/common/prefill.ts`、`POST /prefill` | 连接器夹具测试 `prefill.test.ts`、`connector/runtime.test.ts`、`connector/server.test.ts`、`e2e/publish-assist.spec.ts` |
 | 回执自动识别 | 项目页「发布辅助」→「检测发布结果」 | `connector/adapters/common/receipt-match.ts`、`POST /detect-receipt`、`POST /api/connector/receipt`、`src/lib/connector/receipt.ts` | `receipt-match.test.ts`、`src/lib/connector/receipt.test.ts`、`connector/runtime.test.ts`、`e2e/publish-assist.spec.ts` |
 | 模型提供方与薄封装 | `src/lib/ai/`（`config` / `errors` / `runtime` / `structured` / `connection`） | `getModelRuntime`、`streamFn`、`complete`、`generateObject`、`testModelConnection`、假模型 `createFakeModelRuntime` | `src/lib/ai/*.test.ts`（含本机 mock OpenAI 兼容端点、边界与 HTML 不泄露 Key 测试） |
-| 模型设置与测试连接 | `/settings/model`、`src/app/actions/model.ts` | `src/app/settings/model/page.tsx`、`src/components/settings/` | `e2e/model-settings.spec.ts`、`connection.test.ts`、`model-settings-html.test.ts` |
+| 模型设置与测试连接 | `/settings/model`、`src/app/actions/model.ts` | `src/app/(main)/settings/model/page.tsx`、`src/components/settings/` | `e2e/model-settings.spec.ts`、`connection.test.ts`、`model-settings-html.test.ts` |
 | Agent 运行账本、任务队列、租约 fencing、检查点与崩溃恢复 | `src/lib/agent/{store,fencing,state,events,prompt-plan,types,config}.ts`、迁移 `drizzle/0008_grey_gamma_corps.sql` | 五张运行时表、`recoverExpiredRuns`、`claimNextJob`、`fencedWrite` | `src/lib/agent/{store,fencing,state,config}.test.ts` |
 | Agent Worker 与工具循环 | `npm run worker`、`src/worker.ts`、`src/lib/agent/worker.ts`、`src/lib/agent/tools/` | pi-agent-core `Agent` 循环、预算/超时/无进展保护、工具注册表与 `get_project_summary` | `src/lib/agent/worker.test.ts`、`worker-cli.test.ts`、`tools/tools.test.ts` |
 | Agent 运行创建与 SSE 事件流 | `POST /api/runs`、`GET /api/runs/[id]/events` | `src/app/api/runs/**`、`listRunEvents` | `src/lib/agent/api.test.ts` |
@@ -74,24 +79,32 @@
 | 显式偏好/记忆注入 PromptPlan | Agent 每次运行组装 | `src/lib/agent/prompt-plan.ts`、`src/lib/agent/store.ts` | `store.test.ts`、`auto-extract.test.ts`（假模型断言注入文本） |
 | Agent 记忆工具与偏好提议 | Worker 工具循环 / 侧边栏审批 | `src/lib/agent/tools/memory.ts`、`src/lib/agent/permissions.ts`、`src/lib/agent/tools/registry.ts` | `memory-agent.test.ts`、`tools.test.ts` |
 | Run 结束自动抽取与编辑学习 | Worker 进程 / 平台版本保存 | `src/worker.ts`、`src/lib/memory/auto-extract.ts`、`src/lib/memory/edit-learning.ts`、`src/app/actions/content.ts` | `auto-extract.test.ts`、`memory.test.ts` |
-| 记忆管理与已记住撤销 | `/settings/memory`、项目页「已记住」 | `src/app/settings/memory/page.tsx`、`src/components/memory/`、`src/app/actions/memory.ts`、`src/app/projects/[id]/page.tsx` | `e2e/memory-settings.spec.ts`、`memory.test.ts` |
+| 记忆管理与已记住撤销 | `/settings/memory`、项目页「已记住」 | `src/app/(main)/settings/memory/page.tsx`、`src/components/memory/`、`src/app/actions/memory.ts`、`src/app/projects/[id]/page.tsx` | `e2e/memory-settings.spec.ts`、`memory.test.ts` |
 | 业务工具注册（14 个）与薄封装 | Worker 工具循环 / 审批卡片 | `src/lib/agent/tools/{helpers,content,publish,report}.ts`、`src/lib/agent/tools/index.ts` | `tools/business-tools.test.ts`、`tools.test.ts`、`memory-agent.test.ts`、`store.test.ts` |
 | AI 平台版本生成/重生成与编辑学习 | 平台版本页「AI 适配与合规建议」、Agent 工具 | `src/lib/workbench-ai/variants.ts`、`src/lib/content/ai-schemas.ts`、`saveGeneratedVariantWithSpecCheck`、`src/components/content/ai-variant-actions.tsx` | `workbench-ai.test.ts`、`business-tools.test.ts`、`e2e/e2e-workbench.spec.ts` |
 | AI 合规建议（规则为主、AI 可选） | 平台版本页、工具 `check_compliance` | `src/lib/workbench-ai/compliance.ts`、`src/app/actions/content.ts` | `workbench-ai.test.ts`、`business-tools.test.ts` |
 | AI 增强周报与降级 | `/reports`「AI 增强周报」、工具 `generate_weekly_report` | `src/lib/workbench-ai/weekly-report.ts`、`src/lib/report/service.ts`、`src/components/reports/enhanced-report-button.tsx` | `workbench-ai.test.ts`、`business-tools.test.ts`、`e2e/e2e-workbench.spec.ts` |
 | AI 可用性检查与中文降级提示 | 平台版本页/项目页/周报页 | `src/lib/workbench-ai/availability.ts`、`src/app/actions/reports.ts`、页面组件 | `e2e/agent-sidebar.spec.ts`、`e2e/e2e-workbench.spec.ts` |
+| 声明式技能管理与注入 PromptPlan | `/settings/skills`、Agent 运行 | `src/lib/skills/`、`skills/*.md`、`src/app/actions/skills.ts`、`src/app/(main)/settings/skills/page.tsx`、`src/components/skills/` | `src/lib/skills/skills.test.ts`、`src/lib/mcp/mcp-agent.test.ts`、`e2e/skills-data-sources.spec.ts` |
+| MCP 数据源配置、测试连接、分级授权、限流与审计 | `/settings/data-sources`、Agent 工具循环 | `src/lib/mcp/`、`src/lib/agent/tools/mcp.ts`、`src/app/actions/data-sources.ts`、`src/app/(main)/settings/data-sources/page.tsx`、`src/components/data-sources/`、迁移 `0012` | `src/lib/mcp/mcp.test.ts`、`src/lib/agent/permissions.test.ts`、`e2e/skills-data-sources.spec.ts` |
+| 写入/发布待执行任务人工逐条确认 | `/settings/data-sources` 待执行任务区 | `src/lib/mcp/service.ts`（`external_actions` 状态机）、`src/app/actions/data-sources.ts` | `src/lib/mcp/mcp.test.ts`、`e2e/skills-data-sources.spec.ts` |
+| MCP 测试夹具服务器 | `scripts/mcp-fixture-server.mjs` | 2 个只读工具（公开/账号）+ 写入/发布工具及慢/大结果/错误/崩溃/日志模式 | `src/lib/mcp/mcp.test.ts`、`src/lib/mcp/mcp-agent.test.ts`、`e2e/skills-data-sources.spec.ts` |
+| 选题赛道与同赛道线索 | `/research` | `src/lib/research/{config,provider,service}.ts`、`src/app/actions/research.ts` | `src/lib/research/research.test.ts`、`e2e/research-inspiration.spec.ts` |
+| 公开作品链接解析（SSRF 防护） | `/research`「解析公开作品链接」 | `src/lib/research/public-work.ts` | `src/lib/research/research.test.ts`、`e2e/research-inspiration.spec.ts` |
+| 灵感池与一键转内容项目 | `/research`「灵感池」 | `src/lib/research/service.ts`、`src/app/(main)/research/page.tsx`、`src/components/research/`（票 25 拆分表单/发现面板/灵感卡片）、迁移 `0013` | `src/lib/research/research.test.ts`、`e2e/research-inspiration.spec.ts` |
+| Agent 选题研究工具（4 个） | Worker 工具循环 / 审批卡片 | `src/lib/agent/tools/research.ts`、`src/lib/agent/tools/index.ts`、`src/lib/agent/prompt-plan.ts` | `src/lib/agent/tools/research-agent.test.ts`、`tools.test.ts`、`memory-agent.test.ts`、`store.test.ts` |
 
 ## 最近一次验证（2026-12-29）
 
 - `npm run typecheck`：通过
 - `npm run lint`：通过
-- `npx vitest run`：66 个测试文件、397 个测试通过
+- `npx vitest run`：72 个测试文件、450 个测试通过
 - `npm run build`：通过（生产构建）
-- `npx playwright test`：22 个 E2E 通过（系统 Edge + `e2e/fake-connector.mjs`；`e2e/agent-sidebar.spec.ts` 自行启动 fake + `e2e-writing` Worker 子进程，`e2e/e2e-workbench.spec.ts` 自行启动 fake + `e2e-workbench` Worker 子进程；全局 Playwright webServer 设置 `MODEL_PROVIDER=fake`、`FAKE_MODEL_SCRIPT=e2e-workbench` 但不启动 Worker，04–09 等其余 E2E 无 Worker 通过；不联网、不访问真实平台）
+- `npx playwright test`：25 个 E2E 通过（系统 Edge + `e2e/fake-connector.mjs`；`e2e/agent-sidebar.spec.ts` 自行启动 fake + `e2e-writing` Worker 子进程，`e2e/e2e-workbench.spec.ts` 自行启动 fake + `e2e-workbench` Worker 子进程，`e2e/skills-data-sources.spec.ts` 自启 Worker + MCP 夹具服务器 `scripts/mcp-fixture-server.mjs`，`e2e/research-inspiration.spec.ts` 使用离线 fake 搜索与 fake 公开抓取；全局 Playwright webServer 设置 `MODEL_PROVIDER=fake`、`FAKE_MODEL_SCRIPT=e2e-workbench`、`RESEARCH_SEARCH_PROVIDER=fake`、`RESEARCH_PUBLIC_FETCH_MODE=fake` 但不启动 Worker，04–09 等其余 E2E 无 Worker 通过；不联网、不访问真实平台）
 
 ## 待办 / 已知限制
 
 1. **真实平台页面核对（暂停）**：票 07/09 的 4 平台适配器配置为初始配置，`adapterVersion: 1.1.0`、`verifiedAt: null`；自动化测试只使用保存的 HTML 夹具与假连接器，不访问真实平台。恢复后按 `docs/connector.md` 维护流程在本机真实页面冒烟，再手工更新 `verifiedAt`。`data/connector-profile/` 保留但未登录、未采集数据。
-2. **Git 提交**：票 07–09 已提交 `151305c`；票 10–15 的改动（`src/lib/ai`（含 `fake-scripts.ts`）、`/settings/model`、`src/lib/agent`（含 `permissions.ts`、`canonical.ts`、`approvals.ts`、`chat.ts`、`worker-heartbeat.ts`、`tools/save-master-draft.ts`、`tools/memory.ts`、`tools/{helpers,content,publish,report}.ts`）、`src/lib/projects/chat-view.ts` 与 `updateProjectMasterDraft`、`src/components/agent/agent-sidebar.tsx`、`src/components/content/ai-variant-actions.tsx`、`src/components/reports/enhanced-report-button.tsx`、`src/worker.ts`、`src/package.json`、`/api/runs` 及审批/取消路由、`GET /api/projects/[projectId]/chat`、`package.json`/lock、迁移 `0008`/`0009`/`0010`/`0011`、`src/lib/memory`、`src/lib/workbench-ai`、`src/lib/content/ai-schemas.ts`、`/settings/memory`、`src/components/memory`、`src/app/actions/{memory,content,reports}.ts`、`src/app/projects/[id]/{page,variants/page}.tsx`、`src/app/reports/page.tsx`、`.env.example`、`playwright.config.ts`、`e2e/agent-sidebar.spec.ts`、`e2e/memory-settings.spec.ts`、`e2e/e2e-workbench.spec.ts`、文档与测试）目前在工作区未提交。提交前请检查 `git status`，不要提交 `.env`、`data/`、`test-results/`、`.tmp/`。
-3. **下一步**：票 16 声明式技能与外部数据源（MCP 只读工具）；未获用户确认前不要自动开始下一张票。票 13 的母稿采用路径为 Agent 调用 `save_master_draft` + 审批卡片，未另设独立「采用」按钮（验收允许二者之一）；真实模型冒烟为可选手动项（`/settings/model` 测试连接、配置真实端点后启动 Worker），未纳入自动化测试。
-4. Agent 后续功能票 16–21 与 Docker/CI（票 20）尚未实现，README/架构文档中已标注为规划；`@earendil-works/pi-ai` 与 `@earendil-works/pi-agent-core` 已锁定 1.12.0。Worker 优雅停机的 `shutdownSignal` 路径与 CLI 配置缺失退出已自动化测试；当前 Windows 开发机无法向子进程投递 POSIX `SIGTERM` 触发真实信号处理器，建议在 Linux/容器环境启动 `npm run worker` 后发 `SIGTERM` 做一次手动冒烟确认。票 12 的 `uncertain` 结果需人工核对后新发起调用，不支持修改参数复用旧审批。票 14 的向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 `runWorkerOnce` 返回 completed 后触发（20s 超时，失败只写事件不改 run 状态），`runWorkerOnce` 保持纯运行时语义。票 15 的 AI 生成/合规/增强周报使用离线 fake 脚本测试，真实模型仅可选冒烟；AI 周报失败或无数据编造时不落库并返回确定性结果；票 15 修正 `approvals-api.test.ts` 的固定时间 T0 改为相对当前时间（原值 2026-12-28 在 2026-12-29 后超过 24h 审批 TTL 导致测试误报过期）。
+2. **Git 提交**：票 07–09 已提交 `151305c`，票 10–15 已提交 `c87187f`；票 16（`src/lib/skills`、`src/lib/mcp`、`skills/*.md`、`/settings/{skills,data-sources}`、`scripts/mcp-fixture-server.mjs`、迁移 `0012` 等）与票 22（`src/lib/research`、`/research`、`src/components/research`、`src/app/actions/research.ts`、`src/lib/agent/tools/research.ts` 与相关测试、迁移 `0013` 等）、票 25（`src/app/(main)/` 路由组与共享布局、`src/components/layout/`、`src/test/database.ts`、`src/lib/db/errors.ts`、研究组件拆分等）及文档更新目前在工作区未提交。提交前请检查 `git status`，不要提交 `.env`、`data/`、`test-results/`、`.tmp/`。
+3. **下一步**：等待用户确认（可继续票 23 评论只读同步与洞察 / 票 24 复盘闭环，或票 17 可观测性 `/xray` 与成本账本）；未获用户确认前不要自动开始下一张票。票 13 的母稿采用路径为 Agent 调用 `save_master_draft` + 审批卡片，未另设独立「采用」按钮（验收允许二者之一）；真实模型冒烟为可选手动项（`/settings/model` 测试连接、配置真实端点后启动 Worker），未纳入自动化测试。
+4. 票 22 的联网搜索默认 `off`，自动化测试只使用 `fake` 搜索与 `fake` 公开解析；真实 Tavily/Brave 需配置 `RESEARCH_SEARCH_API_KEY` 后手动验证。同赛道线索属于公开搜索结果，不是平台原生热榜，也不采集精确互动数据；公开作品解析仅支持公开静态 HTML，登录页/纯动态渲染页面会失败并提示手动录入。票 23/24 尚未实现。Agent 后续功能票 17–21 与 Docker/CI（票 20）尚未实现，README/架构文档中已标注为规划；`@earendil-works/pi-ai` 与 `@earendil-works/pi-agent-core` 已锁定 1.12.0。Worker 优雅停机的 `shutdownSignal` 路径与 CLI 配置缺失退出已自动化测试；当前 Windows 开发机无法向子进程投递 POSIX `SIGTERM` 触发真实信号处理器，建议在 Linux/容器环境启动 `npm run worker` 后发 `SIGTERM` 做一次手动冒烟确认。票 12 的 `uncertain` 结果需人工核对后新发起调用，不支持修改参数复用旧审批。票 14 的向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 `runWorkerOnce` 返回 completed 后触发（20s 超时，失败只写事件不改 run 状态），`runWorkerOnce` 保持纯运行时语义。票 15 的 AI 生成/合规/增强周报使用离线 fake 脚本测试，真实模型仅可选冒烟；AI 周报失败或无数据编造时不落库并返回确定性结果；票 15 修正 `approvals-api.test.ts` 的固定时间 T0 改为相对当前时间（原值 2026-12-28 在 2026-12-29 后超过 24h 审批 TTL 导致测试误报过期）。票 16 的 MCP stdio 子进程使用 SDK 默认安全环境 + 配置 env，不继承工作台密钥；写入/发布工具只创建本地 `external_actions` 待执行任务，需在 `/settings/data-sources` 逐条人工确认后才经 MCP 执行一次；修改数据源配置会清空工具缓存与已有授权，需重新测试连接并授权；MCP 功能在离线测试中使用仓库夹具服务器，真实外部 MCP 服务器的兼容性由用户自行配置验证。

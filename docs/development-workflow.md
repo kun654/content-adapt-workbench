@@ -23,7 +23,7 @@
 - 遵守全局编码准则：先思考并写明假设、不确定先提问；只写解决问题所需的最少代码，不做推测性设计；精准改动，不顺手改无关代码；发现无关死代码只提出不删除；每一行 diff 都能追溯到任务。
 - 目标驱动：加校验先写非法输入测试，修 bug 先写复现测试，重构前后测试都通过；多步骤任务先列简短计划（步骤 → 验证项）。
 - 常用落位（详见 `docs/architecture.md`）：
-  - 接入层：`src/app/**`（页面、Server Actions、Route Handlers）、`src/components/**`，不直接写 SQL/调模型。
+  - 接入层：`src/app/**`（页面、Server Actions、Route Handlers；主页面在 `src/app/(main)/` 共享 `layout.tsx` 顶栏）、`src/components/**`（领域组件或 `layout/`），不直接写 SQL/调模型；测试公共库辅助放 `src/test/`。
   - 应用服务/领域/基础设施：`src/lib/**`，按票号对应模块落位；不引入 `lib/agent`、`lib/ai`、pi 包到非 Agent 领域（有边界测试守护）。
   - 连接器：`connector/**` 独立进程，不进入 Next 构建；选择器/URL/白名单进 `connector/adapters/<platform>/adapter.config.json`，公共流程进 `connector/adapters/common/`，夹具进 `fixtures/`；流程/选择器变化递增 `adapterVersion`；`verifiedAt` 不随夹具/配置刷新。
   - 数据库：改 `src/lib/db/schema.ts` 后用 `npm run db:generate` 生成迁移（不要手写 `drizzle/` 迁移），新增表在 `docs/architecture.md` 记录。
@@ -64,7 +64,7 @@ npx playwright test   # 需要时/涉及页面或契约时必跑
 
 ## 6. 当前进度与下一步
 
-- 最近提交：`151305c`（票 07–09 已完成并提交）。
-- 工作区未提交：票 10「模型提供方与模型设置（复用 pi-ai）」、票 11「Durable Agent Runtime 与 Worker」、票 12「权限模式与人工审批（HITL）」、票 13「项目页 Agent 侧边栏与流式对话写作」、票 14「分层长期记忆与风格偏好」与票 15「Agent 业务工具与 AI 增强」的实现、测试与文档更新（`@earendil-works/pi-ai@1.12.0`、`@earendil-works/pi-agent-core@1.12.0`、`src/lib/ai`、`/settings/model`、`src/lib/agent` 含 `permissions.ts`/`approvals.ts`/`canonical.ts`/`chat.ts`/`worker-heartbeat.ts`/`tools/save-master-draft.ts`/`tools/memory.ts`/`tools/{helpers,content,publish,report}.ts`、`src/lib/projects/chat-view.ts`、`src/components/agent/agent-sidebar.tsx`、`src/components/content/ai-variant-actions.tsx`、`src/components/reports/enhanced-report-button.tsx`、`src/worker.ts`、`/api/runs` 及审批/取消路由、`GET /api/projects/[projectId]/chat`、迁移 `0008`/`0009`/`0010`/`0011`、`src/lib/memory`、`src/lib/workbench-ai`、`src/lib/content/ai-schemas.ts`、`/settings/memory`、`src/app/actions/{memory,content,reports}.ts`、`src/app/projects/[id]/{page,variants/page}.tsx`、`src/app/reports/page.tsx`、`e2e/agent-sidebar.spec.ts`、`e2e/memory-settings.spec.ts`、`e2e/e2e-workbench.spec.ts`、`playwright.config.ts` 等，详见 `docs/status.md`）。
-- 下一步：票 16「声明式技能与外部数据源（MCP 只读工具）」；开始前先按本流程读 spec/票据 16/architecture/ADR，并先更新文档。
+- 最近提交：`c87187f`（票 10–15 已完成并提交）；更早 `151305c`（票 07–09）。
+- 工作区未提交：票 16「声明式技能与外部数据源（MCP 只读工具）」、票 22「选题研究与灵感池（含同赛道线索与公开链接解析）」与票 25「代码审查与目录结构优化（路由组布局/研究组件拆分/测试与公共工具去重）」的实现、测试与文档更新（`src/lib/{skills,mcp,research}`、`skills/*.md`、`/settings/{skills,data-sources}`、`/research`、`src/components/{skills,data-sources,research}`、`src/app/actions/{skills,data-sources,research}.ts`、`src/lib/agent/tools/{mcp,research}.ts` 与工具注册/PromptPlan 调整、迁移 `0012`/`0013`、`scripts/mcp-fixture-server.mjs`、`e2e/{skills-data-sources,research-inspiration}.spec.ts`、`@modelcontextprotocol/sdk@1.32.3`、`src/app/(main)/` 路由组与 `src/components/layout/`、`src/test/database.ts`、`src/lib/db/errors.ts` 等，详见 `docs/status.md`）。
+- 下一步：等待用户确认（可继续票 23「评论只读同步与洞察」、票 24「发布后复盘闭环」，或票 17「可观测性 `/xray` 与成本账本」）；开始前先按本流程读 spec/对应票据/architecture/ADR，并先更新文档。
 - 真实平台页面核对暂停：四平台 `adapterVersion: 1.1.0`、`verifiedAt: null`，恢复后按 `docs/connector.md` 维护流程执行。

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { agentWorkers } from "@/lib/db/schema";
-import { setupAgentDatabase, type AgentTestDatabase } from "./test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import {
   getWorkerAvailability,
   removeWorkerHeartbeat,
@@ -8,10 +8,10 @@ import {
   WORKER_HEARTBEAT_STALE_MS,
 } from "./worker-heartbeat";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-worker-heartbeat-");
+  testDb = await setupTestDatabase("workbench-worker-heartbeat-");
 });
 
 afterAll(async () => {

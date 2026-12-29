@@ -37,7 +37,12 @@ import {
   recoverExpiredRuns,
   saveCheckpointFenced,
 } from "./store";
-import { createDefaultToolRegistry, type ToolExecutionDecision, type ToolRegistry } from "./tools";
+import {
+  createDefaultToolRegistry,
+  createRuntimeToolRegistry,
+  type ToolExecutionDecision,
+  type ToolRegistry,
+} from "./tools";
 import type {
   AgentCheckpoint,
   AgentErrorKind,
@@ -67,6 +72,7 @@ export async function runWorkerOnce(options: RunWorkerOnceOptions = {}): Promise
   const env = options.env ?? process.env;
   const config = options.config ?? loadAgentConfig(env);
   const registry = options.registry ?? createDefaultToolRegistry();
+  const dynamicMcp = !options.registry;
   const clock = options.clock ?? (() => new Date());
   const owner = options.owner ?? createWorkerOwner();
   const db = options.db ?? (await getDb());
@@ -87,6 +93,7 @@ export async function runWorkerOnce(options: RunWorkerOnceOptions = {}): Promise
     runtime,
     config,
     registry,
+    dynamicMcp,
     clock,
     lease: claimed.lease,
     run: claimed.run,
@@ -173,13 +180,14 @@ async function processClaimedJob(input: {
   runtime: ModelRuntime;
   config: AgentConfig;
   registry: ToolRegistry;
+  dynamicMcp?: boolean;
   clock: () => Date;
   lease: AgentLease;
   run: AgentRunRow;
   shutdownSignal?: AbortSignal;
   onHeartbeat?: (now: Date) => void;
 }): Promise<AgentOutcome> {
-  const { db, runtime, config, registry, clock, lease, run, shutdownSignal, onHeartbeat } = input;
+  const { db, runtime, config, clock, lease, run, shutdownSignal, onHeartbeat } = input;
   const runId = lease.runId;
   const jobId = lease.jobId;
   const promptPlan = run.promptPlanJson;
@@ -193,6 +201,15 @@ async function processClaimedJob(input: {
       "运行缺少 PromptPlan 或检查点快照。",
     );
   }
+  // 动态注册表按 PromptPlan 快照中的 MCP 工具名 + 当前仍有效的授权重建，撤销授权后调用会被拒绝。
+  const registry = input.dynamicMcp
+    ? (
+        await createRuntimeToolRegistry({
+          db,
+          onlyMcpToolNames: promptPlan.dataSourceTools ?? [],
+        })
+      ).registry
+    : input.registry;
   if (!verifyLease(db, lease, clock())) {
     console.warn("[agent-worker] 租约校验失败，放弃处理当前运行。");
     return { kind: "lease_lost", runId, jobId };
@@ -583,6 +600,7 @@ async function processClaimedJob(input: {
         mode: run.permissionMode,
         riskLevel: summary.riskLevel,
         alwaysRequiresApproval: summary.alwaysRequiresApproval,
+        proposalOnly: summary.proposalOnly,
       });
       if (permission.action === "deny") {
         return { block: true, reason: permission.reason };

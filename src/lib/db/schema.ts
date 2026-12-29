@@ -31,6 +31,19 @@ import type {
   ToolRiskLevel,
 } from "../agent/types";
 import type {
+  ExternalActionStatus,
+  McpCapability,
+  McpDiscoveredTool,
+  McpServerConfig,
+  McpSourceStatus,
+} from "../mcp/types";
+import type { SkillSnapshot } from "../skills/types";
+import type {
+  InspirationKind,
+  InspirationSourceType,
+  InspirationStatus,
+} from "../research/types";
+import type {
   MemoryEmojiUsage,
   MemoryEntrySnapshot,
   MemoryKind,
@@ -577,5 +590,177 @@ export const trafficRecords = sqliteTable(
     index("traffic_records_platform_date_idx").on(table.platform, table.statDate),
     index("traffic_records_project_idx").on(table.contentProjectId),
     index("traffic_records_batch_idx").on(table.batchId),
+  ],
+);
+
+export const skills = sqliteTable(
+  "skills",
+  {
+    id: text("id").primaryKey(),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    body: text("body").notNull(),
+    appliesToJson: text("applies_to_json", { mode: "json" }).$type<string[]>().notNull(),
+    toolsJson: text("tools_json", { mode: "json" }).$type<string[] | null>(),
+    enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+    version: integer("version").notNull().default(1),
+    builtin: integer("builtin", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [uniqueIndex("skills_slug_idx").on(table.slug)],
+);
+
+export const skillVersions = sqliteTable(
+  "skill_versions",
+  {
+    id: text("id").primaryKey(),
+    skillId: text("skill_id")
+      .notNull()
+      .references(() => skills.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    snapshotJson: text("snapshot_json", { mode: "json" }).$type<SkillSnapshot>().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("skill_versions_skill_version_idx").on(table.skillId, table.version),
+    index("skill_versions_skill_idx").on(table.skillId),
+  ],
+);
+
+export const dataSources = sqliteTable(
+  "data_sources",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    kind: text("kind").$type<"mcp">().notNull().default("mcp"),
+    configJson: text("config_json", { mode: "json" }).$type<McpServerConfig>().notNull(),
+    enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+    status: text("status").$type<McpSourceStatus>().notNull().default("untested"),
+    lastError: text("last_error"),
+    lastTestedAt: integer("last_tested_at", { mode: "timestamp_ms" }),
+    toolsJson: text("tools_json", { mode: "json" }).$type<McpDiscoveredTool[] | null>(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [uniqueIndex("data_sources_name_idx").on(table.name)],
+);
+
+export const mcpToolGrants = sqliteTable(
+  "mcp_tool_grants",
+  {
+    id: text("id").primaryKey(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => dataSources.id, { onDelete: "cascade" }),
+    toolName: text("tool_name").notNull(),
+    capability: text("capability").$type<McpCapability>().notNull(),
+    enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [uniqueIndex("mcp_tool_grants_source_tool_idx").on(table.sourceId, table.toolName)],
+);
+
+export const mcpCallRecords = sqliteTable(
+  "mcp_call_records",
+  {
+    id: text("id").primaryKey(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => dataSources.id, { onDelete: "cascade" }),
+    toolName: text("tool_name").notNull(),
+    capability: text("capability").$type<McpCapability>().notNull(),
+    status: text("status").notNull(),
+    durationMs: integer("duration_ms").notNull().default(0),
+    errorMessage: text("error_message"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    index("mcp_call_records_source_tool_created_idx").on(
+      table.sourceId,
+      table.toolName,
+      table.createdAt,
+    ),
+  ],
+);
+
+export const externalActions = sqliteTable(
+  "external_actions",
+  {
+    id: text("id").primaryKey(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => dataSources.id, { onDelete: "cascade" }),
+    toolName: text("tool_name").notNull(),
+    capability: text("capability").$type<"write" | "publish">().notNull(),
+    projectId: text("project_id").references(() => contentProjects.id, { onDelete: "set null" }),
+    runId: text("run_id").references(() => agentRuns.id, { onDelete: "set null" }),
+    argumentsJson: text("arguments_json", { mode: "json" })
+      .$type<Record<string, unknown>>()
+      .notNull(),
+    argumentsHash: text("arguments_hash").notNull(),
+    idempotencyKey: text("idempotency_key").notNull(),
+    status: text("status").$type<ExternalActionStatus>().notNull().default("pending"),
+    resultJson: text("result_json", { mode: "json" }).$type<unknown | null>(),
+    errorMessage: text("error_message"),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    confirmedAt: integer("confirmed_at", { mode: "timestamp_ms" }),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("external_actions_idempotency_key_idx").on(table.idempotencyKey),
+    index("external_actions_source_idx").on(table.sourceId),
+    index("external_actions_status_idx").on(table.status),
+  ],
+);
+
+
+export const researchTracks = sqliteTable(
+  "research_tracks",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    keywordsJson: text("keywords_json", { mode: "json" }).$type<string[]>().notNull(),
+    platformsJson: text("platforms_json", { mode: "json" }).$type<string[]>().notNull(),
+    description: text("description").notNull().default(""),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [uniqueIndex("research_tracks_name_idx").on(table.name)],
+);
+
+export const inspirationItems = sqliteTable(
+  "inspiration_items",
+  {
+    id: text("id").primaryKey(),
+    title: text("title").notNull(),
+    summary: text("summary").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    sourceUrl: text("source_url"),
+    sourceType: text("source_type").$type<InspirationSourceType>().notNull(),
+    kind: text("kind").$type<InspirationKind>().notNull().default("topic"),
+    platform: text("platform"),
+    trackId: text("track_id").references(() => researchTracks.id, { onDelete: "set null" }),
+    sourceName: text("source_name"),
+    author: text("author"),
+    publishedAt: integer("published_at", { mode: "timestamp_ms" }),
+    coverUrl: text("cover_url"),
+    tagsJson: text("tags_json", { mode: "json" }).$type<string[]>().notNull(),
+    status: text("status").$type<InspirationStatus>().notNull().default("inbox"),
+    projectId: text("project_id").references(() => contentProjects.id, { onDelete: "set null" }),
+    metadataJson: text("metadata_json", { mode: "json" }).$type<Record<string, unknown> | null>(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("inspiration_items_source_url_idx").on(table.sourceUrl),
+    index("inspiration_items_status_idx").on(table.status),
+    index("inspiration_items_track_idx").on(table.trackId),
+    index("inspiration_items_created_at_idx").on(table.createdAt),
   ],
 );

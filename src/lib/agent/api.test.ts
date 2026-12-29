@@ -6,13 +6,13 @@ import { createFakeModelRuntime, fauxAssistantMessage } from "@/lib/ai";
 import { agentJobs, agentRuns } from "@/lib/db/schema";
 import { DEFAULT_AGENT_CONFIG } from "./config";
 import { appendEventFenced, claimNextJob, recoverExpiredRuns } from "./store";
-import { setupAgentDatabase, type AgentTestDatabase } from "./test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import { runWorkerOnce } from "./worker";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-agent-api-");
+  testDb = await setupTestDatabase("workbench-agent-api-");
 });
 
 afterAll(async () => {

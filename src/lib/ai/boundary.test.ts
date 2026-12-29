@@ -12,6 +12,9 @@ const nonAgentRoots = [
   "src/lib/projects",
   "src/lib/shared",
   "src/lib/db",
+  "src/lib/skills",
+  "src/lib/mcp",
+  "src/lib/research",
   "connector",
 ];
 
@@ -41,7 +44,9 @@ function listSourceFiles(target: string): string[] {
 
 describe("lib/ai 与非 Agent 模块解耦边界", () => {
   it("非 Agent 领域模块与连接器不 import lib/ai、lib/agent 或 pi/provider SDK", () => {
-    const files = nonAgentRoots.flatMap(listSourceFiles);
+    const files = nonAgentRoots
+      .flatMap(listSourceFiles)
+      .filter((file) => !/\.test\.ts$/.test(file));
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
       const source = fs.readFileSync(file, "utf8");

@@ -1,3 +1,5 @@
+import { isHttpUrl } from "@/lib/shared/links";
+
 export const MODEL_PROVIDERS = ["fake", "openai-compatible"] as const;
 
 export type ModelProvider = (typeof MODEL_PROVIDERS)[number];
@@ -46,15 +48,6 @@ export type ModelConfigState = {
 function readValue(env: ModelEnv, name: string): string | null {
   const raw = env[name]?.trim();
   return raw ? raw : null;
-}
-
-function isHttpUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
 }
 
 function displayBaseUrl(value: string): string | null {

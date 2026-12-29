@@ -4,7 +4,7 @@ import { createFakeModelRuntime, fauxAssistantMessage } from "@/lib/ai";
 import { DEFAULT_AGENT_CONFIG } from "@/lib/agent/config";
 import { listRunEvents } from "@/lib/agent/events";
 import { createAgentRun } from "@/lib/agent/store";
-import { setupAgentDatabase, type AgentTestDatabase } from "@/lib/agent/test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import type { AgentCheckpoint } from "@/lib/agent/types";
 import { runWorkerOnce } from "@/lib/agent/worker";
 import {
@@ -30,10 +30,10 @@ import {
 import { getStylePreferences, updateStylePreferences } from "@/lib/memory/preferences";
 import { searchMemories } from "@/lib/memory/search";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-auto-memory-");
+  testDb = await setupTestDatabase("workbench-auto-memory-");
 });
 
 afterAll(async () => {

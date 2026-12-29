@@ -10,14 +10,14 @@ import { createFakeModelRuntime, fauxAssistantMessage, fauxToolCall } from "@/li
 import { approvals } from "@/lib/db/schema";
 import { DEFAULT_AGENT_CONFIG } from "./config";
 import { createAgentRun } from "./store";
-import { setupAgentDatabase, type AgentTestDatabase } from "./test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 import { ToolRegistry } from "./tools";
 import { runWorkerOnce } from "./worker";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-agent-approval-api-");
+  testDb = await setupTestDatabase("workbench-agent-approval-api-");
 });
 
 afterAll(async () => {

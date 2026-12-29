@@ -19,7 +19,7 @@ import { getStylePreferences, updateStylePreferences } from "@/lib/memory/prefer
 import { buildMemoryPromptContext } from "@/lib/memory/prompt-injection";
 import { searchMemories } from "@/lib/memory/search";
 import { memoryEntries, memoryVersions, stylePreferences } from "@/lib/db/schema";
-import { setupAgentDatabase, type AgentTestDatabase } from "@/lib/agent/test-helpers";
+import { setupTestDatabase, type TestDatabase } from "@/test/database";
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
@@ -31,10 +31,10 @@ import {
   updateManualMemoryAction,
 } from "@/app/actions/memory";
 
-let testDb: AgentTestDatabase;
+let testDb: TestDatabase;
 
 beforeAll(async () => {
-  testDb = await setupAgentDatabase("workbench-memory-");
+  testDb = await setupTestDatabase("workbench-memory-");
 });
 
 afterAll(async () => {

@@ -1,0 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { buttonVariants } from "@/components/ui/button";
+import { NAV_ITEMS, resolveActiveNav } from "./nav";
+
+export function SiteHeader() {
+  const pathname = usePathname() ?? "/";
+  const active = resolveActiveNav(pathname);
+  const navLinkClass = (isActive: boolean) =>
+    `rounded-full px-3 py-1.5 text-sm transition-colors duration-[var(--motion-duration-fast)] ${
+      isActive
+        ? "bg-[var(--color-brand-soft)] font-medium text-[var(--color-brand-ink)]"
+        : "text-muted-foreground hover:bg-card hover:text-foreground"
+    }`;
+
+  return (
+    <header className="sticky top-0 z-20 px-3 pt-3 sm:px-6 sm:pt-4">
+      <div className="glass-surface mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 rounded-[24px] px-3 py-2 sm:rounded-full sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="size-2.5 shrink-0 rounded-full bg-primary shadow-[0_0_0_4px_var(--color-brand-soft)]"
+          />
+          <Link
+            href="/"
+            className="truncate text-sm font-semibold tracking-tight outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
+          >
+            创作工作台
+          </Link>
+        </div>
+        <nav aria-label="主导航" className="flex flex-wrap items-center gap-1">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.key}
+              href={item.href}
+              aria-current={active === item.key ? "page" : undefined}
+              className={navLinkClass(active === item.key)}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <Link href="/projects/new" className={buttonVariants({ size: "sm" })}>
+          新建内容项目
+        </Link>
+      </div>
+    </header>
+  );
+}

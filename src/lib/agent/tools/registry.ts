@@ -14,6 +14,10 @@ export const TOOL_ERROR_CODES = [
   "memory_deleted",
   "budget_exceeded",
   "no_progress",
+  "rate_limited",
+  "not_granted",
+  "tool_disabled",
+  "timeout",
   "tool_error",
 ] as const;
 
@@ -46,6 +50,7 @@ export type ToolDefinition<TSchema extends z.ZodType = z.ZodType> = {
   description: string;
   riskLevel: ToolRiskLevel;
   alwaysRequiresApproval?: boolean;
+  proposalOnly?: boolean;
   schema: TSchema;
   execute: (input: z.output<TSchema>, context: ToolContext) => Promise<unknown> | unknown;
 };
@@ -55,6 +60,7 @@ type StoredToolDefinition = {
   description: string;
   riskLevel: ToolRiskLevel;
   alwaysRequiresApproval?: boolean;
+  proposalOnly?: boolean;
   schema: z.ZodType;
   fingerprint: string;
   execute: (input: unknown, context: ToolContext) => Promise<unknown> | unknown;
@@ -65,6 +71,7 @@ export type ToolSummary = {
   description: string;
   riskLevel: ToolRiskLevel;
   alwaysRequiresApproval: boolean;
+  proposalOnly?: boolean;
 };
 
 export type ToolExecutionDecision =
@@ -125,10 +132,13 @@ function validationErrorText(toolName: string, error: z.ZodError): string {
   return JSON.stringify(payload);
 }
 
-function toolDefinitionFingerprint(definition: Pick<ToolDefinition, "name" | "riskLevel" | "schema">): string {
+function toolDefinitionFingerprint(
+  definition: Pick<ToolDefinition, "name" | "riskLevel" | "schema" | "proposalOnly">,
+): string {
   const payload = stableStringify({
     name: definition.name,
     riskLevel: definition.riskLevel,
+    ...(definition.proposalOnly ? { proposalOnly: true } : {}),
     parameters: z.toJSONSchema(definition.schema),
   });
   return createHash("sha256").update(payload).digest("hex");
@@ -154,6 +164,7 @@ export class ToolRegistry {
       ...(definition.alwaysRequiresApproval === undefined
         ? {}
         : { alwaysRequiresApproval: definition.alwaysRequiresApproval }),
+      ...(definition.proposalOnly ? { proposalOnly: true } : {}),
       schema: definition.schema,
       fingerprint: toolDefinitionFingerprint(definition),
       execute: definition.execute as (input: unknown, context: ToolContext) => Promise<unknown> | unknown,
@@ -204,6 +215,7 @@ export class ToolRegistry {
       description: tool.description,
       riskLevel: tool.riskLevel,
       alwaysRequiresApproval: tool.alwaysRequiresApproval ?? false,
+      ...(tool.proposalOnly ? { proposalOnly: true } : {}),
     };
   }
 
@@ -213,6 +225,7 @@ export class ToolRegistry {
       description: tool.description,
       riskLevel: tool.riskLevel,
       alwaysRequiresApproval: tool.alwaysRequiresApproval ?? false,
+      ...(tool.proposalOnly ? { proposalOnly: true } : {}),
     }));
   }
 
