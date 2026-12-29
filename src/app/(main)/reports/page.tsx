@@ -126,7 +126,7 @@ export default async function ReportsPage({
               </p>
               <pre
                 data-testid="report-markdown"
-                className="max-h-[600px] overflow-auto rounded-[16px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words"
+                className="max-h-[600px] overflow-auto rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words"
               >
                 {current.contentMarkdown}
               </pre>
@@ -160,7 +160,7 @@ export default async function ReportsPage({
                         <p className="font-medium">
                           {report.weekStart} 至 {report.weekEnd}
                           {isCurrent ? (
-                            <span className="ml-2 rounded-full bg-[var(--color-brand-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-brand-ink)]">
+                            <span className="ml-2 rounded-full bg-[var(--color-brand-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-brand-ink)]">
                               当前查看
                             </span>
                           ) : null}

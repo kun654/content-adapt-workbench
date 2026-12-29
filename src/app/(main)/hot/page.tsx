@@ -35,10 +35,10 @@ function StatCard({
   icon: ReactNode;
 }) {
   return (
-    <article className="flex min-w-0 items-start gap-3 rounded-[20px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)]">
+    <article className="flex min-w-0 items-start gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)]">
       <span
         aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
+        className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
       >
         {icon}
       </span>
@@ -98,7 +98,7 @@ function HotDemoContent() {
 
   return (
     <>
-      <div className="flex flex-col gap-2 rounded-[18px] border border-[color-mix(in_oklab,var(--color-warning)_24%,transparent)] bg-[var(--color-warning-soft)]/35 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 rounded-[14px] border border-[color-mix(in_oklab,var(--color-warning)_24%,transparent)] bg-[var(--color-warning-soft)]/35 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-2.5">
           <DemoBadge className="shrink-0" />
           <p className="text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
@@ -150,14 +150,14 @@ function HotDemoContent() {
               {DEMO_HOT_CLUSTERS.map((cluster) => (
                 <li
                   key={cluster.id}
-                  className="flex flex-col gap-1.5 rounded-[16px] border border-border/60 bg-[var(--color-surface-muted)]/35 p-3"
+                  className="flex flex-col gap-1.5 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/35 p-3"
                 >
                   <p className="text-sm font-semibold leading-snug">{cluster.title}</p>
                   <div className="flex flex-wrap gap-1">
                     {cluster.platformIds.map((platformId) => (
                       <span
                         key={platformId}
-                        className="rounded-full border border-border/70 bg-card px-2 py-0.5 text-[10px] text-muted-foreground"
+                        className="rounded-full border border-border/70 bg-card px-2 py-0.5 text-[11px] text-muted-foreground"
                       >
                         {platformNameById.get(platformId) ?? platformId}
                       </span>

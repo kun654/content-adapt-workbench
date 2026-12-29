@@ -27,7 +27,7 @@ function TokenRow({ token }: { token: TokenRowView }) {
   return (
     <li
       data-testid={`token-row-${token.id}`}
-      className="flex flex-col gap-2 rounded-[16px] border border-border/60 bg-[var(--color-surface-muted)]/50 p-3.5"
+      className="flex flex-col gap-2 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/50 p-3.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <code className="font-mono text-sm font-semibold">{token.fingerprint}</code>

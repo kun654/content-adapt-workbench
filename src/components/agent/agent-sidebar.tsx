@@ -80,7 +80,7 @@ function ApprovalArguments({ approval }: { approval: ChatApproval }) {
     const title = typeof approval.arguments.title === "string" ? approval.arguments.title : "";
     const body = typeof approval.arguments.body === "string" ? approval.arguments.body : "";
     return (
-      <div className="flex flex-col gap-1 rounded-[12px] border border-border/60 bg-card/80 px-2.5 py-2 text-xs leading-relaxed">
+      <div className="flex flex-col gap-1 rounded-[10px] border border-border/60 bg-card/80 px-2.5 py-2 text-xs leading-relaxed">
         <p className="break-words">
           <span className="text-muted-foreground">标题：</span>
           {title}
@@ -93,7 +93,7 @@ function ApprovalArguments({ approval }: { approval: ChatApproval }) {
     );
   }
   return (
-    <pre className="max-w-full overflow-x-auto rounded-[12px] border border-border/60 bg-card/80 px-2.5 py-2 text-[11px] leading-relaxed whitespace-pre-wrap break-words">
+    <pre className="max-w-full overflow-x-auto rounded-[10px] border border-border/60 bg-card/80 px-2.5 py-2 text-[11px] leading-relaxed whitespace-pre-wrap break-words">
       {previewText(JSON.stringify(approval.arguments), 300)}
     </pre>
   );
@@ -175,7 +175,7 @@ function ApprovalCard({
 
 function ToolStepItem({ step }: { step: ChatToolStep }) {
   return (
-    <li className="rounded-[12px] border border-border/60 bg-card/70 px-2.5 py-2 text-xs leading-relaxed">
+    <li className="rounded-[10px] border border-border/60 bg-card/70 px-2.5 py-2 text-xs leading-relaxed">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-medium">{step.label}</span>
         <span className="text-[11px] text-muted-foreground">{step.name}</span>
@@ -195,7 +195,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[92%] rounded-[16px] bg-primary px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words text-primary-foreground">
+        <div className="max-w-[92%] rounded-[14px] bg-primary px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words text-primary-foreground">
           <span className="sr-only">用户：</span>
           {message.content}
         </div>
@@ -204,7 +204,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   }
   return (
     <div className="flex justify-start">
-      <div className="max-w-full rounded-[16px] border border-border/60 bg-card px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words">
+      <div className="max-w-full rounded-[14px] border border-border/60 bg-card px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words">
         <span className="sr-only">Agent：</span>
         {message.content}
         {message.streaming ? (
@@ -611,7 +611,7 @@ export function AgentSidebar({
               {connectionStatus === "reconnecting" ? (
                 <p
                   role="status"
-                  className="rounded-[12px] border border-border/70 bg-[var(--color-surface-muted)]/50 px-2.5 py-1.5 text-[11px] text-muted-foreground"
+                  className="rounded-[10px] border border-border/70 bg-[var(--color-surface-muted)]/50 px-2.5 py-1.5 text-[11px] text-muted-foreground"
                 >
                   事件流连接中断，正在重连…
                 </p>
@@ -627,7 +627,7 @@ export function AgentSidebar({
                   <section
                     key={run.id}
                     aria-label={`对话运行 ${run.createdAt}`}
-                    className="flex min-w-0 flex-col gap-2 rounded-[16px] border border-border/60 bg-[var(--color-surface-muted)]/35 p-3"
+                    className="flex min-w-0 flex-col gap-2 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/35 p-3"
                   >
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                       <span
@@ -701,7 +701,7 @@ export function AgentSidebar({
                       setPermissionMode(event.target.value as ChatPermissionMode)
                     }
                     disabled={sending}
-                    className="h-9 w-full min-w-0 rounded-full border border-border bg-card/80 px-3 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 disabled:opacity-50"
+                    className="h-9 w-full min-w-0 rounded-full border border-border bg-card/80 px-3 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring disabled:opacity-50"
                   >
                     {PERMISSION_MODE_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -748,7 +748,7 @@ export function AgentSidebar({
               {actionError ? (
                 <p
                   role="alert"
-                  className="break-words rounded-[12px] border border-destructive/25 bg-[var(--color-danger-soft)] px-2.5 py-1.5 text-xs text-destructive"
+                  className="break-words rounded-[10px] border border-destructive/25 bg-[var(--color-danger-soft)] px-2.5 py-1.5 text-xs text-destructive"
                 >
                   {actionError}
                 </p>

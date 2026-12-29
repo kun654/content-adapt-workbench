@@ -20,14 +20,14 @@ export function PlatformTabs({
   return (
     <nav
       aria-label="平台"
-      className="glass-surface relative grid grid-cols-4 rounded-full p-1"
+      className="glass-surface relative grid grid-cols-4 gap-[2px] rounded-[9px] p-[2px]"
     >
       <span
         aria-hidden="true"
-        className="absolute inset-y-1 left-1 rounded-full bg-card shadow-[0_2px_10px_rgba(0,0,0,0.10)] transition-transform duration-[var(--motion-duration-base)] ease-[var(--motion-ease-spring)] dark:bg-secondary"
+        className="absolute inset-y-[2px] left-[2px] rounded-[7px] bg-[var(--segment-selected)] shadow-[0_1px_2px_rgba(0,0,0,0.12),0_3px_8px_rgba(0,0,0,0.06)] transition-transform duration-[var(--motion-duration-base)] ease-[var(--motion-ease-spring)]"
         style={{
-          width: "calc((100% - 0.5rem) / 4)",
-          transform: `translateX(${activeIndex * 100}%)`,
+          width: "calc((100% - 10px) / 4)",
+          transform: `translateX(calc(${activeIndex * 100}% + ${activeIndex * 2}px))`,
         }}
       />
       {PLATFORMS.map((platform) => {
@@ -37,7 +37,7 @@ export function PlatformTabs({
             key={platform.id}
             href={`/projects/${projectId}/variants?platform=${platform.id}`}
             aria-current={active ? "page" : undefined}
-            className={`relative z-10 flex items-center justify-center gap-1.5 rounded-full py-1.5 text-sm transition-colors duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] ${
+            className={`relative z-10 flex min-h-8 items-center justify-center gap-1.5 rounded-[7px] px-2 py-1.5 text-[13px] transition-colors duration-[var(--motion-duration-fast)] ease-[var(--motion-ease-standard)] ${
               active
                 ? "font-semibold text-foreground"
                 : "text-muted-foreground hover:text-foreground"

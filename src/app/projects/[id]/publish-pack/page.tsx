@@ -47,7 +47,7 @@ export default async function PublishPackPage({
 
         <div className="motion-rise-in flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[32px] sm:leading-[38px]">
+            <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
               {project.title} · 发布包
             </h1>
             <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
@@ -91,7 +91,7 @@ export default async function PublishPackPage({
           <div className="grid gap-5 lg:grid-cols-[150px_minmax(0,1fr)] lg:items-start">
             <nav
               aria-label="平台目录"
-              className="glass-surface motion-fade-in sticky top-6 hidden rounded-[20px] p-2 lg:block"
+              className="glass-surface motion-fade-in sticky top-6 hidden rounded-[22px] p-2 lg:block"
             >
               <ul className="flex flex-col gap-0.5">
                 {pack.platforms.map((platform) => (

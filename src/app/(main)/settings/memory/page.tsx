@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 };
 
 const selectClassName =
-  "h-10 w-full min-w-0 rounded-[14px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20";
+  "h-10 w-full min-w-0 rounded-[14px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -109,7 +109,7 @@ export default async function MemorySettingsPage({
     <div className="flex min-h-full flex-1 flex-col">
       <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[32px] sm:leading-[38px]">
+          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
             风格偏好与长期记忆
           </h1>
           <p className="max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
@@ -163,7 +163,7 @@ export default async function MemorySettingsPage({
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <form method="get" className="grid gap-3 rounded-[16px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3.5 sm:grid-cols-[1fr_1fr_1fr_auto]">
+            <form method="get" className="grid gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3.5 sm:grid-cols-[1fr_1fr_1fr_auto]">
               <div className="flex min-w-0 flex-col gap-1.5">
                 <label htmlFor="filter-scope" className="text-xs font-medium text-muted-foreground">
                   scope
@@ -232,7 +232,7 @@ export default async function MemorySettingsPage({
                     <li
                       key={entry.id}
                       data-testid="memory-entry"
-                      className="rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+                      className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
@@ -288,7 +288,7 @@ export default async function MemorySettingsPage({
                       </dl>
 
                       {structuredEntries(entry.structured).length > 0 ? (
-                        <div className="mt-3 rounded-[12px] border border-border/60 bg-card/80 p-3 text-xs">
+                        <div className="mt-3 rounded-[10px] border border-border/60 bg-card/80 p-3 text-xs">
                           <p className="font-medium text-muted-foreground">结构化字段</p>
                           <dl className="mt-1.5 flex flex-col gap-1">
                             {structuredEntries(entry.structured).map(([key, value]) => (
@@ -301,7 +301,7 @@ export default async function MemorySettingsPage({
                         </div>
                       ) : null}
 
-                      <details className="mt-3 rounded-[12px] border border-border/60 bg-card/70 p-3">
+                      <details className="mt-3 rounded-[10px] border border-border/60 bg-card/70 p-3">
                         <summary className="cursor-pointer text-sm font-medium">
                           编辑记忆
                         </summary>
@@ -374,7 +374,7 @@ export default async function MemorySettingsPage({
                       <li
                         key={entry.id}
                         data-testid="deleted-memory-entry"
-                        className="rounded-[12px] border border-border/60 bg-card/80 p-3 text-sm"
+                        className="rounded-[10px] border border-border/60 bg-card/80 p-3 text-sm"
                       >
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                           <span className="rounded-full bg-[var(--color-danger-soft)] px-2.5 py-0.5 font-medium text-[var(--color-danger)]">

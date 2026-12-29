@@ -20,7 +20,7 @@ export function SectionTabs({
     <nav
       aria-label={ariaLabel}
       className={cn(
-        "flex w-fit max-w-full flex-wrap items-center gap-1 rounded-[18px] border border-border/60 bg-card/70 p-1.5 shadow-xs",
+        "flex w-fit max-w-full flex-wrap items-center gap-[2px] rounded-[9px] bg-[var(--segment-track)] p-[2px]",
         className,
       )}
     >
@@ -32,10 +32,10 @@ export function SectionTabs({
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-[var(--motion-duration-fast)] outline-none focus-visible:ring-4 focus-visible:ring-ring/25",
+              "relative min-h-8 min-w-11 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-[var(--motion-duration-fast)] before:absolute before:-inset-x-1 before:-inset-y-[7px] before:content-['']",
               active
-                ? "bg-primary text-primary-foreground shadow-[0_4px_12px_color-mix(in_oklab,var(--color-brand)_24%,transparent)]"
-                : "text-muted-foreground hover:bg-[var(--color-surface-muted)]/70 hover:text-foreground",
+                ? "bg-[var(--segment-selected)] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12),0_3px_8px_rgba(0,0,0,0.06)]"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {item.label}

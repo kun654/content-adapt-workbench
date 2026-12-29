@@ -61,7 +61,7 @@ export default async function ResearchPage({
     <div className="flex min-h-full flex-1 flex-col">
       <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[32px] sm:leading-[38px]">
+          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
             选题研究
           </h1>
           <p className="max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
@@ -167,7 +167,7 @@ export default async function ResearchPage({
                   <li
                     key={track.id}
                     data-testid="research-track-item"
-                    className="flex flex-wrap items-start justify-between gap-3 rounded-[16px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-3.5"
+                    className="flex flex-wrap items-start justify-between gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-3.5"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold">{track.name}</p>

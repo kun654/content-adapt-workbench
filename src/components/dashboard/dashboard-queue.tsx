@@ -51,7 +51,7 @@ export function DashboardQueue({
                   <li
                     key={reminder.id}
                     data-testid={`reminder-item-${reminder.id}`}
-                    className={`flex flex-wrap items-start justify-between gap-3 rounded-[16px] border p-3.5 text-sm ${
+                    className={`flex flex-wrap items-start justify-between gap-3 rounded-[14px] border p-3.5 text-sm ${
                       isOverdue
                         ? "border-[color-mix(in_oklab,var(--color-danger)_28%,transparent)] bg-[var(--color-danger-soft)]/45"
                         : "border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)]/45"
@@ -74,7 +74,7 @@ export function DashboardQueue({
                       </div>
                       <Link
                         href={`/projects/${reminder.projectId}`}
-                        className="mt-2 block break-words font-medium outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/25"
+                        className="mt-2 block break-words font-medium outline-none hover:underline"
                       >
                         {reminder.projectTitle}
                       </Link>
@@ -120,7 +120,7 @@ export function DashboardQueue({
           {queueEntries.length === 0 ? (
             <div
               data-testid="queue-empty"
-              className="flex flex-col gap-3 rounded-[16px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground"
+              className="flex flex-col gap-3 rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground"
             >
               <p>未来 {days} 天暂无发布排期。</p>
               <Link
@@ -144,7 +144,7 @@ export function DashboardQueue({
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/projects/${entry.projectId}`}
-                        className="block break-words font-medium outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/25"
+                        className="block break-words font-medium outline-none hover:underline"
                       >
                         {entry.projectTitle}
                       </Link>

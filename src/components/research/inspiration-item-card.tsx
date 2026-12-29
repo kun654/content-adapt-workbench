@@ -25,7 +25,7 @@ export function InspirationItemCard({
     <li
       data-testid="inspiration-item"
       data-inspiration-status={item.status}
-      className="rounded-[16px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+      className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">

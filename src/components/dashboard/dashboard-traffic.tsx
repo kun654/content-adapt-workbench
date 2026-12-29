@@ -15,9 +15,9 @@ function sourceText(sources: TrafficSummary["sources"]): string {
 }
 
 function rangeLinkClass(isActive: boolean): string {
-  return `rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-[var(--motion-duration-fast)] ${
+  return `relative min-h-8 min-w-11 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-[var(--motion-duration-fast)] before:absolute before:-inset-x-1 before:-inset-y-[7px] before:content-[''] ${
     isActive
-      ? "bg-card text-foreground shadow-xs"
+      ? "bg-[var(--segment-selected)] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12),0_3px_8px_rgba(0,0,0,0.06)]"
       : "text-muted-foreground hover:text-foreground"
   }`;
 }
@@ -57,7 +57,7 @@ export function DashboardTraffic({
           <div
             role="group"
             aria-label="流量统计区间"
-            className="flex items-center gap-1 rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 p-1"
+            className="flex items-center gap-[2px] rounded-[9px] bg-[var(--segment-track)] p-[2px]"
           >
             <Link
               href="/data?range=7"
@@ -86,7 +86,7 @@ export function DashboardTraffic({
       {!summary.hasData ? (
         <div
           data-testid="traffic-empty-state"
-          className="flex flex-col gap-2 rounded-[18px] border border-dashed border-border/80 bg-card/80 p-4 text-sm text-muted-foreground"
+          className="flex flex-col gap-2 rounded-[14px] border border-dashed border-border/80 bg-card/80 p-4 text-sm text-muted-foreground"
         >
           <p className="font-medium text-foreground">
             近 {days} 天暂无流量数据

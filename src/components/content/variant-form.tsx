@@ -36,7 +36,7 @@ export function VariantForm({ variant }: { variant: PlatformVariant }) {
           return (
             <div
               key={index}
-              className="flex flex-col gap-2.5 rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/50 p-4 transition-colors duration-[var(--motion-duration-fast)] focus-within:border-ring/40 focus-within:bg-card/80"
+              className="flex flex-col gap-2.5 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/50 p-4 transition-colors duration-[var(--motion-duration-fast)] focus-within:border-ring/40 focus-within:bg-card/80"
             >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <Label htmlFor={`title-${index}`} className="shrink-0 sm:w-24">

@@ -60,7 +60,7 @@ export default async function AgentPage({
             </p>
 
             {projects.length === 0 ? (
-              <div className="flex flex-col gap-2 rounded-[16px] border border-dashed border-border/70 p-3 text-xs leading-relaxed text-muted-foreground">
+              <div className="flex flex-col gap-2 rounded-[14px] border border-dashed border-border/70 p-3 text-xs leading-relaxed text-muted-foreground">
                 <p>还没有内容项目。先创建一个项目，再回来和 Agent 对话。</p>
                 <Link
                   href="/projects/new"
@@ -78,7 +78,7 @@ export default async function AgentPage({
                       <Link
                         href={`/agent?project=${project.id}`}
                         aria-current={isActive ? "page" : undefined}
-                        className={`flex flex-col gap-1 rounded-[14px] border px-3 py-2.5 outline-none transition-colors duration-[var(--motion-duration-fast)] focus-visible:ring-4 focus-visible:ring-ring/25 ${
+                        className={`flex flex-col gap-1 rounded-[14px] border px-3 py-2.5 outline-none transition-colors duration-[var(--motion-duration-fast)] ${
                           isActive
                             ? "border-[color-mix(in_oklab,var(--color-brand)_35%,transparent)] bg-[var(--color-brand-soft)]/65"
                             : "border-transparent hover:border-border/60 hover:bg-[var(--color-surface-muted)]/45"
@@ -108,12 +108,12 @@ export default async function AgentPage({
               <>
                 <section
                   aria-label="当前对话项目"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-border/70 bg-card/95 px-4 py-3 shadow-[var(--shadow-card)]"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-border/70 bg-card/95 px-4 py-3 shadow-[var(--shadow-card)]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
+                      className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
                     >
                       <FolderOpen className="size-4" />
                     </span>

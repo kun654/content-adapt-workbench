@@ -31,7 +31,7 @@ export function PairingCodePanel() {
       </div>
 
       {state.pairingCode ? (
-        <div className="motion-fade-in flex flex-col gap-3 rounded-[16px] border border-border/70 bg-[var(--color-surface-muted)]/60 p-4">
+        <div className="motion-fade-in flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/60 p-4">
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm text-muted-foreground">一次性配对码</span>
             <code
@@ -48,7 +48,7 @@ export function PairingCodePanel() {
           ) : null}
           <p className="text-sm leading-relaxed">
             在已确认风险告知的本机终端执行：
-            <code className="ml-1 rounded-[8px] bg-card px-2 py-1 font-mono text-xs break-all">
+            <code className="ml-1 rounded-[10px] bg-card px-2 py-1 font-mono text-xs break-all">
               npm run connector -- --pair {state.pairingCode}
             </code>
           </p>
@@ -70,8 +70,8 @@ export function PairingCodePanel() {
           data-testid="pairing-message"
           className={
             state.ok
-              ? "rounded-[12px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]"
-              : "rounded-[12px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
+              ? "rounded-[10px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]"
+              : "rounded-[10px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
           }
         >
           {state.message}

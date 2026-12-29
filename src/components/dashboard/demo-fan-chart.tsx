@@ -99,7 +99,7 @@ export function DemoFanChart({ points }: { points: DemoFanPoint[] }) {
         onPointerLeave={() => setActiveIndex(null)}
         onBlur={() => setActiveIndex(null)}
         onKeyDown={handleKeyDown}
-        className="relative touch-pan-y rounded-[16px] outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
+        className="relative touch-pan-y rounded-[14px] outline-none"
       >
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -131,8 +131,8 @@ export function DemoFanChart({ points }: { points: DemoFanPoint[] }) {
                   x={PADDING.left - 10}
                   y={y + 4}
                   textAnchor="end"
-                  className="fill-muted-foreground text-[10px]"
-                  style={{ fontSize: 10 }}
+                  className="fill-muted-foreground text-[11px]"
+                  style={{ fontSize: 11 }}
                 >
                   {formatFull(tick)}
                 </text>
@@ -161,7 +161,7 @@ export function DemoFanChart({ points }: { points: DemoFanPoint[] }) {
                 y={HEIGHT - 10}
                 textAnchor={index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"}
                 className="fill-muted-foreground"
-                style={{ fontSize: 10 }}
+                style={{ fontSize: 11 }}
               >
                 {point.label}
               </text>
@@ -221,7 +221,7 @@ export function DemoFanChart({ points }: { points: DemoFanPoint[] }) {
       </div>
 
       <details className="rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/35 px-3 py-2 text-xs text-muted-foreground">
-        <summary className="cursor-pointer font-medium text-foreground outline-none focus-visible:ring-4 focus-visible:ring-ring/25">
+        <summary className="cursor-pointer font-medium text-foreground outline-none">
           查看数据表
         </summary>
         <div className="mt-2 max-h-48 overflow-auto">

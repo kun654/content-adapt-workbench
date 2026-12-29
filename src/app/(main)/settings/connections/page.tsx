@@ -68,7 +68,7 @@ export default async function ConnectionsSettingsPage() {
     <div className="flex min-h-full flex-1 flex-col">
       <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[32px] sm:leading-[38px]">
+          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
             连接设置
           </h1>
           <p className="max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
@@ -129,7 +129,7 @@ export default async function ConnectionsSettingsPage() {
                   <p
                     role="status"
                     data-testid="scheduler-login-warning"
-                    className="rounded-[12px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] px-3 py-2 text-[var(--color-warning)]"
+                    className="rounded-[10px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] px-3 py-2 text-[var(--color-warning)]"
                   >
                     有平台的登录态已过期，对应平台的定时同步已暂停；在平台卡片点击「打开登录」重新登录后会自动恢复，也可手动同步一次确认。
                   </p>
@@ -144,7 +144,7 @@ export default async function ConnectionsSettingsPage() {
                 <p className="font-medium">连接器未运行</p>
                 <p className="text-muted-foreground">
                   请在本机终端（需要带图形界面的电脑，且与工作台同机回环）执行{" "}
-                  <code className="rounded-[6px] bg-card px-1.5 py-0.5 font-mono text-xs">
+                  <code className="rounded-[10px] bg-card px-1.5 py-0.5 font-mono text-xs">
                     npm run connector
                   </code>
                   ，按提示确认风险告知后可打开登录页与同步。
@@ -243,7 +243,7 @@ export default async function ConnectionsSettingsPage() {
                   <li
                     key={batch.id}
                     data-testid={`sync-batch-${batch.id}`}
-                    className="flex flex-col gap-1.5 rounded-[16px] border border-border/60 bg-[var(--color-surface-muted)]/50 p-3.5 text-sm"
+                    className="flex flex-col gap-1.5 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/50 p-3.5 text-sm"
                   >
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="font-medium">{platformName(batch.platform)}</span>
@@ -297,7 +297,7 @@ export default async function ConnectionsSettingsPage() {
                   <li
                     key={record.id}
                     data-testid={`traffic-record-${record.id}`}
-                    className="flex flex-col gap-1.5 rounded-[16px] border border-border/60 bg-[var(--color-surface-muted)]/50 p-3.5 text-sm"
+                    className="flex flex-col gap-1.5 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/50 p-3.5 text-sm"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="min-w-0 font-medium break-words">{record.title}</p>

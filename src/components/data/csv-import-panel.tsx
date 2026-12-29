@@ -17,7 +17,7 @@ import {
 
 const REQUIRED_FIELDS = new Set<string>(CSV_REQUIRED_FIELDS);
 const selectClassName =
-  "h-10 w-full min-w-0 rounded-[14px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20";
+  "h-10 w-full min-w-0 rounded-[14px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring";
 
 type MappingState = Record<CsvMappingField, string>;
 
@@ -221,7 +221,7 @@ export function CsvImportPanel() {
         <p
           role="alert"
           data-testid="csv-error"
-          className="rounded-[12px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
+          className="rounded-[10px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
         >
           {error}
         </p>
@@ -229,7 +229,7 @@ export function CsvImportPanel() {
 
       {analysis ? (
         <>
-          <div className="flex flex-col gap-3 rounded-[16px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
+          <div className="flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <span data-testid="csv-total-rows">数据行：{analysis.totalRows}</span>
               <span data-testid="csv-valid-rows">
@@ -272,7 +272,7 @@ export function CsvImportPanel() {
               <p
                 role="status"
                 data-testid="csv-missing-fields"
-                className="rounded-[12px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] px-3 py-2 text-sm text-[var(--color-warning)]"
+                className="rounded-[10px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] px-3 py-2 text-sm text-[var(--color-warning)]"
               >
                 缺少必填列映射：
                 {missingFields.map((field) => CSV_MAPPING_FIELD_LABELS[field]).join("、")}
@@ -285,7 +285,7 @@ export function CsvImportPanel() {
                 <p className="text-xs font-medium">
                   前 {analysis.sampleRows.length} 行预览（共 {analysis.totalRows} 行）
                 </p>
-                <div className="overflow-x-auto rounded-[12px] border border-border/60 bg-card">
+                <div className="overflow-x-auto rounded-[10px] border border-border/60 bg-card">
                   <table
                     data-testid="csv-preview-table"
                     className="w-full min-w-max border-collapse text-left text-xs"
@@ -326,7 +326,7 @@ export function CsvImportPanel() {
           {analysis.errorRows.length > 0 ? (
             <div
               data-testid="csv-error-rows"
-              className="flex flex-col gap-2 rounded-[16px] border border-destructive/25 bg-[var(--color-danger-soft)]/60 p-4"
+              className="flex flex-col gap-2 rounded-[14px] border border-destructive/25 bg-[var(--color-danger-soft)]/60 p-4"
             >
               <p className="text-sm font-medium text-destructive">
                 错误行报告（{analysis.errorRows.length} 行）
@@ -334,7 +334,7 @@ export function CsvImportPanel() {
               <p className="text-xs leading-relaxed text-muted-foreground">
                 以下行未通过校验。导入时只写入有效行，错误行会被跳过并保留在此报告中。
               </p>
-              <ul className="max-h-56 overflow-auto rounded-[12px] border border-border/60 bg-card p-2.5 text-xs">
+              <ul className="max-h-56 overflow-auto rounded-[10px] border border-border/60 bg-card p-2.5 text-xs">
                 {analysis.errorRows.map((row) => (
                   <li
                     key={row.rowNumber}
@@ -353,7 +353,7 @@ export function CsvImportPanel() {
             <p
               role="status"
               data-testid="csv-no-valid-rows"
-              className="rounded-[12px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] px-3 py-2 text-sm text-[var(--color-warning)]"
+              className="rounded-[10px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] px-3 py-2 text-sm text-[var(--color-warning)]"
             >
               CSV 中没有可导入的有效数据行，请修正错误行后重新选择文件。
             </p>
@@ -382,7 +382,7 @@ export function CsvImportPanel() {
             <p
               role="status"
               data-testid="csv-import-message"
-              className="rounded-[12px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]"
+              className="rounded-[10px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]"
             >
               {importMessage}
               {importResult && importResult.errorRows.length > 0
@@ -394,7 +394,7 @@ export function CsvImportPanel() {
             <p
               role="alert"
               data-testid="csv-import-error"
-              className="rounded-[12px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
+              className="rounded-[10px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
             >
               {importError}
             </p>

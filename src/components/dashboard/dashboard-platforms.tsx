@@ -54,7 +54,7 @@ export function DashboardPlatforms({
                 {platform.fieldHint}
               </p>
               <dl className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-[12px] bg-[var(--color-surface-muted)]/55 px-2.5 py-2">
+                <div className="rounded-[10px] bg-[var(--color-surface-muted)]/55 px-2.5 py-2">
                   <dt className="text-muted-foreground">平台版本</dt>
                   <dd
                     data-testid={`platform-variant-count-${platform.id}`}
@@ -63,7 +63,7 @@ export function DashboardPlatforms({
                     {variantCounts[platform.id] ?? 0} 个
                   </dd>
                 </div>
-                <div className="rounded-[12px] bg-[var(--color-surface-muted)]/55 px-2.5 py-2">
+                <div className="rounded-[10px] bg-[var(--color-surface-muted)]/55 px-2.5 py-2">
                   <dt className="text-muted-foreground">未来 {days} 天排期</dt>
                   <dd
                     data-testid={`platform-queue-count-${platform.id}`}

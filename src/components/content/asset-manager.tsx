@@ -46,7 +46,7 @@ export function AssetManager({
     <div className="flex flex-col gap-4">
       <form
         action={uploadAction}
-        className="flex flex-col gap-3 rounded-[18px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-4 sm:p-5"
+        className="flex flex-col gap-3 rounded-[14px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-4 sm:p-5"
       >
         <input type="hidden" name="projectId" value={projectId} />
         <Label htmlFor="asset-file">上传图片素材</Label>
@@ -84,7 +84,7 @@ export function AssetManager({
       </form>
 
       {assets.length === 0 ? (
-        <p className="rounded-[18px] border border-border/60 bg-[var(--color-surface-muted)]/40 px-4 py-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/40 px-4 py-6 text-center text-sm text-muted-foreground">
           还没有图片素材。
         </p>
       ) : (
@@ -94,7 +94,7 @@ export function AssetManager({
             return (
               <li
                 key={asset.id}
-                className="motion-lift motion-fade-in flex flex-col gap-3 rounded-[18px] border border-border/70 bg-card/90 p-3 shadow-xs sm:flex-row sm:items-center"
+                className="motion-lift motion-fade-in flex flex-col gap-3 rounded-[14px] border border-border/70 bg-card/90 p-3 shadow-xs sm:flex-row sm:items-center"
               >
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <Image

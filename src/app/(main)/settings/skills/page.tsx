@@ -35,7 +35,7 @@ export default async function SkillsSettingsPage() {
     <div className="flex min-h-full flex-1 flex-col">
       <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[32px] sm:leading-[38px]">
+          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
             运营技能
           </h1>
           <p className="max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
@@ -82,14 +82,14 @@ export default async function SkillsSettingsPage() {
                       key={skill.id}
                       data-testid="skill-item"
                       data-skill-slug={skill.slug}
-                      className="rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+                      className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
                           {skill.builtin ? "内置" : "自定义"}
                         </span>
                         <span className="text-base font-semibold">{skill.name}</span>
-                        <code className="rounded-[6px] border border-border/70 bg-card px-1.5 py-0.5 text-xs">
+                        <code className="rounded-[10px] border border-border/70 bg-card px-1.5 py-0.5 text-xs">
                           {skill.slug}
                         </code>
                         <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
@@ -145,7 +145,7 @@ export default async function SkillsSettingsPage() {
                         </div>
                       </dl>
 
-                      <details className="mt-3 rounded-[12px] border border-border/60 bg-card/70 p-3">
+                      <details className="mt-3 rounded-[10px] border border-border/60 bg-card/70 p-3">
                         <summary className="cursor-pointer text-sm font-medium">技能正文</summary>
                         <pre className="mt-2 max-h-72 overflow-auto break-words whitespace-pre-wrap text-xs leading-relaxed">
                           {skill.body}
@@ -153,7 +153,7 @@ export default async function SkillsSettingsPage() {
                       </details>
 
                       {!skill.builtin ? (
-                        <details className="mt-3 rounded-[12px] border border-border/60 bg-card/70 p-3">
+                        <details className="mt-3 rounded-[10px] border border-border/60 bg-card/70 p-3">
                           <summary className="cursor-pointer text-sm font-medium">编辑技能</summary>
                           <div className="mt-3">
                             <SkillEditForm skill={skill} />

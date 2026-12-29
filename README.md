@@ -3,16 +3,17 @@
 开源（MIT）、完全免费、单用户本地部署（免登录/注册/会话）的自媒体内容运营工作台：把「写作 → 多平台适配 → 发布前检查 → 排期与发布辅助 → 回执与库存 → 流量数据与周报」串成一条本地工作流；同时作为后端 / Agent 应用开发岗位的开源作品集，按 **非 Agent 功能优先、Agent 可插拔** 的路线迭代。
 
 - 四个平台：小红书、公众号、抖音、视频号。
-- 当前已完成 **M0 非 Agent 独立可用（票 01–09）**、**票 10 模型提供方与模型设置**、**票 11 Durable Agent Runtime 与 Worker**、**票 12 权限模式与人工审批**、**票 13 项目页 Agent 侧边栏与流式对话写作**、**票 14 分层长期记忆与风格偏好**、**票 15 Agent 业务工具与 AI 增强** 、**票 16 声明式技能与外部数据源（MCP）** 与 **票 22 选题研究与灵感池（含同赛道线索与公开链接解析）**，**票 25 目录结构优化（路由组共享布局、研究组件拆分、测试依赖解耦与公共工具去重）**，并完成 **票 26 UI 信息架构重构（四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻）** 与 **票 27 演示区环境切换（开发模式保留演示数据，生产构建显示待接入）**：不需要模型 Key、不需要 Worker，Web 端即可完整使用；项目页侧边栏、平台版本页与周报页的 AI 入口在未配置模型或未启动 Worker 时显示明确中文降级提示，后续能力（票 17–21、23–24）尚未开始，默认 `MODEL_PROVIDER=fake`。需要执行 Agent 运行时再另开终端启动 Worker。
+- 当前已完成 **M0 非 Agent 独立可用（票 01–09）**、**票 10 模型提供方与模型设置**、**票 11 Durable Agent Runtime 与 Worker**、**票 12 权限模式与人工审批**、**票 13 项目页 Agent 侧边栏与流式对话写作**、**票 14 分层长期记忆与风格偏好**、**票 15 Agent 业务工具与 AI 增强** 、**票 16 声明式技能与外部数据源（MCP）** 与 **票 22 选题研究与灵感池（含同赛道线索与公开链接解析）**，**票 25 目录结构优化（路由组共享布局、研究组件拆分、测试依赖解耦与公共工具去重）**，并完成 **票 26 UI 信息架构重构（四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻）** 、**票 27 演示区环境切换（开发模式保留演示数据，生产构建显示待接入）** 与 **票 28 Apple Design Skill 视觉样式校准（仅样式，保持现有布局）**：不需要模型 Key、不需要 Worker，Web 端即可完整使用；项目页侧边栏、平台版本页与周报页的 AI 入口在未配置模型或未启动 Worker 时显示明确中文降级提示，后续能力（票 17–21、23–24）尚未开始，默认 `MODEL_PROVIDER=fake`。需要执行 Agent 运行时再另开终端启动 Worker。
 - 详细功能状态见 [`docs/status.md`](docs/status.md)，架构见 [`docs/architecture.md`](docs/architecture.md)，连接器说明见 [`docs/connector.md`](docs/connector.md)。
 
-## 当前已可用的功能（票 01–16、22、26、27）
+## 当前已可用的功能（票 01–16、22、26、27、28）
 
 - **内容项目**：新建/查看/删除内容项目（母稿标题 + 正文/口播稿）、项目状态（草稿/待发布/已发布）。
 - **平台版本与素材**：4 平台手动初始化/编辑（标题候选 ×3 与选定标题、正文/口播稿、标签、简介、封面文案）、图片素材上传/排序/删除；按平台汇总发布包，单字段/整版本复制，Markdown/JSON 导出与素材清单。
 - **规格检查与合规预检**：平台规格硬上限拦截与软建议、合规规则命中（违禁词、广告法极限词、站外联系方式等），规则数据驱动（`docs/rules.md`）。
 - **发布日历与回执**：按平台加入日历、月/周视图、站内提醒与逾期提示；手动维护待发布/已发布/部分发布回执（时间、链接、来源 manual/connector），可回退修改。
 - **本地创作浏览器连接器（只读同步）**：独立本机进程 `npm run connector`，用系统 Edge/Chrome 可见窗口持久 profile 登录 4 平台创作后台，只读同步自己账号的作品与流量数据；一次性配对码换令牌、仅监听 `127.0.0.1`、风险告知确认、保守失败（不写空数据/不覆盖旧数据）、定时/手动同步；登录态只留在本机浏览器 profile，不进入工作台数据库。
+- **界面样式规范（票 28，仅样式，保持现有布局）**：按 `apple-design-skill`（Apple HIG + Web 构建参考）校准全局浅/深色语义 Token（Apple `label`/`fill`/`separator`/`segment`/`glass` 与 `--color-brand-fill` 主按钮），文字对比度浅/深色全部 ≥ 4.5:1；深色模式由 CSS 原生 `prefers-color-scheme` 驱动（无应用内切换），支持 `prefers-reduced-transparency`、`prefers-contrast: more` 与 `prefers-reduced-motion`；Liquid Glass 玻璃层仅用于桌面侧栏/移动顶栏/移动底栏/浮层，内容层卡片与 Alert 不使用 backdrop blur；分段控件、按钮、输入框、卡片、侧栏行与移动底栏按 Apple Web 规格统一；全站圆角收敛为 10/14/22/pill，焦点环统一 3px 强调色外偏 2px，触控目标 ≥44px；字体使用系统字体栈，不加载外部字体/图标素材。详见 `docs/design-system.md`。
 - **工作台界面（票 26，仅 UI，不改内部业务）**：主导航只保留「发布（`/workspace`，含 `/calendar`、`/projects/*`）/ 数据（`/data`，含 `/reports`）/ Agent 对话（`/agent`）/ 热点（`/hot`，含 `/hot/news`、`/research`）」四主菜单，`/` 默认重定向到 `/data`；桌面左侧玻璃侧栏、手机顶部栏 + 底部胶囊导航；MCP、平台连接、模型、数据导入、技能与记忆统一收进 `/settings` 设置中心（总览 + 统一子导航覆盖 6 个既有设置页）。
 - **数据大屏、热点与周报**：`/data` 数据大屏在开发模式展示粉丝增长、平台粉丝分布、粉丝画像、Top 内容与运营提示（**确定性演示数据，逐块标注「演示数据」，不联网、不写库、不调模型**），下方继续展示真实流量汇总（来源/数据时间/7 天与 30 天趋势）与发布队列；`/hot` 热榜聚合（16 条跨 6 平台、平台筛选）与 `/hot/news` 行业新闻（8 条、分类筛选）在开发模式为演示数据并明确标注；**生产构建/启动（`npm run build` + `npm run start`）时这些模拟区不渲染演示数据，改为统一的「待接入」占位面板**；`/reports` 生成确定性基础周报并导出 Markdown；连接器不可用时可用 CSV 导入或演示数据兜底（`/settings/data`，既有功能不受开关影响）。
 - **发布辅助（票 09）**：
@@ -172,7 +173,7 @@ npx playwright test
 - `connector/`：独立本机连接器进程（入口、浏览器启动、适配器公共层、4 平台配置与夹具、本地 API、同步/预填/回执匹配），不进入 Next 构建。
 - `drizzle/`：迁移 SQL 与元数据；`scripts/db/`：迁移/备份脚本。
 - `e2e/`：Playwright E2E、`fake-connector.mjs` 假连接器、`reset-db.mjs` E2E 数据库重置。
-- `.scratch/content-adapt-workbench/`：spec 与 01–27 票据（本地 Markdown issue tracker）。
+- `.scratch/content-adapt-workbench/`：spec 与 01–28 票据（本地 Markdown issue tracker）。
 - `docs/`：架构、连接器、功能状态、设计系统、规则、开发流程与交接提示词、ADR、调研。
 
 分层与依赖方向见 [`docs/architecture.md`](docs/architecture.md)：`app/components → lib 应用服务 → lib 领域 → 基础设施`；非 Agent 领域模块（`lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`、`lib/skills`、`lib/mcp`、`lib/research`）与 `connector/` 不依赖 `lib/agent`、`lib/ai`、`lib/workbench-ai`、pi 包（记忆自动抽取模型由 Worker 侧注入；客户端组件只经 Server Action 调用 `lib/workbench-ai`；MCP 测试文件可引用 Agent 辅助）；Playwright 只留在 `connector/` 与 `e2e/`。

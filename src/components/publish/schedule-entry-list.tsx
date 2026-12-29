@@ -27,7 +27,7 @@ export function ScheduleEntryList({
 }) {
   if (entries.length === 0) {
     return (
-      <p className="rounded-[16px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground">
+      <p className="rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground">
         {emptyText}
       </p>
     );
@@ -41,7 +41,7 @@ export function ScheduleEntryList({
         return (
           <li
             key={entry.id}
-            className="rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4"
+            className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4"
           >
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
@@ -49,7 +49,7 @@ export function ScheduleEntryList({
               </span>
               <Link
                 href={`/projects/${entry.projectId}`}
-                className="min-w-0 truncate text-sm font-medium outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/25"
+                className="min-w-0 truncate text-sm font-medium outline-none hover:underline"
               >
                 {entry.projectTitle}
               </Link>

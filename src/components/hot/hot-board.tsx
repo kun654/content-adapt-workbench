@@ -54,9 +54,9 @@ export function HotBoard({ items }: { items: DemoHotItem[] }) {
   );
 
   const filterButtonClass = (active: boolean) =>
-    `rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-4 focus-visible:ring-ring/25 ${
+    `rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none ${
       active
-        ? "border-transparent bg-primary text-primary-foreground shadow-xs"
+        ? "border-transparent bg-[var(--color-fill)] font-semibold text-foreground"
         : "border-border/70 bg-card/75 text-muted-foreground hover:bg-card hover:text-foreground"
     }`;
 
@@ -105,7 +105,7 @@ export function HotBoard({ items }: { items: DemoHotItem[] }) {
           >
             <div className="flex w-8 shrink-0 flex-col items-center">
               <span
-                className={`flex size-8 items-center justify-center rounded-[12px] text-sm font-bold tabular-nums ${
+                className={`flex size-8 items-center justify-center rounded-[10px] text-sm font-bold tabular-nums ${
                   item.rank <= 3
                     ? "bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
                     : "bg-[var(--color-surface-muted)]/70 text-muted-foreground"
@@ -162,7 +162,7 @@ export function HotBoard({ items }: { items: DemoHotItem[] }) {
                 </div>
                 <Link
                   href="/research"
-                  className="inline-flex h-8 items-center rounded-full border border-border/70 bg-card px-3 text-xs font-medium text-foreground transition-colors outline-none hover:bg-[var(--color-surface-muted)] focus-visible:ring-4 focus-visible:ring-ring/25"
+                  className="inline-flex h-8 items-center rounded-full border border-border/70 bg-card px-3 text-xs font-medium text-foreground transition-colors outline-none hover:bg-[var(--color-surface-muted)]"
                 >
                   去选题研究 →
                 </Link>

@@ -14,7 +14,7 @@ import {
 } from "@/lib/publish/types";
 
 const selectClassName =
-  "h-9 w-full min-w-0 rounded-full border border-input bg-card/75 px-3 py-1.5 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/20 aria-invalid:border-destructive aria-invalid:ring-4 aria-invalid:ring-destructive/15";
+  "h-9 w-full min-w-0 rounded-full border border-input bg-card/75 px-3 py-1.5 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring aria-invalid:border-destructive aria-invalid:ring-4 aria-invalid:ring-destructive/15";
 
 export function ProjectStatusForm({
   projectId,

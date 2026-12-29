@@ -142,7 +142,7 @@ export function AiVariantActions({
         <section
           aria-label="AI 合规建议"
           data-testid="ai-compliance-result"
-          className="flex flex-col gap-2 rounded-[16px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3.5 text-xs leading-relaxed"
+          className="flex flex-col gap-2 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3.5 text-xs leading-relaxed"
         >
           <h3 className="text-sm font-semibold">AI 合规建议</h3>
           {complianceState.suggestions && complianceState.suggestions.length > 0 ? (
@@ -150,7 +150,7 @@ export function AiVariantActions({
               {complianceState.suggestions.map((item, index) => (
                 <li
                   key={`${item.field}-${index}`}
-                  className="rounded-[12px] border border-border/60 bg-card/70 p-2.5"
+                  className="rounded-[10px] border border-border/60 bg-card/70 p-2.5"
                 >
                   <p className="font-medium">
                     {FIELD_LABELS[item.field] ?? item.field} ·{" "}

@@ -26,7 +26,7 @@ export function DashboardRecent({ projects }: { projects: ContentProject[] }) {
           {projects.length === 0 ? (
             <div
               data-testid="recent-empty"
-              className="flex flex-col gap-3 rounded-[16px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground"
+              className="flex flex-col gap-3 rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground"
             >
               <p>还没有内容项目。创建第一个项目，开始适配四个平台的版本。</p>
               <Link
@@ -47,7 +47,7 @@ export function DashboardRecent({ projects }: { projects: ContentProject[] }) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link
                       href={`/projects/${project.id}`}
-                      className="min-w-0 break-words text-sm font-semibold outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/25"
+                      className="min-w-0 break-words text-sm font-semibold outline-none hover:underline"
                     >
                       {project.title}
                     </Link>

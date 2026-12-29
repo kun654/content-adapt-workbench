@@ -70,7 +70,7 @@ export default function HotNewsPage() {
 function NewsDemoContent() {
   return (
     <>
-      <div className="flex flex-col gap-2 rounded-[18px] border border-[color-mix(in_oklab,var(--color-warning)_24%,transparent)] bg-[var(--color-warning-soft)]/35 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 rounded-[14px] border border-[color-mix(in_oklab,var(--color-warning)_24%,transparent)] bg-[var(--color-warning-soft)]/35 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-2.5">
           <DemoBadge className="shrink-0" />
           <p className="text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
@@ -112,7 +112,7 @@ function NewsDemoContent() {
             <ol className="flex flex-col gap-2 text-xs leading-relaxed text-muted-foreground">
               {DEMO_NEWS_STEPS.map((step, index) => (
                 <li key={step} className="flex gap-2.5">
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[10px] font-semibold text-foreground">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-muted)] text-[11px] font-semibold text-foreground">
                     {index + 1}
                   </span>
                   <span>{step}</span>

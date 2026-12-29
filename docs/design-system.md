@@ -4,7 +4,7 @@
 
 只借鉴设计原则，不使用 Apple 的私有字体文件、Logo、图标或受版权保护的素材。界面文字保持中文，功能、路由与无障碍语义优先于装饰效果。
 
-> 当前状态：Token 与工具类已落地到 `src/app/globals.css`，票 04 的工作台、项目详情、平台版本与发布包页面，以及票 06 的发布日历、工作台提醒与项目排期/回执卡片已按本规范升级；后续页面沿用同一套 Token 与排版规则。`--color-brand` 对应 shadcn 的 `--accent` 悬停表面变量，避免与语义强调色命名冲突。
+> 当前状态（2026-12-30，票 28）：已按 `apple-design-skill`（Apple HIG 整理 + Web 构建参考）复核并校准全部 Token、共享组件与全站圆角/焦点/标题样式，浅色/深色文字对比度全部 ≥ 4.5:1；原有布局（232px 侧栏、`lg` 断点、页面列宽、四主菜单与二级导航位置）保持不变。`--color-brand` 对应 shadcn 的 `--accent` 悬停表面变量，避免与语义强调色命名冲突。
 
 ## 1. 核心原则
 
@@ -19,92 +19,126 @@
 
 ### 2.1 颜色
 
-浅色以浅灰画布、白色内容表面和近黑文字为主；深色使用系统黑画布与深灰表面。强调色采用系统蓝，状态色采用高对比度版本，保证在白底上的文字可读性。
+参照 `apple-design-skill` 的 Web tokens（`--label`、`--label-2`、`--separator`、`--bg-grouped`、`--accent`、`--accent-fill`、`--accent-text` 等）与 `color.md`，保留项目既有 `--color-*` 语义命名。浅色以 grouped 背景 `#f2f2f7` + 白色内容表面 + 纯黑主文字为主；深色用系统黑画布与 `#1c1c1e` 表面。主按钮背景使用 `--color-brand-fill`，蓝色文字使用 `--color-brand-ink`，状态文字按实际 tinted 底重新计算，全部文字组合 ≥ 4.5:1。
 
 ```css
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* 表面与文字 */
-  --color-canvas: #f5f5f7;
+  --color-canvas: #f2f2f7;
   --color-surface: #ffffff;
   --color-surface-muted: #f2f2f7;
-  --color-ink: #1d1d1f;
-  --color-ink-secondary: #6e6e73;
-  --color-separator: rgba(60, 60, 67, 0.14);
+  --color-surface-elevated: #f2f2f7;
+  --color-ink: #000000;
+  --color-ink-secondary: rgba(60, 60, 67, 0.73);
+  --color-ink-tertiary: rgba(60, 60, 67, 0.3); /* 仅装饰，不用于文字 */
+  --color-placeholder: rgba(60, 60, 67, 0.76);
+  --color-separator: rgba(60, 60, 67, 0.29);
 
-  /* 强调与状态（文字/图标用高对比版本） */
-  --color-brand: #007aff;
-  --color-brand-ink: #0062cc;
-  --color-brand-soft: rgba(0, 122, 255, 0.12);
-  --color-success: #248a3d;
+  --color-fill: rgba(120, 120, 128, 0.2);
+  --color-fill-2: rgba(120, 120, 128, 0.12);
+  --segment-track: rgba(118, 118, 128, 0.12);
+  --segment-selected: #ffffff;
+
+  /* 强调与状态：文字/图标用高对比版本 */
+  --color-brand: #007aff;        /* 焦点环/图标 */
+  --color-brand-fill: #0071ec;   /* 主按钮背景，白字 4.59:1 */
+  --color-brand-ink: #0062ce;    /* 链接/品牌文字 */
+  --color-brand-soft: rgba(0, 122, 255, 0.1);
+  --color-success: #176b2d;
   --color-success-soft: rgba(52, 199, 89, 0.14);
-  --color-warning: #b25000;
+  --color-warning: #964200;
   --color-warning-soft: rgba(255, 149, 0, 0.16);
-  --color-danger: #d70015;
+  --color-danger: #c40013;
   --color-danger-soft: rgba(255, 59, 48, 0.12);
+  --color-danger-fill: #de332a;
 
-  /* 画布环境光：极淡的冷/暖渐变，不做高饱和装饰 */
-  --canvas-glow: radial-gradient(
-      1200px 600px at 10% -10%,
-      rgba(0, 122, 255, 0.08),
-      transparent 60%
-    ),
-    radial-gradient(900px 500px at 100% 0%, rgba(255, 149, 0, 0.06), transparent 55%);
+  /* 画布保持纯色（Apple grouped 背景），不做装饰性渐变 */
+  --canvas-glow: none;
 }
 
-.dark {
-  --color-canvas: #000000;
-  --color-surface: #1c1c1e;
-  --color-surface-muted: #2c2c2e;
-  --color-ink: #f5f5f7;
-  --color-ink-secondary: #a1a1a6;
-  --color-separator: rgba(84, 84, 88, 0.5);
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
 
-  --color-brand: #0a84ff;
-  --color-brand-ink: #409cff;
-  --color-brand-soft: rgba(10, 132, 255, 0.22);
-  --color-success: #30d158;
-  --color-success-soft: rgba(48, 209, 88, 0.18);
-  --color-warning: #ff9f0a;
-  --color-warning-soft: rgba(255, 159, 10, 0.2);
-  --color-danger: #ff453a;
-  --color-danger-soft: rgba(255, 69, 58, 0.2);
+    --color-canvas: #000000;
+    --color-surface: #1c1c1e;
+    --color-surface-muted: #2c2c2e;
+    --color-surface-elevated: #1c1c1e;
+    --color-ink: #ffffff;
+    --color-ink-secondary: rgba(235, 235, 245, 0.6);
+    --color-ink-tertiary: rgba(235, 235, 245, 0.3);
+    --color-placeholder: rgba(235, 235, 245, 0.6);
+    --color-separator: rgba(84, 84, 88, 0.6);
 
-  --canvas-glow: radial-gradient(
-      1200px 600px at 10% -10%,
-      rgba(10, 132, 255, 0.16),
-      transparent 60%
-    ),
-    radial-gradient(900px 500px at 100% 0%, rgba(255, 159, 10, 0.08), transparent 55%);
+    --color-fill: rgba(120, 120, 128, 0.36);
+    --color-fill-2: rgba(120, 120, 128, 0.24);
+    --segment-track: rgba(118, 118, 128, 0.24);
+    --segment-selected: #636366;
+
+    --color-brand: #0a84ff;
+    --color-brand-fill: #0974df;   /* 白字 4.59:1 */
+    --color-brand-ink: #64a8ff;    /* 在深灰/蓝色 tinted 底上均 ≥ 4.7:1 */
+    --color-brand-soft: rgba(10, 132, 255, 0.16);
+    --color-success: #30d158;
+    --color-success-soft: rgba(48, 209, 88, 0.18);
+    --color-warning: #ff9f0a;
+    --color-warning-soft: rgba(255, 159, 10, 0.16);
+    --color-danger: #ff857d;
+    --color-danger-soft: rgba(255, 69, 58, 0.2);
+    --color-danger-fill: #d83b31;
+
+    --canvas-glow: none;
+  }
 }
 ```
 
+对比度校验（WCAG 相对亮度，半透明色先按 `a × fg + (1 − a) × bg` 叠到底色；详见票 28 验收记录）：
+
+| 文字 | 背景 | 浅色 | 深色 |
+|---|---|---|---|
+| 正文 `--color-ink` | surface / muted | 21.00 / 18.82 | 17.01 / 13.94 |
+| 次要文字 `--color-ink-secondary` | surface / muted / glass(canvas) | 4.88 / 4.59 / 4.80 | 5.95 / 5.27 / 6.21 |
+| 品牌文字 `--color-brand-ink` | surface / muted / brand-soft+muted | 5.77 / 5.17 / 4.58 | 6.96 / 5.70 / 4.76 |
+| 占位文字 `--color-placeholder` | 输入框 fill-2+surface | 4.89 | 4.97 |
+| 主按钮白字 | `--color-brand-fill` | 4.59 | 4.59 |
+| 状态文字 success | surface / muted / success-soft+muted | 6.61 / 5.92 / 5.35 | 8.42 / 6.89 / 4.87 |
+| 状态文字 warning | surface / muted / warning-soft+muted | 6.83 / 6.12 / 5.45 | 8.28 / 6.78 / 4.98 |
+| 状态文字 danger | surface / muted / danger-soft+muted | 6.26 / 5.61 / 4.81 | 7.21 / 5.91 / 4.74 |
+| 危险按钮白字 | `--color-danger-fill` | 4.55 | 4.58 |
+| 分段选中文字 `--color-ink` | `--segment-selected` | 21.00 | 5.99 |
+
 规则：
 
-- 组件只引用语义 Token，不直接写具体色值。
+- 组件只引用语义 Token，不直接写具体色值；主按钮背景使用 `--color-brand-fill`，不使用 `--color-brand`（白字仅 4.02:1 / 3.65:1）。
 - 状态不能只靠颜色表达，必须同时有文字或图标。
 - 图表使用现有 `--chart-*` 与 `--color-brand`，不使用高饱和多色渐变。
+- 会降低文字对比度的透明度修饰（如 `text-muted-foreground/70|80|90`）不要用于文字；`--color-ink-tertiary` 仅用于箭头等装饰。
+- 不提供应用内明暗切换开关，跟随系统 `prefers-color-scheme`；`prefers-contrast: more` 下次要文字与分隔线自动增强。
 
 ### 2.2 玻璃材质
 
+参照 `hig/liquid-glass.md` 的两层模型与工程近似（Regular 玻璃约 20–40px blur、1.2–1.5× 饱和度、60–80% 填充；web 参考 24px blur / 180% saturate / 0.5px 边框 / 顶部 1px 高光）。玻璃只属于**功能层**：桌面侧栏、移动顶栏、移动底部标签栏、弹层/浮层。常驻的大面积侧栏与移动底栏使用更不透明的强玻璃，保证长文本可读。
+
 ```css
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-strong: rgba(255, 255, 255, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.65);
-  --glass-edge: rgba(0, 0, 0, 0.06);
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-highlight: rgba(255, 255, 255, 0.7);
   --glass-blur: 24px;
   --glass-saturate: 180%;
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
-.dark {
-  --glass-bg: rgba(28, 28, 30, 0.66);
-  --glass-bg-strong: rgba(28, 28, 30, 0.82);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-edge: rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg: rgba(30, 30, 32, 0.55);
+    --glass-bg-strong: rgba(30, 30, 32, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-highlight: rgba(255, 255, 255, 0.12);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
 }
 ```
 
@@ -113,74 +147,76 @@
 ```css
 .glass-surface {
   background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-edge);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 ```
 
 使用边界：
 
-- **使用**：全局侧边栏、顶部栏、底部悬浮标签栏、平台分段控件、悬浮保存条、弹窗/抽屉、复制提示胶囊、Agent 侧边栏。
-- **不使用**：正文卡片、表单卡片、长列表里的每个条目、日历事件块、图表容器内部。
-- 同屏常驻毛玻璃层建议不超过 2–3 块（侧栏 + 顶栏 + 一个浮层）。大面积正文滚动区不加背景模糊。
-- 滚动内容从玻璃顶栏下方经过时，文字密集区域使用 `--glass-bg-strong`。
-- 降级：
-
-```css
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-surface {
-    background: var(--glass-bg-strong);
-  }
-}
-```
+- **使用**：桌面侧栏、移动顶栏、移动底部标签栏、弹窗/抽屉、悬浮保存条与复制提示胶囊、Agent 侧栏。同屏常驻玻璃层不超过 2–3 块。
+- **不使用**：正文卡片、表单卡片、`Alert`、长列表条目、日历事件块、图表容器；内容层不得使用 `backdrop-filter` / `backdrop-blur-*`。
+- 滚动内容从固定玻璃栏下方经过时，使用 `--glass-bg-strong` 或附加底部淡出渐变，不在玻璃下再画一层不透明底色。
+- 降级 1：不支持 `backdrop-filter` 时回退到不透明 `--color-surface-elevated`，边框改用 `--color-separator`（与 `prefers-reduced-transparency` 相同），不保留半透明底色。
+- 降级 2：`prefers-reduced-transparency: reduce` 时所有玻璃面变为不透明 `--color-surface-elevated`、去掉模糊与高光，边框使用 `--color-separator`。
+- 增强：`prefers-contrast: more` 时次要文字不透明度提升到 80%（浅色 `rgba(60,60,67,0.8)` / 深色 `rgba(235,235,245,0.8)`），浅色分隔线提升到 70%，深色分隔线使用 `rgba(235, 235, 245, 0.5)`。
 
 ### 2.3 圆角、阴影与描边
+
+参照 `apple-design-skill` 的圆角建议：`10px / 14px / 22px / pill` 四档；全站收敛到这四个值（移动底部悬浮标签栏按 web 参考保留 28px 圆角）。阴影保持克制：卡片只做 1px 轻投影，不使用彩色发光或重阴影；焦点由 3px 系统蓝环表达。
 
 ```css
 :root {
   --radius-xs: 10px;
   --radius-sm: 14px;
-  --radius-md: 20px;
-  --radius-lg: 24px;
-  --radius-xl: 28px;
+  --radius-md: 22px;
+  --radius-lg: 22px;
+  --radius-xl: 22px;
   --radius-pill: 9999px;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
-  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 14px 36px rgba(0, 0, 0, 0.09);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.07);
   --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.14);
 }
 ```
 
-- 嵌套圆角保持同心：外层 24px 时内层约 16px；外层面板 28px 时内层约 20px。
-- 卡片使用大圆角 + 细边框/轻阴影；输入框、按钮、标签使用 10–14px 或胶囊。
-- 弹窗与悬浮条比普通卡片多一层 `--shadow-float`，不叠加多重彩色阴影。
+- 同心圆角：外层 22px 卡片内层用 14px 或 10px；外层 14px 控件内层用 10px。
+- 卡片使用 22px 圆角 + `0.5–1px` 分隔线 + 轻阴影；输入框、按钮使用 14px 圆角；小标签/图标底块使用 10px 或 pill。
+- 弹层/悬浮条才使用 `--shadow-float`，不叠加多重阴影。
+- 描边使用 `--color-separator`（浅色 29% / 深色 60%），不再使用低对比度 14% 分隔线。
 
 ### 2.4 字体与字阶
 
 ```css
 :root {
-  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
-    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans CJK SC", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 ```
 
-| Token | 字号 / 行高 | 字重 | 用途 |
-|---|---|---|---|
-| `text-display` | 32px / 38px | 700，字距 -0.02em | 首页/仪表盘主标题 |
-| `text-title` | 28px / 34px | 700，字距 -0.02em | 页面标题 |
-| `text-heading` | 20px / 26px | 600，字距 -0.01em | 卡片/区块标题 |
-| `text-subhead` | 17px / 24px | 600 | 表单分组标题 |
-| `text-body` | 15px / 24px | 400 | 正文与表单内容 |
-| `text-callout` | 14px / 20px | 400 | 辅助说明、按钮 |
-| `text-caption` | 12px / 16px | 400–500 | 时间、状态、提示 |
-| `text-mono` | 13px / 20px | 400 | 标识符、错误码、JSON/xray |
+字体只使用系统字体栈，不加载外部字体（参照 `typography.md › Using system fonts`）。字阶对齐 `tokens.md` 的 Apple 默认尺寸，标题按页面层级使用 Title 1 / Large Title，正文保持工作台高密度阅读的 14–15px 并保证行高。
+
+| 角色 | 字号 / 行高 | 字重 | 字距 | 用途 |
+|---|---|---|---|---|
+| 页面标题（手机，Title 1） | 28px / 34px | 700 | -0.02em | `PageHeader` 与自定义页面 `h1` |
+| 页面标题（桌面，Large Title） | 34px / 41px | 700 | -0.02em | `sm:` 及以上视口 |
+| 区块标题（Title 3） | 20px / 26px | 700 | -0.01em | 卡片/区块 `h2` |
+| 卡片标题（Title 3/Semibold） | 16–20px / 24–26px | 600–700 | -0.01em | `CardTitle`、侧栏模块标题 |
+| 子标题（Headline） | 15–17px / 22–24px | 600 | 0 | 表单分组、重要标签 |
+| 正文（Body） | 15px / 24px | 400 | 0 | 页面说明、表单内容 |
+| 辅助（Subhead/Footnote） | 13–14px / 20px | 400–500 | 0 | 次要说明、按钮小号 |
+| 说明（Caption 1） | 12px / 16px | 400–500 | 0.01em | 时间、状态、提示 |
+| 最小说明（Caption 2） | 11px / 14px | 500 | 0.02em | 徽标、最小标签；不用于长文本 |
+| 等宽（Mono） | 13px / 20px | 400 | 0 | 标识符、错误码、JSON |
 
 - 中文长正文行距不小于 1.6；长文阅读宽度不超过约 72 个中文字符。
 - 一个视图内字重不超过 3 种（400 / 500–600 / 700），避免满屏粗体。
-- 数字统计可用 `font-variant-numeric: tabular-nums`。
+- 数字统计使用 `font-variant-numeric: tabular-nums`。
+- 不使用 Ultralight / Thin / Light 等细字重于小字号文字。
 
 ### 2.5 间距、尺寸与布局
 
@@ -216,10 +252,9 @@
 
 ### 3.1 全局壳（票 26 落地）
 
-- 桌面：左侧玻璃侧边栏（232px，浮动圆角，不贴死窗口边缘），右侧主内容区；侧栏包含品牌区、新建内容入口、四项主导航（发布 / 数据 / Agent 对话 / 热点）与底部「设置中心」入口及本地工作区状态。
-- 手机：顶部玻璃栏放品牌与设置中心图标；底部悬浮胶囊主导航固定四项，触控目标不小于 44px；主内容底部预留安全间距避免被导航遮挡。
-- 二级导航：发布（内容项目 / 发布日历）、数据（数据大屏 / 周报）、热点（热榜聚合 / 行业新闻 / 选题研究）与设置中心各页共用 `SectionTabs` 胶囊标签栏，自动换行，不出现横向滚动。
-- 所有主导航与设置入口使用 `aria-current="page"` 表示当前位置；侧栏激活态使用 `--color-brand-soft` 与品牌墨色，不依赖颜色单独传达状态。
+- 桌面：左侧玻璃侧边栏（232px，浮动圆角 22px，不贴死窗口边缘），右侧主内容区；侧栏包含品牌区、新建内容入口、四项主导航（发布 / 数据 / Agent 对话 / 热点）与底部「设置中心」入口及本地工作区状态。导航行最小高度 44px、10px 圆角、图标与文字间距 12px，激活态 `--color-brand-ink` + `--color-fill-2`，带 `aria-current="page"`。
+- 手机：顶部玻璃栏放品牌与设置中心图标（44px 触控）；底部悬浮胶囊主导航固定四项（28px 圆角、4px 内边距/间距、标签 11px、每项 ≥44×44px）；主内容底部预留安全间距避免被导航遮挡。
+- 二级导航：发布（内容项目 / 发布日历）、数据（数据大屏 / 周报）、热点（热榜聚合 / 行业新闻 / 选题研究）与设置中心各页共用 `SectionTabs` Apple 分段样式（9px 槽、2px 内边距/间距、7px 分段、选中滑块 + `aria-current`），自动换行，不出现横向滚动；分段用伪元素扩展上下 7px / 左右 4px 命中区。
 - 演示数据区块统一展示「演示数据」胶囊标识与口径说明；真实数据与演示数据分区展示，不混用同一趋势图。
 - 演示区仅开发模式展示；生产构建下替换为统一「待接入」占位（`PendingPanel`：虚线卡片 + 中性图标/徽标 + 待接入项列表），不展示模拟数值，也不与真实数据混淆。
 
@@ -240,13 +275,15 @@
 
 ### 3.3 组件样式
 
-- **按钮**：主要操作使用系统蓝填充胶囊/圆角，次要操作使用玻璃或浅色描边；危险操作用红色文字/浅红底，不整块高饱和红。
-- **分段控件**：玻璃底槽 + 白色/深色滑块，选中项文字加粗；滑块用位移过渡而不是重绘。
-- **输入框**：近实色背景、圆角 12–14px、聚焦时系统蓝细环 + 轻外发光；错误状态红色边框同时保留文字说明。
-- **卡片**：白色/深灰实色表面、24px 圆角、轻阴影；卡片内不再嵌套多层带阴影卡片。
-- **弹窗/抽屉**：桌面居中圆角弹层 20–24px；手机底部抽屉带拖拽指示条与安全区内边距。
-- **提示反馈**：复制、上传等轻量结果用短暂悬浮玻璃胶囊或按钮旁文字反馈，不打断当前操作；持续错误用行内 Alert。
-- **空状态**：标题 + 一句原因 + 一个明确下一步按钮或链接，不只用插画占位。
+- **按钮**（参照 `buttons.md` / `web-build.md`）：14px 圆角（小号 10px），semibold；主按钮使用 `--color-brand-fill` 实色背景 + 白字，无彩色外发光，一屏主按钮保持 1–2 个；次要按钮用浅色描边或 `--color-fill-2`；危险按钮用红色文字/浅红底，不整块高饱和红。按下缩放 0.97，触控设备最小命中高度 44px。
+- **分段控件**（`SectionTabs`、时间范围筛选）：槽 `--segment-track`（9px 圆角、2px padding/gap），分段 7px 圆角、13px/medium、最小 32px 高；选中段使用 `--segment-selected` 白色/深灰滑块 + 轻投影 + 主文字色，未选段使用次要文字色；用伪元素扩展命中区到 44px。
+- **输入框**（`Input` / `Textarea`）：至少 44px 高、14px 圆角、`--color-fill-2` 浅填充、无重边框；placeholder 使用 `--color-placeholder`（不可用 `/80` 透明度）；聚焦显示 2px `--color-brand` 外轮廓；错误状态红色边框/轮廓并保留文字说明。
+- **卡片**（`Card` 及页面自定义卡片）：22px 圆角、16px 内边距、实色 `--color-surface` + 细 `--color-separator` 边框 + 轻阴影；卡片内不再嵌套多层带阴影卡片；卡片属于内容层，不使用玻璃。
+- **弹窗/抽屉/浮层**：顶部/四角 22px 圆角；手机底部抽屉带拖拽指示条与安全区内边距；仅这类浮动层可使用玻璃与 `--shadow-float`。
+- **Alert 与提示反馈**：内容层不使用 `backdrop-blur`；Alert 14px 圆角实色底；复制/上传等轻量结果用短暂胶囊或按钮旁文字反馈，不打断当前操作。
+- **徽标**：演示数据、待接入、状态标签用 pill；颜色必须配合图标或文字，不单独依赖颜色。
+- **空状态与待接入占位**：标题 + 一句原因/口径 + 明确下一步；虚线边框 22px 圆角，不使用模拟数据冒充真实内容。
+- **焦点与触控**：全局 `:focus-visible` 统一 3px `--color-brand`、外偏 2px（输入控件 2px），覆盖工具类 `outline-none`；不隐藏键盘焦点。
 
 ## 4. 动效 Token
 
@@ -336,13 +373,14 @@
 
 ## 5. 无障碍与兼容
 
-- 文本与背景对比度满足 WCAG AA（正文 4.5:1，大字与图形 3:1）；玻璃背景上的文字使用不透明墨色，不依赖背景图。
-- 键盘焦点保持清晰可见的系统蓝焦点环，不使用 `outline: none` 且无替代。
+- 文本与背景对比度满足 WCAG AA（所有文字 4.5:1，比 Apple 对大字/粗体的 3:1 更严格）；浅色与深色模式都要校验，半透明文字/底色先叠底再计算；`prefers-contrast: more` 下次要文字与分隔线进一步增强。
+- 键盘焦点保持清晰可见：3px 系统蓝（`--color-brand`）外偏 2px；输入控件 2px；不使用 `outline: none` 且无替代。
 - 所有图标按钮有 `aria-label`，状态变化使用 `role="status"` 或 `aria-live="polite"`。
 - 抽屉/弹窗支持 `Esc` 关闭与焦点陷阱；打开时焦点进入浮层，关闭后回到触发按钮。
-- 手机触控目标不小于 44px，相邻操作间距足够，不用纯悬停作为唯一发现方式。
+- 手机触控目标不小于 44×44px（分段控件通过伪元素扩展命中区，按钮在 `pointer: coarse` 下最小 44px），相邻操作间距足够，不用纯悬停作为唯一发现方式。
+- 跟随系统设置：`prefers-color-scheme` 决定明暗（CSS 原生媒体查询，不依赖 JS 或 `.dark` 类，也不提供应用内切换开关）；`prefers-reduced-motion` 取消位移/缩放与循环动画；`prefers-reduced-transparency` 关闭模糊回退实色；`prefers-contrast: more` 增强对比。
 - 视口重点验证 390px、768px、1024px、1440px；任何页面不出现横向滚动。
-- 目标浏览器以当前系统 Edge/Chrome 为主；`backdrop-filter` 与 View Transitions 都按渐进增强处理。
+- 目标浏览器以当前系统 Edge/Chrome 为主；`backdrop-filter` 与 View Transitions 都按渐进增强处理；不加载外部字体、图标字体或图片，图标使用现有 `lucide-react`。
 
 ## 6. 代码落位
 

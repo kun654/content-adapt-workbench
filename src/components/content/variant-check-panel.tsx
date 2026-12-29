@@ -108,7 +108,7 @@ export function VariantCheckPanel({
               {spec.results.map((result) => (
                 <li
                   key={result.ruleId}
-                  className={`rounded-[16px] border p-3 ${ITEM_TONES[result.status]}`}
+                  className={`rounded-[14px] border p-3 ${ITEM_TONES[result.status]}`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm font-medium">{result.label}</span>
@@ -140,7 +140,7 @@ export function VariantCheckPanel({
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                     {result.message}
                   </p>
-                  <p className="mt-1.5 break-words text-[11px] leading-relaxed text-muted-foreground/90">
+                  <p className="mt-1.5 break-words text-[11px] leading-relaxed text-muted-foreground">
                     来源：{result.source} · 更新于 {formatDateTime(result.updatedAt)}
                   </p>
                 </li>
@@ -165,7 +165,7 @@ export function VariantCheckPanel({
                 {compliance.hits.map((hit) => (
                   <li
                     key={`${hit.ruleId}-${hit.fieldLabel}-${hit.position}-${hit.end}`}
-                    className="rounded-[16px] border border-[color-mix(in_oklab,var(--color-danger)_25%,transparent)] bg-[var(--color-danger-soft)]/55 p-3"
+                    className="rounded-[14px] border border-[color-mix(in_oklab,var(--color-danger)_25%,transparent)] bg-[var(--color-danger-soft)]/55 p-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium">{hit.ruleTitle}</span>
@@ -187,7 +187,7 @@ export function VariantCheckPanel({
                     <p className="mt-1.5 text-xs leading-relaxed text-foreground/90">
                       修改建议：{hit.suggestion}
                     </p>
-                    <p className="mt-1.5 break-words text-[11px] leading-relaxed text-muted-foreground/90">
+                    <p className="mt-1.5 break-words text-[11px] leading-relaxed text-muted-foreground">
                       来源：{hit.source} · 更新于 {formatDateTime(hit.updatedAt)}
                     </p>
                   </li>
@@ -209,7 +209,7 @@ export function VariantCheckPanel({
                 {compliance.reminders.map((reminder) => (
                   <li
                     key={reminder.ruleId}
-                    className="rounded-[16px] border border-border/70 bg-[var(--color-surface-muted)]/50 p-3"
+                    className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/50 p-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium">{reminder.title}</span>
@@ -222,7 +222,7 @@ export function VariantCheckPanel({
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                       {reminder.message}
                     </p>
-                    <p className="mt-1.5 break-words text-[11px] leading-relaxed text-muted-foreground/90">
+                    <p className="mt-1.5 break-words text-[11px] leading-relaxed text-muted-foreground">
                       来源：{reminder.source} · 更新于 {formatDateTime(reminder.updatedAt)}
                       {!reminder.verified ? " · 待核实" : null}
                     </p>

@@ -83,7 +83,7 @@ export default async function ProjectVariantsPage({
         </div>
 
         <div className="motion-rise-in">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[32px] sm:leading-[38px]">
+          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
             {project.title} · 平台版本与素材
           </h1>
           <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">

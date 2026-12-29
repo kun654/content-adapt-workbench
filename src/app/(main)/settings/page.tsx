@@ -38,7 +38,7 @@ function SettingsCardItem({ card }: { card: SettingsCard }) {
   return (
     <Link
       href={card.href}
-      className="group flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] outline-none transition-[box-shadow,transform,border-color] duration-[var(--motion-duration-fast)] hover:-translate-y-0.5 hover:border-border hover:shadow-[var(--shadow-card-hover)] focus-visible:ring-4 focus-visible:ring-ring/25 sm:p-5"
+      className="group flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] outline-none transition-[box-shadow,transform,border-color] duration-[var(--motion-duration-fast)] hover:-translate-y-0.5 hover:border-border hover:shadow-[var(--shadow-card-hover)] sm:p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <span

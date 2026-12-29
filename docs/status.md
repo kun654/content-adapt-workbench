@@ -1,9 +1,9 @@
-# 功能状态清单（票据 01–27）
+# 功能状态清单（票据 01–28）
 
 最后更新：2026-12-30
 
 - 项目定位：开源 MIT、完全免费、单用户免登录本地部署的自媒体内容运营工作台，同时是后端/Agent 应用开发求职作品集。
-- 路线：**非 Agent 功能优先、Agent 可插拔**（ADR 0004）。M0（票 01–09）已完成；M1 票 10（模型提供方与设置）、票 11（Durable Agent Runtime 与 Worker）、票 12（权限模式与人工审批，后端/API）与票 13（项目页 Agent 侧边栏与流式对话写作）已完成；M2 票 14（分层长期记忆与风格偏好）与票 15（Agent 业务工具与 AI 增强）已完成；M3 票 16（声明式技能与外部数据源）已完成，票 17–21 尚未开始；M5 创作者闭环扩展（票 22–24）中票 22（选题研究与灵感池）已完成，票 23–24 可交给AI 尚未开始；另完成票 25（代码审查与目录结构优化）、票 26（UI 信息架构重构：四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻，仅 UI 不改业务，等待用户界面反馈迭代）与票 27（演示区仅开发模式展示，生产构建显示「待接入」占位）。
+- 路线：**非 Agent 功能优先、Agent 可插拔**（ADR 0004）。M0（票 01–09）已完成；M1 票 10（模型提供方与设置）、票 11（Durable Agent Runtime 与 Worker）、票 12（权限模式与人工审批，后端/API）与票 13（项目页 Agent 侧边栏与流式对话写作）已完成；M2 票 14（分层长期记忆与风格偏好）与票 15（Agent 业务工具与 AI 增强）已完成；M3 票 16（声明式技能与外部数据源）已完成，票 17–21 尚未开始；M5 创作者闭环扩展（票 22–24）中票 22（选题研究与灵感池）已完成，票 23–24 可交给AI 尚未开始；另完成票 25（代码审查与目录结构优化）、票 26（UI 信息架构重构：四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻，仅 UI 不改业务，等待用户界面反馈迭代）与票 27（演示区仅开发模式展示，生产构建显示「待接入」占位）、票 28（按 Apple Design Skill 统一全站视觉样式，保持现有布局）。
 - 票据文件：`.scratch/content-adapt-workbench/issues/NN-*.md`；总规格：`.scratch/content-adapt-workbench/spec.md`。
 
 ## 里程碑
@@ -48,6 +48,7 @@
 | 25 | 代码审查与目录结构优化（路由组布局/组件拆分/测试与工具去重） | 已完成 | 2026-12-29 完成并验证；`src/app/(main)/` 路由组 + 共享 `layout.tsx`；顶栏迁至 `components/layout/`（`usePathname` + `resolveActiveNav`）；测试库辅助迁至 `src/test/database.ts`；`isHttpUrl`/SQLite 唯一约束判断去重；`components/research/` 按职责拆分；无 schema/权限/安全边界变化 |
 | 26 | UI 信息架构重构（四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻） | 已完成 | 2026-12-29 完成并验证；仅 UI，无 schema/迁移/Server Action/API/业务变更；`AppShell`（桌面左侧栏/手机底部导航）、`SectionTabs`、`PageHeader`、`DemoBadge`；四主菜单发布 `/workspace`（含日历/项目）、数据 `/data`（含周报，`/` 重定向）、Agent 对话 `/agent`、热点 `/hot`（含行业新闻、选题研究）；`/settings` 总览 + 6 设置子页统一子导航；数据大屏/热榜/行业新闻为确定性演示数据并逐块标注，真实流量汇总保留旧 testid；`e2e/ui-shell.spec.ts` 等 |
 | 27 | 演示区仅开发模式展示，生产构建显示待接入 | 已完成 | 2026-12-30 完成并验证；新增 `lib/shared/demo-mode.ts`（`isDemoSectionsEnabled`，`NODE_ENV !== "production"`）与 `components/layout/pending-panel.tsx`（`PendingPanel`/`PendingBadge`）；`/data` 演示概览、`/hot`、`/hot/news` 开发模式保留演示数据，生产 build/start 渲染待接入占位且不渲染模拟条目；真实流量汇总与票 08 `/settings/data` 演示流量兜底不变；无 schema/API/业务改动；`demo-mode.test.ts`、`pending-panel.test.ts` 与生产冒烟 |
+| 28 | 按 Apple Design Skill 统一全站视觉样式（保持现有布局） | 已完成 | 2026-12-30 完成并验证；仅样式层：`globals.css` 对齐 Apple Web tokens（浅色画布 `#f2f2f7`、`--color-brand-fill` 主按钮、状态/品牌文字按 tinted 底重算）、CSS 原生 `prefers-color-scheme` 深色模式、`prefers-reduced-transparency`/`prefers-contrast`/`prefers-reduced-motion`、玻璃 24px blur + 0.5px 边框 + 1px 高光且仅功能层、按钮/输入/卡片/分段控件/侧栏/移动底栏按 web-build 规格；全站圆角 10/14/22/pill、3px 焦点环、文字对比度全部 ≥4.5:1；不改布局/路由/schema/API/业务；`docs/design-system.md` 同步 |
 
 > 票据文件内 `Status:` 仅使用 `docs/agents/triage-labels.md` 的五种状态字符串；未完成的票保持 `可交给AI`，完成并验证后才改为 `已完成`（与 01–08 的既有写法一致）。
 
@@ -63,6 +64,7 @@
 | 连接器配对/同步/设置 | `/settings/connections`、`/api/connector/{pair,ingest}` | `src/lib/connector/`、`connector/` | `e2e/connector.spec.ts`、`connector/*.test.ts` |
 | 演示区环境切换（票 27） | 开发模式演示区 / 生产待接入占位 | `src/lib/shared/demo-mode.ts`、`src/components/layout/pending-panel.tsx`、`data/page.tsx`、`hot/page.tsx`、`hot/news/page.tsx` | `src/lib/shared/demo-mode.test.ts`、`src/components/layout/pending-panel.test.ts`、生产构建冒烟 |
 | 工作台壳与四主菜单（票 26） | 全局 `AppShell`、`/workspace`、`/calendar`、`/projects/*`、`/agent`、`/settings` 总览 | `src/components/layout/{app-shell,section-tabs,page-header,demo-badge,nav}.tsx|ts`、`src/app/(main)/layout.tsx`、`src/app/projects/layout.tsx` | `src/components/layout/nav.test.ts`、`e2e/ui-shell.spec.ts`、既有页面 E2E |
+| 界面样式校准（票 28，仅样式） | 全站浅/深色、组件与焦点/触控样式 | `src/app/globals.css`、`src/components/ui/{button,card,input,textarea,alert}.tsx`、`src/components/layout/{app-shell,section-tabs,page-header,pending-panel,demo-badge}.tsx` 及全站类名归一化 | 对比度脚本复核、`e2e/ui-shell.spec.ts`、全量 Playwright 回归、浅/深色 1440px 与 390px 目检 |
 | 数据大屏与演示分析（票 26） | `/data`（演示粉丝/画像/Top 内容 + 真实流量汇总/平台/队列） | `src/components/dashboard/{demo-data,demo-overview,demo-fan-chart,sparkline}.tsx|ts`、`src/app/(main)/data/page.tsx` | `src/components/dashboard/demo-data.test.ts`、`e2e/dashboard-report.spec.ts`、`e2e/ui-shell.spec.ts` |
 | 热榜聚合与行业新闻（票 26，演示数据） | `/hot`、`/hot/news` | `src/components/hot/{demo-hot-data,hot-board,news-board}.tsx|ts`、`src/app/(main)/hot/**` | `e2e/ui-shell.spec.ts` |
 | 仪表盘、数据源、CSV/演示数据 | `/data`、`/settings/data` | `src/lib/traffic`、`src/components/dashboard`、`src/components/data` | `e2e/dashboard-report.spec.ts`、`src/lib/traffic/*.test.ts` |
@@ -101,17 +103,18 @@
 | 灵感池与一键转内容项目 | `/research`「灵感池」 | `src/lib/research/service.ts`、`src/app/(main)/research/page.tsx`、`src/components/research/`（票 25 拆分表单/发现面板/灵感卡片）、迁移 `0013` | `src/lib/research/research.test.ts`、`e2e/research-inspiration.spec.ts` |
 | Agent 选题研究工具（4 个） | Worker 工具循环 / 审批卡片 | `src/lib/agent/tools/research.ts`、`src/lib/agent/tools/index.ts`、`src/lib/agent/prompt-plan.ts` | `src/lib/agent/tools/research-agent.test.ts`、`tools.test.ts`、`memory-agent.test.ts`、`store.test.ts` |
 
-## 最近一次验证（2026-12-30，票 27）
+## 最近一次验证（2026-12-30，票 28）
 
 - `npm run typecheck`：通过
 - `npm run lint`：通过
 - `npx vitest run`：75 个测试文件、468 个测试通过
-- `npm run build`：通过（生产构建；另以 `npm run start` 冒烟确认 `/data`、`/hot`、`/hot/news` 生产渲染 `pending-panel` 且无演示条目/模拟数值）
-- `npx playwright test`：27 个 E2E 通过（`next dev` 下覆盖开发模式演示区）（系统 Edge + `e2e/fake-connector.mjs`；`e2e/agent-sidebar.spec.ts` 自行启动 fake + `e2e-writing` Worker 子进程，`e2e/e2e-workbench.spec.ts` 自行启动 fake + `e2e-workbench` Worker 子进程，`e2e/skills-data-sources.spec.ts` 自启 Worker + MCP 夹具服务器 `scripts/mcp-fixture-server.mjs`，`e2e/research-inspiration.spec.ts` 使用离线 fake 搜索与 fake 公开抓取；全局 Playwright webServer 设置 `MODEL_PROVIDER=fake`、`FAKE_MODEL_SCRIPT=e2e-workbench`、`RESEARCH_SEARCH_PROVIDER=fake`、`RESEARCH_PUBLIC_FETCH_MODE=fake` 但不启动 Worker，04–09 等其余 E2E 无 Worker 通过；含新增 `e2e/ui-shell.spec.ts` 2 项覆盖四主菜单/设置中心/热点演示数据/手机底部导航与无横向溢出；不联网、不访问真实平台）
+- `npm run build`：通过（生产构建；既有 skills 动态文件系统 Turbopack 警告）
+- `npx playwright test`：27 个 E2E 通过（系统 Edge + 假连接器 + 离线 fake 模型/搜索，不联网、不访问真实平台；覆盖桌面/手机无横向溢出、四主菜单、演示区、日历、数据、Agent 等既有流程）
+- 对比度独立脚本复核（浅色/深色全部文字组合 ≥ 4.5:1，最小值 4.55 / 4.58；主按钮白字 4.59 / 4.59；次要文字 4.59 / 5.27；状态文字在 tinted+muted 底线 4.81 / 4.74；占位文字 4.89 / 4.97），并核对 `prefers-color-scheme` 深色生效、玻璃 `backdrop-filter` 实际为 `blur(24px) saturate(1.8)`、焦点环 3px `rgb(0,122,255)` 外偏 2px、手机设置按钮 44×44px、分段项 32px 高带 44px 扩展命中区；Playwright 截图目检 `/data`、`/hot`、`/settings`、`/workspace`、`/agent` 在 1440px 浅/深色与 390px 手机下均无横向滚动
 
 ## 待办 / 已知限制
 
 1. **真实平台页面核对（暂停）**：票 07/09 的 4 平台适配器配置为初始配置，`adapterVersion: 1.1.0`、`verifiedAt: null`；自动化测试只使用保存的 HTML 夹具与假连接器，不访问真实平台。恢复后按 `docs/connector.md` 维护流程在本机真实页面冒烟，再手工更新 `verifiedAt`。`data/connector-profile/` 保留但未登录、未采集数据。
-2. **Git 提交**：票 07–09 已提交 `151305c`，票 10–15 已提交 `c87187f`，票 16/22/25 已提交 `e73763a`，票 26 已提交 `19c713c`；票 27 已完成并验证，按用户流程自动提交到 `main` 并推送 `origin`（不提交 `.env`、`data/`、`test-results/`、`.tmp/`）。
-3. **下一步**：票 26/27 为 UI 改造，等待用户查看界面并提出修改意见继续迭代 UI（用户明确要求「改到我满意为止再对业务进行修改」）；满意后才改业务或选择票 23 评论只读同步与洞察 / 票 24 复盘闭环 / 票 17 可观测性 `/xray` 与成本账本；未获用户确认前不要自动开始下一张票。票 13 的母稿采用路径为 Agent 调用 `save_master_draft` + 审批卡片，未另设独立「采用」按钮（验收允许二者之一）；真实模型冒烟为可选手动项（`/settings/model` 测试连接、配置真实端点后启动 Worker），未纳入自动化测试。
+2. **Git 提交**：票 07–09 已提交 `151305c`，票 10–15 已提交 `c87187f`，票 16/22/25 已提交 `e73763a`，票 26 已提交 `19c713c`；票 27、票 28 已完成并验证，按用户流程自动提交到 `main` 并推送 `origin`（不提交 `.env`、`data/`、`test-results/`、`.tmp/`）。
+3. **下一步**：票 26–28 为 UI 改造（票 28 已按 Apple Design Skill 完成全站样式校准并同步设计规范），等待用户查看界面并提出修改意见；用户明确要求「改到我满意为止再对业务进行修改」，满意后才改业务或选择票 23 评论只读同步与洞察 / 票 24 复盘闭环 / 票 17 可观测性 `/xray` 与成本账本，或将 `/data` 演示区逐步接入真实数据源；未获用户确认前不要自动开始下一张票。票 13 的母稿采用路径为 Agent 调用 `save_master_draft` + 审批卡片，未另设独立「采用」按钮（验收允许二者之一）；真实模型冒烟为可选手动项（`/settings/model` 测试连接、配置真实端点后启动 Worker），未纳入自动化测试。
 4. 票 22 的联网搜索默认 `off`，自动化测试只使用 `fake` 搜索与 `fake` 公开解析；真实 Tavily/Brave 需配置 `RESEARCH_SEARCH_API_KEY` 后手动验证。同赛道线索属于公开搜索结果，不是平台原生热榜，也不采集精确互动数据；公开作品解析仅支持公开静态 HTML，登录页/纯动态渲染页面会失败并提示手动录入。票 23/24 尚未实现。Agent 后续功能票 17–21 与 Docker/CI（票 20）尚未实现，README/架构文档中已标注为规划；`@earendil-works/pi-ai` 与 `@earendil-works/pi-agent-core` 已锁定 1.12.0。Worker 优雅停机的 `shutdownSignal` 路径与 CLI 配置缺失退出已自动化测试；当前 Windows 开发机无法向子进程投递 POSIX `SIGTERM` 触发真实信号处理器，建议在 Linux/容器环境启动 `npm run worker` 后发 `SIGTERM` 做一次手动冒烟确认。票 12 的 `uncertain` 结果需人工核对后新发起调用，不支持修改参数复用旧审批。票 14 的向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 `runWorkerOnce` 返回 completed 后触发（20s 超时，失败只写事件不改 run 状态），`runWorkerOnce` 保持纯运行时语义。票 15 的 AI 生成/合规/增强周报使用离线 fake 脚本测试，真实模型仅可选冒烟；AI 周报失败或无数据编造时不落库并返回确定性结果；票 15 修正 `approvals-api.test.ts` 的固定时间 T0 改为相对当前时间（原值 2026-12-28 在 2026-12-29 后超过 24h 审批 TTL 导致测试误报过期）。票 16 的 MCP stdio 子进程使用 SDK 默认安全环境 + 配置 env，不继承工作台密钥；写入/发布工具只创建本地 `external_actions` 待执行任务，需在 `/settings/data-sources` 逐条人工确认后才经 MCP 执行一次；修改数据源配置会清空工具缓存与已有授权，需重新测试连接并授权；MCP 功能在离线测试中使用仓库夹具服务器，真实外部 MCP 服务器的兼容性由用户自行配置验证。

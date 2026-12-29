@@ -138,14 +138,14 @@ export default async function ProjectDetailPage({
               </Link>
             </div>
 
-            <div className="rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
+            <div className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
               <ProjectStatusForm projectId={project.id} status={project.status} />
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 内容项目状态独立维护，不会因平台回执变化而自动联动。
               </p>
             </div>
 
-            <div data-testid="project-ai-entry" className="rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
+            <div data-testid="project-ai-entry" className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-sm font-medium">AI 平台适配与合规建议</p>
@@ -177,7 +177,7 @@ export default async function ProjectDetailPage({
               <h2 className="mb-2 text-[13px] font-medium tracking-wide text-muted-foreground">
                 母稿正文/口播稿
               </h2>
-              <div className="rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/70 p-5">
+              <div className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/70 p-5">
                 <p data-testid="master-draft-body" className="text-[15px] leading-7 whitespace-pre-wrap">
                   {project.body}
                 </p>
@@ -268,7 +268,7 @@ export default async function ProjectDetailPage({
           </CardHeader>
           <CardContent>
             {assistViews.length === 0 ? (
-              <p className="rounded-[16px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-4 text-sm leading-relaxed text-muted-foreground">
+              <p className="rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-4 text-sm leading-relaxed text-muted-foreground">
                 还没有平台版本，请先点击上方「平台版本与素材」初始化并保存至少一个平台版本后再使用发布辅助。
               </p>
             ) : (
@@ -295,7 +295,7 @@ export default async function ProjectDetailPage({
                   <li key={receipt.platform}>
                     <section
                       aria-label={`${platformName} 回执`}
-                      className="rounded-[20px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-4"
+                      className="rounded-[22px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-base font-semibold tracking-tight">

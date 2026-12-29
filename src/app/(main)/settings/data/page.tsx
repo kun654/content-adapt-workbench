@@ -52,7 +52,7 @@ export default async function DataSettingsPage() {
     <div className="flex min-h-full flex-1 flex-col">
       <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[32px] sm:leading-[38px]">
+          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
             数据源与导入
           </h1>
           <p className="max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
@@ -67,11 +67,11 @@ export default async function DataSettingsPage() {
           <p
             role="status"
             data-testid="data-connector-offline"
-            className="rounded-[16px] border border-border/70 bg-[var(--color-surface-muted)]/60 px-4 py-3 text-sm leading-relaxed text-muted-foreground"
+            className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/60 px-4 py-3 text-sm leading-relaxed text-muted-foreground"
           >
             连接器未运行：已保存的流量数据仍会展示；可继续使用下方「高级 / 兜底导入」中的 CSV
             导入或演示数据，或在本机终端执行{" "}
-            <code className="rounded-[6px] bg-card px-1.5 py-0.5 font-mono text-xs">
+            <code className="rounded-[10px] bg-card px-1.5 py-0.5 font-mono text-xs">
               npm run connector
             </code>{" "}
             启动连接器。
@@ -145,7 +145,7 @@ export default async function DataSettingsPage() {
           <details data-testid="advanced-import">
             <summary
               data-testid="advanced-import-toggle"
-              className="cursor-pointer px-5 py-4 text-base font-semibold tracking-tight outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
+              className="cursor-pointer px-5 py-4 text-base font-semibold tracking-tight outline-none"
             >
               高级 / 兜底导入（CSV 导入与演示数据）
             </summary>

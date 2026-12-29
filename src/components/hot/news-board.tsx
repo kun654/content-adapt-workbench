@@ -19,9 +19,9 @@ export function NewsBoard({ items }: { items: DemoNewsItem[] }) {
   );
 
   const filterButtonClass = (active: boolean) =>
-    `rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-4 focus-visible:ring-ring/25 ${
+    `rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none ${
       active
-        ? "border-transparent bg-primary text-primary-foreground shadow-xs"
+        ? "border-transparent bg-[var(--color-fill)] font-semibold text-foreground"
         : "border-border/70 bg-card/75 text-muted-foreground hover:bg-card hover:text-foreground"
     }`;
 
@@ -90,7 +90,7 @@ export function NewsBoard({ items }: { items: DemoNewsItem[] }) {
               ))}
             </div>
 
-            <div className="flex flex-col gap-2 rounded-[16px] border border-border/60 bg-[var(--color-surface-muted)]/40 p-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex flex-col gap-2 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/40 p-3 sm:flex-row sm:items-start sm:justify-between">
               <p className="flex min-w-0 items-start gap-2 text-xs leading-relaxed">
                 <Lightbulb
                   className="mt-0.5 size-3.5 shrink-0 text-[var(--color-warning)]"
@@ -103,7 +103,7 @@ export function NewsBoard({ items }: { items: DemoNewsItem[] }) {
               </p>
               <Link
                 href="/research"
-                className="inline-flex h-8 w-fit shrink-0 items-center rounded-full border border-border/70 bg-card px-3 text-xs font-medium text-foreground transition-colors outline-none hover:bg-[var(--color-surface-muted)] focus-visible:ring-4 focus-visible:ring-ring/25"
+                className="inline-flex h-8 w-fit shrink-0 items-center rounded-full border border-border/70 bg-card px-3 text-xs font-medium text-foreground transition-colors outline-none hover:bg-[var(--color-surface-muted)]"
               >
                 去选题研究 →
               </Link>

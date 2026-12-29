@@ -56,7 +56,7 @@ function KpiCard({
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
         <span
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-[11px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
+          className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
         >
           {icon}
         </span>
@@ -102,7 +102,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
       data-testid="demo-overview"
       className="flex flex-col gap-4"
     >
-      <div className="flex flex-col gap-2 rounded-[18px] border border-[color-mix(in_oklab,var(--color-warning)_24%,transparent)] bg-[var(--color-warning-soft)]/35 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 rounded-[14px] border border-[color-mix(in_oklab,var(--color-warning)_24%,transparent)] bg-[var(--color-warning-soft)]/35 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-2.5">
           <DemoBadge className="shrink-0" />
           <p className="text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
@@ -146,7 +146,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] xl:items-start">
-        <article className="flex min-w-0 flex-col gap-3 rounded-[24px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
+        <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="flex min-w-0 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -165,7 +165,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
         </article>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <article className="flex min-w-0 flex-col gap-3 rounded-[24px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
+          <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold tracking-tight">平台粉丝分布</h2>
               <DemoBadge />
@@ -191,7 +191,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
             </ul>
           </article>
 
-          <article className="flex min-w-0 flex-col gap-3 rounded-[24px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
+          <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold tracking-tight">粉丝画像</h2>
               <DemoBadge />
@@ -231,7 +231,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] xl:items-start">
-        <article className="flex min-w-0 flex-col gap-3 rounded-[24px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
+        <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-bold tracking-tight">内容表现 Top 5</h2>
@@ -275,7 +275,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
                 </div>
                 <div className="flex shrink-0 items-center gap-3 pl-9 text-xs sm:pl-0 sm:text-right">
                   <div className="flex flex-col">
-                    <span className="text-[10px] text-muted-foreground">涨粉</span>
+                    <span className="text-[11px] text-muted-foreground">涨粉</span>
                     <span className="font-semibold tabular-nums">
                       {formatSigned(item.followerGain)}
                     </span>
@@ -286,7 +286,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
           </ul>
         </article>
 
-        <article className="flex min-w-0 flex-col gap-3 rounded-[24px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
+        <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Lightbulb className="size-4 text-[var(--color-brand-ink)]" aria-hidden="true" />
             <h2 className="text-base font-bold tracking-tight">运营提示</h2>
@@ -306,13 +306,13 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
           <div className="mt-auto flex flex-wrap gap-2 pt-1">
             <Link
               href="/projects/new"
-              className="inline-flex h-8 items-center rounded-full bg-primary px-3.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              className="inline-flex h-8 items-center rounded-[14px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--color-brand-fill)_92%,black)]"
             >
               写下一篇内容
             </Link>
             <Link
               href="/reports"
-              className="inline-flex h-8 items-center rounded-full border border-border/70 bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-[var(--color-surface-muted)]"
+              className="inline-flex h-8 items-center rounded-[14px] border border-border/70 bg-card px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-[var(--color-fill-2)]"
             >
               查看周报
             </Link>

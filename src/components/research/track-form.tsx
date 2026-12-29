@@ -52,7 +52,7 @@ export function TrackCreateForm() {
             <label
               key={platform.id}
               htmlFor={`${idPrefix}-platform-${platform.id}`}
-              className="flex items-center gap-2 rounded-[12px] border border-border/70 bg-card/70 px-3 py-2 text-sm"
+              className="flex items-center gap-2 rounded-[10px] border border-border/70 bg-card/70 px-3 py-2 text-sm"
             >
               <input
                 id={`${idPrefix}-platform-${platform.id}`}

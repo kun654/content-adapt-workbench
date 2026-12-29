@@ -34,7 +34,7 @@ export function CalendarGrid({
   view: "month" | "week";
 }) {
   return (
-    <div className="rounded-[24px] border border-border/70 bg-card/95 p-2 shadow-[var(--shadow-card)]">
+    <div className="rounded-[22px] border border-border/70 bg-card/95 p-2 shadow-[var(--shadow-card)]">
       <div className="grid grid-cols-7 gap-1 border-b border-border/60 pb-2">
         {CALENDAR_WEEKDAYS.map((label) => (
           <div
@@ -56,20 +56,22 @@ export function CalendarGrid({
               return (
                 <div
                   key={dateKey}
-                  className={`min-w-0 rounded-[16px] border p-1.5 ${
+                  className={`min-w-0 rounded-[14px] border p-1.5 ${
                     view === "week" ? "min-h-[170px]" : "min-h-[96px]"
                   } ${
                     isSelected
                       ? "border-[color-mix(in_oklab,var(--color-brand)_45%,transparent)] bg-[var(--color-brand-soft)]/40"
-                      : "border-border/60 bg-[var(--color-surface-muted)]/35"
-                  } ${inMonth ? "" : "opacity-60"}`}
+                      : inMonth
+                        ? "border-border/60 bg-[var(--color-surface-muted)]/35"
+                        : "border-border/50 bg-card/50"
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <Link
                       href={`/calendar?view=${view}&date=${dateKey}`}
                       aria-label={`选择日期 ${dateKey}`}
                       aria-current={isSelected ? "date" : undefined}
-                      className={`inline-flex size-6 items-center justify-center rounded-full text-xs font-medium outline-none transition-colors focus-visible:ring-4 focus-visible:ring-ring/25 ${
+                      className={`inline-flex size-6 items-center justify-center rounded-full text-xs font-medium outline-none transition-colors ${
                         isSelected
                           ? "bg-primary text-primary-foreground"
                           : "text-foreground hover:bg-card"
@@ -78,7 +80,7 @@ export function CalendarGrid({
                       {formatDayNumber(dateKey)}
                     </Link>
                     {isToday ? (
-                      <span className="text-[10px] font-medium text-[var(--color-brand-ink)]">
+                      <span className="text-[11px] font-medium text-[var(--color-brand-ink)]">
                         今天
                       </span>
                     ) : null}
@@ -91,12 +93,12 @@ export function CalendarGrid({
                         <Link
                           key={entry.id}
                           href={`/calendar?view=${view}&date=${dateKey}`}
-                          className={`block min-w-0 rounded-[10px] border px-1.5 py-1 text-[11px] leading-tight outline-none transition-shadow hover:shadow-xs focus-visible:ring-2 focus-visible:ring-ring/30 ${chipClass(entry.receiptStatus)}`}
+                          className={`block min-w-0 rounded-[10px] border px-1.5 py-1 text-[11px] leading-tight outline-none transition-shadow hover:shadow-xs ${chipClass(entry.receiptStatus)}`}
                         >
                           <span className="block truncate font-medium">
                             {formatTime(entry.scheduledAt)} {entry.projectTitle}
                           </span>
-                          <span className="block truncate text-[10px] opacity-80">
+                          <span className="block truncate text-[11px]">
                             {platformName} · {receiptStatusLabel(entry.receiptStatus)}
                           </span>
                         </Link>

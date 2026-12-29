@@ -98,9 +98,9 @@ export default async function CalendarPage({
   ).filter((dateKey) => (byDate.get(dateKey)?.length ?? 0) > 0);
 
   const viewLinkClass = (isActive: boolean) =>
-    `rounded-full px-3 py-1 text-xs font-medium transition-colors duration-[var(--motion-duration-fast)] ${
+    `relative min-h-8 min-w-11 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-[var(--motion-duration-fast)] before:absolute before:-inset-x-1 before:-inset-y-[7px] before:content-[''] ${
       isActive
-        ? "bg-card text-foreground shadow-xs"
+        ? "bg-[var(--segment-selected)] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12),0_3px_8px_rgba(0,0,0,0.06)]"
         : "text-muted-foreground hover:text-foreground"
     }`;
 
@@ -144,7 +144,7 @@ export default async function CalendarPage({
             <div
               role="group"
               aria-label="日历视图"
-              className="flex items-center gap-1 rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 p-1"
+              className="flex items-center gap-[2px] rounded-[9px] bg-[var(--segment-track)] p-[2px]"
             >
               <Link
                 href={calendarHref(anchorDateKey, "month")}
@@ -177,7 +177,7 @@ export default async function CalendarPage({
               </CardHeader>
               <CardContent>
                 {projects.length === 0 ? (
-                  <div className="flex flex-col gap-3 rounded-[16px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground">
+                  <div className="flex flex-col gap-3 rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground">
                     <p>还没有内容项目，先新建一个再排期。</p>
                     <Link
                       href="/projects/new"
@@ -215,7 +215,7 @@ export default async function CalendarPage({
             >
               <h2 className="text-sm font-semibold tracking-tight">发布议程</h2>
               {agendaDays.length === 0 ? (
-                <p className="rounded-[16px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground">
+                <p className="rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground">
                   {view === "month" ? "本月还没有排期。" : "本周还没有排期。"}
                 </p>
               ) : (
@@ -225,14 +225,14 @@ export default async function CalendarPage({
                     <section
                       key={dateKey}
                       aria-label={`${formatDateKeyWithWeekday(dateKey)} 排期`}
-                      className="rounded-[20px] border border-border/70 bg-card/95 p-4"
+                      className="rounded-[22px] border border-border/70 bg-card/95 p-4"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-semibold">
                           {formatDateKeyWithWeekday(dateKey)}
                         </h3>
                         {dateKey === anchorDateKey ? (
-                          <span className="rounded-full bg-[var(--color-brand-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-brand-ink)]">
+                          <span className="rounded-full bg-[var(--color-brand-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-brand-ink)]">
                             已选中
                           </span>
                         ) : null}
@@ -245,7 +245,7 @@ export default async function CalendarPage({
                             <li key={entry.id}>
                               <Link
                                 href={calendarHref(dateKey)}
-                                className="block min-w-0 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-3 outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
+                                className="block min-w-0 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-3 outline-none"
                               >
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span className="rounded-full border border-border/70 bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground">

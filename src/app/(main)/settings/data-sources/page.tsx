@@ -77,7 +77,7 @@ export default async function DataSourcesSettingsPage() {
     <div className="flex min-h-full flex-1 flex-col">
       <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[32px] sm:leading-[38px]">
+          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
             外部数据源（MCP）
           </h1>
           <p className="max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
@@ -139,7 +139,7 @@ export default async function DataSourcesSettingsPage() {
                       key={source.id}
                       data-testid="data-source-item"
                       data-source-name={source.name}
-                      className="rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+                      className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-base font-semibold">{source.name}</span>
@@ -189,7 +189,7 @@ export default async function DataSourcesSettingsPage() {
                               ? source.envKeys.map((key) => (
                                   <code
                                     key={key}
-                                    className="mr-1.5 rounded-[6px] border border-border/60 bg-card px-1.5 py-0.5 font-mono"
+                                    className="mr-1.5 rounded-[10px] border border-border/60 bg-card px-1.5 py-0.5 font-mono"
                                   >
                                     {key}
                                   </code>
@@ -225,7 +225,7 @@ export default async function DataSourcesSettingsPage() {
                         </span>
                       </div>
 
-                      <details className="mt-3 rounded-[12px] border border-border/60 bg-card/70 p-3">
+                      <details className="mt-3 rounded-[10px] border border-border/60 bg-card/70 p-3">
                         <summary className="cursor-pointer text-sm font-medium">编辑配置</summary>
                         <div className="mt-3">
                           <DataSourceEditForm
@@ -284,7 +284,7 @@ export default async function DataSourcesSettingsPage() {
                       key={action.id}
                       data-testid="external-action-item"
                       data-tool-name={action.toolName}
-                      className="rounded-[16px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-3.5"
+                      className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-3.5"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span

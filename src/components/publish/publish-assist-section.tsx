@@ -118,7 +118,7 @@ function PrefillPanel({
   const result = state?.prefill;
 
   return (
-    <div className="flex flex-col gap-3 rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
+    <div className="flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h4 className="text-sm font-semibold">发布辅助 B：连接器预填</h4>
@@ -212,7 +212,7 @@ function DetectReceiptPanel({
     : false;
 
   return (
-    <div className="flex flex-col gap-3 rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
+    <div className="flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h4 className="text-sm font-semibold">发布后：检测发布结果</h4>
@@ -291,7 +291,7 @@ export function PublishAssistSection({
             key={config.platform}
             aria-label={`${config.displayName} 发布辅助`}
             data-testid={`publish-assist-${config.platform}`}
-            className="flex flex-col gap-4 rounded-[20px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-4"
+            className="flex flex-col gap-4 rounded-[22px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-4"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
@@ -330,7 +330,7 @@ export function PublishAssistSection({
 
             <PrefillPanel projectId={projectId} platform={config.platform} />
 
-            <div className="flex flex-col gap-3 rounded-[18px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
+            <div className="flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
               <div>
                 <h4 className="text-sm font-semibold">发布辅助 A：去发布与逐字段复制引导</h4>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">

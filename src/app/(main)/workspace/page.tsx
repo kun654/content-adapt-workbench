@@ -37,10 +37,10 @@ function StatCard({
   icon: ReactNode;
 }) {
   return (
-    <article className="flex min-w-0 items-start gap-3 rounded-[20px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)]">
+    <article className="flex min-w-0 items-start gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)]">
       <span
         aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
+        className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
       >
         {icon}
       </span>
@@ -124,7 +124,7 @@ export default async function WorkspacePage() {
                 return (
                   <li
                     key={reminder.id}
-                    className={`flex flex-wrap items-start justify-between gap-3 rounded-[20px] border p-4 shadow-[var(--shadow-card)] ${
+                    className={`flex flex-wrap items-start justify-between gap-3 rounded-[22px] border p-4 shadow-[var(--shadow-card)] ${
                       isOverdue
                         ? "border-[color-mix(in_oklab,var(--color-danger)_28%,transparent)] bg-[var(--color-danger-soft)]/45"
                         : "border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)]/45"
@@ -147,7 +147,7 @@ export default async function WorkspacePage() {
                       </div>
                       <Link
                         href={`/projects/${reminder.projectId}`}
-                        className="mt-2 block break-words text-sm font-medium outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/25"
+                        className="mt-2 block break-words text-sm font-medium outline-none hover:underline"
                       >
                         {reminder.projectTitle}
                       </Link>
@@ -215,7 +215,7 @@ export default async function WorkspacePage() {
                           <h3>
                             <Link
                               href={`/projects/${project.id}`}
-                              className="rounded-lg outline-none hover:underline focus-visible:ring-4 focus-visible:ring-ring/25"
+                              className="rounded-lg outline-none hover:underline"
                             >
                               {project.title}
                             </Link>

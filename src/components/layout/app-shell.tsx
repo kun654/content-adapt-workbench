@@ -27,22 +27,22 @@ function BrandMark() {
   return (
     <span
       aria-hidden="true"
-      className="flex size-9 shrink-0 items-center justify-center rounded-[13px] bg-primary text-primary-foreground shadow-[0_6px_16px_color-mix(in_oklab,var(--color-brand)_30%,transparent)]"
+      className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-fill)] text-white shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
     >
       <Sparkles className="size-[18px]" />
     </span>
   );
 }
 
-function navIconBoxClass(active: boolean, compact = false): string {
+function navIconClass(active: boolean): string {
   return cn(
-    "flex shrink-0 items-center justify-center transition-colors",
-    compact ? "size-5 rounded-full" : "size-8 rounded-[11px]",
-    active
-      ? "bg-card text-[var(--color-brand-ink)] shadow-xs"
-      : "bg-[var(--color-surface-muted)]/70 text-muted-foreground",
+    "flex size-5 shrink-0 items-center justify-center transition-colors",
+    active ? "text-[var(--color-brand-ink)]" : "text-muted-foreground",
   );
 }
+
+const NAV_ROW_CLASS =
+  "group flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] outline-none transition-[background-color,color] duration-[var(--motion-duration-fast)]";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
@@ -51,15 +51,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen w-full lg:flex lg:gap-4 lg:p-3">
-      <aside className="glass-surface-strong sticky top-3 hidden h-[calc(100vh-1.5rem)] w-[232px] shrink-0 flex-col rounded-[28px] p-4 lg:flex">
-        <Link
-          href="/data"
-          className="flex items-center gap-2.5 rounded-[16px] outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
-        >
+      <aside className="glass-surface-strong sticky top-3 hidden h-[calc(100vh-1.5rem)] w-[232px] shrink-0 flex-col rounded-[22px] p-4 lg:flex">
+        <Link href="/data" className="flex items-center gap-2.5 rounded-[14px] outline-none">
           <BrandMark />
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-semibold tracking-tight">创作工作台</span>
-            <span className="truncate text-[11px] text-muted-foreground">Creator Workspace</span>
+            <span className="truncate text-[11px] tracking-[0.02em] text-muted-foreground">
+              Creator Workspace
+            </span>
           </span>
         </Link>
 
@@ -79,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           data-testid="desktop-main-nav"
           className="mt-6 flex min-h-0 flex-col gap-1"
         >
-          <p className="px-3 pb-1.5 text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
+          <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
             工作区
           </p>
           {NAV_ITEMS.map((item) => {
@@ -91,13 +90,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "group flex items-center gap-2.5 rounded-[15px] px-2.5 py-2 text-sm outline-none transition-[background-color,color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:ring-4 focus-visible:ring-ring/25",
+                  NAV_ROW_CLASS,
                   isActive
-                    ? "bg-[var(--color-brand-soft)] font-semibold text-[var(--color-brand-ink)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-brand)_18%,transparent)]"
-                    : "text-muted-foreground hover:bg-card/70 hover:text-foreground",
+                    ? "bg-[var(--color-fill-2)] font-semibold text-[var(--color-brand-ink)]"
+                    : "text-foreground hover:bg-[var(--color-fill-2)]",
                 )}
               >
-                <span className={navIconBoxClass(isActive)}>
+                <span className={navIconClass(isActive)}>
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
                 <span className="truncate">{item.label}</span>
@@ -112,18 +111,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             data-testid="sidebar-settings-link"
             aria-current={settingsActive ? "page" : undefined}
             className={cn(
-              "group flex items-center gap-2.5 rounded-[15px] px-2.5 py-2 text-sm outline-none transition-[background-color,color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:ring-4 focus-visible:ring-ring/25",
+              NAV_ROW_CLASS,
               settingsActive
-                ? "bg-[var(--color-brand-soft)] font-semibold text-[var(--color-brand-ink)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-brand)_18%,transparent)]"
-                : "text-muted-foreground hover:bg-card/70 hover:text-foreground",
+                ? "bg-[var(--color-fill-2)] font-semibold text-[var(--color-brand-ink)]"
+                : "text-foreground hover:bg-[var(--color-fill-2)]",
             )}
           >
-            <span className={navIconBoxClass(settingsActive)}>
+            <span className={navIconClass(settingsActive)}>
               <Settings className="size-4" aria-hidden="true" />
             </span>
             <span className="truncate">{SETTINGS_NAV_ITEM.label}</span>
           </Link>
-          <div className="rounded-[18px] border border-border/60 bg-card/55 px-3 py-2.5">
+          <div className="rounded-[14px] border border-border/70 bg-card/60 px-3 py-2.5">
             <p className="text-xs font-medium">本地工作区</p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
               单用户 · 数据保存在本机
@@ -133,10 +132,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass-surface sticky top-0 z-30 flex items-center justify-between gap-3 px-4 py-3 lg:hidden">
+        <header className="glass-surface sticky top-0 z-30 flex min-h-[52px] items-center justify-between gap-3 px-4 py-2 lg:hidden">
           <Link
             href="/data"
-            className="flex min-w-0 items-center gap-2 rounded-full outline-none focus-visible:ring-4 focus-visible:ring-ring/25"
+            className="flex min-h-11 min-w-0 items-center gap-2 rounded-full outline-none"
           >
             <BrandMark />
             <span className="truncate text-sm font-semibold tracking-tight">创作工作台</span>
@@ -147,7 +146,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label={SETTINGS_NAV_ITEM.label}
             aria-current={settingsActive ? "page" : undefined}
             className={cn(
-              "inline-flex size-10 shrink-0 items-center justify-center rounded-full border shadow-xs transition-colors outline-none focus-visible:ring-4 focus-visible:ring-ring/25",
+              "inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors outline-none",
               settingsActive
                 ? "border-transparent bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
                 : "border-border/70 bg-card/75 text-foreground",
@@ -162,7 +161,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav
           aria-label="主导航"
           data-testid="mobile-main-nav"
-          className="glass-surface-strong fixed inset-x-3 bottom-3 z-30 flex items-center justify-around gap-1 rounded-[24px] px-1.5 py-1.5 lg:hidden"
+          className="glass-surface-strong fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-[360px] items-center justify-around gap-1 rounded-[28px] p-1 lg:hidden"
         >
           {NAV_ITEMS.map((item) => {
             const Icon = NAV_ICONS[item.key];
@@ -173,9 +172,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-1.5 text-[10px] font-medium outline-none transition-colors duration-[var(--motion-duration-fast)] focus-visible:ring-4 focus-visible:ring-ring/25",
+                  "flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-[2px] rounded-[14px] px-1 py-1.5 text-[11px] font-medium outline-none transition-colors duration-[var(--motion-duration-fast)]",
                   isActive
-                    ? "bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
+                    ? "text-[var(--color-brand-ink)]"
                     : "text-muted-foreground",
                 )}
               >

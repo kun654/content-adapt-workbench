@@ -33,7 +33,7 @@ function Field({
         <h3 className="text-[13px] font-medium tracking-wide text-muted-foreground">{label}</h3>
         <CopyButton label={`复制${label}`} text={copyText} />
       </div>
-      <div className="rounded-[16px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3.5 text-[15px] leading-7">
+      <div className="rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3.5 text-[15px] leading-7">
         {children}
       </div>
     </div>
@@ -75,7 +75,7 @@ export function PublishPlatformCard({
 
       <div className="flex flex-col gap-2">
         <h3 className="text-[13px] font-medium tracking-wide text-muted-foreground">标题候选</h3>
-        <ol className="list-decimal space-y-1.5 rounded-[16px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3.5 pl-7 text-sm">
+        <ol className="list-decimal space-y-1.5 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3.5 pl-7 text-sm">
           {platform.titleCandidates.map((title, index) => (
             <li key={index} className="break-words">
               {title || "（空）"}
@@ -111,7 +111,7 @@ export function PublishPlatformCard({
           图片素材（按发布顺序）
         </h3>
         {platform.assets.length === 0 ? (
-          <p className="rounded-[16px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3.5 text-sm text-muted-foreground">
+          <p className="rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3.5 text-sm text-muted-foreground">
             （无）
           </p>
         ) : (
@@ -121,7 +121,7 @@ export function PublishPlatformCard({
               return (
                 <li
                   key={asset.id}
-                  className="flex flex-wrap items-center gap-3 rounded-[16px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3"
+                  className="flex flex-wrap items-center gap-3 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3"
                 >
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-card text-xs font-medium text-muted-foreground shadow-xs">
                     {index + 1}
@@ -132,7 +132,7 @@ export function PublishPlatformCard({
                     width={48}
                     height={48}
                     unoptimized
-                    className="size-12 shrink-0 rounded-[12px] border border-border/60 object-cover"
+                    className="size-12 shrink-0 rounded-[10px] border border-border/60 object-cover"
                   />
                   <span className="min-w-0 flex-1 break-all text-sm font-medium">{asset.filename}</span>
                   <a

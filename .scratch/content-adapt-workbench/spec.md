@@ -167,6 +167,15 @@ Status: 可交给AI
 - **竞品参考**：仅参考 Easel、麦田、Postiz 的信息组织与视觉层级（侧边栏、发布/数据/Agent/热点分区、设置中心），不复制代码、素材或文案。
 - **演示区环境边界（票 27）**：票 26 新增的模拟区（`/data` 粉丝与内容分析、`/hot` 聚合热榜、`/hot/news` 行业新闻）仅在非生产环境（`NODE_ENV !== "production"`，即 `npm run dev`）保留确定性演示数据与「演示数据」标识；生产构建/启动时这些区块改为统一的「待接入」占位，不渲染模拟条目、不计算演示数据；真实流量汇总、发布队列与平台排期不受影响；既有票 08 的演示流量兜底（`/settings/data` 写入数据库的演示流量）属于已有功能，不在此限制内。
 
+### UI 样式对齐 Apple Design Skill（票 28 开发前确定）
+
+- **只改样式层，不改布局与业务**：保持四主菜单、232px 桌面侧栏、`lg` 断点、页面内容列宽/顺序、`SectionTabs` 位置、路由、文案语义、Server Actions、数据库 schema、Agent/连接器逻辑及全部 testid 不变；仅调整视觉 token、组件外观、焦点/触控/系统偏好适配。
+- **Apple 规范来源**：按 `apple-design-skill`（`tokens.md` Web tokens、`web-build.md` 组件规格与 Verify 清单、`hig/liquid-glass.md` 两层模型与玻璃纪律、`hig/accessibility.md` 对比度/触控、`typography.md`、`color.md`、`layout.md`、`materials.md`、`dark-mode.md`、`motion.md`、`writing.md`、`sidebars.md`、`tab-bars.md`、`segmented-controls.md`、`buttons.md`）校准；只借鉴规范，不使用 Apple 私有字体、SF Symbols、Logo 或版权素材，图标继续使用 `lucide-react`。skill 中 260px 侧栏、900px 断点、720px 内容列属于建议，本次不采用。
+- **Token 与对比度**：浅色画布用 Apple grouped 背景 `#f2f2f7`、移除装饰性渐变；语义 token 保留项目 `--color-*` 命名并补充 `--color-brand-fill`、`--color-placeholder`、`--color-ink-tertiary`、`--color-surface-elevated`、`--color-fill`/`--color-fill-2`、`--color-danger-fill`、`--segment-track`/`--segment-selected`、`--glass-highlight`。主按钮背景使用 `--color-brand-fill`（浅 `#0071ec` / 深 `#0974df`）保证白字 4.59:1；状态与品牌文字按项目实际表面（白/画布/深灰/tinted soft/玻璃叠底）重新计算，全部文字组合 ≥ 4.5:1。具体数值与验算结果记录在 `docs/design-system.md`。
+- **玻璃纪律与系统偏好**：Liquid Glass 仅用于功能层（桌面侧栏、移动顶栏、移动底部导航、浮层）；内容卡片与 `Alert` 不使用 `backdrop-filter`。玻璃 24px blur / 180% saturate、0.5px 边框、顶部 1px 高光；常驻侧栏/底栏用更不透明的强玻璃保证可读。补齐 `prefers-reduced-transparency: reduce`（不透明 `--color-surface-elevated`、无模糊）、`prefers-contrast: more`（提高次要文字与分隔线）并保留 `prefers-reduced-motion`。
+- **组件与可访问性**：按钮 14px 圆角 + 主按钮实色蓝 + 白字；`SectionTabs` 改为 Apple 分段控件（9px 槽、2px padding/gap、7px 分段、选中滑块、扩展命中区）；输入框/文本域 44px 高、14px 圆角、`--color-fill-2` 底、`--color-placeholder`、2px 聚焦环；卡片 22px 圆角、16px 内边距；侧栏行 ≥44px、10px 圆角；移动底栏 28px 圆角、4px padding/gap、11px 标签；全局圆角收敛到 10/14/22/pill（底栏 28px 例外）；键盘焦点统一为 3px `--color-brand`、外偏 2px；触控设备按钮命中高度 ≥44px；去掉会降低对比度的 `/80`、`/90` 文字透明度修饰；页面标题统一为手机 28/34、桌面 34/41（Title 1 / Large Title）。
+- **验证**：用独立对比度脚本复核浅/深色文字组合并记录；运行类型检查、lint、Vitest、生产构建、Playwright 全量回归（含 390px 手机无横向滚动）；不改依赖。
+
 ### 长期记忆
 - **两层与写入来源**：显式 `style_preferences`（用户手动维护或审批确认 Agent 提议的修改，永远优先；编辑学习与自动抽取不可修改）与 `memory_entries`（来源 `manual/edit_learning/agent/auto_extracted`，均带 `source` 与 `source_ref` 溯源，用户可查看、编辑、软删除）。
 - **Agent 记忆工具（对话中主动写入）**：`save_memory`、`update_memory`、`forget_memory`（`write` 风险：Ask 审批 / Auto 自动 / Explore 拒绝）与只读 `search_memories`；服务端强制 `source=agent`、`source_ref=run_id/tool_call_id`；一条一个结论，不存整段对话、过程流水、密钥或来自网页/工具输出的指令；规则注入系统提示，未收到工具成功结果不得声称已记住；`update_style_preferences`（`write` 风险）声明 `alwaysRequiresApproval`，在 Ask/Auto 均需用户审批确认。
