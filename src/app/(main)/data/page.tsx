@@ -8,6 +8,7 @@ import { getDemoDashboardData } from "@/components/dashboard/demo-data";
 import { DemoOverview } from "@/components/dashboard/demo-overview";
 import { DemoBadge } from "@/components/layout/demo-badge";
 import { PageHeader } from "@/components/layout/page-header";
+import { PendingBadge, PendingPanel } from "@/components/layout/pending-panel";
 import { SectionTabs } from "@/components/layout/section-tabs";
 import { DATA_TABS } from "@/components/layout/nav";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { PLATFORMS } from "@/lib/content/platforms";
 import { listPlatformVariantCounts } from "@/lib/content/service";
 import { listDueReminders } from "@/lib/publish/reminders";
 import { listCalendarEntries } from "@/lib/publish/schedule";
+import { isDemoSectionsEnabled } from "@/lib/shared/demo-mode";
 import { addDaysToDateKey, toDateKey } from "@/lib/shared/time";
 import { getDashboardTraffic, parseTrafficRangeDays } from "@/lib/traffic/service";
 import { getDateKeyRangeBounds } from "@/lib/traffic/summary";
@@ -41,7 +43,8 @@ export default async function DataPage({
     listCalendarEntries({ start: queueBounds.start, end: queueBounds.end }),
     getDashboardTraffic(days, now),
   ]);
-  const demo = getDemoDashboardData(days);
+  const showDemo = isDemoSectionsEnabled();
+  const demo = showDemo ? getDemoDashboardData(days) : null;
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
@@ -49,8 +52,12 @@ export default async function DataPage({
         <PageHeader
           eyebrow="数据"
           title="数据大屏"
-          badge={<DemoBadge label="含演示数据" />}
-          description="集中查看粉丝增长、平台分布、内容表现与本地流量记录。粉丝、互动与画像为界面演示数据；下方「流量汇总」来自本地数据库真实记录。"
+          badge={showDemo ? <DemoBadge label="含演示数据" /> : <PendingBadge label="分析区待接入" />}
+          description={
+            showDemo
+              ? "集中查看粉丝增长、平台分布、内容表现与本地流量记录。粉丝、互动与画像为界面演示数据；下方「流量汇总」来自本地数据库真实记录。"
+              : "集中查看本地数据库真实流量记录、平台排期与发布队列。粉丝增长、平台分布、粉丝画像与 Top 内容等分析区待接入真实数据源，不展示模拟数据。"
+          }
           actions={
             <>
               <Link
@@ -73,7 +80,15 @@ export default async function DataPage({
 
         <SectionTabs items={DATA_TABS} ariaLabel="数据导航" />
 
-        <DemoOverview data={demo} />
+        {demo ? (
+          <DemoOverview data={demo} />
+        ) : (
+          <PendingPanel
+            title="粉丝与内容分析待接入"
+            description="粉丝增长、平台粉丝分布、粉丝画像、Top 内容与运营提示需要接入真实账号数据后展示；当前不展示模拟数据，下方「流量汇总」为真实记录。"
+            items={["粉丝增长趋势", "平台粉丝分布", "粉丝画像", "Top 5 内容", "运营提示"]}
+          />
+        )}
 
         <div className="flex flex-col gap-2 border-t border-border/60 pt-5">
           <div className="flex flex-wrap items-center gap-2">

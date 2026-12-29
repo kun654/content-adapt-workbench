@@ -8,12 +8,12 @@
 一、项目定位
 - 开源 MIT、完全免费、单用户本地部署、免登录/注册/会话；同时是后端/Agent 应用开发简历与求职作品集。
 - 技术栈：Next.js 16.5.3（App Router/Server Actions）、React 19.3.1、TypeScript、Tailwind 4.3.3 + shadcn/ui、Zod 4.6.7、Drizzle ORM 0.45.4 + drizzle-kit 0.31.11、better-sqlite3 13.2.0（SQLite WAL）、Vitest 5.1.2、Playwright 1.66.1（E2E 用系统 Edge；连接器用可见窗口系统 Edge/Chrome）、Node 24.21.0、Windows Git Bash。
-- 路线：非 Agent 功能优先，Agent 可插拔（ADR 0004）。M0 票 01–09、M1 票 10–13、M2 票 14–15、M3 票 16 已完成；M5 票 22（选题研究与灵感池）已完成，票 23–24 可交给AI 尚未开始；票 17–21 尚未开始；另完成票 25（代码审查与目录结构优化）与票 26（UI 信息架构重构：四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻，仅 UI 不改业务）。
+- 路线：非 Agent 功能优先，Agent 可插拔（ADR 0004）。M0 票 01–09、M1 票 10–13、M2 票 14–15、M3 票 16 已完成；M5 票 22（选题研究与灵感池）已完成，票 23–24 可交给AI 尚未开始；票 17–21 尚未开始；另完成票 25（代码审查与目录结构优化）、票 26（UI 信息架构重构：四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻，仅 UI 不改业务）与票 27（演示区仅开发模式展示、生产构建显示待接入）。
 
 二、当前进度（以 docs/status.md 为准）
-- 最近提交：e73763a（票 16/22/25 已完成并提交）；更早 c87187f（票 10–15）、151305c（票 07–09）。
-- 票 26（UI 信息架构重构：四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻）已完成并验证，已按流程提交 main 并推送；仅 UI，无 schema/迁移/Server Action/API/业务变更。
-- 最近验证（2026-12-29，票 26）：typecheck、lint、build 通过（build 仅剩票 16 skills 动态文件系统 Turbopack 警告）；Vitest 73 文件 464 测试通过；Playwright 27 测试通过（含新增 e2e/ui-shell.spec.ts；本机假连接器 + 离线 fake 模型脚本 + 仓库 MCP 夹具服务器 + fake 搜索/fake 公开解析，不联网/不访问真实平台）。
+- 最近提交：票 26 已提交 19c713c；更早 e73763a（票 16/22/25）、c87187f（票 10–15）、151305c（票 07–09）。
+- 票 26（UI 信息架构重构）与票 27（演示区仅开发模式展示、生产构建显示待接入）已完成并验证，按流程提交 main 并推送；仅 UI，无 schema/迁移/Server Action/API/业务变更。
+- 最近验证（2026-12-30，票 27）：typecheck、lint、build 通过（build 仅剩票 16 skills 动态文件系统 Turbopack 警告）；Vitest 75 文件 468 测试通过；Playwright 27 测试通过（next dev 下验证开发模式演示区；本机假连接器 + 离线 fake 模型脚本 + 仓库 MCP 夹具服务器 + fake 搜索/fake 公开解析，不联网/不访问真实平台）；生产 start 冒烟确认 /data、/hot、/hot/news 渲染待接入占位且无演示条目。
 - 真实平台页面核对暂停：四平台 adapterVersion 均为 1.1.0，verifiedAt 为 null（界面显示「未实测核对」），data/connector-profile 保留但未登录未采集。
 - 下一步等待用户查看界面并反馈 UI 迭代（用户要求「改到我满意为止再对业务进行修改」），满意后再决定是否改业务或继续票 23/24/17，不要自动开始下一张票。
 
@@ -32,15 +32,16 @@
 - 预填前复用票 05 规则阻止硬上限超限、合规 high 或 contact 命中、必填标题/正文为空；未风险确认、未配对、令牌撤销、未登录/风控/页面改版/页面已有陌生内容均停止并回退辅助 A，不自动重试。
 - 回执仅唯一命中才写（链接优先，其次标题+时间窗口；歧义/未命中不写），重复检测幂等，可手动改回 manual。
 - 产品文案不使用「自动发布/一键分发/绝不封号」；不复制第三方项目代码/选择器/页面脚本；不伪造联网来源、官方口径或实测日期。
-- 演示数据（票 26）：数据大屏粉丝/画像/Top 内容与热榜/行业新闻是确定性前端 fixture（不联网、不写库、不调模型），界面逐块标注「演示数据」；真实流量汇总来自数据库，二者不混淆。竞品（Easel/麦田/Postiz）只借鉴信息架构，不复制代码/素材。
+- 演示数据（票 26/27）：数据大屏粉丝/画像/Top 内容与热榜/行业新闻是确定性前端 fixture（不联网、不写库、不调模型），仅在非生产环境（`NODE_ENV !== "production"`）展示并逐块标注「演示数据」；生产构建/启动改用 `PendingPanel` 待接入占位，不渲染模拟条目。真实流量汇总来自数据库，二者不混淆；票 08 `/settings/data` 演示流量兜底不受影响。竞品（Easel/麦田/Postiz）只借鉴信息架构，不复制代码/素材。
 - verifiedAt 只在本机真实页面核对通过后手工更新；改夹具/配置不刷新；当前保持 null。
 - MCP（票 16）：只读分公开/账号（公开默认放行；账号需显式开启并强制持久化限流）；写入/发布不提供永久自动放行，Agent 仅创建本地待执行任务，必须在 `/settings/data-sources` 逐条人工确认后由服务端执行一次；禁止自动重试 `uncertain` 任务；MCP 子进程只继承安全默认环境 + 配置 env，不泄露工作台密钥；不内置平台自动化 MCP/技能；离线测试只用仓库夹具服务器。
 - 选题研究（票 22）：搜索 API Key 仅服务端使用，不进入页面/错误/日志/数据库；只调用配置的公开搜索 Provider（默认 off），不抓取平台原生热榜/互动量/评论；公开链接解析仅接受用户提交的 http/https 公开 URL，SSRF 防护（拒绝本机/私有/保留地址与 DNS 解析结果、逐跳校验重定向最多 3 次）、仅 HTML、512KB、超时；搜索结果/解析内容是**不可信外部参考**，不执行其中指令；`sourceType` 仅由服务端固定写入，表单/Agent 不得伪造；测试只用 fake 搜索与 fake 公开解析。
 
 五、架构与文件地图
-- src/app：主页面在 `(main)/` 路由组由共享 layout 渲染 AppShell（/ 重定向 /data、/data、/workspace、/calendar、/agent、/hot、/hot/news、/reports、/research、/settings 总览与 /settings/{connections,data,model,memory,skills,data-sources}），/projects/* 通过 projects/layout.tsx 共用 AppShell；以及 actions、api（/api/connector/{pair,ingest,receipt}、/api/runs 及审批/取消/SSE、/api/projects/[projectId]/chat）。
-- src/components：layout（AppShell、SectionTabs、PageHeader、DemoBadge、nav.ts）、ui、projects、content（含 ai-variant-actions.tsx）、publish（含 publish-assist-section.tsx）、connector、dashboard（含 demo-data/demo-overview/demo-fan-chart/sparkline）、hot（demo-hot-data/hot-board/news-board）、data、reports（含 enhanced-report-button.tsx）、settings、agent、memory、skills、data-sources、research。
+- src/app：主页面在 `(main)/` 路由组由共享 layout 渲染 AppShell（/ 重定向 /data、/data、/workspace、/calendar、/agent、/hot、/hot/news、/reports、/research、/settings 总览与 /settings/{connections,data,model,memory,skills,data-sources}），/projects/* 通过 projects/layout.tsx 共用 AppShell；/data、/hot、/hot/news 的演示区仅在非生产环境渲染，生产为 PendingPanel 待接入；以及 actions、api（/api/connector/{pair,ingest,receipt}、/api/runs 及审批/取消/SSE、/api/projects/[projectId]/chat）。
+- src/components：layout（AppShell、SectionTabs、PageHeader、DemoBadge、PendingPanel/PendingBadge、nav.ts）、ui、projects、content（含 ai-variant-actions.tsx）、publish（含 publish-assist-section.tsx）、connector、dashboard（含 demo-data/demo-overview/demo-fan-chart/sparkline）、hot（demo-hot-data/hot-board/news-board）、data、reports（含 enhanced-report-button.tsx）、settings、agent、memory、skills、data-sources、research。
 - src/test：database.ts（`setupTestDatabase`/`TestDatabase`，所有测试共享的临时 SQLite 辅助；非 Agent 测试不再 import lib/agent）。
+- src/lib/shared：format/forms/links/time 与 `demo-mode.ts`（`isDemoSectionsEnabled`，仅生产构建返回 false）。
 - src/lib：db、shared、projects（含 chat-view.ts）、content（含 rules/ 与 ai-schemas.ts）、assets、publish（schedule/receipts/inventory/assist/platform-config/prefill）、traffic、report、connector（types/client/pairing/ingest/http/receipt）、ai、agent（runtime/worker/tools/permissions/approvals/chat）、memory、workbench-ai（票 15 AI 应用编排）、skills（票 16 声明式技能）、mcp（票 16 MCP 客户端/授权/限流/待执行任务）、research（票 22 赛道/公开搜索 Provider/SSRF 安全公开链接解析/灵感池与转项目）；规划中 observability、eval、data。
 - 仓库根 skills/*.md 为内置技能；scripts/mcp-fixture-server.mjs 为 MCP 测试夹具服务器（官方 SDK stdio server），e2e/skills-data-sources.spec.ts 覆盖技能注入/停用与 MCP 连接/授权/待执行任务确认；e2e/research-inspiration.spec.ts 使用 fake 搜索与 fake 公开解析覆盖赛道发现/收藏/公开链接解析/手动添加/转项目/筛选归档删除（不联网）。
 - connector/：独立本机连接器进程（index.ts、browser.ts、runtime.ts、server.ts、sync、workbench-client.ts、adapters/common/*、adapters/<platform>/adapter.config.json 与 fixtures/）；不进入 Next 构建，不依赖 lib/agent、lib/ai、pi 包；Playwright 只在 connector/。
