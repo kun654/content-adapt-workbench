@@ -7,6 +7,7 @@ import { buildMemoryPromptContext } from "@/lib/memory/prompt-injection";
 import { resolveSkillsForRun } from "@/lib/skills";
 import { agentJobs, agentRuns, approvals, toolCalls, usageLedger } from "@/lib/db/schema";
 import { getProject } from "@/lib/projects/service";
+import { budgetViolationMessage, evaluateBudgets } from "@/lib/observability/budget";
 import { modelToolCallIdOf } from "./approvals";
 import { loadAgentConfig, type AgentEnvironment } from "./config";
 import type { AgentDb } from "./db-tx";
@@ -39,9 +40,9 @@ export type AgentJobRow = typeof agentJobs.$inferSelect;
 export type AgentToolCallRow = typeof toolCalls.$inferSelect;
 
 export class AgentRunCreationError extends Error {
-  readonly code: "invalid_input" | "project_not_found";
+  readonly code: "invalid_input" | "project_not_found" | "budget_exceeded";
 
-  constructor(code: "invalid_input" | "project_not_found", message: string) {
+  constructor(code: "invalid_input" | "project_not_found" | "budget_exceeded", message: string) {
     super(message);
     this.name = "AgentRunCreationError";
     this.code = code;
@@ -88,6 +89,13 @@ export async function createAgentRun(
   const now = options.now?.() ?? new Date();
   const permissionMode: AgentPermissionMode = parsed.data.permissionMode ?? "ask";
   const db = options.db ?? (await getDb());
+  const budget = evaluateBudgets(db, options.env ?? process.env, now);
+  if (!budget.ok) {
+    throw new AgentRunCreationError(
+      "budget_exceeded",
+      budgetViolationMessage(budget) ?? "已达到预算上限，无法创建新运行。",
+    );
+  }
   const runtimeRegistry = options.registry
     ? { registry: options.registry, mcpToolNames: [] as string[] }
     : await createRuntimeToolRegistry({ db });
@@ -536,10 +544,19 @@ export function recordUsageFenced(
     model: string;
     promptTokens: number;
     completionTokens: number;
-    costMicros: number;
+    /** 微美元；未定价时必须为 null（不得以 0 代替）。 */
+    costMicros: number | null;
+    costStatus?: "priced" | "unpriced";
+    admissionWaitMs?: number;
+    providerLatencyMs?: number;
   },
   now: Date = new Date(),
 ): AgentUsage {
+  const costStatus = usage.costStatus ?? (usage.costMicros === null ? "unpriced" : "priced");
+  const pricedCostMicros = costStatus === "priced" ? (usage.costMicros ?? 0) : null;
+  const pricedDelta = costStatus === "priced" ? (usage.costMicros ?? 0) : 0;
+  const admissionWaitMs = Math.max(0, Math.round(usage.admissionWaitMs ?? 0));
+  const providerLatencyMs = Math.max(0, Math.round(usage.providerLatencyMs ?? 0));
   return fencedWrite(
     db,
     lease,
@@ -552,7 +569,10 @@ export function recordUsageFenced(
           model: usage.model,
           promptTokens: usage.promptTokens,
           completionTokens: usage.completionTokens,
-          costMicros: usage.costMicros,
+          costMicros: pricedCostMicros,
+          costStatus,
+          admissionWaitMs,
+          providerLatencyMs,
           createdAt: now,
         })
         .run();
@@ -561,7 +581,7 @@ export function recordUsageFenced(
         .set({
           inputTokens: sql`${agentRuns.inputTokens} + ${usage.promptTokens}`,
           outputTokens: sql`${agentRuns.outputTokens} + ${usage.completionTokens}`,
-          costMicros: sql`${agentRuns.costMicros} + ${usage.costMicros}`,
+          costMicros: sql`${agentRuns.costMicros} + ${pricedDelta}`,
           updatedAt: now,
         })
         .where(eq(agentRuns.id, lease.runId))
@@ -583,7 +603,10 @@ export function recordUsageFenced(
           model: usage.model,
           prompt_tokens: usage.promptTokens,
           completion_tokens: usage.completionTokens,
-          cost_micros: usage.costMicros,
+          cost_micros: pricedCostMicros,
+          cost_status: costStatus,
+          admission_wait_ms: admissionWaitMs,
+          provider_latency_ms: providerLatencyMs,
         },
         now,
       );

@@ -9,9 +9,18 @@ import {
   type AssistantMessage,
   type Message,
   type ModelRuntime,
+  type RuntimeStreamFn,
 } from "@/lib/ai";
 import { getDb } from "@/lib/db";
 import { agentJobs, toolCalls } from "@/lib/db/schema";
+import { budgetViolationMessage, evaluateBudgets } from "@/lib/observability/budget";
+import { createJsonLogger, type JsonLogger } from "@/lib/observability/logger";
+import { priceUsage } from "@/lib/observability/pricing";
+import {
+  createTraceRuntime,
+  type TraceExporter,
+  type TraceRuntime,
+} from "@/lib/observability/trace-exporter";
 import {
   cancelApprovedApprovalFenced,
   claimApprovalDispatchFenced,
@@ -66,6 +75,9 @@ export type RunWorkerOnceOptions = {
   clock?: () => Date;
   shutdownSignal?: AbortSignal;
   onHeartbeat?: (now: Date) => void;
+  logger?: JsonLogger;
+  trace?: TraceRuntime;
+  traceExporter?: TraceExporter;
 };
 
 export async function runWorkerOnce(options: RunWorkerOnceOptions = {}): Promise<AgentOutcome> {
@@ -77,6 +89,10 @@ export async function runWorkerOnce(options: RunWorkerOnceOptions = {}): Promise
   const owner = options.owner ?? createWorkerOwner();
   const db = options.db ?? (await getDb());
   const runtime = options.runtime ?? getModelRuntime(env);
+  const logger = options.logger ?? createJsonLogger();
+  const trace =
+    options.trace ??
+    createTraceRuntime(env, { logger, exporter: options.traceExporter });
 
   const now = clock();
   recoverExpiredRuns(db, { now });
@@ -88,17 +104,106 @@ export async function runWorkerOnce(options: RunWorkerOnceOptions = {}): Promise
   if (!claimed) {
     return { kind: "idle" };
   }
-  return processClaimedJob({
+  const outcome = await processClaimedJob({
     db,
     runtime,
     config,
     registry,
     dynamicMcp,
+    env,
     clock,
     lease: claimed.lease,
     run: claimed.run,
     shutdownSignal: options.shutdownSignal,
     onHeartbeat: options.onHeartbeat,
+    logger,
+    trace,
+  });
+  logAndTraceOutcome({ logger, trace, run: claimed.run, runtime, outcome, clock });
+  return outcome;
+}
+
+function logAndTraceOutcome(input: {
+  logger: JsonLogger;
+  trace: TraceRuntime;
+  run: AgentRunRow;
+  runtime: ModelRuntime;
+  outcome: AgentOutcome;
+  clock: () => Date;
+}): void {
+  const { logger, trace, run, runtime, outcome, clock } = input;
+  if (outcome.kind === "idle" || outcome.kind === "lease_lost") return;
+  const now = clock();
+  const startedAt = run.startedAt ?? run.createdAt;
+  const durationMs = Math.max(0, now.getTime() - startedAt.getTime());
+  const common = {
+    run_id: run.id,
+    duration_ms: durationMs,
+    status: outcome.kind,
+  };
+  const attributes = {
+    strategy: run.strategy,
+    permission_mode: run.permissionMode,
+    model_provider: runtime.provider,
+    model_name: runtime.modelName,
+  };
+  if (outcome.kind === "completed") {
+    logger.info("run_completed", { ...common, status: "done" });
+    trace.emit({
+      name: "run",
+      runId: run.id,
+      projectId: run.projectId,
+      timestamp: now,
+      durationMs,
+      status: "ok",
+      attributes,
+    });
+    return;
+  }
+  if (outcome.kind === "waiting_approval") {
+    logger.info("run_waiting_approval", { ...common, approval_id: outcome.approvalId });
+    trace.emit({
+      name: "run",
+      runId: run.id,
+      projectId: run.projectId,
+      timestamp: now,
+      durationMs,
+      status: "waiting",
+      attributes: { ...attributes, approval_status: "pending" },
+    });
+    return;
+  }
+  if (outcome.kind === "requeued") {
+    logger.info("run_requeued", { ...common, reason: outcome.reason });
+    trace.emit({
+      name: "run",
+      runId: run.id,
+      projectId: run.projectId,
+      timestamp: now,
+      durationMs,
+      status: "requeued",
+      attributes: { ...attributes, reason: outcome.reason },
+    });
+    return;
+  }
+  logger.warn("run_failed", { ...common, status: "failed", error_kind: outcome.errorKind });
+  trace.emit({
+    name: "run",
+    runId: run.id,
+    projectId: run.projectId,
+    timestamp: now,
+    durationMs,
+    status: "error",
+    attributes: { ...attributes, error_kind: outcome.errorKind },
+  });
+  trace.emit({
+    name: "run.error",
+    runId: run.id,
+    projectId: run.projectId,
+    timestamp: now,
+    durationMs,
+    status: "error",
+    attributes: { ...attributes, error_kind: outcome.errorKind },
   });
 }
 
@@ -181,13 +286,17 @@ async function processClaimedJob(input: {
   config: AgentConfig;
   registry: ToolRegistry;
   dynamicMcp?: boolean;
+  env: AgentEnvironment;
   clock: () => Date;
   lease: AgentLease;
   run: AgentRunRow;
   shutdownSignal?: AbortSignal;
   onHeartbeat?: (now: Date) => void;
+  logger: JsonLogger;
+  trace: TraceRuntime;
 }): Promise<AgentOutcome> {
-  const { db, runtime, config, clock, lease, run, shutdownSignal, onHeartbeat } = input;
+  const { db, runtime, config, env, clock, lease, run, shutdownSignal, onHeartbeat, logger, trace } =
+    input;
   const runId = lease.runId;
   const jobId = lease.jobId;
   const promptPlan = run.promptPlanJson;
@@ -226,7 +335,15 @@ async function processClaimedJob(input: {
   let maxStepsExceeded = false;
   let maxToolCallsExceeded = false;
   let maxTokensExceeded = false;
+  let budgetExceededMessage: string | null = null;
   let noProgressTriggered = false;
+  let admissionStartedAt: Date | null = null;
+  let pendingModelCall: {
+    admissionStartedAt: Date;
+    providerStartedAt: Date;
+    providerEndedAt: Date | null;
+  } | null = null;
+  const toolStartedAt = new Map<string, Date>();
   let unexpectedError: unknown = null;
   let modelRequestCount = 0;
   let toolCallCount =db
@@ -320,6 +437,7 @@ async function processClaimedJob(input: {
       );
     }
     const modelToolCallId = modelToolCallIdOf(runId, claim.call.idempotencyKey);
+    const approvalStartedAt = clock();
     let snapshotResult: StoredToolResult;
     try {
       snapshotResult = await executeSnapshotTool(registry, {
@@ -335,12 +453,13 @@ async function processClaimedJob(input: {
       throw error;
     }
     let updatedCheckpoint: AgentCheckpoint | null;
+    const approvalCompletedAt = clock();
     try {
       updatedCheckpoint = completeApprovalFenced(db, lease, {
         approvalId: claim.approval.id,
         modelToolCallId,
         result: snapshotResult,
-        now: clock(),
+        now: approvalCompletedAt,
       });
     } catch (error) {
       if (error instanceof LeaseLostError) {
@@ -359,6 +478,32 @@ async function processClaimedJob(input: {
         "审批状态已变化，无法提交工具结果。",
       );
     }
+    const approvalDurationMs = Math.max(
+      0,
+      approvalCompletedAt.getTime() - approvalStartedAt.getTime(),
+    );
+    trace.emit({
+      name: "approval.completed",
+      runId,
+      projectId: run.projectId,
+      timestamp: approvalCompletedAt,
+      durationMs: approvalDurationMs,
+      status: snapshotResult.isError ? "error" : "ok",
+      attributes: {
+        tool_name: claim.approval.toolName,
+        tool_risk_level: claim.approval.riskLevel,
+        tool_status: snapshotResult.isError ? "failed" : "completed",
+        approval_status: "completed",
+      },
+    });
+    logger.info("approval_completed", {
+      run_id: runId,
+      approval_id: claim.approval.id,
+      tool: claim.approval.toolName,
+      duration_ms: approvalDurationMs,
+      status: snapshotResult.isError ? "failed" : "completed",
+      ...(snapshotResult.isError ? { error_kind: "tool_error" } : {}),
+    });
     activeCheckpoint = updatedCheckpoint;
   }
 
@@ -462,13 +607,29 @@ async function processClaimedJob(input: {
         case "message_end": {
           if (event.message.role === "assistant") {
             const message = event.message;
+            const call = pendingModelCall;
+            pendingModelCall = null;
+            admissionStartedAt = null;
             if (message.stopReason === "error" || message.stopReason === "aborted") {
               break;
             }
+            const admissionWaitMs = call
+              ? Math.max(0, call.providerStartedAt.getTime() - call.admissionStartedAt.getTime())
+              : 0;
+            const providerEndedAt = call?.providerEndedAt ?? now;
+            const providerLatencyMs = call
+              ? Math.max(0, providerEndedAt.getTime() - call.providerStartedAt.getTime())
+              : 0;
             const promptTokens = message.usage.input ?? 0;
             const completionTokens = message.usage.output ?? 0;
-            const costMicros = Math.round((message.usage.cost?.total ?? 0) * 1_000_000);
             if (promptTokens + completionTokens > 0) {
+              const pricing = priceUsage({
+                provider: message.provider,
+                model: message.model,
+                promptTokens,
+                completionTokens,
+                env,
+              });
               const totals = recordUsageFenced(
                 db,
                 lease,
@@ -477,13 +638,46 @@ async function processClaimedJob(input: {
                   model: message.model,
                   promptTokens,
                   completionTokens,
-                  costMicros,
+                  costMicros: pricing.costMicros,
+                  costStatus: pricing.costStatus,
+                  admissionWaitMs,
+                  providerLatencyMs,
                 },
                 now,
               );
               usage.inputTokens = totals.inputTokens;
               usage.outputTokens = totals.outputTokens;
               usage.costMicros = totals.costMicros;
+              logger.info("model_call", {
+                run_id: runId,
+                duration_ms: admissionWaitMs + providerLatencyMs,
+                admission_wait_ms: admissionWaitMs,
+                provider_latency_ms: providerLatencyMs,
+                model_provider: message.provider,
+                model_name: message.model,
+                prompt_tokens: promptTokens,
+                completion_tokens: completionTokens,
+                cost_status: pricing.costStatus,
+                status: "ok",
+              });
+              trace.emit({
+                name: "model.call",
+                runId,
+                projectId: run.projectId,
+                timestamp: now,
+                durationMs: admissionWaitMs + providerLatencyMs,
+                status: "ok",
+                attributes: {
+                  model_provider: message.provider,
+                  model_name: message.model,
+                  prompt_tokens: promptTokens,
+                  completion_tokens: completionTokens,
+                  admission_wait_ms: admissionWaitMs,
+                  provider_latency_ms: providerLatencyMs,
+                  cost_status: pricing.costStatus,
+                  ...(pricing.costMicros !== null ? { cost_micros: pricing.costMicros } : {}),
+                },
+              });
               if (
                 !maxTokensExceeded &&
                 totals.inputTokens + totals.outputTokens > config.maxRunTokens
@@ -518,6 +712,7 @@ async function processClaimedJob(input: {
           break;
         }
         case "tool_execution_start": {
+          toolStartedAt.set(event.toolCallId, now);
           const summary = registry.get(event.toolName);
           createToolCallPendingFenced(
             db,
@@ -543,6 +738,34 @@ async function processClaimedJob(input: {
             normalizeToolResult(event.result, event.isError),
             now,
           );
+          const startedAt = toolStartedAt.get(event.toolCallId);
+          toolStartedAt.delete(event.toolCallId);
+          const durationMs = startedAt ? Math.max(0, now.getTime() - startedAt.getTime()) : 0;
+          const summary = registry.get(event.toolName);
+          logger.log(
+            event.isError ? "warn" : "info",
+            event.isError ? "tool_failed" : "tool_completed",
+            {
+              run_id: runId,
+              tool: event.toolName,
+              duration_ms: durationMs,
+              status: event.isError ? "failed" : "completed",
+              ...(event.isError ? { error_kind: "tool_error" } : {}),
+            },
+          );
+          trace.emit({
+            name: "tool.call",
+            runId,
+            projectId: run.projectId,
+            timestamp: now,
+            durationMs,
+            status: event.isError ? "error" : "ok",
+            attributes: {
+              tool_name: event.toolName,
+              tool_risk_level: summary?.riskLevel ?? "read",
+              tool_status: event.isError ? "failed" : "completed",
+            },
+          });
           break;
         }
         default:
@@ -562,6 +785,28 @@ async function processClaimedJob(input: {
     }
   };
 
+  const streamFn: RuntimeStreamFn = (model, context, options) => {
+    const providerStartedAt = clock();
+    const admissionStart = admissionStartedAt ?? providerStartedAt;
+    const call: {
+      admissionStartedAt: Date;
+      providerStartedAt: Date;
+      providerEndedAt: Date | null;
+    } = {
+      admissionStartedAt: admissionStart,
+      providerStartedAt,
+      providerEndedAt: null,
+    };
+    pendingModelCall = call;
+    admissionStartedAt = null;
+    const stream = runtime.streamFn(model, context, options);
+    const markProviderEnded = (): void => {
+      call.providerEndedAt = clock();
+    };
+    void stream.result().then(markProviderEnded, markProviderEnded);
+    return stream;
+  };
+
   const agent: Agent = new Agent({
     initialState: {
       model: runtime.model,
@@ -570,7 +815,7 @@ async function processClaimedJob(input: {
       messages: activeCheckpoint.messages,
       thinkingLevel: "off",
     },
-    streamFn: runtime.streamFn,
+    streamFn,
     toolExecution: "sequential",
     prepareRequest: () => {
       if (pauseRequested) {
@@ -587,6 +832,18 @@ async function processClaimedJob(input: {
         return;
       }
       assertLeaseAlive();
+      const budget = evaluateBudgets(db, env, clock());
+      if (!budget.ok) {
+        budgetExceededMessage =
+          budgetViolationMessage(budget) ?? "已达到预算上限，无法继续发起模型请求。";
+        try {
+          agent.abort();
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      admissionStartedAt = clock();
     },
     beforeToolCall: async ({ toolCall, args }) => {
       if (!assertLeaseAlive()) {
@@ -613,6 +870,7 @@ async function processClaimedJob(input: {
         const transcript = agent.state.messages.filter((message) => message.role !== "system");
         const pauseCheckpoint = buildCheckpoint(transcript, usage);
         try {
+          const approvalNow = clock();
           const approval = requestApprovalFenced(db, lease, {
             modelToolCallId: toolCall.id,
             toolName: summary.name,
@@ -620,7 +878,26 @@ async function processClaimedJob(input: {
             validatedArgs: args,
             definitionFingerprint: fingerprint,
             checkpoint: pauseCheckpoint,
-            now: clock(),
+            now: approvalNow,
+          });
+          logger.info("approval_requested", {
+            run_id: runId,
+            approval_id: approval.id,
+            tool: summary.name,
+            status: "pending",
+          });
+          trace.emit({
+            name: "approval.request",
+            runId,
+            projectId: run.projectId,
+            timestamp: approvalNow,
+            durationMs: 0,
+            status: "pending",
+            attributes: {
+              tool_name: summary.name,
+              tool_risk_level: summary.riskLevel,
+              approval_status: "pending",
+            },
           });
           pauseRequested = true;
           pausedApprovalId = approval.id;
@@ -813,6 +1090,9 @@ async function processClaimedJob(input: {
         `已达到单次运行 token 上限（${config.maxRunTokens}），运行已中止。`,
       );
     }
+    if (budgetExceededMessage) {
+      return failRun(db, lease, runtime, now, "budget_exceeded", budgetExceededMessage);
+    }
     if (noProgressTriggered) {
       return failRun(
         db,
@@ -838,6 +1118,19 @@ async function processClaimedJob(input: {
         name: lastAssistant.stopReason === "aborted" ? "AbortError" : undefined,
       });
       const message = raw || AI_ERROR_LABELS[kind];
+      trace.emit({
+        name: "model.call",
+        runId,
+        projectId: run.projectId,
+        timestamp: now,
+        durationMs: 0,
+        status: "error",
+        attributes: {
+          model_provider: lastAssistant.provider,
+          model_name: lastAssistant.model,
+          error_kind: kind,
+        },
+      });
       return failRun(db, lease, runtime, now, kind, message);
     }
 

@@ -3,7 +3,7 @@
 最后更新：2026-12-30
 
 - 项目定位：开源 MIT、完全免费、单用户免登录本地部署的自媒体内容运营工作台，同时是后端/Agent 应用开发求职作品集。
-- 路线：**非 Agent 功能优先、Agent 可插拔**（ADR 0004）。M0（票 01–09）已完成；M1 票 10（模型提供方与设置）、票 11（Durable Agent Runtime 与 Worker）、票 12（权限模式与人工审批，后端/API）与票 13（项目页 Agent 侧边栏与流式对话写作）已完成；M2 票 14（分层长期记忆与风格偏好）与票 15（Agent 业务工具与 AI 增强）已完成；M3 票 16（声明式技能与外部数据源）已完成，票 17–21 尚未开始；M5 创作者闭环扩展（票 22–24）中票 22（选题研究与灵感池）、票 23（评论只读同步与评论洞察）与票 24（单篇内容复盘闭环）均已完成；票 17–21 尚未开始；另完成票 25（代码审查与目录结构优化）、票 26（UI 信息架构重构：四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻，仅 UI 不改业务，等待用户界面反馈迭代）与票 27（演示区仅开发模式展示，生产构建显示「待接入」占位）、票 28（按 Apple Design Skill 统一全站视觉样式，保持现有布局）。
+- 路线：**非 Agent 功能优先、Agent 可插拔**（ADR 0004）。M0（票 01–09）已完成；M1 票 10（模型提供方与设置）、票 11（Durable Agent Runtime 与 Worker）、票 12（权限模式与人工审批，后端/API）与票 13（项目页 Agent 侧边栏与流式对话写作）已完成；M2 票 14（分层长期记忆与风格偏好）与票 15（Agent 业务工具与 AI 增强）已完成；M3 票 16（声明式技能与外部数据源）与票 17（可观测性 `/xray` 与成本账本）已完成，票 18 尚未开始；M5 创作者闭环扩展（票 22–24）中票 22（选题研究与灵感池）、票 23（评论只读同步与评论洞察）与票 24（单篇内容复盘闭环）均已完成；票 18–21 尚未开始；另完成票 25（代码审查与目录结构优化）、票 26（UI 信息架构重构：四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻，仅 UI 不改业务，等待用户界面反馈迭代）与票 27（演示区仅开发模式展示，生产构建显示「待接入」占位）、票 28（按 Apple Design Skill 统一全站视觉样式，保持现有布局）。
 - 票据文件：`.scratch/content-adapt-workbench/issues/NN-*.md`；总规格：`.scratch/content-adapt-workbench/spec.md`。
 
 ## 里程碑
@@ -13,7 +13,7 @@
 | M0 非 Agent 独立可用 | 票 04–09（含前置 01–03） | 已完成（真实平台页面核对暂停，见下方待办） |
 | M1 Agent 接入与对话 | 票 10–13 | 已完成 |
 | M2 记忆与业务 AI 增强 | 票 14–15 | 已完成 |
-| M3 工程亮点 | 票 16–18 | 进行中（票 16 已完成，票 17–18 未开始） |
+| M3 工程亮点 | 票 16–18 | 进行中（票 16、17 已完成，票 18 未开始） |
 | M4 交付与求职 | 票 19–21 | 未开始 |
 | M5 创作者闭环扩展 | 票 22–24 | 已完成 |
 
@@ -37,7 +37,7 @@
 | 14 | 分层长期记忆与风格偏好 | 已完成 | 2026-12-29 完成并验证；**工作区未提交**；迁移 `0011`；`style_preferences`/`memory_entries`/`memory_versions`/`memory_fts`；记忆管理页 `/settings/memory`、项目页「已记住」撤销；5 个 Agent 记忆工具与 `update_style_preferences` 始终审批；Worker 在 run done 后自动抽取；编辑学习开关；`e2e/memory-settings.spec.ts` |
 | 15 | Agent 业务工具与 AI 增强 | 已完成 | 2026-12-29 完成并验证；**工作区未提交**；无新迁移；`lib/workbench-ai`、`content/ai-schemas.ts`、14 个业务工具（共 21 个）、AI 版本/合规/增强周报与降级、版本页/周报页/项目页入口、`e2e-workbench` 假模型脚本、`e2e/e2e-workbench.spec.ts` |
 | 16 | 声明式技能与外部数据源（MCP 只读工具） | 已完成 | 2026-12-29 完成并验证；**工作区未提交**；迁移 `0012`（`skills`/`skill_versions`/`data_sources`/`mcp_tool_grants`/`mcp_call_records`/`external_actions`）；`@modelcontextprotocol/sdk@1.32.3`；`src/lib/skills`、`skills/*.md` 5 内置技能、`/settings/skills`；`src/lib/mcp`、`/settings/data-sources`、动态 MCP 工具注册（公开/账号只读 `external_read` + 持久化限流 + 审计；写/发布 `proposalOnly` 仅创建待执行任务、人工逐条确认执行一次）；夹具 `scripts/mcp-fixture-server.mjs`；`e2e/skills-data-sources.spec.ts` |
-| 17 | 可观测性 `/xray` 与成本账本 | 可交给AI（未开始） | 依赖 11 |
+| 17 | 可观测性 `/xray` 与成本账本 | 已完成 | 2026-12-30 完成并验证；迁移 `0016_safe_starfox.sql`（`usage_ledger` 增 `cost_status`/`admission_wait_ms`/`provider_latency_ms`、`cost_micros` 可空，旧记录按未定价）；`src/lib/observability/`（脱敏、JSON 日志、微美元成本、预算、可选 OTel/Langfuse 白名单导出器、`/xray` 查询）；`/xray` 与 `/xray/[runId]` 页面、`/agent` 与侧边栏入口；Worker 延迟拆分/预算准入复查/日志/span 与审批决定 span；`e2e/xray.spec.ts` |
 | 18 | 评测框架与 Golden Cases | 可交给AI（未开始） | 依赖 11 |
 | 19 | 本地数据导出与清空 | 可交给AI（未开始） | 已有部分数据页/备份脚本基础 |
 | 20 | 开源发布、Docker 一键部署与 CI | 可交给AI（未开始） | README/LICENSE 已补齐；Docker/CI 未做 |
@@ -52,7 +52,7 @@
 
 > 票据文件内 `Status:` 仅使用 `docs/agents/triage-labels.md` 的五种状态字符串；未完成的票保持 `可交给AI`，完成并验证后才改为 `已完成`（与 01–08 的既有写法一致）。
 
-## 已实现功能与主要入口（M0 + 票 10–16、22、23、24）
+## 已实现功能与主要入口（M0 + 票 10–17、22、23、24）
 
 | 功能 | 页面 / 入口 | 核心代码 | 状态 / 测试 |
 |---|---|---|---|
@@ -108,18 +108,21 @@
 | 单篇内容复盘与确定性建议（票 24） | 项目页「内容复盘」区块 | `src/lib/review/`（`build.ts` 规则 `review-rules-v1`、`service.ts`）、迁移 `0015`、`src/lib/traffic/service.ts`（`getProjectTrafficSummary`） | `src/lib/review/review.test.ts`、`e2e/project-review.spec.ts` |
 | AI 复盘建议与降级（票 24） | 项目页「AI 复盘建议」按钮 | `src/lib/workbench-ai/review.ts`、`src/lib/content/ai-schemas.ts`（`projectReviewAdviceSchema`）、`src/app/actions/review.ts`、`src/components/review/` | `src/lib/workbench-ai/review.test.ts`、`e2e/project-review.spec.ts` |
 | Agent 内容复盘只读工具（票 24） | Worker 工具循环 / 审批卡片 | `src/lib/agent/tools/review.ts`（`get_project_review`）、`src/lib/agent/tools/index.ts`、`src/lib/agent/prompt-plan.ts` | `src/lib/agent/tools/review-agent.test.ts`、`tools.test.ts`、`memory-agent.test.ts`、`store.test.ts` |
+| 运行可观测 `/xray`、时间线与 PromptPlan 快照（票 17） | `/xray`、`/xray/[runId]`、`/agent` 页头与项目页侧边栏「运行观测」 | `src/lib/observability/xray.ts`、`src/app/xray/`、`src/components/xray/{timeline,payload-preview,prompt-plan-panel}.tsx` | `src/lib/observability/xray.test.ts`、`e2e/xray.spec.ts` |
+| 成本账本、预算与延迟拆分（票 17） | `/xray` 预算面板与详情头部/用量列表 | `src/lib/observability/{pricing,budget,display}.ts`、迁移 `0016`、`src/lib/agent/{store,worker}.ts`、`POST /api/runs` | `pricing.test.ts`、`budget.test.ts`、`worker-observability.test.ts` |
+| 结构化 JSON 日志、脱敏与可选 OTel/Langfuse 导出（票 17） | Worker/审批 API/`/xray` | `src/lib/observability/{redact,logger,trace-exporter}.ts`、`src/worker.ts`、`src/lib/agent/approval-trace.ts` | `redact-logger.test.ts`、`trace-exporter.test.ts`、`approval-trace.test.ts`、`worker-observability.test.ts` |
 
-## 最近一次验证（2026-12-30，票 24）
+## 最近一次验证（2026-12-30，票 17）
 
 - `npm run typecheck`：通过
 - `npm run lint`：通过（0 error / 0 warning）
-- `npx vitest run`：81 个测试文件、516 个测试全部通过（新增 `src/lib/review/review.test.ts`、`src/lib/workbench-ai/review.test.ts`、`src/lib/agent/tools/review-agent.test.ts`）
-- `npm run build`：通过（路由包含 `/projects/[id]` 内容复盘区块等）
-- `npx playwright test`：30 个 E2E 通过（含新增 `e2e/project-review.spec.ts`：排期/回执/CSV 关联流量 → 复盘摘要与建议 → AI 不可用禁用提示 → 刷新仍在、空状态与未同步流量不按 0 计、390px 无横向滚动；系统 Edge + 假连接器 + 离线 fake 模型/搜索，不联网、不访问真实平台）
+- `npx vitest run`：88 个测试文件、558 个测试全部通过（新增 `src/lib/observability/{redact-logger,pricing,budget,trace-exporter,xray}.test.ts`、`src/lib/agent/{worker-observability,approval-trace}.test.ts`）
+- `npm run build`：通过（路由包含 `/xray`、`/xray/[runId]`）
+- `npx playwright test`：32 个 E2E 通过（新增 `e2e/xray.spec.ts`：带工具调用与审批的运行后从侧边栏进入 `/xray/[runId]` 校验头部汇总、两项延迟、未定价调用数、时间线、截断展开、审批决定时间、PromptPlan，再校验 `/xray` 列表预算、状态/项目筛选与清除，以及 390px 无横向滚动；3 个既有 worker E2E 的启动就绪判断改为 JSON `worker_started` 事件；系统 Edge + 假连接器 + 离线 fake 模型，不联网、不访问真实平台）
 
 ## 待办 / 已知限制
 
 1. **真实平台页面核对（暂停）**：票 07/09 的 4 平台适配器配置为初始配置，`adapterVersion: 1.1.0`、`verifiedAt: null`；自动化测试只使用保存的 HTML 夹具与假连接器，不访问真实平台。恢复后按 `docs/connector.md` 维护流程在本机真实页面冒烟，再手工更新 `verifiedAt`。`data/connector-profile/` 保留但未登录、未采集数据。
-2. **Git 提交**：票 07–09 已提交 `151305c`，票 10–15 已提交 `c87187f`，票 16/22/25 已提交 `e73763a`，票 26 已提交 `19c713c`，票 27、票 28 已提交 `870b039`、`9bd819e`，票 23 已提交 `33c179d`；票 24 已完成并验证，按用户流程自动提交到 `main` 并推送 `origin`（不提交 `.env`、`data/`、`test-results/`、`.tmp/`；提交后以 `git log -1` 为准）。
-3. **下一步**：票 24 单篇内容复盘闭环已完成（M5 创作者闭环扩展结束）；按用户要求「把剩下的按依赖开发完…逐一优化与提交」，继续票 17 可观测性 `/xray` 与成本账本，随后票 18 评测、票 19 本地数据导出与清空（纳入 `project_review_advice`）、票 20 开源部署与 CI、票 21 求职材料。真实平台页面核对（票 07/09/23）保持暂停，四平台 `verifiedAt: null`；重复的界面迭代仍可继续按用户反馈处理。票 13 的母稿采用路径为 Agent 调用 `save_master_draft` + 审批卡片，未另设独立「采用」按钮（验收允许二者之一）；真实模型冒烟为可选手动项（`/settings/model` 测试连接、配置真实端点后启动 Worker），未纳入自动化测试。
-4. 票 22 的联网搜索默认 `off`，自动化测试只使用 `fake` 搜索与 `fake` 公开解析；真实 Tavily/Brave 需配置 `RESEARCH_SEARCH_API_KEY` 后手动验证。同赛道线索属于公开搜索结果，不是平台原生热榜，也不采集精确互动数据；公开作品解析仅支持公开静态 HTML，登录页/纯动态渲染页面会失败并提示手动录入。票 23 只读同步自己账号创作后台可见评论，不抓取他人账号/公开页面评论，不做自动回复/点赞/私信/评论删除或批量互动；评论只存最小字段、内容作为不可信外部数据隔离，`/comments` 规则 `rules-v1` 为确定性分类不做模型调用，4 平台评论页选择器为待核对初始配置（`verifiedAt: null`）。票 24 素材复盘只读聚合本地数据、不编造未同步流量（不按 0）、无数据不生成建议且不调用模型；AI 复盘建议仅作参考，失败/畸形/无流量编造数字降级且不落库，自动化测试使用离线假模型；`e2e/project-review.spec.ts` 在验证 AI 禁用提示前清理共享 E2E 库中可能残留的 Worker 心跳。Agent 后续功能票 17–21 与 Docker/CI（票 20）尚未实现，README/架构文档中已标注为规划；`@earendil-works/pi-ai` 与 `@earendil-works/pi-agent-core` 已锁定 1.12.0。Worker 优雅停机的 `shutdownSignal` 路径与 CLI 配置缺失退出已自动化测试；当前 Windows 开发机无法向子进程投递 POSIX `SIGTERM` 触发真实信号处理器，建议在 Linux/容器环境启动 `npm run worker` 后发 `SIGTERM` 做一次手动冒烟确认。票 12 的 `uncertain` 结果需人工核对后新发起调用，不支持修改参数复用旧审批。票 14 的向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 `runWorkerOnce` 返回 completed 后触发（20s 超时，失败只写事件不改 run 状态），`runWorkerOnce` 保持纯运行时语义。票 15 的 AI 生成/合规/增强周报使用离线 fake 脚本测试，真实模型仅可选冒烟；AI 周报失败或无数据编造时不落库并返回确定性结果；票 15 修正 `approvals-api.test.ts` 的固定时间 T0 改为相对当前时间（原值 2026-12-28 在 2026-12-29 后超过 24h 审批 TTL 导致测试误报过期）。票 16 的 MCP stdio 子进程使用 SDK 默认安全环境 + 配置 env，不继承工作台密钥；写入/发布工具只创建本地 `external_actions` 待执行任务，需在 `/settings/data-sources` 逐条人工确认后才经 MCP 执行一次；修改数据源配置会清空工具缓存与已有授权，需重新测试连接并授权；MCP 功能在离线测试中使用仓库夹具服务器，真实外部 MCP 服务器的兼容性由用户自行配置验证。
+2. **Git 提交**：票 07–09 已提交 `151305c`，票 10–15 已提交 `c87187f`，票 16/22/25 已提交 `e73763a`，票 26 已提交 `19c713c`，票 27、票 28 已提交 `870b039`、`9bd819e`，票 23 已提交 `33c179d`、票 24 已提交 `edfcdaf`；票 17 已完成并验证，按用户流程自动提交到 `main` 并推送 `origin`（不提交 `.env`、`data/`、`test-results/`、`.tmp/`；提交后以 `git log -1` 为准）。
+3. **下一步**：票 17 可观测性 `/xray` 与成本账本已完成；按用户要求「把剩下的按依赖开发完…逐一优化与提交」，继续票 18 评测、票 19 本地数据导出与清空（纳入 `project_review_advice`）、票 20 开源部署与 CI、票 21 求职材料。真实平台页面核对（票 07/09/23）保持暂停，四平台 `verifiedAt: null`；重复的界面迭代仍可继续按用户反馈处理。票 13 的母稿采用路径为 Agent 调用 `save_master_draft` + 审批卡片，未另设独立「采用」按钮（验收允许二者之一）；真实模型冒烟为可选手动项（`/settings/model` 测试连接、配置真实端点后启动 Worker），未纳入自动化测试。
+4. 票 22 的联网搜索默认 `off`，自动化测试只使用 `fake` 搜索与 `fake` 公开解析；真实 Tavily/Brave 需配置 `RESEARCH_SEARCH_API_KEY` 后手动验证。同赛道线索属于公开搜索结果，不是平台原生热榜，也不采集精确互动数据；公开作品解析仅支持公开静态 HTML，登录页/纯动态渲染页面会失败并提示手动录入。票 23 只读同步自己账号创作后台可见评论，不抓取他人账号/公开页面评论，不做自动回复/点赞/私信/评论删除或批量互动；评论只存最小字段、内容作为不可信外部数据隔离，`/comments` 规则 `rules-v1` 为确定性分类不做模型调用，4 平台评论页选择器为待核对初始配置（`verifiedAt: null`）。票 24 素材复盘只读聚合本地数据、不编造未同步流量（不按 0）、无数据不生成建议且不调用模型；AI 复盘建议仅作参考，失败/畸形/无流量编造数字降级且不落库，自动化测试使用离线假模型；`e2e/project-review.spec.ts` 在验证 AI 禁用提示前清理共享 E2E 库中可能残留的 Worker 心跳。票 17 可观测性默认成本冻结表为空，未配置 `MODEL_PRICE_*` 的模型记录为 `unpriced`/`cost_micros=null`（界面显示「未定价」，不显示 0），旧记录迁移后同样按未定价处理；真实 OTel/Langfuse 导出只以假导出器与本地 mock HTTP 验证，未对真实后端联网冒烟；`npm run worker` 启动/停机已改为输出 JSON 事件，模型配置错误仍为中文提示；Agent 后续功能票 18–21 与 Docker/CI（票 20）尚未实现，README/架构文档中已标注为规划；`@earendil-works/pi-ai` 与 `@earendil-works/pi-agent-core` 已锁定 1.12.0。Worker 优雅停机的 `shutdownSignal` 路径与 CLI 配置缺失退出已自动化测试；当前 Windows 开发机无法向子进程投递 POSIX `SIGTERM` 触发真实信号处理器，建议在 Linux/容器环境启动 `npm run worker` 后发 `SIGTERM` 做一次手动冒烟确认。票 12 的 `uncertain` 结果需人工核对后新发起调用，不支持修改参数复用旧审批。票 14 的向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 `runWorkerOnce` 返回 completed 后触发（20s 超时，失败只写事件不改 run 状态），`runWorkerOnce` 保持纯运行时语义。票 15 的 AI 生成/合规/增强周报使用离线 fake 脚本测试，真实模型仅可选冒烟；AI 周报失败或无数据编造时不落库并返回确定性结果；票 15 修正 `approvals-api.test.ts` 的固定时间 T0 改为相对当前时间（原值 2026-12-28 在 2026-12-29 后超过 24h 审批 TTL 导致测试误报过期）。票 16 的 MCP stdio 子进程使用 SDK 默认安全环境 + 配置 env，不继承工作台密钥；写入/发布工具只创建本地 `external_actions` 待执行任务，需在 `/settings/data-sources` 逐条人工确认后才经 MCP 执行一次；修改数据源配置会清空工具缓存与已有授权，需重新测试连接并授权；MCP 功能在离线测试中使用仓库夹具服务器，真实外部 MCP 服务器的兼容性由用户自行配置验证。

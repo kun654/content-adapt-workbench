@@ -27,7 +27,7 @@ async function startWorker(): Promise<void> {
     }, 30_000);
     const onData = (chunk: Buffer) => {
       output += chunk.toString();
-      if (output.includes("[agent-worker] 已启动")) {
+      if (output.includes('"event":"worker_started"')) {
         clearTimeout(timer);
         resolve();
       }

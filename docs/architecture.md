@@ -55,13 +55,13 @@ src/
 │   ├── api/                   #   SSE 事件、health、连接器配对/ingest 等 Route Handlers
 │   ├── projects/              #   项目页面（layout.tsx 共用 AppShell；新建/详情/变体/发布包）
 │   ├── layout.tsx  error.tsx  not-found.tsx  globals.css
-│   └── xray/                  #   运行可观测页（票 17 规划）
+│   └── xray/                  #   运行可观测页 `/xray`、`/xray/[runId]`（票 17 已落地）
 ├── components/                # 表现层：只接收 props、不直接查库
 │   ├── ui/                    #   shadcn 基础组件
 │   ├── layout/                #   AppShell、SectionTabs、PageHeader、DemoBadge、PendingPanel/PendingBadge、NAV_ITEMS 与 resolveActiveNav 纯函数
 │   ├── dashboard/             #   真实流量汇总 + 确定性演示数据（demo-data/demo-overview/demo-fan-chart/sparkline）
 │   ├── hot/                   #   热榜聚合与行业新闻演示数据及筛选组件
-│   └── projects/  content/  publish/  review/  agent/  settings/  research/  comments/
+│   └── projects/  content/  publish/  review/  agent/  settings/  research/  comments/  xray/
 ├── test/                      # 测试公共设施（database.ts：临时 SQLite 测试库）
 ├── worker.ts                  # Worker 进程入口（npm run worker，可选）
 └── lib/                       # 核心代码，按领域纵向切分
@@ -83,7 +83,7 @@ src/
     ├── research/              # 领域：选题赛道、公开搜索线索、公开链接解析与灵感池（票 22 已落地）
     ├── comments/              # 领域：评论只读同步入库、规则洞察、转灵感（票 23 已落地；无 Agent）
     ├── review/                # 领域：单篇内容复盘聚合、确定性建议与 AI 建议存储（票 24 已落地；无 Agent）
-    ├── observability/         # 基础设施：JSON 日志、成本计算、trace 导出器
+    ├── observability/         # 基础设施：脱敏、JSON 日志、微美元成本与预算、trace 导出器与 /xray 查询（票 17 已落地）
     └── eval/                  # 工程质量：评测运行器、断言、报告
 ```
 
@@ -130,8 +130,8 @@ src/
 5. **基础设施层**
    - `db`：只被 service 与 agent runtime 使用；单用户，业务表不带 `user_id`；
    - `ai`：复用 pi-ai，不重复造 provider 接口；只放配置、错误分类/脱敏、结构化输出与连接测试；pi-ai 类型限制在 `lib/ai` 内；
-   - `assets`：本地文件实现可替换；`mcp`（票 16）：stdio MCP 客户端、工具 schema 转换、能力分级授权、持久化限流审计、写/发布待执行任务，环境变量与错误脱敏；`observability`（票 17 待做）先定义接口，本地实现可替换。
-6. **Agent 核心（`lib/agent/`）**（票 11 已落地 runtime/worker/tools；票 12 已落地 permissions/approvals；票 13 已落地 chat/worker-heartbeat/save_master_draft 与侧边栏接入；票 14 已落地记忆工具、PromptPlan 记忆注入与自动抽取；票 15 已落地 14 个业务工具薄封装 `tools/{helpers,content,publish,report}.ts`，共 21 个工具；票 16 已落地 `tools/mcp.ts` 动态 MCP 工具注册、`external_read` 风险与 `proposalOnly` 提议工具；票 22 已落地 4 个选题研究工具，共 25 个工具；票 23 已落地 2 个只读评论工具，共 27 个工具；票 24 已落地只读复盘工具 `get_project_review`，共 28 个工具；后续扩展待票 17+）
+   - `assets`：本地文件实现可替换；`mcp`（票 16）：stdio MCP 客户端、工具 schema 转换、能力分级授权、持久化限流审计、写/发布待执行任务，环境变量与错误脱敏；`observability`（票 17 已落地）：`redact.ts` 脱敏、`logger.ts` 结构化 JSON 日志、`pricing.ts` 微美元单价与成本、`budget.ts` 日/总预算、`trace-exporter.ts` 白名单/确定性采样/失败隔离的可选 OTel/Langfuse 导出器、`xray.ts` 运行查询与纯函数时间线、`display.ts` 展示格式；导出默认关闭且密钥只在服务端导出器读取；未定价模型 `cost_micros=null` 不当作 0；本地实现可替换。
+6. **Agent 核心（`lib/agent/`）**（票 11 已落地 runtime/worker/tools；票 12 已落地 permissions/approvals；票 13 已落地 chat/worker-heartbeat/save_master_draft 与侧边栏接入；票 14 已落地记忆工具、PromptPlan 记忆注入与自动抽取；票 15 已落地 14 个业务工具薄封装 `tools/{helpers,content,publish,report}.ts`，共 21 个工具；票 16 已落地 `tools/mcp.ts` 动态 MCP 工具注册、`external_read` 风险与 `proposalOnly` 提议工具；票 22 已落地 4 个选题研究工具，共 25 个工具；票 23 已落地 2 个只读评论工具，共 27 个工具；票 24 已落地只读复盘工具 `get_project_review`，共 28 个工具；票 17 已接入预算准入复查、延迟拆分、成本记录、结构化日志与 trace span，审批 API 经 `approval-trace.ts` 发决定 span；后续扩展待票 18+）
    - `runtime`：run/job 状态机、认领、租约、检查点、事件、预算（`state.ts`、`fencing.ts`、`events.ts`、`store.ts`、`worker.ts`、`types.ts`、`config.ts`、`db-tx.ts`）；
    - `tools/`：工具注册表（名称、schema、风险级别、`alwaysRequiresApproval`、sha256 工具定义指纹、handler）；注册时要求显式风险级别，handler 调业务服务，不自己写 SQL；
    - `permissions`：Explore/Ask/Auto × 风险级别矩阵，`beforeToolCall` 拦截审批与直接拒绝；
@@ -181,13 +181,13 @@ src/
 | `app-shell.tsx`、`section-tabs.tsx`、`page-header.tsx`、`demo-badge.tsx`、`/data`、`/agent`、`/hot`、`/hot/news`、`/settings` 总览、`components/dashboard` 演示数据、`components/hot` | 26 UI 信息架构重构（已完成） |
 | `lib/shared/demo-mode.ts`、`components/layout/pending-panel.tsx`、`/data`、`/hot`、`/hot/news` 环境切换 | 27 演示区仅开发模式展示、生产待接入（已完成） |
 | `src/app/globals.css`、`components/ui/*`、`components/layout/*` 与全站类名归一化 | 28 按 Apple Design Skill 统一全站视觉样式（已完成） |
-| `lib/observability` + `app/xray` | 17 可观测与成本 |
+| `lib/observability` + `app/xray` + `components/xray` + `lib/agent/approval-trace.ts` | 17 可观测与成本（已完成） |
 | `lib/eval` + `evals/` | 18 评测 |
 | `lib/data` | 19 本地数据导出与清空 |
 | `Dockerfile`、`compose.yaml`、CI | 20 开源部署 |
 | `docs/career/` | 21 求职材料 |
 
-## 6. 当前已落地（票 01–16、22、23、24、25、26、27、28）
+## 6. 当前已落地（票 01–17、22、23、24、25、26、27、28）
 
 - `src/app`（主页面在 `(main)/` 路由组：`/` 重定向到数据大屏 `/data`、workspace、calendar、comments、agent、hot、hot/news、reports、research、settings 总览与 6 个设置子页，共享 `(main)/layout.tsx` 的 `AppShell`；`projects/*` 共用 `projects/layout.tsx` 的 `AppShell`；单用户免登录）、`src/components`（layout、projects、content、publish、connector、dashboard、hot、data、reports、settings、agent、memory、skills、data-sources、research、comments、ui）、`src/test/database.ts`。
 - `src/lib/db`（SQLite + Drizzle + 迁移 + 备份脚本）、`src/lib/projects`、`src/lib/shared`（含 `time.ts` 本地时区解析/UTC 转换）。
@@ -212,4 +212,5 @@ src/
 - Apple Design Skill 样式校准（票 28，仅样式层、无 schema/迁移/Server Action/API/业务变更）：`src/app/globals.css` 对齐 `apple-design-skill` Web tokens 与 HIG —— 浅色画布 `#f2f2f7`/纯黑主文字、`--color-brand-fill`（`#0071ec`/`#0974df`）主按钮、状态/品牌文字按实际表面与 tinted 底重算（浅/深色全部文字组合 ≥4.5:1）；深色 Token 改为 CSS 原生 `@media (prefers-color-scheme: dark)`（不依赖 `.dark` 类或 JS，不提供应用内切换）；`prefers-reduced-transparency: reduce` 回退不透明表面、`prefers-contrast: more` 增强次要文字/分隔线、保留 `prefers-reduced-motion`；`.glass-surface`/`.glass-surface-strong` 使用 0.5px 边框 + 1px 顶部高光 + 24px blur/180% saturate（先写 `-webkit-` 再写标准属性以保留编译后的 `backdrop-filter`），仅用于侧栏/移动顶栏/移动底栏/浮层/工具提示；共享组件按 web-build 规格调整：`Button`（14px 圆角、semibold、实色主按钮、`touch-hit` 触控最小 44px）、`SectionTabs`/时间范围/平台切换/日历视图（Apple 分段控件 track/selected 滑块与扩展命中区）、`Input`/`Textarea`（44px 高、`--color-fill-2` 底、`--color-placeholder`）、`Card`（22px 圆角、16px 内边距）、`Alert`（去内容层 backdrop blur）、`AppShell`（侧栏行 ≥44px/10px 圆角、移动底栏 28px 圆角/4px padding、44px 设置按钮）、`PageHeader`（28/34 手机、34/41 桌面）；全站类名归一化圆角 10/14/22/pill、移除减弱对比度的文字透明度与旧焦点 ring、改用未分层全局 3px 焦点环（输入 2px）；`docs/design-system.md` 同步并记录对比度数值。
 - 评论只读同步与洞察（票 23）：迁移 `drizzle/0014_comments_readonly_sync.sql` 新增 `connector_comment_batches`（同步批次，独立于流量批次）、`connector_comments`（`comment_key=platform:commentId` 唯一、最小字段、可选关联项目、原始 JSON 可空）与 `comment_insights`（来源范围/规则版本/结构化洞察/时间戳）；`src/lib/comments/`（`types/errors/validation/service/insights/ingest`）规则 `rules-v1` 按优先级 异议 > 需求 > 提问 分类并聚合为高频问题/反对意见/用户需求/可转选题，每次成功同步自动保存快照且可手动重新生成；按平台 + 作品外部 ID 复用 `publish_receipts` 唯一匹配关联项目；评论以 `comment_key` upsert（跨批次不重复、失败批次不改动评论）；转为灵感写入 `inspiration_items`（`sourceType=comment_insight`、`kind=topic`，服务端按 `insightKey` 重算并拒绝重复转换）；`POST /api/connector/comments`（Bearer + 回环 Host + 批次幂等 + 字段/长度校验）、`/comments` 页面与 `src/components/comments/`（同步状态与按钮、四类洞察、评论列表平台/关键词筛选、单条删除/清空全部，外部评论标注不可信参考）、`src/app/actions/comments.ts`；连接器 4 平台 `comments` 配置与 `fetchOwnComments` 只读分页（确认风控/登录/结构/列表或空态，无法确认按保守失败不发送数据，仅沿允许域名下一页链接且受 `maxPages`/`maxComments` 上限保护），`POST /sync-comments` 与 `connector/sync-comments.ts`，不通知定时调度器；Agent 只读工具 `list_recent_comments`、`summarize_comments`（截断、标记 `untrusted: true`、不提供回复/点赞/私信/删除工具，共 27 工具），PromptPlan 增加不可信评论规则；`src/lib/ai/boundary.test.ts` 守护 `lib/comments` 非 Agent 边界。测试：`connector/adapters/common/config.test.ts`、`adapter.test.ts`、`connector/sync-comments.test.ts`、`connector/{runtime,server,workbench-client}.test.ts`、`src/lib/comments/comments.test.ts`、`src/lib/connector/api.test.ts`、`src/lib/agent/tools/comments-agent.test.ts`、`e2e/data-comments.spec.ts`。
 - 单篇内容复盘闭环（票 24）：迁移 `drizzle/0015_melted_thena.sql` 新增 `project_review_advice`（项目唯一外键级联、叙述、建议 JSON、模型名、生成时间）；`src/lib/review/`（`types.ts`、`build.ts` 纯聚合/建议 `review-rules-v1`、`service.ts` 读取并调用既有服务、`index.ts`，不依赖 Agent/AI）；复用 `lib/publish` 排期/回执、`lib/content` 版本与 `checkVariant` 检查摘要、`lib/traffic/service.ts` 新增的 `getProjectTrafficSummary`（复用 `summarizeTraffic`）、`lib/comments` 新增按 `contentProjectId` 过滤的评论与 `buildCommentInsights`、`lib/research` 新增按 `projectId` 过滤的来源灵感；未同步流量平台 `traffic: null` 并显示「未同步流量数据（不按 0 计）」，无数据时 `hasAnyData=false` 且不生成建议；确定性建议覆盖缺平台版本、规格/合规风险、缺回执、零播放/无互动、复用项目内互动最高平台、评论高频问题/异议/需求、草稿状态与归档提示；`src/lib/workbench-ai/review.ts` 的 `generateProjectReviewAdviceWithAi` 与 `projectReviewAdviceSchema`、`src/app/actions/review.ts` 的 `generateProjectReviewAdviceAction`；项目页「内容复盘」区块（`src/components/review/project-review-section.tsx` + `project-review-ai-button.tsx`，摘要、平台概览、确定性建议、灵感来源、数据来源与时间、AI 建议与不可用提示）；Agent 只读工具 `get_project_review`（`src/lib/agent/tools/review.ts`，仅当前上下文项目，结果截断并附参考提示；PromptPlan 增加复盘仅作参考规则，内置工具共 28 个），`src/lib/ai/boundary.test.ts` 守护 `lib/review`。测试：`src/lib/review/review.test.ts`、`src/lib/workbench-ai/review.test.ts`、`src/lib/agent/tools/review-agent.test.ts`、`e2e/project-review.spec.ts`。
-- 下一步：票 24 已完成（M5 创作者闭环扩展结束）；按依赖顺序继续票 17 可观测性 `/xray` 与成本账本，随后票 18 评测、票 19 本地数据导出与清空、票 20 开源部署与 CI、票 21 求职材料；票 07/09/23 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0，评论页配置同为待核对初始配置）。
+- 可观测性 `/xray` 与成本账本（票 17）：迁移 `drizzle/0016_safe_starfox.sql` 为 `usage_ledger` 增加 `cost_status`（`priced/unpriced`）、`admission_wait_ms`、`provider_latency_ms`，`cost_micros` 可空，旧记录迁移为未定价（`NULL, 'unpriced', 0, 0`）；`agent_runs.cost_micros` 只累计已定价成本，token 照常累计；`usage.recorded` 事件载荷增加 `cost_status`/`cost_micros`/两项延迟。`src/lib/observability/`：`redact.ts`（Authorization/Cookie/API Key/Bearer/`sk-`/密码/JSON 形式 Cookie 脱敏与环境密钥收集）、`logger.ts`（单行 JSON `{ts,level,event,...}`、固定字段白名单、脱敏截断 160、`silentLogger`）、`pricing.ts`（微美元/百万 token 单价，默认冻结表 `DEFAULT_MODEL_PRICES` 为空，`MODEL_PRICE_INPUT_PER_MTOK_MICROS`/`MODEL_PRICE_OUTPUT_PER_MTOK_MICROS` 覆盖当前模型，缺失/非法即 `unpriced` 且 `cost_micros=null`，`formatMicrosUsd(null)` 显示「未定价」）、`budget.ts`（`AGENT_DAILY_TOKEN_BUDGET`/`AGENT_TOTAL_TOKEN_BUDGET`/`AGENT_DAILY_COST_BUDGET_MICROS`/`AGENT_TOTAL_COST_BUDGET_MICROS`，日按 Asia/Shanghai 自然日，token 按全部调用累计、成本只累计 `priced`，存在未定价调用时提示）、`trace-exporter.ts`（`TraceExporter` + 默认 no-op；`OBSERVABILITY_EXPORT=otel|langfuse` 且配置齐全才启用，否则零网络；span 名/状态/属性白名单、SHA-256 截断标识、未知值 `unknown`、`cost_status` 仅 `priced/unpriced/none`；`OBSERVABILITY_SAMPLE_RATE` 按 `SHA-256(run_id + ":" + span 名)` 稳定采样，错误与 `approval*` 始终导出；AbortController 超时与后台派发，失败仅写不含敏感信息的 `trace_export_failed` 告警；OTel JSON `resourceSpans` 与 Langfuse `span-create` 载荷）、`xray.ts`（`parsePromptPlan`/`buildTimeline`/`listXrayRuns`/`getXrayRunDetail`、`redactUnknown` 敏感对象键替换 `[已隐藏]`、取消运行显示「运行已取消」/`cancelled`）、`display.ts`（300 字截断、耗时/token/成本格式化、Asia/Shanghai 时间）。`src/lib/agent/store.ts` `createAgentRun` 预算超限抛 `AgentRunCreationError("budget_exceeded")`（`POST /api/runs` 返回 429）；Worker `prepareRequest` 准入前复查预算，包装 `streamFn` 分别记录准入等待（`prepareRequest` 通过后到实际调用 `streamFn`）与提供方耗时（调用到 `stream.result()` 结束），`message_end` 定价并写账本/事件/日志/span；Worker/审批申请与恢复/模型调用/工具调用/失败/运行结果写结构化日志与 `run`/`run.error`/`model.call`/`tool.call`/`approval.request`/`approval.completed` span；`src/worker.ts` 输出 JSON 生命周期事件并在退出前 flush 导出器；审批 API 经 `src/lib/agent/approval-trace.ts` 发 `approval.decision` span；`/xray` 列表页（预算面板、状态/项目筛选、运行成本与未定价调用数）与 `/xray/[runId]` 详情页（头部延迟拆分/token/成本/模型汇总、时间线、审批记录、用量与每次模型调用两项延迟、PromptPlan 快照与最近消息，文本 300 字截断可展开），`/agent` 页头与侧边栏每个运行提供「运行观测」入口；390px 无横向溢出。`.env.example` 补充票 17 变量说明。测试：`src/lib/observability/{redact-logger,pricing,budget,trace-exporter,xray}.test.ts`、`src/lib/agent/{worker-observability,approval-trace}.test.ts`、`e2e/xray.spec.ts`。
+- 下一步：票 17 已完成；按依赖顺序继续票 18 评测、票 19 本地数据导出与清空、票 20 开源部署与 CI、票 21 求职材料；票 07/09/23 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0，评论页配置同为待核对初始配置）。

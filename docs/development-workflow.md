@@ -65,8 +65,9 @@ npx playwright test   # 需要时/涉及页面或契约时必跑
 
 ## 6. 当前进度与下一步
 
-- 最近提交：票 28 已提交 `9bd819e`、票 27 已提交 `870b039`；更早 `19c713c`（票 26）、`e73763a`（票 16/22/25）、`c87187f`（票 10–15）、`151305c`（票 07–09）；票 23 已提交 `33c179d`；票 24 已完成并验证，提交后以 `git log -1` / `git status` 为准。
+- 最近提交：票 28 已提交 `9bd819e`、票 27 已提交 `870b039`；更早 `19c713c`（票 26）、`e73763a`（票 16/22/25）、`c87187f`（票 10–15）、`151305c`（票 07–09）；票 23 已提交 `33c179d`、票 24 已提交 `edfcdaf`；票 17 已完成并验证，提交后以 `git log -1` / `git status` 为准。
+- 票 17「可观测性 `/xray` 与成本账本」已完成并验证：迁移 `0016_safe_starfox.sql`（`usage_ledger` 增 `cost_status`/`admission_wait_ms`/`provider_latency_ms`，`cost_micros` 可空）；`src/lib/observability/`（脱敏、结构化 JSON 日志、微美元成本与日/总预算、可选 OTel/Langfuse 白名单导出器/确定性采样/失败隔离、`/xray` 查询与时间线）；`/xray` 与 `/xray/[runId]` 页面、`/agent` 与侧边栏入口；Worker 准入预算复查、准入等待/提供方延迟拆分、日志/span，审批 API 决定 span；`/xray` 列表筛选、PromptPlan 快照、工具参数/结果 300 字截断展开；`e2e/xray.spec.ts` 与 3 个 worker E2E 就绪条件改为 JSON `worker_started`。2026-12-30 门禁：typecheck/lint 通过、Vitest 88 文件 558 测试、build 通过、Playwright 32 E2E 通过。
 - 票 24「单篇内容复盘闭环」已完成并验证：迁移 `0015_melted_thena.sql`（`project_review_advice`）；`src/lib/review`（规则 `review-rules-v1` 聚合版本检查/排期/回执/关联流量/评论洞察/灵感，未同步流量不按 0、无数据不生成建议）、`src/lib/workbench-ai/review.ts`（AI 建议成功落库、失败/畸形/无数据/无流量编造数字降级不落库）、项目页「内容复盘」区块与 AI 按钮禁用提示、Agent 只读工具 `get_project_review`（共 28 个）与 PromptPlan 参考规则、`e2e/project-review.spec.ts`。2026-12-30 门禁：typecheck/lint 通过、Vitest 81 文件 516 测试、build 通过、Playwright 30 E2E 通过。
 - 更早：票 23「评论只读同步与评论洞察」、票 26「UI 信息架构重构」、票 27「演示区仅开发模式展示、生产构建显示待接入」与票 28「按 Apple Design Skill 统一全站视觉样式（保持现有布局）」已完成。
-- 下一步：按依赖顺序继续票 17「可观测性 `/xray` 与成本账本」→ 票 18「评测」→ 票 19「本地数据导出与清空（纳入 `project_review_advice`）」→ 票 20「开源部署与 CI」→ 票 21「求职材料」。每票开始前先按本流程读 spec/对应票据/architecture/ADR，并先更新文档。
+- 下一步：按依赖顺序继续票 18「评测」→ 票 19「本地数据导出与清空（纳入 `project_review_advice`）」→ 票 20「开源部署与 CI」→ 票 21「求职材料」。每票开始前先按本流程读 spec/对应票据/architecture/ADR，并先更新文档。
 - 真实平台页面核对暂停：四平台 `adapterVersion: 1.1.0`、`verifiedAt: null`（评论页配置同为待核对初始配置），恢复后按 `docs/connector.md` 维护流程执行。

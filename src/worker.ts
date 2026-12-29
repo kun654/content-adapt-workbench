@@ -7,6 +7,11 @@ import {
 import { generateObject, getModelRuntime, ModelConfigError, type ModelRuntime } from "@/lib/ai";
 import { closeDatabase, getDb } from "@/lib/db";
 import {
+  createJsonLogger,
+  createTraceRuntime,
+  sensitiveEnvValues,
+} from "@/lib/observability";
+import {
   autoMemoryExtractionSchema,
   runAutoMemoryExtraction,
   type AutoMemoryExtractionModel,
@@ -52,12 +57,14 @@ async function main(): Promise<void> {
 
   const config = loadAgentConfig();
   const owner = createWorkerOwner();
+  const log = createJsonLogger({ secrets: sensitiveEnvValues(process.env) });
+  const trace = createTraceRuntime(process.env, { logger: log });
   const shutdown = new AbortController();
   let stopping = false;
   const requestStop = (signalName: string): void => {
     if (stopping) return;
     stopping = true;
-    console.log(`[agent-worker] 收到 ${signalName}，准备优雅退出。`);
+    log.info("worker_stopping", { reason: signalName });
     shutdown.abort();
   };
   process.on("SIGTERM", () => requestStop("SIGTERM"));
@@ -65,7 +72,7 @@ async function main(): Promise<void> {
 
   const db = await getDb();
   touchWorkerHeartbeat(db, owner);
-  console.log(`[agent-worker] 已启动（owner=${owner}，轮询间隔 ${config.pollMs} ms）。`);
+  log.info("worker_started", { poll_ms: config.pollMs });
   try {
     while (!stopping) {
       touchWorkerHeartbeat(db, owner);
@@ -76,13 +83,14 @@ async function main(): Promise<void> {
         owner,
         shutdownSignal: shutdown.signal,
         onHeartbeat: (now) => touchWorkerHeartbeat(db, owner, now),
+        logger: log,
+        trace,
       });
       if (outcome.kind === "idle") {
         await sleep(config.pollMs, shutdown.signal);
         continue;
       }
       if (outcome.kind === "completed") {
-        console.log(`[agent-worker] 运行 ${outcome.runId} 已完成。`);
         const extractModel: AutoMemoryExtractionModel = async ({ systemPrompt, prompt }) => {
           const result = await generateObject({
             schema: autoMemoryExtractionSchema,
@@ -110,24 +118,24 @@ async function main(): Promise<void> {
             extractModel,
           });
           if (extraction.status !== "skipped") {
-            console.log(
-              `[agent-worker] 运行 ${outcome.runId} 记忆抽取：${extraction.status}（写入 ${extraction.writtenIds.length} 条）。`,
-            );
+            log.info("memory_extracted", {
+              run_id: outcome.runId,
+              status: extraction.status,
+              reason: `written=${extraction.writtenIds.length}`,
+            });
           }
         } catch {
-          console.warn(`[agent-worker] 运行 ${outcome.runId} 记忆抽取发生内部错误，已忽略。`);
+          log.warn("memory_extraction_failed", {
+            run_id: outcome.runId,
+            error_kind: "internal",
+          });
         }
-      } else if (outcome.kind === "waiting_approval") {
-        console.log(`[agent-worker] 运行 ${outcome.runId} 正在等待审批。`);
-      } else if (outcome.kind === "failed") {
-        console.log(`[agent-worker] 运行 ${outcome.runId} 失败（${outcome.errorKind}）。`);
-      } else if (outcome.kind === "requeued") {
-        console.log(`[agent-worker] 运行 ${outcome.runId} 已释放租约并重新入队。`);
       } else if (outcome.kind === "lease_lost") {
-        console.warn(`[agent-worker] 运行 ${outcome.runId} 租约丢失，已放弃。`);
+        log.warn("lease_lost", { run_id: outcome.runId, error_kind: "lease_lost" });
       }
     }
   } finally {
+    await trace.flush();
     try {
       removeWorkerHeartbeat(db, owner);
     } catch {

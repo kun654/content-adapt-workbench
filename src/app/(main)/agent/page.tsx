@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, FolderOpen, PenLine } from "lucide-react";
+import { Activity, ArrowRight, FolderOpen, PenLine } from "lucide-react";
 import { AgentSidebar } from "@/components/agent/agent-sidebar";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -34,13 +34,22 @@ export default async function AgentPage({
           title="Agent 对话"
           description="选择一个内容项目，与写作 Agent 一起完成写稿、改稿与平台适配。对话、工具调用、长期记忆与人工审批继续使用现有 Agent 运行时；未配置模型或未启动 Worker 时会显示降级提示。"
           actions={
-            <Link
-              href="/projects/new"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              <PenLine className="size-4" aria-hidden="true" />
-              新建内容项目
-            </Link>
+            <>
+              <Link
+                href="/xray"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <Activity className="size-4" aria-hidden="true" />
+                运行观测
+              </Link>
+              <Link
+                href="/projects/new"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                <PenLine className="size-4" aria-hidden="true" />
+                新建内容项目
+              </Link>
+            </>
           }
         />
 

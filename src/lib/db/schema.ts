@@ -562,7 +562,11 @@ export const usageLedger = sqliteTable(
     model: text("model").notNull(),
     promptTokens: integer("prompt_tokens").notNull().default(0),
     completionTokens: integer("completion_tokens").notNull().default(0),
-    costMicros: integer("cost_micros").notNull().default(0),
+    // 微美元（1 USD = 1,000,000 micros）；未定价模型为 null，不以 0 代替
+    costMicros: integer("cost_micros"),
+    costStatus: text("cost_status").$type<"priced" | "unpriced">().notNull().default("unpriced"),
+    admissionWaitMs: integer("admission_wait_ms").notNull().default(0),
+    providerLatencyMs: integer("provider_latency_ms").notNull().default(0),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
   },
   (table) => [

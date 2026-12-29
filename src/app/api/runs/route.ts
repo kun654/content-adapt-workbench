@@ -14,7 +14,14 @@ export async function POST(request: Request) {
     if (error instanceof AgentRunCreationError) {
       return Response.json(
         { error: error.message },
-        { status: error.code === "project_not_found" ? 404 : 400 },
+        {
+          status:
+            error.code === "project_not_found"
+              ? 404
+              : error.code === "budget_exceeded"
+                ? 429
+                : 400,
+        },
       );
     }
     throw error;

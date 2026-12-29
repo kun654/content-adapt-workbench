@@ -637,6 +637,13 @@ export function AgentSidebar({
                       </span>
                       <span>{permissionModeLabel(run.permissionMode)}</span>
                       <span>{formatRunTime(run.createdAt)}</span>
+                      <Link
+                        href={`/xray/${run.id}`}
+                        data-testid="run-xray-link"
+                        className="ml-auto rounded-full border border-border/70 bg-card px-2 py-0.5 font-medium text-foreground outline-none transition-colors hover:bg-[var(--color-surface-muted)]/60"
+                      >
+                        运行观测
+                      </Link>
                     </div>
                     <div className="flex min-w-0 flex-col gap-2">
                       {run.messages.map((message) => (
