@@ -85,6 +85,8 @@ describe("Agent 记忆工具注册与校验", () => {
       ["search_topic_leads", "external_read"],
       ["parse_public_work_link", "external_read"],
       ["save_inspiration_item", "write"],
+      ["list_recent_comments", "read"],
+      ["summarize_comments", "read"],
     ]);
     expect(registry.get("update_style_preferences")).toMatchObject({
       alwaysRequiresApproval: true,

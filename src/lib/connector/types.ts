@@ -195,6 +195,18 @@ export type ConnectorSyncOutcome = {
   message: string;
 };
 
+export type ConnectorCommentSyncOutcome = {
+  ok: boolean;
+  platform: PlatformId;
+  batchId: string;
+  adapterVersion: string;
+  status: ConnectorBatchStatus;
+  commentCount: number;
+  errorKind: ConnectorErrorKind | null;
+  errorMessage: string | null;
+  message: string;
+};
+
 // 连接器 /status 返回的适配器摘要，供设置页卡片展示版本与验证日期。
 export function deriveConnectionState(input: {
   connectorReachable: boolean;

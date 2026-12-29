@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { ConnectorError } from "./errors.ts";
+import { fetchOwnComments } from "./comments.ts";
 import { extractOwnMetrics } from "./extract.ts";
 import {
   hasVisibleSelector,
@@ -11,6 +12,7 @@ import { prefillPublishPage } from "./prefill.ts";
 import { matchReceiptRecord } from "./receipt-match.ts";
 import type {
   AdapterConfig,
+  FetchOwnCommentsResult,
   FetchOwnMetricsResult,
   LoginCheckResult,
   PlatformAdapter,
@@ -95,6 +97,12 @@ export function createPlatformAdapter(config: AdapterConfig): PlatformAdapter {
       options?: { now?: Date },
     ): Promise<FetchOwnMetricsResult> {
       return fetchOwnMetrics(page, config, options);
+    },
+    fetchOwnComments(
+      page: Page,
+      options?: { now?: Date },
+    ): Promise<FetchOwnCommentsResult> {
+      return fetchOwnComments(page, config, options);
     },
     prefillPublishPage(
       page: Page,

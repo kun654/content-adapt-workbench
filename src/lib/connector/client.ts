@@ -1,4 +1,5 @@
 import type {
+  ConnectorCommentSyncOutcome,
   ConnectorPrefillRequest,
   ConnectorPrefillResult,
   ConnectorReceiptDetectionOutcome,
@@ -150,6 +151,49 @@ export async function requestConnectorSync(
     throw new ConnectorRequestError("连接器返回了无法解析的同步结果。");
   }
   return data as unknown as ConnectorSyncOutcome;
+}
+
+export async function requestConnectorSyncComments(
+  platform: string,
+  trigger: "manual" | "scheduled" = "manual",
+): Promise<ConnectorCommentSyncOutcome> {
+  let response: Response;
+  try {
+    response = await fetch(`${getConnectorUrl()}/sync-comments`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ platform, trigger }),
+      signal: AbortSignal.timeout(120_000),
+    });
+  } catch {
+    throw new ConnectorRequestError("连接器未运行，请先在本机终端执行 npm run connector。");
+  }
+  const data = await readJson(response);
+  if (!response.ok) {
+    throw new ConnectorRequestError(errorMessageFrom(data, "触发评论同步失败，请稍后重试。"));
+  }
+  if (
+    typeof data.ok !== "boolean" ||
+    typeof data.platform !== "string" ||
+    typeof data.message !== "string" ||
+    typeof data.status !== "string"
+  ) {
+    throw new ConnectorRequestError("连接器返回了无法解析的评论同步结果。");
+  }
+  return {
+    ok: data.ok,
+    platform: data.platform as ConnectorCommentSyncOutcome["platform"],
+    batchId: typeof data.batchId === "string" ? data.batchId : "",
+    adapterVersion: typeof data.adapterVersion === "string" ? data.adapterVersion : "",
+    status: data.status as ConnectorCommentSyncOutcome["status"],
+    commentCount: typeof data.commentCount === "number" ? data.commentCount : 0,
+    errorKind:
+      typeof data.errorKind === "string"
+        ? (data.errorKind as ConnectorCommentSyncOutcome["errorKind"])
+        : null,
+    errorMessage: typeof data.errorMessage === "string" ? data.errorMessage : null,
+    message: data.message,
+  };
 }
 
 function normalizePrefillField(raw: unknown): PrefillFieldResult | null {

@@ -7,11 +7,19 @@
     "login": "https://mp.weixin.qq.com/",
     "works": "https://mp.weixin.qq.com/cgi-bin/appmsgpublish?sub=list"
   },
-  "allowedHosts": ["mp.weixin.qq.com"],
+  "allowedHosts": [
+    "mp.weixin.qq.com"
+  ],
   "structureMarkers": {
-    "urlPatterns": ["^https://mp\\.weixin\\.qq\\.com/"],
-    "titleKeywords": ["微信公众平台"],
-    "anchorSelectors": [".weui-desktop-layout"]
+    "urlPatterns": [
+      "^https://mp\\.weixin\\.qq\\.com/"
+    ],
+    "titleKeywords": [
+      "微信公众平台"
+    ],
+    "anchorSelectors": [
+      ".weui-desktop-layout"
+    ]
   },
   "wait": {
     "pageTimeoutMs": 30000,
@@ -25,16 +33,48 @@
     "emptyState": ".publish-list .empty-tip"
   },
   "fieldMap": {
-    "externalId": { "selector": ".msg-id", "attribute": "data-id", "type": "text" },
-    "title": { "selector": ".publish-title", "type": "text" },
-    "link": { "selector": ".publish-title a", "attribute": "href", "type": "url" },
-    "publishedAt": { "selector": ".publish-date", "type": "datetime" },
-    "views": { "selector": ".read-count", "type": "number" },
-    "likes": { "selector": ".like-count", "type": "number" },
-    "comments": { "selector": ".comment-count", "type": "number" },
-    "shares": { "selector": ".share-count", "type": "number" },
-    "favorites": { "selector": ".fav-count", "type": "number" },
-    "followerDelta": { "selector": ".follower-delta", "type": "number" }
+    "externalId": {
+      "selector": ".msg-id",
+      "attribute": "data-id",
+      "type": "text"
+    },
+    "title": {
+      "selector": ".publish-title",
+      "type": "text"
+    },
+    "link": {
+      "selector": ".publish-title a",
+      "attribute": "href",
+      "type": "url"
+    },
+    "publishedAt": {
+      "selector": ".publish-date",
+      "type": "datetime"
+    },
+    "views": {
+      "selector": ".read-count",
+      "type": "number"
+    },
+    "likes": {
+      "selector": ".like-count",
+      "type": "number"
+    },
+    "comments": {
+      "selector": ".comment-count",
+      "type": "number"
+    },
+    "shares": {
+      "selector": ".share-count",
+      "type": "number"
+    },
+    "favorites": {
+      "selector": ".fav-count",
+      "type": "number"
+    },
+    "followerDelta": {
+      "selector": ".follower-delta",
+      "type": "number"
+    }
   },
   "publish": {
     "url": "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=edit&type=77&isNew=1",
@@ -96,5 +136,67 @@
       "原创声明",
       "原文链接"
     ]
+  },
+  "comments": {
+    "url": "https://mp.weixin.qq.com/cgi-bin/appmsgcomment?action=list",
+    "structureMarkers": {
+      "urlPatterns": [
+        "^https://mp\\.weixin\\.qq\\.com/cgi-bin/appmsgcomment"
+      ],
+      "titleKeywords": [
+        "微信公众平台"
+      ],
+      "anchorSelectors": [
+        ".comment-list"
+      ]
+    },
+    "selectors": {
+      "loggedIn": ".weui-desktop-account",
+      "loggedOut": ".login__type__container",
+      "captchaOrRisk": ".weui-desktop-dialog__wrp--risk",
+      "commentItem": ".comment-list .comment-item",
+      "emptyState": ".comment-list .comment-empty",
+      "nextPage": ".comment-list .pager-next"
+    },
+    "fieldMap": {
+      "commentId": {
+        "selector": ".comment-id",
+        "attribute": "data-id",
+        "type": "text"
+      },
+      "workExternalId": {
+        "selector": ".comment-work-id",
+        "attribute": "data-id",
+        "type": "text"
+      },
+      "workTitle": {
+        "selector": ".comment-work-title",
+        "type": "text"
+      },
+      "authorName": {
+        "selector": ".comment-author",
+        "type": "text"
+      },
+      "content": {
+        "selector": ".comment-content",
+        "type": "text"
+      },
+      "likeCount": {
+        "selector": ".comment-likes",
+        "type": "number"
+      },
+      "replyCount": {
+        "selector": ".comment-replies",
+        "type": "number"
+      },
+      "commentedAt": {
+        "selector": ".comment-time",
+        "type": "datetime"
+      }
+    },
+    "limits": {
+      "maxPages": 2,
+      "maxComments": 100
+    }
   }
 }

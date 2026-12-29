@@ -66,6 +66,37 @@ export type PublishConfig = {
   manualFields: string[];
 };
 
+export type CommentsConfig = {
+  url: string;
+  structureMarkers: {
+    urlPatterns: string[];
+    titleKeywords: string[];
+    anchorSelectors: string[];
+  };
+  selectors: {
+    loggedIn: string;
+    loggedOut: string;
+    captchaOrRisk: string;
+    commentItem: string;
+    emptyState: string;
+    nextPage?: string;
+  };
+  fieldMap: {
+    commentId: SelectorRule;
+    workExternalId: SelectorRule;
+    workTitle: SelectorRule;
+    authorName: SelectorRule;
+    content: SelectorRule;
+    likeCount?: SelectorRule;
+    replyCount?: SelectorRule;
+    commentedAt?: SelectorRule;
+  };
+  limits: {
+    maxPages: number;
+    maxComments: number;
+  };
+};
+
 export type AdapterConfig = {
   platform: ConnectorPlatformId;
   displayName: string;
@@ -105,6 +136,7 @@ export type AdapterConfig = {
     followerDelta?: SelectorRule;
   };
   publish: PublishConfig;
+  comments: CommentsConfig;
 };
 
 export type NormalizedTrafficRecord = {
@@ -138,6 +170,23 @@ export type FetchOwnMetricsResult = {
   emptyConfirmed: boolean;
 };
 
+export type NormalizedComment = {
+  commentId: string;
+  workExternalId: string;
+  workTitle: string;
+  authorName: string;
+  content: string;
+  likeCount: number | null;
+  replyCount: number | null;
+  commentedAt: string | null;
+  raw: Record<string, unknown> | null;
+};
+
+export type FetchOwnCommentsResult = {
+  comments: NormalizedComment[];
+  emptyConfirmed: boolean;
+};
+
 export type PlatformAdapter = {
   platform: ConnectorPlatformId;
   config: AdapterConfig;
@@ -147,6 +196,10 @@ export type PlatformAdapter = {
     page: Page,
     options?: { now?: Date },
   ): Promise<FetchOwnMetricsResult>;
+  fetchOwnComments(
+    page: Page,
+    options?: { now?: Date },
+  ): Promise<FetchOwnCommentsResult>;
   prefillPublishPage(
     page: Page,
     request: PrefillRequest,

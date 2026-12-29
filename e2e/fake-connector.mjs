@@ -33,6 +33,7 @@ let tokenId = null;
 let modes = { xiaohongshu: "ok", wechat: "ok", douyin: "ok", shipinhao: "ok" };
 let prefillModes = { xiaohongshu: "ok", wechat: "ok", douyin: "ok", shipinhao: "ok" };
 let receiptModes = { xiaohongshu: "matched", wechat: "matched", douyin: "matched", shipinhao: "matched" };
+let commentModes = { xiaohongshu: "ok", wechat: "ok", douyin: "ok", shipinhao: "ok" };
 let prefillDelayMs = 0;
 let lastPrefill = null;
 let lastDetection = null;
@@ -266,6 +267,149 @@ async function handleSync(req, res) {
   });
 }
 
+function sampleComments(platform) {
+  const displayName = adapters.find((item) => item.platform === platform)?.displayName ?? platform;
+  const workTitle = `${displayName}同步样例作品一`;
+  const workExternalId = `fake-${platform}-1`;
+  const commentedAt = "2026-12-22T09:00:00.000Z";
+  return [
+    {
+      commentId: `fake-${platform}-comment-1`,
+      workExternalId,
+      workTitle,
+      authorName: "用户A",
+      content: "请问这个教程适合新手吗？",
+      likeCount: 12,
+      replyCount: 1,
+      commentedAt,
+      raw: { source: "fake-connector" },
+    },
+    {
+      commentId: `fake-${platform}-comment-2`,
+      workExternalId,
+      workTitle,
+      authorName: "用户B",
+      content: "不同意，这个价格太贵了，不值",
+      likeCount: 3,
+      replyCount: 0,
+      commentedAt,
+      raw: { source: "fake-connector" },
+    },
+    {
+      commentId: `fake-${platform}-comment-3`,
+      workExternalId,
+      workTitle,
+      authorName: "用户C",
+      content: "希望出一期详细教程，求更新",
+      likeCount: 30,
+      replyCount: 2,
+      commentedAt,
+      raw: { source: "fake-connector" },
+    },
+    {
+      commentId: `fake-${platform}-comment-4`,
+      workExternalId,
+      workTitle,
+      authorName: "用户D",
+      content: "怎么才能做好选题？",
+      likeCount: 5,
+      replyCount: 0,
+      commentedAt,
+      raw: { source: "fake-connector" },
+    },
+  ];
+}
+
+async function handleSyncComments(req, res) {
+  const body = await readJson(req);
+  const platform = body.platform;
+  const trigger = body.trigger === "scheduled" ? "scheduled" : "manual";
+  if (!platforms.includes(platform)) {
+    sendJson(res, 400, { error: "不支持的平台。" });
+    return;
+  }
+  if (!token) {
+    sendJson(res, 400, { error: "连接器尚未配对，请先在设置页生成配对码并完成配对。" });
+    return;
+  }
+  const adapter = adapters.find((item) => item.platform === platform);
+  const adapterVersion = adapter?.adapterVersion ?? "1.1.0";
+  const batchId = randomUUID();
+  const startedAt = new Date();
+  const mode = commentModes[platform] || "ok";
+  let payload;
+  if (mode === "login_required") {
+    payload = {
+      batchId,
+      platform,
+      adapterVersion,
+      trigger,
+      status: "login_required",
+      startedAt: startedAt.toISOString(),
+      finishedAt: new Date().toISOString(),
+      errorKind: "login_required",
+      errorMessage: "平台登录已过期或尚未登录，请手动登录后重试评论同步。",
+      comments: [],
+    };
+  } else if (mode === "failed") {
+    payload = {
+      batchId,
+      platform,
+      adapterVersion,
+      trigger,
+      status: "failed",
+      startedAt: startedAt.toISOString(),
+      finishedAt: new Date().toISOString(),
+      errorKind: "selector_missing",
+      errorMessage: "评论页结构校验失败：平台页面可能已改版。",
+      comments: [],
+    };
+  } else {
+    payload = {
+      batchId,
+      platform,
+      adapterVersion,
+      trigger,
+      status: "succeeded",
+      startedAt: startedAt.toISOString(),
+      finishedAt: new Date().toISOString(),
+      errorKind: null,
+      errorMessage: null,
+      comments: sampleComments(platform),
+    };
+  }
+  const ingest = await callWorkbench("/api/connector/comments", payload, true);
+  if (ingest.status !== 200) {
+    sendJson(res, 400, {
+      error:
+        typeof ingest.data.error === "string"
+          ? ingest.data.error
+          : "评论同步结果回传工作台失败，请检查连接器令牌是否有效。",
+    });
+    return;
+  }
+  const commentCount = Number(ingest.data.commentCount || 0);
+  let message;
+  if (payload.status === "succeeded") {
+    message = `评论同步完成：写入 ${commentCount} 条评论。`;
+  } else if (payload.status === "login_required") {
+    message = `需重新登录（登录过期）：${payload.errorMessage}`;
+  } else {
+    message = `评论同步失败（页面改版/选择器缺失）：${payload.errorMessage}`;
+  }
+  sendJson(res, 200, {
+    ok: payload.status === "succeeded",
+    platform,
+    batchId,
+    adapterVersion,
+    status: ingest.data.status || payload.status,
+    commentCount,
+    errorKind: payload.errorKind,
+    errorMessage: payload.errorMessage,
+    message,
+  });
+}
+
 async function handlePrefill(req, res) {
   const body = await readJson(req);
   const platform = body.platform;
@@ -480,6 +624,7 @@ async function handleRequest(req, res) {
       modes,
       prefillModes,
       receiptModes,
+      commentModes,
       lastPrefill,
       lastDetection,
       openedLogins,
@@ -494,6 +639,7 @@ async function handleRequest(req, res) {
       modes = { xiaohongshu: "ok", wechat: "ok", douyin: "ok", shipinhao: "ok" };
       prefillModes = { xiaohongshu: "ok", wechat: "ok", douyin: "ok", shipinhao: "ok" };
       receiptModes = { xiaohongshu: "matched", wechat: "matched", douyin: "matched", shipinhao: "matched" };
+      commentModes = { xiaohongshu: "ok", wechat: "ok", douyin: "ok", shipinhao: "ok" };
       prefillDelayMs = 0;
       lastPrefill = null;
       lastDetection = null;
@@ -511,6 +657,9 @@ async function handleRequest(req, res) {
       }
       if (typeof body.receiptMode === "string") {
         receiptModes[body.platform] = body.receiptMode;
+      }
+      if (typeof body.commentMode === "string") {
+        commentModes[body.platform] = body.commentMode;
       }
     }
     sendJson(res, 200, {
@@ -547,6 +696,10 @@ async function handleRequest(req, res) {
     }
     if (url.pathname === "/sync") {
       await handleSync(req, res);
+      return;
+    }
+    if (url.pathname === "/sync-comments") {
+      await handleSyncComments(req, res);
       return;
     }
     if (url.pathname === "/prefill") {

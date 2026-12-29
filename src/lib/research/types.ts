@@ -13,6 +13,7 @@ export const INSPIRATION_SOURCE_TYPES = [
   "search",
   "public_parse",
   "agent",
+  "comment_insight",
 ] as const;
 
 export type InspirationSourceType = (typeof INSPIRATION_SOURCE_TYPES)[number];

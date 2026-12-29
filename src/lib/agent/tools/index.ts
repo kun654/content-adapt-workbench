@@ -27,6 +27,10 @@ import {
   getTrafficSummaryTool,
 } from "./report";
 import {
+  listRecentCommentsTool,
+  summarizeCommentsTool,
+} from "./comments";
+import {
   listInspirationItemsTool,
   parsePublicWorkLinkTool,
   saveInspirationItemTool,
@@ -68,6 +72,7 @@ export {
   searchTopicLeadsTool,
 } from "./research";
 export { saveMasterDraftTool } from "./save-master-draft";
+export { listRecentCommentsTool, summarizeCommentsTool } from "./comments";
 export { registerMcpTools } from "./mcp";
 export {
   TOOL_ERROR_CODES,
@@ -111,6 +116,8 @@ export function createDefaultToolRegistry(): ToolRegistry {
   registry.register(searchTopicLeadsTool);
   registry.register(parsePublicWorkLinkTool);
   registry.register(saveInspirationItemTool);
+  registry.register(listRecentCommentsTool);
+  registry.register(summarizeCommentsTool);
   return registry;
 }
 

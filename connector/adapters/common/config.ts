@@ -153,6 +153,67 @@ const publishSchema = z.object({
   manualFields: z.array(selectorTextSchema),
 });
 
+const structureMarkersSchema = (label: string) =>
+  z.object({
+    urlPatterns: z
+      .array(selectorTextSchema)
+      .min(1, { error: `至少需要一个${label} URL 结构模式` }),
+    titleKeywords: z
+      .array(selectorTextSchema)
+      .min(1, { error: `至少需要一个${label}标题关键词` }),
+    anchorSelectors: z
+      .array(selectorTextSchema)
+      .min(1, { error: `至少需要一个${label}结构锚点选择器` }),
+  });
+
+const commentsFieldMapSchema = z.object({
+  commentId: selectorRuleSchema,
+  workExternalId: selectorRuleSchema,
+  workTitle: selectorRuleSchema,
+  authorName: selectorRuleSchema,
+  content: selectorRuleSchema,
+  likeCount: selectorRuleSchema.optional(),
+  replyCount: selectorRuleSchema.optional(),
+  commentedAt: selectorRuleSchema.optional(),
+});
+
+const commentsSchema = z.object({
+  url: httpUrlSchema,
+  structureMarkers: structureMarkersSchema("评论页"),
+  selectors: z.object({
+    loggedIn: selectorTextSchema,
+    loggedOut: selectorTextSchema,
+    captchaOrRisk: selectorTextSchema,
+    commentItem: selectorTextSchema,
+    emptyState: selectorTextSchema,
+    nextPage: selectorTextSchema.optional(),
+  }),
+  fieldMap: commentsFieldMapSchema,
+  limits: z.object({
+    maxPages: z
+      .number({ error: "maxPages 必须是整数" })
+      .int({ error: "maxPages 必须是整数" })
+      .min(1, { error: "maxPages 不能小于 1" })
+      .max(5, { error: "maxPages 不能大于 5" }),
+    maxComments: z
+      .number({ error: "maxComments 必须是整数" })
+      .int({ error: "maxComments 必须是整数" })
+      .min(1, { error: "maxComments 不能小于 1" })
+      .max(500, { error: "maxComments 不能大于 500" }),
+  }),
+});
+
+const commentFieldTypes: Record<keyof AdapterConfig["comments"]["fieldMap"], SelectorRuleType> = {
+  commentId: "text",
+  workExternalId: "text",
+  workTitle: "text",
+  authorName: "text",
+  content: "text",
+  likeCount: "number",
+  replyCount: "number",
+  commentedAt: "datetime",
+};
+
 export const adapterConfigSchema = z
   .object({
     platform: z.enum(CONNECTOR_PLATFORM_IDS, {
@@ -200,6 +261,7 @@ export const adapterConfigSchema = z
     }),
     fieldMap: fieldMapSchema,
     publish: publishSchema,
+    comments: commentsSchema,
   })
   .superRefine((config, ctx) => {
     const allowed = new Set(config.allowedHosts.map((host) => host.toLowerCase()));
@@ -252,6 +314,37 @@ export const adapterConfigSchema = z
           code: "custom",
           path: ["publish", "structureMarkers", "urlPatterns"],
           message: `发布页 URL 结构模式不是合法的正则表达式：${pattern}`,
+        });
+      }
+    }
+    const commentsHost = extractHostname(config.comments.url);
+    if (!commentsHost || !allowed.has(commentsHost)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["comments", "url"],
+        message: "comments.url 的域名必须在 allowedHosts 中",
+      });
+    }
+    for (const pattern of config.comments.structureMarkers.urlPatterns) {
+      try {
+        new RegExp(pattern);
+      } catch {
+        ctx.addIssue({
+          code: "custom",
+          path: ["comments", "structureMarkers", "urlPatterns"],
+          message: `评论页 URL 结构模式不是合法的正则表达式：${pattern}`,
+        });
+      }
+    }
+    for (const [field, expectedType] of Object.entries(commentFieldTypes) as Array<
+      [keyof AdapterConfig["comments"]["fieldMap"], SelectorRuleType]
+    >) {
+      const rule: SelectorRule | undefined = config.comments.fieldMap[field];
+      if (rule && rule.type !== expectedType) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["comments", "fieldMap", field, "type"],
+          message: `comments.fieldMap.${field} 的字段类型必须是 ${expectedType}`,
         });
       }
     }

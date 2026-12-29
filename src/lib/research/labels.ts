@@ -16,6 +16,7 @@ export const INSPIRATION_SOURCE_LABELS: Record<InspirationSourceType, string> = 
   search: "搜索线索",
   public_parse: "公开链接解析",
   agent: "Agent 收藏",
+  comment_insight: "评论洞察",
 };
 
 export const INSPIRATION_STATUS_LABELS: Record<InspirationStatus, string> = {

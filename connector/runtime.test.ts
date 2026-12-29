@@ -5,7 +5,10 @@ import type { Page } from "playwright";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AdapterConfig, PlatformAdapter } from "./adapters/common/types.ts";
 import type { BrowserController } from "./browser.ts";
-import type { ConnectorBatchPayload } from "./contract.ts";
+import type {
+  ConnectorBatchPayload,
+  ConnectorCommentBatchPayload,
+} from "./contract.ts";
 import {
   AdapterUnavailableError,
   createConnectorRuntime,
@@ -73,6 +76,33 @@ const config: AdapterConfig = {
     fieldOrder: ["title"],
     manualFields: ["位置"],
   },
+  comments: {
+    url: "https://creator.xiaohongshu.com/creator/comments",
+    structureMarkers: {
+      urlPatterns: ["^https://creator\\.xiaohongshu\\.com/"],
+      titleKeywords: ["小红书"],
+      anchorSelectors: [".comment-list"],
+    },
+    selectors: {
+      loggedIn: ".logged-in",
+      loggedOut: ".logged-out",
+      captchaOrRisk: ".risk",
+      commentItem: ".comment",
+      emptyState: ".empty",
+      nextPage: ".next",
+    },
+    fieldMap: {
+      commentId: { selector: ".id", type: "text" },
+      workExternalId: { selector: ".work-id", type: "text" },
+      workTitle: { selector: ".work-title", type: "text" },
+      authorName: { selector: ".author", type: "text" },
+      content: { selector: ".content", type: "text" },
+      likeCount: { selector: ".likes", type: "number" },
+      replyCount: { selector: ".replies", type: "number" },
+      commentedAt: { selector: ".time", type: "datetime" },
+    },
+    limits: { maxPages: 2, maxComments: 100 },
+  },
 };
 
 function fakeAdapter() {
@@ -82,6 +112,7 @@ function fakeAdapter() {
     config,
     checkLogin: vi.fn(async () => ({ status: "logged_in" as const, message: "" })),
     openLogin: vi.fn(async () => undefined),
+    fetchOwnComments: vi.fn(async () => ({ comments: [], emptyConfirmed: true })),
     prefillPublishPage: vi.fn(async () => ({
       ok: true,
       platform: "xiaohongshu" as const,
@@ -148,6 +179,14 @@ function setup(overrides?: Partial<ConnectorRuntimeOptions>) {
     recordCount: payload.records.length,
     duplicate: false,
   }));
+  const commentIngestClient = vi.fn(
+    async (_token: string, payload: ConnectorCommentBatchPayload) => ({
+      batchId: payload.batchId,
+      status: payload.status,
+      commentCount: payload.comments.length,
+      duplicate: false,
+    }),
+  );
   const receiptClient = vi.fn(async () => ({
     receipt: {
       projectId: "p",
@@ -169,6 +208,7 @@ function setup(overrides?: Partial<ConnectorRuntimeOptions>) {
     serialize: serialize as ConnectorRuntimeOptions["serialize"],
     pairClient,
     ingestClient,
+    commentIngestClient,
     receiptClient,
     now: () => new Date("2026-12-27T03:00:00.000Z"),
     ...overrides,
@@ -184,6 +224,7 @@ function setup(overrides?: Partial<ConnectorRuntimeOptions>) {
     serialize,
     pairClient,
     ingestClient,
+    commentIngestClient,
     receiptClient,
   };
 }
@@ -447,5 +488,103 @@ describe("连接器运行时", () => {
     expect(loginFailed.status).toBe("failed");
     expect(loginFailed.errorKind).toBe("login_required");
     expect(loginFailed.message).toContain("登录");
+  });
+
+  it("评论同步：未配对、缺少回传客户端或适配器配置错误时失败且不打开浏览器", async () => {
+    const unpairedPath = tempStatePath();
+    acceptRisk(unpairedPath);
+    const { browser, adapter } = fakeAdapter();
+    const commentIngestClient = vi.fn(async () => ({
+      batchId: "unused",
+      status: "succeeded" as const,
+      commentCount: 0,
+      duplicate: false,
+    }));
+    const runtime = createConnectorRuntime({
+      statePath: unpairedPath,
+      catalog: {
+        adapters: new Map([["xiaohongshu", adapter]]),
+        errors: new Map([["douyin", "douyin 配置校验失败：缺少 verifiedAt"]]),
+      },
+      browser,
+      scheduler: {
+        getState: () => ({ enabled: true, stoppedForLogin: false }),
+        recordOutcome: vi.fn(),
+        resume: vi.fn(),
+      },
+      serialize: async (_platform, task) => task(),
+      pairClient: vi.fn(),
+      ingestClient: vi.fn(),
+      commentIngestClient,
+    });
+    const blocked = await runtime.syncComments("xiaohongshu", "manual");
+    expect(blocked.ok).toBe(false);
+    expect(blocked.message).toContain("尚未配对");
+    expect(browser.getPage).not.toHaveBeenCalled();
+    expect(commentIngestClient).not.toHaveBeenCalled();
+
+    const noClient = setup({ commentIngestClient: undefined });
+    const missing = await noClient.runtime.syncComments("xiaohongshu", "manual");
+    expect(missing.ok).toBe(false);
+    expect(missing.message).toContain("评论回传客户端");
+    expect(noClient.browser.getPage).not.toHaveBeenCalled();
+
+    await expect(noClient.runtime.syncComments("douyin", "manual")).rejects.toBeInstanceOf(
+      AdapterUnavailableError,
+    );
+  });
+
+  it("评论同步：配对后按平台串行执行，成功回传评论且不通知流量调度器；登录过期返回明确状态", async () => {
+    const paired = setup();
+    vi.mocked(paired.adapter.fetchOwnComments).mockResolvedValueOnce({
+      comments: [
+        {
+          commentId: "c-1",
+          workExternalId: "ext-1",
+          workTitle: "示例作品",
+          authorName: "用户A",
+          content: "请问适合新手吗？",
+          likeCount: 3,
+          replyCount: 0,
+          commentedAt: "2026-12-21T02:00:00.000Z",
+          raw: null,
+        },
+      ],
+      emptyConfirmed: false,
+    });
+    const outcome = await paired.runtime.syncComments("xiaohongshu", "manual");
+    expect(outcome).toMatchObject({
+      ok: true,
+      platform: "xiaohongshu",
+      adapterVersion: "2.0.0",
+      status: "succeeded",
+      commentCount: 1,
+      errorKind: null,
+    });
+    expect(outcome.message).toContain("写入 1 条评论");
+    expect(paired.serialize).toHaveBeenCalledWith("xiaohongshu", expect.any(Function));
+    expect(paired.browser.getPage).toHaveBeenCalledWith("xiaohongshu");
+    expect(paired.commentIngestClient).toHaveBeenCalledWith(
+      "wbct_secret_token",
+      expect.objectContaining({
+        trigger: "manual",
+        platform: "xiaohongshu",
+        comments: [expect.objectContaining({ commentId: "c-1" })],
+      }),
+    );
+    expect(paired.scheduler.recordOutcome).not.toHaveBeenCalled();
+
+    const failing = setup();
+    vi.mocked(failing.adapter.fetchOwnComments).mockRejectedValueOnce(
+      new ConnectorError("login_required", "平台登录已过期"),
+    );
+    const login = await failing.runtime.syncComments("xiaohongshu", "scheduled");
+    expect(login).toMatchObject({
+      ok: false,
+      status: "login_required",
+      errorKind: "login_required",
+      commentCount: 0,
+    });
+    expect(login.message).toContain("需重新登录");
   });
 });

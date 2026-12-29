@@ -1,6 +1,7 @@
 import type {
   ConnectorErrorKind,
   ConnectorPlatformId,
+  NormalizedComment,
   PrefillFields,
   PrefillFieldStatus,
   PrefillResult,
@@ -143,3 +144,37 @@ export type ConnectorReceiptResponse = {
 };
 
 export type PrefillFieldStatusPayload = PrefillFieldStatus;
+
+export type ConnectorCommentPayload = NormalizedComment;
+
+export type ConnectorCommentBatchPayload = {
+  batchId: string;
+  platform: ConnectorPlatformId;
+  adapterVersion: string;
+  trigger: ConnectorBatchTrigger;
+  status: "succeeded" | "failed" | "login_required";
+  startedAt: string;
+  finishedAt: string;
+  errorKind: ConnectorErrorKind | null;
+  errorMessage: string | null;
+  comments: ConnectorCommentPayload[];
+};
+
+export type IngestCommentsResponse = {
+  batchId: string;
+  status: "running" | "succeeded" | "failed" | "login_required";
+  commentCount: number;
+  duplicate: boolean;
+};
+
+export type ConnectorCommentSyncOutcome = {
+  ok: boolean;
+  platform: ConnectorPlatformId;
+  batchId: string;
+  adapterVersion: string;
+  status: "running" | "succeeded" | "failed" | "login_required";
+  commentCount: number;
+  errorKind: ConnectorErrorKind | null;
+  errorMessage: string | null;
+  message: string;
+};

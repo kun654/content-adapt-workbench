@@ -32,6 +32,17 @@ function makeRuntime(options?: { riskAccepted?: boolean }) {
     errorMessage: null,
     message: `同步完成：${trigger} ${platform}`,
   }));
+  const syncComments = vi.fn(async (platform: "xiaohongshu" | "wechat" | "douyin" | "shipinhao", trigger: "manual" | "scheduled") => ({
+    ok: true,
+    platform,
+    batchId: "00000000-0000-4000-8000-000000000002",
+    adapterVersion: "1.1.0",
+    status: "succeeded" as const,
+    commentCount: 2,
+    errorKind: null,
+    errorMessage: null,
+    message: `评论同步完成：${trigger} ${platform}`,
+  }));
   const prefill = vi.fn(async (payload: { platform: "xiaohongshu" | "wechat" | "douyin" | "shipinhao" }) => ({
     ok: true,
     platform: payload.platform,
@@ -76,12 +87,13 @@ function makeRuntime(options?: { riskAccepted?: boolean }) {
     pair,
     openLogin,
     sync,
+    syncComments,
     prefill,
     detectReceipt,
   };
   return {
     runtime,
-    spies: { pair, openLogin, sync, prefill, detectReceipt },
+    spies: { pair, openLogin, sync, syncComments, prefill, detectReceipt },
     setRiskAccepted(value: boolean) {
       riskAccepted = value;
     },
@@ -274,6 +286,46 @@ describe("连接器本地 HTTP API", () => {
     const manual = await postJson("/sync", { platform: "xiaohongshu" });
     expect(manual.status).toBe(200);
     expect(spies.sync).toHaveBeenLastCalledWith("xiaohongshu", "manual");
+  });
+
+  it("评论同步接口校验风险告知、平台与触发方式并返回结果", async () => {
+    const denied = makeRuntime({ riskAccepted: false });
+    handle = await startConnectorServer(denied.runtime, { port: 0 });
+    const blocked = await postJson("/sync-comments", { platform: "xiaohongshu" });
+    expect(blocked.status).toBe(403);
+    expect((await blocked.json()).code).toBe("risk_not_accepted");
+    expect(denied.spies.syncComments).not.toHaveBeenCalled();
+    await handle.close();
+    handle = null;
+
+    const { runtime, spies } = makeRuntime();
+    handle = await startConnectorServer(runtime, { port: 0 });
+
+    const badPlatform = await postJson("/sync-comments", { platform: "kuaishou" });
+    expect(badPlatform.status).toBe(400);
+    const badTrigger = await postJson("/sync-comments", {
+      platform: "xiaohongshu",
+      trigger: "auto",
+    });
+    expect(badTrigger.status).toBe(400);
+    expect(spies.syncComments).not.toHaveBeenCalled();
+
+    const ok = await postJson("/sync-comments", {
+      platform: "wechat",
+      trigger: "scheduled",
+    });
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({
+      ok: true,
+      platform: "wechat",
+      status: "succeeded",
+      commentCount: 2,
+    });
+    expect(spies.syncComments).toHaveBeenCalledWith("wechat", "scheduled");
+
+    const manual = await postJson("/sync-comments", { platform: "xiaohongshu" });
+    expect(manual.status).toBe(200);
+    expect(spies.syncComments).toHaveBeenLastCalledWith("xiaohongshu", "manual");
   });
 
   it("预填接口校验平台、字段与素材清单后转交运行时，并拒绝非白名单平台", async () => {

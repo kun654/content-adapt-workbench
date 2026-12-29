@@ -54,6 +54,33 @@ const baseConfig: AdapterConfig = {
     fieldOrder: ["title"],
     manualFields: ["位置"],
   },
+  comments: {
+    url: "https://creator.xiaohongshu.com/creator/comments",
+    structureMarkers: {
+      urlPatterns: ["^https://creator\\.xiaohongshu\\.com/"],
+      titleKeywords: ["小红书"],
+      anchorSelectors: [".comment-list"],
+    },
+    selectors: {
+      loggedIn: ".logged-in",
+      loggedOut: ".logged-out",
+      captchaOrRisk: ".risk",
+      commentItem: ".comment",
+      emptyState: ".empty",
+      nextPage: ".next",
+    },
+    fieldMap: {
+      commentId: { selector: ".id", type: "text" },
+      workExternalId: { selector: ".work-id", type: "text" },
+      workTitle: { selector: ".work-title", type: "text" },
+      authorName: { selector: ".author", type: "text" },
+      content: { selector: ".content", type: "text" },
+      likeCount: { selector: ".likes", type: "number" },
+      replyCount: { selector: ".replies", type: "number" },
+      commentedAt: { selector: ".time", type: "datetime" },
+    },
+    limits: { maxPages: 2, maxComments: 100 },
+  },
 };
 
 const SAMPLE_RECORD = {
@@ -93,6 +120,7 @@ function fakeAdapter(options: {
       return options.login ?? { status: "logged_in" as const, message: "" };
     }),
     openLogin: vi.fn(async () => undefined),
+    fetchOwnComments: vi.fn(async () => ({ comments: [], emptyConfirmed: true })),
     fetchOwnMetrics,
     prefillPublishPage: vi.fn(async () => ({
       ok: true,

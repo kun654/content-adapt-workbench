@@ -15,6 +15,7 @@ const nonAgentRoots = [
   "src/lib/skills",
   "src/lib/mcp",
   "src/lib/research",
+  "src/lib/comments",
   "connector",
 ];
 

@@ -7,11 +7,19 @@
     "login": "https://creator.xiaohongshu.com/login",
     "works": "https://creator.xiaohongshu.com/creator/notes"
   },
-  "allowedHosts": ["creator.xiaohongshu.com"],
+  "allowedHosts": [
+    "creator.xiaohongshu.com"
+  ],
   "structureMarkers": {
-    "urlPatterns": ["^https://creator\\.xiaohongshu\\.com/"],
-    "titleKeywords": ["小红书"],
-    "anchorSelectors": [".creator-sidebar"]
+    "urlPatterns": [
+      "^https://creator\\.xiaohongshu\\.com/"
+    ],
+    "titleKeywords": [
+      "小红书"
+    ],
+    "anchorSelectors": [
+      ".creator-sidebar"
+    ]
   },
   "wait": {
     "pageTimeoutMs": 30000,
@@ -25,15 +33,44 @@
     "emptyState": ".note-list .empty-state"
   },
   "fieldMap": {
-    "externalId": { "selector": ".note-id", "attribute": "data-id", "type": "text" },
-    "title": { "selector": ".note-title", "type": "text" },
-    "link": { "selector": ".note-title a", "attribute": "href", "type": "url" },
-    "publishedAt": { "selector": ".publish-time", "type": "datetime" },
-    "views": { "selector": ".metric-views", "type": "number" },
-    "likes": { "selector": ".metric-likes", "type": "number" },
-    "comments": { "selector": ".metric-comments", "type": "number" },
-    "shares": { "selector": ".metric-shares", "type": "number" },
-    "favorites": { "selector": ".metric-collects", "type": "number" }
+    "externalId": {
+      "selector": ".note-id",
+      "attribute": "data-id",
+      "type": "text"
+    },
+    "title": {
+      "selector": ".note-title",
+      "type": "text"
+    },
+    "link": {
+      "selector": ".note-title a",
+      "attribute": "href",
+      "type": "url"
+    },
+    "publishedAt": {
+      "selector": ".publish-time",
+      "type": "datetime"
+    },
+    "views": {
+      "selector": ".metric-views",
+      "type": "number"
+    },
+    "likes": {
+      "selector": ".metric-likes",
+      "type": "number"
+    },
+    "comments": {
+      "selector": ".metric-comments",
+      "type": "number"
+    },
+    "shares": {
+      "selector": ".metric-shares",
+      "type": "number"
+    },
+    "favorites": {
+      "selector": ".metric-collects",
+      "type": "number"
+    }
   },
   "publish": {
     "url": "https://creator.xiaohongshu.com/publish/publish",
@@ -103,5 +140,67 @@
       "原创声明",
       "发布时间"
     ]
+  },
+  "comments": {
+    "url": "https://creator.xiaohongshu.com/creator/comments",
+    "structureMarkers": {
+      "urlPatterns": [
+        "^https://creator\\.xiaohongshu\\.com/creator/comments"
+      ],
+      "titleKeywords": [
+        "小红书"
+      ],
+      "anchorSelectors": [
+        ".comment-list"
+      ]
+    },
+    "selectors": {
+      "loggedIn": ".creator-layout .user-avatar",
+      "loggedOut": ".login-container .qrcode-login",
+      "captchaOrRisk": ".risk-verify-dialog",
+      "commentItem": ".comment-list .comment-item",
+      "emptyState": ".comment-list .empty-state",
+      "nextPage": ".comment-list .pager-next"
+    },
+    "fieldMap": {
+      "commentId": {
+        "selector": ".comment-id",
+        "attribute": "data-id",
+        "type": "text"
+      },
+      "workExternalId": {
+        "selector": ".comment-work-id",
+        "attribute": "data-id",
+        "type": "text"
+      },
+      "workTitle": {
+        "selector": ".comment-work-title",
+        "type": "text"
+      },
+      "authorName": {
+        "selector": ".comment-author",
+        "type": "text"
+      },
+      "content": {
+        "selector": ".comment-content",
+        "type": "text"
+      },
+      "likeCount": {
+        "selector": ".comment-likes",
+        "type": "number"
+      },
+      "replyCount": {
+        "selector": ".comment-replies",
+        "type": "number"
+      },
+      "commentedAt": {
+        "selector": ".comment-time",
+        "type": "datetime"
+      }
+    },
+    "limits": {
+      "maxPages": 2,
+      "maxComments": 100
+    }
   }
 }

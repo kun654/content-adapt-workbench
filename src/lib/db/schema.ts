@@ -296,6 +296,77 @@ export const connectorSyncBatches = sqliteTable(
   ],
 );
 
+export const connectorCommentBatches = sqliteTable(
+  "connector_comment_batches",
+  {
+    id: text("id").primaryKey(),
+    platform: text("platform").notNull(),
+    adapterVersion: text("adapter_version").notNull(),
+    status: text("status").$type<ConnectorBatchStatus>().notNull().default("running"),
+    trigger: text("trigger").$type<ConnectorBatchTrigger>().notNull().default("manual"),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    commentCount: integer("comment_count").notNull().default(0),
+    errorKind: text("error_kind").$type<ConnectorErrorKind>(),
+    errorMessage: text("error_message"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    index("connector_comment_batches_platform_started_idx").on(
+      table.platform,
+      table.startedAt,
+    ),
+    index("connector_comment_batches_started_idx").on(table.startedAt),
+  ],
+);
+
+export const connectorComments = sqliteTable(
+  "connector_comments",
+  {
+    id: text("id").primaryKey(),
+    commentKey: text("comment_key").notNull(),
+    platform: text("platform").notNull(),
+    workExternalId: text("work_external_id").notNull(),
+    workTitle: text("work_title").notNull(),
+    commentId: text("comment_id").notNull(),
+    authorName: text("author_name").notNull(),
+    content: text("content").notNull(),
+    likeCount: integer("like_count"),
+    replyCount: integer("reply_count"),
+    commentedAt: integer("commented_at", { mode: "timestamp_ms" }),
+    contentProjectId: text("content_project_id").references(() => contentProjects.id, {
+      onDelete: "set null",
+    }),
+    batchId: text("batch_id").references(() => connectorCommentBatches.id, {
+      onDelete: "set null",
+    }),
+    rawJson: text("raw_json", { mode: "json" }).$type<Record<string, unknown>>(),
+    syncedAt: integer("synced_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [
+    uniqueIndex("connector_comments_comment_key_idx").on(table.commentKey),
+    index("connector_comments_platform_synced_idx").on(table.platform, table.syncedAt),
+    index("connector_comments_project_idx").on(table.contentProjectId),
+    index("connector_comments_work_idx").on(table.platform, table.workExternalId),
+  ],
+);
+
+export const commentInsights = sqliteTable(
+  "comment_insights",
+  {
+    id: text("id").primaryKey(),
+    algorithmVersion: text("algorithm_version").notNull(),
+    commentCount: integer("comment_count").notNull(),
+    platformsJson: text("platforms_json", { mode: "json" }).$type<string[]>().notNull(),
+    latestSyncedAt: integer("latest_synced_at", { mode: "timestamp_ms" }),
+    insightsJson: text("insights_json", { mode: "json" })
+      .$type<import("../comments/types").CommentInsightsSnapshot>()
+      .notNull(),
+    generatedAt: integer("generated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+  },
+  (table) => [index("comment_insights_generated_at_idx").on(table.generatedAt)],
+);
+
 export const weeklyReports = sqliteTable(
   "weekly_reports",
   {

@@ -114,6 +114,49 @@ describe("平台适配器配置 schema", () => {
     expect(() => validateAdapterConfig(noFields)).toThrow(/publish\.fields/);
   });
 
+  it("评论页配置：4 平台完整、verifiedAt 保持 null、域名与字段类型非法被拒绝", () => {
+    for (const platform of CONNECTOR_PLATFORM_IDS) {
+      const config = loadAdapterConfig(platform);
+      expect(config.verifiedAt).toBeNull();
+      expect(new URL(config.comments.url).hostname).toBe(config.allowedHosts[0]);
+      expect(config.comments.limits.maxPages).toBeGreaterThanOrEqual(1);
+      expect(config.comments.limits.maxPages).toBeLessThanOrEqual(5);
+      expect(config.comments.limits.maxComments).toBeGreaterThanOrEqual(1);
+      expect(config.comments.limits.maxComments).toBeLessThanOrEqual(500);
+      expect(config.comments.selectors.nextPage).toBeTruthy();
+    }
+
+    const base = loadAdapterConfig("xiaohongshu");
+    const missingComments = structuredClone(base) as Record<string, unknown>;
+    delete missingComments.comments;
+    expect(() => validateAdapterConfig(missingComments)).toThrow(/comments/);
+
+    const badHost = structuredClone(base);
+    badHost.comments.url = "https://evil.example.com/comments";
+    expect(() => validateAdapterConfig(badHost)).toThrow(/comments\.url/);
+
+    const badRegex = structuredClone(base);
+    badRegex.comments.structureMarkers.urlPatterns = ["("];
+    expect(() => validateAdapterConfig(badRegex)).toThrow(/评论页 URL 结构模式/);
+
+    const badPages = structuredClone(base);
+    badPages.comments.limits.maxPages = 6;
+    expect(() => validateAdapterConfig(badPages)).toThrow(/maxPages/);
+
+    const badComments = structuredClone(base);
+    badComments.comments.limits.maxComments = 0;
+    expect(() => validateAdapterConfig(badComments)).toThrow(/maxComments/);
+
+    const badFieldType = structuredClone(base);
+    badFieldType.comments.fieldMap.content = { selector: ".content", type: "number" };
+    expect(() => validateAdapterConfig(badFieldType)).toThrow(/content/);
+
+    const missingContent = structuredClone(base);
+    delete (missingContent.comments.fieldMap as Partial<typeof base.comments.fieldMap>)
+      .content;
+    expect(() => validateAdapterConfig(missingContent)).toThrow(/fieldMap\.content/);
+  });
+
   it("非法 JSON、缺失配置文件或 platform 与目录不一致时加载失败", () => {
     expect(() => parseAdapterConfigJson("{bad json")).toThrow(/合法的 JSON/);
 

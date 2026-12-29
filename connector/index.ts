@@ -19,6 +19,7 @@ import {
 } from "./state.ts";
 import {
   ingestBatchToWorkbench,
+  ingestCommentsToWorkbench,
   pairWithWorkbench,
   submitReceiptToWorkbench,
 } from "./workbench-client.ts";
@@ -204,6 +205,7 @@ async function main(): Promise<void> {
       serialize,
       pairClient: pairWithWorkbench,
       ingestClient: ingestBatchToWorkbench,
+      commentIngestClient: ingestCommentsToWorkbench,
       receiptClient: submitReceiptToWorkbench,
     });
     runtimeHolder.current = runtime;

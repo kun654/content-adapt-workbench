@@ -1,8 +1,10 @@
 import type {
   ConnectorBatchPayload,
+  ConnectorCommentBatchPayload,
   ConnectorReceiptPayload,
   ConnectorReceiptResponse,
   IngestBatchResponse,
+  IngestCommentsResponse,
 } from "./contract.ts";
 
 export class WorkbenchClientError extends Error {
@@ -116,6 +118,32 @@ export async function ingestBatchToWorkbench(
     batchId,
     status,
     recordCount: typeof data.recordCount === "number" ? data.recordCount : 0,
+    duplicate: data.duplicate === true,
+  };
+}
+
+export async function ingestCommentsToWorkbench(
+  token: string,
+  payload: ConnectorCommentBatchPayload,
+): Promise<IngestCommentsResponse> {
+  const data = await postJson("/api/connector/comments", payload, {
+    token,
+    timeoutMs: 60_000,
+  });
+  const batchId = typeof data.batchId === "string" ? data.batchId : payload.batchId;
+  const status = data.status;
+  if (
+    status !== "running" &&
+    status !== "succeeded" &&
+    status !== "failed" &&
+    status !== "login_required"
+  ) {
+    throw new WorkbenchClientError("工作台返回的评论批次状态无效。");
+  }
+  return {
+    batchId,
+    status,
+    commentCount: typeof data.commentCount === "number" ? data.commentCount : 0,
     duplicate: data.duplicate === true,
   };
 }

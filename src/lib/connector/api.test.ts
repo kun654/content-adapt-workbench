@@ -6,8 +6,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { POST as pairPost } from "@/app/api/connector/pair/route";
 import { POST as ingestPost } from "@/app/api/connector/ingest/route";
+import { POST as commentsPost } from "@/app/api/connector/comments/route";
 import { closeDatabase, getDb } from "@/lib/db";
-import { connectorTokens } from "@/lib/db/schema";
+import {
+  commentInsights,
+  connectorCommentBatches,
+  connectorComments,
+  connectorTokens,
+} from "@/lib/db/schema";
 import {
   createPairingCode,
   exchangePairingCode,
@@ -219,5 +225,126 @@ describe("工作台连接器 API 契约", () => {
     );
     expect(response.status).toBe(400);
     expect((await response.json()).error).toContain("失败批次不能包含流量记录");
+  });
+
+  it("comments 接口校验回环 Host、令牌与请求体，有效令牌落库、幂等且拒绝失败批次夹带评论", async () => {
+    const pairing = await createPairingCode();
+    const token = await exchangePairingCode(pairing.code);
+    const commentId = `api-c-${randomUUID()}`;
+    const commentBatch = {
+      batchId: randomUUID(),
+      platform: "xiaohongshu",
+      adapterVersion: "1.1.0",
+      trigger: "manual",
+      status: "succeeded",
+      startedAt: "2026-12-27T01:00:00.000Z",
+      finishedAt: "2026-12-27T01:00:05.000Z",
+      errorKind: null,
+      errorMessage: null,
+      comments: [
+        {
+          commentId,
+          workExternalId: "api-work-1",
+          workTitle: "接口写入作品",
+          authorName: "用户A",
+          content: "请问适合新手吗？",
+          likeCount: 1,
+          replyCount: 0,
+          commentedAt: "2026-12-21T02:00:00.000Z",
+          raw: null,
+        },
+      ],
+    };
+
+    const blocked = await commentsPost(
+      jsonRequest("/api/connector/comments", commentBatch, {
+        host: "192.168.1.20:3000",
+        token: token.token,
+      }),
+    );
+    expect(blocked.status).toBe(403);
+
+    const missing = await commentsPost(jsonRequest("/api/connector/comments", {}));
+    expect(missing.status).toBe(401);
+    expect((await missing.json()).error).toContain("缺少连接器访问令牌");
+
+    const wrong = await commentsPost(
+      jsonRequest("/api/connector/comments", {}, { token: "wbct_wrong" }),
+    );
+    expect(wrong.status).toBe(401);
+    expect((await wrong.json()).error).toContain("无效或已撤销");
+
+    const invalidJson = await commentsPost(
+      jsonRequest("/api/connector/comments", "{bad", { token: token.token }),
+    );
+    expect(invalidJson.status).toBe(400);
+
+    const badPlatform = await commentsPost(
+      jsonRequest(
+        "/api/connector/comments",
+        { ...commentBatch, platform: "kuaishou" },
+        { token: token.token },
+      ),
+    );
+    expect(badPlatform.status).toBe(400);
+    expect((await badPlatform.json()).error).toContain("不支持的平台");
+
+    const failedWithComments = await commentsPost(
+      jsonRequest(
+        "/api/connector/comments",
+        {
+          ...commentBatch,
+          status: "failed",
+          errorKind: "network",
+          errorMessage: "网络失败",
+        },
+        { token: token.token },
+      ),
+    );
+    expect(failedWithComments.status).toBe(400);
+    expect((await failedWithComments.json()).error).toContain("失败批次不能包含评论记录");
+
+    const first = await commentsPost(
+      jsonRequest("/api/connector/comments", commentBatch, { token: token.token }),
+    );
+    expect(first.status).toBe(200);
+    expect(await first.json()).toEqual({
+      batchId: commentBatch.batchId,
+      status: "succeeded",
+      commentCount: 1,
+      duplicate: false,
+    });
+
+    const duplicate = await commentsPost(
+      jsonRequest("/api/connector/comments", commentBatch, { token: token.token }),
+    );
+    expect(duplicate.status).toBe(200);
+    expect(await duplicate.json()).toEqual({
+      batchId: commentBatch.batchId,
+      status: "succeeded",
+      commentCount: 1,
+      duplicate: true,
+    });
+
+    const db = await getDb();
+    const commentRows = db.select().from(connectorComments).all();
+    expect(
+      commentRows.find((row) => row.commentKey === `xiaohongshu:${commentId}`),
+    ).toBeTruthy();
+    expect(
+      db
+        .select()
+        .from(connectorCommentBatches)
+        .all()
+        .some((row) => row.id === commentBatch.batchId),
+    ).toBe(true);
+    expect(db.select().from(commentInsights).all().length).toBeGreaterThan(0);
+
+    await revokeConnectorToken(token.tokenId);
+    const revoked = await commentsPost(
+      jsonRequest("/api/connector/comments", commentBatch, { token: token.token }),
+    );
+    expect(revoked.status).toBe(401);
+    expect((await revoked.json()).error).toContain("无效或已撤销");
   });
 });

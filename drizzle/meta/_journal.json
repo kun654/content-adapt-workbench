@@ -99,6 +99,13 @@
       "when": 1798533543028,
       "tag": "0013_overrated_violations",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1798563950748,
+      "tag": "0014_comments_readonly_sync",
+      "breakpoints": true
     }
   ]
 }

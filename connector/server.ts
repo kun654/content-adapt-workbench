@@ -268,6 +268,7 @@ async function handleRequest(
       pathname === "/pair" ||
       pathname === "/open-login" ||
       pathname === "/sync" ||
+      pathname === "/sync-comments" ||
       pathname === "/prefill" ||
       pathname === "/detect-receipt"
     ) {
@@ -317,6 +318,14 @@ async function handleRequest(
       const platform = parsePlatform(body.platform);
       const trigger = parseTrigger(body.trigger);
       const outcome = await runtime.sync(platform, trigger);
+      sendJson(res, 200, { ...outcome });
+      return;
+    }
+    case "/sync-comments": {
+      requireRiskAccepted(runtime);
+      const platform = parsePlatform(body.platform);
+      const trigger = parseTrigger(body.trigger);
+      const outcome = await runtime.syncComments(platform, trigger);
       sendJson(res, 200, { ...outcome });
       return;
     }

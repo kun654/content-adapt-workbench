@@ -221,7 +221,165 @@ describe("平台适配器夹具测试（不访问真实平台）", { timeout: 60
         { customConfig: override },
       );
     });
+
+    it(`${platform}：评论页提取、分页上限、空态与保守失败夹具`, async () => {
+      const adapter = fastAdapter(config);
+      const origin = new URL(config.comments.url).origin;
+
+      async function withPagedComments(
+        pages: { page2?: string } | { html: string },
+        run: (page: Page) => Promise<void>,
+      ) {
+        const context = await browser!.newContext();
+        const page = await context.newPage();
+        await page.route(`${origin}/**`, async (route) => {
+          const url = route.request().url();
+          const body =
+            "html" in pages
+              ? pages.html
+              : url.includes("page=2")
+                ? pages.page2 ?? fixture(platform, "comments")
+                : fixture(platform, "comments");
+          await route.fulfill({
+            status: 200,
+            contentType: "text/html; charset=utf-8",
+            body,
+          });
+        });
+        try {
+          await run(page);
+        } finally {
+          await context.close();
+        }
+      }
+
+      await withPagedComments(
+        { page2: fixture(platform, "comments-page2") },
+        async (page) => {
+          const result = await adapter.fetchOwnComments(page, { now: NOW });
+          expect(result.emptyConfirmed).toBe(false);
+          expect(result.comments).toHaveLength(3);
+          expect(result.comments[0]).toMatchObject({
+            commentId: `${platform}-c-1001`,
+            workExternalId: `${platform}-1001`,
+            workTitle: `${platform}示例作品一：本地同步`,
+            authorName: "用户A",
+            content: "请问这个教程适合新手吗？",
+            likeCount: 12,
+            replyCount: 1,
+            commentedAt: "2026-12-21T02:00:00.000Z",
+            raw: { fields: { content: "请问这个教程适合新手吗？" } },
+          });
+          expect(result.comments[1]).toMatchObject({
+            commentId: `${platform}-c-1002`,
+            content: "不同意，这个价格太贵了，不值",
+            likeCount: 3,
+            replyCount: 0,
+            commentedAt: "2026-12-21T03:00:00.000Z",
+          });
+          expect(result.comments[2]).toMatchObject({
+            commentId: `${platform}-c-1003`,
+            authorName: "用户C",
+            content: "希望出一期详细教程，求更新",
+            likeCount: 30,
+            replyCount: 2,
+            commentedAt: "2026-12-22T01:00:00.000Z",
+          });
+          expect(new URL(page.url()).searchParams.get("page")).toBe("2");
+        },
+      );
+
+      const onePage = structuredClone(config);
+      onePage.comments.limits.maxPages = 1;
+      await withPagedComments(
+        { page2: fixture(platform, "comments-page2") },
+        async (page) => {
+          const result = await fastAdapter(onePage).fetchOwnComments(page, { now: NOW });
+          expect(result.comments.map((comment) => comment.commentId)).toEqual([
+            `${platform}-c-1001`,
+            `${platform}-c-1002`,
+          ]);
+          expect(new URL(page.url()).searchParams.has("page")).toBe(false);
+        },
+      );
+
+      const oneComment = structuredClone(config);
+      oneComment.comments.limits.maxComments = 1;
+      await withPagedComments(
+        { page2: fixture(platform, "comments-page2") },
+        async (page) => {
+          const result = await fastAdapter(oneComment).fetchOwnComments(page, {
+            now: NOW,
+          });
+          expect(result.comments.map((comment) => comment.commentId)).toEqual([
+            `${platform}-c-1001`,
+          ]);
+          expect(new URL(page.url()).searchParams.has("page")).toBe(false);
+        },
+      );
+
+      await withRoute(platform, fixture(platform, "comments-empty"), async (page) => {
+        const result = await adapter.fetchOwnComments(page, { now: NOW });
+        expect(result).toEqual({ comments: [], emptyConfirmed: true });
+      });
+
+      await withRoute(platform, fixture(platform, "comments-no-list"), async (page) => {
+        await expectConnectorError(
+          adapter.fetchOwnComments(page, { now: NOW }),
+          "parse_error",
+          "无法确认账号没有评论",
+        );
+      });
+
+      await withRoute(platform, fixture(platform, "login"), async (page) => {
+        await expectConnectorError(
+          adapter.fetchOwnComments(page, { now: NOW }),
+          "login_required",
+          "登录已过期",
+        );
+      });
+
+      await withRoute(platform, fixture(platform, "risk"), async (page) => {
+        await expectConnectorError(
+          adapter.fetchOwnComments(page, { now: NOW }),
+          "captcha_or_risk",
+          "验证码或风控",
+        );
+      });
+
+      await withRoute(platform, fixture(platform, "changed"), async (page) => {
+        await expectConnectorError(
+          adapter.fetchOwnComments(page, { now: NOW }),
+          "selector_missing",
+          "评论页结构校验失败",
+        );
+      });
+    });
   }
+
+  it("评论字段选择器来自配置：改配置可匹配改版夹具，未改配置时按 selector_missing 停止", async () => {
+    const config = configs.get("xiaohongshu")!;
+    const renamed = fixture("xiaohongshu", "comments").replaceAll(
+      'class="comment-content"',
+      'class="comment-content-alt"',
+    );
+    const override = structuredClone(config);
+    override.comments.fieldMap.content = {
+      selector: ".comment-content-alt",
+      type: "text",
+    };
+    await withRoute("xiaohongshu", renamed, async (page) => {
+      const configured = await fastAdapter(override).fetchOwnComments(page, {
+        now: NOW,
+      });
+      expect(configured.comments[0].content).toBe("请问这个教程适合新手吗？");
+      await expectConnectorError(
+        fastAdapter(config).fetchOwnComments(page, { now: NOW }),
+        "selector_missing",
+        "content",
+      );
+    });
+  });
 
   it("缺失字段选择器时按 selector_missing 停止，不返回部分数据", async () => {
     const config = configs.get("xiaohongshu")!;

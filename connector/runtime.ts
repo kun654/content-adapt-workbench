@@ -9,6 +9,8 @@ import type { BrowserController } from "./browser.ts";
 import type {
   ConnectorBatchPayload,
   ConnectorBatchTrigger,
+  ConnectorCommentBatchPayload,
+  ConnectorCommentSyncOutcome,
   ConnectorPrefillOutcome,
   ConnectorPrefillPayload,
   ConnectorReceiptOutcome,
@@ -18,10 +20,12 @@ import type {
   ConnectorSyncOutcome,
   ConnectorStatusPayload,
   IngestBatchResponse,
+  IngestCommentsResponse,
 } from "./contract.ts";
 import type { SyncScheduler } from "./scheduler.ts";
 import { loadState, savePairedToken } from "./state.ts";
 import { runPlatformSync } from "./sync.ts";
+import { runPlatformCommentsSync } from "./sync-comments.ts";
 
 export class AdapterUnavailableError extends Error {
   constructor(message: string) {
@@ -38,6 +42,10 @@ export type ConnectorRuntime = {
     platform: ConnectorPlatformId,
     trigger: ConnectorBatchTrigger,
   ): Promise<ConnectorSyncOutcome>;
+  syncComments(
+    platform: ConnectorPlatformId,
+    trigger: ConnectorBatchTrigger,
+  ): Promise<ConnectorCommentSyncOutcome>;
   prefill(request: ConnectorPrefillPayload): Promise<ConnectorPrefillOutcome>;
   detectReceipt(input: ConnectorReceiptRequest): Promise<ConnectorReceiptOutcome>;
 };
@@ -53,6 +61,10 @@ export type ConnectorRuntimeOptions = {
     token: string,
     payload: ConnectorBatchPayload,
   ) => Promise<IngestBatchResponse>;
+  commentIngestClient?: (
+    token: string,
+    payload: ConnectorCommentBatchPayload,
+  ) => Promise<IngestCommentsResponse>;
   receiptClient?: (
     token: string,
     payload: ConnectorReceiptPayload,
@@ -155,6 +167,42 @@ export function createConnectorRuntime(options: ConnectorRuntimeOptions): Connec
           ingest: (payload) => options.ingestClient(token, payload),
         });
         options.scheduler.recordOutcome(outcome);
+        return outcome;
+      });
+    },
+    async syncComments(platform, trigger) {
+      const adapter = requireAdapter(options.catalog, platform);
+      const state = loadState(options.statePath);
+      const emptyFailure = (
+        message: string,
+        errorKind: ConnectorCommentSyncOutcome["errorKind"] = null,
+      ): ConnectorCommentSyncOutcome => ({
+        ok: false,
+        platform,
+        batchId: randomUUID(),
+        adapterVersion: adapter.config.adapterVersion,
+        status: "failed",
+        commentCount: 0,
+        errorKind,
+        errorMessage: message,
+        message,
+      });
+      if (!state.token) {
+        return emptyFailure("连接器尚未配对，请先在设置页生成配对码并完成配对。");
+      }
+      if (!options.commentIngestClient) {
+        return emptyFailure("连接器未配置评论回传客户端。", "network");
+      }
+      const token = state.token;
+      const commentIngestClient = options.commentIngestClient;
+      return options.serialize(platform, async () => {
+        const { outcome } = await runPlatformCommentsSync({
+          adapter,
+          getPage: () => options.browser.getPage(platform),
+          trigger,
+          now: clock,
+          ingest: (payload) => commentIngestClient(token, payload),
+        });
         return outcome;
       });
     },

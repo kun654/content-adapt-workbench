@@ -27,6 +27,7 @@ export const PUBLISH_TABS: readonly SectionTabItem[] = [
 
 export const DATA_TABS: readonly SectionTabItem[] = [
   { href: "/data", label: "数据大屏", exact: true },
+  { href: "/comments", label: "评论洞察" },
   { href: "/reports", label: "周报" },
 ];
 
@@ -60,6 +61,7 @@ export function resolveActiveNav(pathname: string): ActiveNavKey | undefined {
   if (
     normalized === "/" ||
     matchesPath(normalized, "/data") ||
+    matchesPath(normalized, "/comments") ||
     matchesPath(normalized, "/reports")
   ) {
     return "data";

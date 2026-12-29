@@ -24,14 +24,15 @@
 - 目标驱动：加校验先写非法输入测试，修 bug 先写复现测试，重构前后测试都通过；多步骤任务先列简短计划（步骤 → 验证项）。
 - 常用落位（详见 `docs/architecture.md`）：
   - 接入层：`src/app/**`（页面、Server Actions、Route Handlers；主页面在 `src/app/(main)/` 共享 `layout.tsx` 顶栏）、`src/components/**`（领域组件或 `layout/`），不直接写 SQL/调模型；测试公共库辅助放 `src/test/`。
-  - 应用服务/领域/基础设施：`src/lib/**`，按票号对应模块落位；不引入 `lib/agent`、`lib/ai`、pi 包到非 Agent 领域（有边界测试守护）。
+  - 应用服务/领域/基础设施：`src/lib/**`，按票号对应模块落位（如票 23 `src/lib/comments`）；不引入 `lib/agent`、`lib/ai`、pi 包到非 Agent 领域（有边界测试守护）。
   - 连接器：`connector/**` 独立进程，不进入 Next 构建；选择器/URL/白名单进 `connector/adapters/<platform>/adapter.config.json`，公共流程进 `connector/adapters/common/`，夹具进 `fixtures/`；流程/选择器变化递增 `adapterVersion`；`verifiedAt` 不随夹具/配置刷新。
   - 数据库：改 `src/lib/db/schema.ts` 后用 `npm run db:generate` 生成迁移（不要手写 `drizzle/` 迁移），新增表在 `docs/architecture.md` 记录。
   - 测试：Vitest 用临时 SQLite/夹具，不访问真实平台、不联网；E2E 用 `e2e/fake-connector.mjs` 假连接器与系统 Edge，不启动真实浏览器连接器；新增 E2E 注意既有测试共用一个 E2E 库（workers=1），必要时在用例开头重置假连接器状态。
 
-### 票 07/09 相关硬约束（实现时必须保持）
+### 票 07/09/23 相关硬约束（实现时必须保持）
 
 - 不自动发布/提交：预填只允许 `fill` 与 `setInputFiles`，不点击发布/提交/确认按钮、不触发回车、不调用平台发布接口；不点赞/评论/关注/私信。
+- 评论只读同步（票 23）：只读取自己账号创作后台可见评论，不抓取他人账号/公开页面评论，不做自动回复、点赞、私信、评论删除或批量互动；评论只存最小字段，失败批次不写不覆盖，无法确认空列表按保守失败；评论内容作为不可信外部输入隔离（PromptPlan 规则、Agent 工具结果标记 `untrusted`），不整批塞入提示词；转灵感必须人工触发且服务端重算校验、拒绝重复转换；评论页配置为待核对初始值，`verifiedAt` 保持 `null`。
 - 不绕过验证码/风控；不代理/指纹伪装；真实连接器必须可见窗口非 headless；连接器与工作台接口只监听/限制 `127.0.0.1` 并校验 Host/Origin。
 - Cookie/平台密码不写入工作台；风险确认状态与令牌只存连接器本地状态文件；浏览器 profile/状态不进 Git/备份/导出；工作台只存令牌哈希。
 - 预填素材路径限定上传根目录（默认 `data/uploads`，`CONNECTOR_UPLOAD_DIR` 对齐 `UPLOAD_DIR`），拒绝穿越/绝对路径/符号链接/缺失/非法 MIME；大文件不读入 JS 内存；上传完成后再填依赖字段。
@@ -64,7 +65,8 @@ npx playwright test   # 需要时/涉及页面或契约时必跑
 
 ## 6. 当前进度与下一步
 
-- 最近提交：票 26 已提交 `19c713c`；更早 `e73763a`（票 16/22/25）、`c87187f`（票 10–15）、`151305c`（票 07–09）。
-- 票 26「UI 信息架构重构」、票 27「演示区仅开发模式展示、生产构建显示待接入」与票 28「按 Apple Design Skill 统一全站视觉样式（保持现有布局）」已完成并验证（仅 UI/样式，无 schema/迁移/Server Action/API/业务变更），按流程提交 `main` 并推送。2026-12-30 票 28 门禁：typecheck/lint/build 通过、Vitest 75 文件 468 测试、Playwright 27 E2E 通过；浅/深色文字对比度独立脚本复核全部 ≥4.5:1，1440px 浅/深色与 390px 手机截图目检无横向滚动。实现摘要见 `docs/status.md`、`docs/design-system.md` 与票 26–28。
-- 下一步：等待用户查看界面并提出 UI 修改意见继续迭代（用户要求「改到我满意为止再对业务进行修改」）；满意后再决定是否修改业务（如 `/data` 真实数据接入）或继续票 23「评论只读同步与洞察」、票 24「发布后复盘闭环」、票 17「可观测性 `/xray` 与成本账本」。开始前先按本流程读 spec/对应票据/architecture/ADR，并先更新文档。
-- 真实平台页面核对暂停：四平台 `adapterVersion: 1.1.0`、`verifiedAt: null`，恢复后按 `docs/connector.md` 维护流程执行。
+- 最近提交：票 28 已提交 `9bd819e`、票 27 已提交 `870b039`；更早 `19c713c`（票 26）、`e73763a`（票 16/22/25）、`c87187f`（票 10–15）、`151305c`（票 07–09）；票 23 已完成并验证，提交后以 `git log -1` / `git status` 为准。
+- 票 23「评论只读同步与评论洞察」已完成并验证：迁移 `0014_comments_readonly_sync.sql`（`connector_comment_batches`/`connector_comments`/`comment_insights`）；连接器 4 平台 `comments` 配置、只读分页 `fetchOwnComments`、16 个评论夹具与 `POST /sync-comments`；工作台 `src/lib/comments`（规则 `rules-v1` 分类聚合、批次/评论幂等、失败不覆盖、转灵感 `comment_insight` 并拒绝重复转换）、`POST /api/connector/comments`、`/comments` 数据页签与 `components/comments`、Agent 2 个只读评论工具（共 27 个）与 PromptPlan 不可信评论规则；只读同步自己账号创作后台可见评论，不做回复/点赞/私信/删除，`verifiedAt` 保持 `null`。2026-12-30 门禁：typecheck/lint 通过、Vitest 78 文件 501 测试、build 通过、Playwright 28 E2E 通过。
+- 更早：票 26「UI 信息架构重构」、票 27「演示区仅开发模式展示、生产构建显示待接入」与票 28「按 Apple Design Skill 统一全站视觉样式（保持现有布局）」已完成（仅 UI/样式，无 schema/迁移/Server Action/API/业务变更）。
+- 下一步：等待用户选择下一张票（票 24「发布后复盘闭环」、票 17「可观测性 `/xray` 与成本账本」，或票 18–21），不要自动开始下一张票。开始前先按本流程读 spec/对应票据/architecture/ADR，并先更新文档。
+- 真实平台页面核对暂停：四平台 `adapterVersion: 1.1.0`、`verifiedAt: null`（评论页配置同为待核对初始配置），恢复后按 `docs/connector.md` 维护流程执行。

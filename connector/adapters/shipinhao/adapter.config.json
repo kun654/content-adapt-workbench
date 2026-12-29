@@ -7,11 +7,19 @@
     "login": "https://channels.weixin.qq.com/",
     "works": "https://channels.weixin.qq.com/platform/post/list"
   },
-  "allowedHosts": ["channels.weixin.qq.com"],
+  "allowedHosts": [
+    "channels.weixin.qq.com"
+  ],
   "structureMarkers": {
-    "urlPatterns": ["^https://channels\\.weixin\\.qq\\.com/"],
-    "titleKeywords": ["视频号"],
-    "anchorSelectors": [".finder-layout"]
+    "urlPatterns": [
+      "^https://channels\\.weixin\\.qq\\.com/"
+    ],
+    "titleKeywords": [
+      "视频号"
+    ],
+    "anchorSelectors": [
+      ".finder-layout"
+    ]
   },
   "wait": {
     "pageTimeoutMs": 30000,
@@ -25,15 +33,44 @@
     "emptyState": ".post-empty"
   },
   "fieldMap": {
-    "externalId": { "selector": ".post-id", "attribute": "data-id", "type": "text" },
-    "title": { "selector": ".post-title", "type": "text" },
-    "link": { "selector": ".post-title a", "attribute": "href", "type": "url" },
-    "publishedAt": { "selector": ".post-time", "type": "datetime" },
-    "views": { "selector": ".play-num", "type": "number" },
-    "likes": { "selector": ".like-num", "type": "number" },
-    "comments": { "selector": ".comment-num", "type": "number" },
-    "shares": { "selector": ".forward-num", "type": "number" },
-    "favorites": { "selector": ".fav-num", "type": "number" }
+    "externalId": {
+      "selector": ".post-id",
+      "attribute": "data-id",
+      "type": "text"
+    },
+    "title": {
+      "selector": ".post-title",
+      "type": "text"
+    },
+    "link": {
+      "selector": ".post-title a",
+      "attribute": "href",
+      "type": "url"
+    },
+    "publishedAt": {
+      "selector": ".post-time",
+      "type": "datetime"
+    },
+    "views": {
+      "selector": ".play-num",
+      "type": "number"
+    },
+    "likes": {
+      "selector": ".like-num",
+      "type": "number"
+    },
+    "comments": {
+      "selector": ".comment-num",
+      "type": "number"
+    },
+    "shares": {
+      "selector": ".forward-num",
+      "type": "number"
+    },
+    "favorites": {
+      "selector": ".fav-num",
+      "type": "number"
+    }
   },
   "publish": {
     "url": "https://channels.weixin.qq.com/platform/post/create",
@@ -103,5 +140,67 @@
       "原创声明",
       "定时发布"
     ]
+  },
+  "comments": {
+    "url": "https://channels.weixin.qq.com/platform/comment/list",
+    "structureMarkers": {
+      "urlPatterns": [
+        "^https://channels\\.weixin\\.qq\\.com/platform/comment"
+      ],
+      "titleKeywords": [
+        "视频号"
+      ],
+      "anchorSelectors": [
+        ".comment-item-list"
+      ]
+    },
+    "selectors": {
+      "loggedIn": ".finder-account",
+      "loggedOut": ".login-box",
+      "captchaOrRisk": ".risk-tip",
+      "commentItem": ".comment-item-list .comment-item",
+      "emptyState": ".comment-item-list .comment-empty",
+      "nextPage": ".comment-item-list .pager-next"
+    },
+    "fieldMap": {
+      "commentId": {
+        "selector": ".comment-id",
+        "attribute": "data-id",
+        "type": "text"
+      },
+      "workExternalId": {
+        "selector": ".comment-work-id",
+        "attribute": "data-id",
+        "type": "text"
+      },
+      "workTitle": {
+        "selector": ".comment-work-title",
+        "type": "text"
+      },
+      "authorName": {
+        "selector": ".comment-author",
+        "type": "text"
+      },
+      "content": {
+        "selector": ".comment-content",
+        "type": "text"
+      },
+      "likeCount": {
+        "selector": ".comment-likes",
+        "type": "number"
+      },
+      "replyCount": {
+        "selector": ".comment-replies",
+        "type": "number"
+      },
+      "commentedAt": {
+        "selector": ".comment-time",
+        "type": "datetime"
+      }
+    },
+    "limits": {
+      "maxPages": 2,
+      "maxComments": 100
+    }
   }
 }

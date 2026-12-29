@@ -7,11 +7,19 @@
     "login": "https://creator.douyin.com/",
     "works": "https://creator.douyin.com/creator-micro/content/manage"
   },
-  "allowedHosts": ["creator.douyin.com"],
+  "allowedHosts": [
+    "creator.douyin.com"
+  ],
   "structureMarkers": {
-    "urlPatterns": ["^https://creator\\.douyin\\.com/"],
-    "titleKeywords": ["抖音"],
-    "anchorSelectors": [".creator-container"]
+    "urlPatterns": [
+      "^https://creator\\.douyin\\.com/"
+    ],
+    "titleKeywords": [
+      "抖音"
+    ],
+    "anchorSelectors": [
+      ".creator-container"
+    ]
   },
   "wait": {
     "pageTimeoutMs": 30000,
@@ -25,16 +33,48 @@
     "emptyState": ".content-empty"
   },
   "fieldMap": {
-    "externalId": { "selector": ".work-id", "attribute": "data-id", "type": "text" },
-    "title": { "selector": ".work-title", "type": "text" },
-    "link": { "selector": ".work-link", "attribute": "href", "type": "url" },
-    "publishedAt": { "selector": ".create-time", "type": "datetime" },
-    "views": { "selector": ".play-count", "type": "number" },
-    "likes": { "selector": ".digg-count", "type": "number" },
-    "comments": { "selector": ".comment-count", "type": "number" },
-    "shares": { "selector": ".share-count", "type": "number" },
-    "favorites": { "selector": ".collect-count", "type": "number" },
-    "followerDelta": { "selector": ".fans-delta", "type": "number" }
+    "externalId": {
+      "selector": ".work-id",
+      "attribute": "data-id",
+      "type": "text"
+    },
+    "title": {
+      "selector": ".work-title",
+      "type": "text"
+    },
+    "link": {
+      "selector": ".work-link",
+      "attribute": "href",
+      "type": "url"
+    },
+    "publishedAt": {
+      "selector": ".create-time",
+      "type": "datetime"
+    },
+    "views": {
+      "selector": ".play-count",
+      "type": "number"
+    },
+    "likes": {
+      "selector": ".digg-count",
+      "type": "number"
+    },
+    "comments": {
+      "selector": ".comment-count",
+      "type": "number"
+    },
+    "shares": {
+      "selector": ".share-count",
+      "type": "number"
+    },
+    "favorites": {
+      "selector": ".collect-count",
+      "type": "number"
+    },
+    "followerDelta": {
+      "selector": ".fans-delta",
+      "type": "number"
+    }
   },
   "publish": {
     "url": "https://creator.douyin.com/creator-micro/content/publish",
@@ -103,5 +143,67 @@
       "合集",
       "发布时间"
     ]
+  },
+  "comments": {
+    "url": "https://creator.douyin.com/creator-micro/comment/manage",
+    "structureMarkers": {
+      "urlPatterns": [
+        "^https://creator\\.douyin\\.com/creator-micro/comment"
+      ],
+      "titleKeywords": [
+        "抖音"
+      ],
+      "anchorSelectors": [
+        ".comment-card-list"
+      ]
+    },
+    "selectors": {
+      "loggedIn": ".creator-account",
+      "loggedOut": ".login-panel",
+      "captchaOrRisk": ".captcha-modal",
+      "commentItem": ".comment-card-list .comment-card",
+      "emptyState": ".comment-card-list .comment-empty",
+      "nextPage": ".comment-card-list .pager-next"
+    },
+    "fieldMap": {
+      "commentId": {
+        "selector": ".comment-id",
+        "attribute": "data-id",
+        "type": "text"
+      },
+      "workExternalId": {
+        "selector": ".comment-work-id",
+        "attribute": "data-id",
+        "type": "text"
+      },
+      "workTitle": {
+        "selector": ".comment-work-title",
+        "type": "text"
+      },
+      "authorName": {
+        "selector": ".comment-author",
+        "type": "text"
+      },
+      "content": {
+        "selector": ".comment-content",
+        "type": "text"
+      },
+      "likeCount": {
+        "selector": ".comment-likes",
+        "type": "number"
+      },
+      "replyCount": {
+        "selector": ".comment-replies",
+        "type": "number"
+      },
+      "commentedAt": {
+        "selector": ".comment-time",
+        "type": "datetime"
+      }
+    },
+    "limits": {
+      "maxPages": 2,
+      "maxComments": 100
+    }
   }
 }

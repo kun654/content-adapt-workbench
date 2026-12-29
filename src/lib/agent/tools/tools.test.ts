@@ -208,6 +208,8 @@ describe("save_master_draft 写工具", () => {
       ["search_topic_leads", "external_read"],
       ["parse_public_work_link", "external_read"],
       ["save_inspiration_item", "write"],
+      ["list_recent_comments", "read"],
+      ["summarize_comments", "read"],
     ]);
     expect(registry.get("save_master_draft")).toMatchObject({
       name: "save_master_draft",
