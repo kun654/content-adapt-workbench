@@ -1,37 +1,66 @@
 import { describe, expect, it } from "vitest";
-import { resolveActiveNav } from "./nav";
+import {
+  DATA_TABS,
+  HOT_TABS,
+  PUBLISH_TABS,
+  SETTINGS_TABS,
+  isTabActive,
+  resolveActiveNav,
+} from "./nav";
 
 describe("resolveActiveNav", () => {
   it.each([
-    ["/", "dashboard"],
-    ["/workspace", "workspace"],
-    ["/calendar", "calendar"],
-    ["/reports", "reports"],
-    ["/research", "research"],
-    ["/settings/data", "data"],
-    ["/settings/data-sources", "dataSources"],
-    ["/settings/connections", "connections"],
-    ["/settings/model", "model"],
-    ["/settings/memory", "memory"],
-    ["/settings/skills", "skills"],
+    ["/", "data"],
+    ["/data", "data"],
+    ["/data/", "data"],
+    ["/reports", "data"],
+    ["/reports/123", "data"],
+    ["/workspace", "publish"],
+    ["/workspace/import/", "publish"],
+    ["/calendar", "publish"],
+    ["/projects/123", "publish"],
+    ["/projects/new", "publish"],
+    ["/agent", "agent"],
+    ["/hot", "hot"],
+    ["/hot/news", "hot"],
+    ["/research", "hot"],
+    ["/research/", "hot"],
+    ["/settings", "settings"],
+    ["/settings/data", "settings"],
+    ["/settings/data-sources", "settings"],
+    ["/settings/connections", "settings"],
+    ["/settings/model", "settings"],
+    ["/settings/memory", "settings"],
+    ["/settings/skills", "settings"],
   ])("maps %s to %s", (pathname, key) => {
     expect(resolveActiveNav(pathname)).toBe(key);
   });
 
-  it("treats nested paths and trailing slashes as active", () => {
-    expect(resolveActiveNav("/research/")).toBe("research");
-    expect(resolveActiveNav("/settings/data/backup")).toBe("data");
-    expect(resolveActiveNav("/workspace/import/")).toBe("workspace");
-  });
-
-  it("does not confuse data sources with data settings", () => {
-    expect(resolveActiveNav("/settings/data-sources/")).toBe("dataSources");
-    expect(resolveActiveNav("/settings/data")).toBe("data");
-  });
-
-  it("returns undefined for project pages and unknown paths", () => {
-    expect(resolveActiveNav("/projects/123")).toBeUndefined();
+  it("returns undefined for unknown paths and empty input", () => {
     expect(resolveActiveNav("/unknown")).toBeUndefined();
     expect(resolveActiveNav("")).toBeUndefined();
+  });
+});
+
+describe("isTabActive", () => {
+  it("uses exact matching for overview tabs", () => {
+    expect(isTabActive("/data", DATA_TABS[0])).toBe(true);
+    expect(isTabActive("/data/trend", DATA_TABS[0])).toBe(false);
+    expect(isTabActive("/settings", SETTINGS_TABS[0])).toBe(true);
+    expect(isTabActive("/settings/model", SETTINGS_TABS[0])).toBe(false);
+  });
+
+  it("matches nested paths for section tabs", () => {
+    expect(isTabActive("/calendar", PUBLISH_TABS[1])).toBe(true);
+    expect(isTabActive("/hot/news", HOT_TABS[1])).toBe(true);
+    expect(isTabActive("/hot/news/", HOT_TABS[0])).toBe(false);
+    expect(isTabActive("/research/", HOT_TABS[2])).toBe(true);
+  });
+
+  it("does not confuse data import with MCP data sources", () => {
+    const dataImport = SETTINGS_TABS.find((tab) => tab.href === "/settings/data")!;
+    const mcp = SETTINGS_TABS.find((tab) => tab.href === "/settings/data-sources")!;
+    expect(isTabActive("/settings/data-sources", dataImport)).toBe(false);
+    expect(isTabActive("/settings/data-sources", mcp)).toBe(true);
   });
 });

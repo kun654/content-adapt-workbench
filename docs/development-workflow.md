@@ -60,11 +60,11 @@ npx playwright test   # 需要时/涉及页面或契约时必跑
 
 - 全部通过后才算完成；失败要修复或如实汇报失败输出，不伪造通过。
 - 结束后清理自己启动的后台进程；不要提交 `.env`、`data/`、`test-results/`、`.tmp/` 等本地产物。
-- 不要自动 `git commit`，不要自动开始下一张票（除非用户明确要求）。
+- 每张票验证通过并更新文档后，自动 `git commit` 到本地 `main` 并 `git push origin main`（用户明确授权的流程；push 失败保留本地 commit 并告知重试命令）；不要自动开始下一张票。
 
 ## 6. 当前进度与下一步
 
-- 最近提交：`c87187f`（票 10–15 已完成并提交）；更早 `151305c`（票 07–09）。
-- 工作区未提交：票 16「声明式技能与外部数据源（MCP 只读工具）」、票 22「选题研究与灵感池（含同赛道线索与公开链接解析）」与票 25「代码审查与目录结构优化（路由组布局/研究组件拆分/测试与公共工具去重）」的实现、测试与文档更新（`src/lib/{skills,mcp,research}`、`skills/*.md`、`/settings/{skills,data-sources}`、`/research`、`src/components/{skills,data-sources,research}`、`src/app/actions/{skills,data-sources,research}.ts`、`src/lib/agent/tools/{mcp,research}.ts` 与工具注册/PromptPlan 调整、迁移 `0012`/`0013`、`scripts/mcp-fixture-server.mjs`、`e2e/{skills-data-sources,research-inspiration}.spec.ts`、`@modelcontextprotocol/sdk@1.32.3`、`src/app/(main)/` 路由组与 `src/components/layout/`、`src/test/database.ts`、`src/lib/db/errors.ts` 等，详见 `docs/status.md`）。
-- 下一步：等待用户确认（可继续票 23「评论只读同步与洞察」、票 24「发布后复盘闭环」，或票 17「可观测性 `/xray` 与成本账本」）；开始前先按本流程读 spec/对应票据/architecture/ADR，并先更新文档。
+- 最近提交：`e73763a`（票 16/22/25 已完成并提交）；更早 `c87187f`（票 10–15）、`151305c`（票 07–09）。
+- 票 26「UI 信息架构重构（四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻）」已完成并验证（仅 UI，无 schema/迁移/Server Action/API/业务变更），已按流程提交 `main` 并推送；2026-12-29 门禁：typecheck/lint/build 通过、Vitest 73 文件 464 测试、Playwright 27 E2E 通过。实现摘要见 `docs/status.md` 与票 26。
+- 下一步：等待用户查看界面并提出 UI 修改意见继续迭代（用户要求「改到我满意为止再对业务进行修改」）；满意后再决定是否修改业务或继续票 23「评论只读同步与洞察」、票 24「发布后复盘闭环」、票 17「可观测性 `/xray` 与成本账本」。开始前先按本流程读 spec/对应票据/architecture/ADR，并先更新文档。
 - 真实平台页面核对暂停：四平台 `adapterVersion: 1.1.0`、`verifiedAt: null`，恢复后按 `docs/connector.md` 维护流程执行。

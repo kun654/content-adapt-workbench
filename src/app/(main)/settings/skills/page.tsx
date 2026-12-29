@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { SectionTabs } from "@/components/layout/section-tabs";
+import { SETTINGS_TABS } from "@/components/layout/nav";
+
 import { toggleSkillAction } from "@/app/actions/skills";
 import { SkillCreateForm, SkillEditForm } from "@/components/skills/skill-forms";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -39,6 +42,8 @@ export default async function SkillsSettingsPage() {
             技能是声明式 Markdown 提示词，按运行场景与项目平台匹配后注入 PromptPlan。技能不能授予工具权限、改变风险级别或执行代码；停用后仅对新运行生效。
           </p>
         </div>
+
+        <SectionTabs items={SETTINGS_TABS} ariaLabel="设置导航" />
 
         <Card className="border-border/70 bg-card/95">
           <CardHeader>

@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
+import { SectionTabs } from "@/components/layout/section-tabs";
+import { SETTINGS_TABS } from "@/components/layout/nav";
+
 import Link from "next/link";
 import { forgetMemoryEntryAction } from "@/app/actions/memory";
 import {
@@ -103,7 +106,8 @@ export default async function MemorySettingsPage({
   const projectTitleById = new Map(projects.map((project) => [project.id, project.title]));
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+    <div className="flex min-h-full flex-1 flex-col">
+      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-col gap-2">
           <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[32px] sm:leading-[38px]">
             风格偏好与长期记忆
@@ -112,6 +116,8 @@ export default async function MemorySettingsPage({
             显式风格偏好永远是强约束；记忆条目按来源溯源并保留版本历史。编辑学习与自动抽取只写入记忆条目，不会修改显式偏好。
           </p>
         </div>
+
+        <SectionTabs items={SETTINGS_TABS} ariaLabel="设置导航" />
 
         <Card className="border-border/70 bg-card/95">
           <CardHeader>

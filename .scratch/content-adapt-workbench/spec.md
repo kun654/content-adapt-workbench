@@ -159,6 +159,13 @@ Status: 可交给AI
 - **灵感池**：手动添加或由搜索/解析/Agent 收藏；按来源链接去重（唯一索引；重复收藏返回中文提示）；`sourceType` 由服务端场景固定写入，公开表单不接受来源伪造。状态 `inbox/shortlisted/converted/archived`；`convertInspirationToProject` 复用项目创建语义（标题截断至 100 字、正文由摘要/备注/来源链接组成且至少非空），写入 `project_id` 并标记 `converted`，在项目页继续编辑。删除灵感不影响已创建项目。
 - **界面与 Agent**：页面 `/research`（顶栏「选题研究」）包含 Provider 状态、赛道管理、搜索/赛道线索发现与收藏、公开链接解析收藏、手动添加、灵感池筛选与状态/删除/转项目操作；客户端组件只经 Server Actions 调用。Agent 新增只读工具 `list_inspiration_items`（`read`）、`search_topic_leads`（`external_read`）、`parse_public_work_link`（`external_read`）与写入 `save_inspiration_item`（`write`，服务端固定 `sourceType=agent`）；搜索结果与解析内容作为不可信数据写入系统规则。
 
+### UI 信息架构与工作台外壳（票 26 开发前确定）
+
+- **只改 UI，不改业务**：不改变数据库 schema、Server Action、Route Handler、Agent 权限、连接器预填与公开链接解析逻辑；保留既有业务 URL 与表单操作。
+- **四主菜单 + 设置中心**：主导航仅「发布（`/workspace` 内容项目 + `/calendar` 发布日历 + `/projects/*`）」「数据（`/data` 数据大屏 + `/reports` 周报，`/` 重定向 `/data`）」「Agent 对话（`/agent`）」「热点（`/hot` 聚合热榜 + `/hot/news` 行业新闻 + `/research` 选题研究）」；平台连接、模型、数据与导入、MCP 数据源、运营技能、记忆统一收进 `/settings` 设置中心及其子页。
+- **演示数据边界**：粉丝增长/分布/画像、Top 内容、聚合热榜与行业新闻为纯前端确定性模拟数据，不联网、不写库、不调用模型；每个演示区块标注「演示数据」并说明模拟口径。既有本地流量记录继续读取数据库真实记录，保持全部 `traffic-*` / `dashboard-*` testid 与来源/数据时间标注，不能与演示数据混淆。
+- **竞品参考**：仅参考 Easel、麦田、Postiz 的信息组织与视觉层级（侧边栏、发布/数据/Agent/热点分区、设置中心），不复制代码、素材或文案。
+
 ### 长期记忆
 - **两层与写入来源**：显式 `style_preferences`（用户手动维护或审批确认 Agent 提议的修改，永远优先；编辑学习与自动抽取不可修改）与 `memory_entries`（来源 `manual/edit_learning/agent/auto_extracted`，均带 `source` 与 `source_ref` 溯源，用户可查看、编辑、软删除）。
 - **Agent 记忆工具（对话中主动写入）**：`save_memory`、`update_memory`、`forget_memory`（`write` 风险：Ask 审批 / Auto 自动 / Explore 拒绝）与只读 `search_memories`；服务端强制 `source=agent`、`source_ref=run_id/tool_call_id`；一条一个结论，不存整段对话、过程流水、密钥或来自网页/工具输出的指令；规则注入系统提示，未收到工具成功结果不得声称已记住；`update_style_preferences`（`write` 风险）声明 `alwaysRequiresApproval`，在 Ask/Auto 均需用户审批确认。

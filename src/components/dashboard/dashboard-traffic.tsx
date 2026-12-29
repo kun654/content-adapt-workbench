@@ -50,7 +50,7 @@ export function DashboardTraffic({
         <div className="flex flex-col gap-1">
           <h2 className="text-xl font-bold tracking-tight">流量汇总</h2>
           <p className="text-sm text-muted-foreground">
-            混合展示连接器、CSV 与演示数据；每个平台单独标注来源与数据时间。
+            以下为本地数据库中的真实流量记录（连接器 / CSV / 已加载演示数据），每个平台单独标注来源与数据时间。
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -60,14 +60,14 @@ export function DashboardTraffic({
             className="flex items-center gap-1 rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 p-1"
           >
             <Link
-              href="/?range=7"
+              href="/data?range=7"
               aria-current={days === 7 ? "page" : undefined}
               className={rangeLinkClass(days === 7)}
             >
               近 7 天
             </Link>
             <Link
-              href="/?range=30"
+              href="/data?range=30"
               aria-current={days === 30 ? "page" : undefined}
               className={rangeLinkClass(days === 30)}
             >

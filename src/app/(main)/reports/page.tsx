@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHeader } from "@/components/layout/page-header";
+import { SectionTabs } from "@/components/layout/section-tabs";
+import { DATA_TABS } from "@/components/layout/nav";
 import { CopyButton } from "@/components/publish/copy-button";
 import { EnhancedReportButton } from "@/components/reports/enhanced-report-button";
 import { GenerateReportButton } from "@/components/reports/generate-report-button";
@@ -47,20 +50,18 @@ export default async function ReportsPage({
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <main className="motion-rise-in mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-col gap-2">
-            <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[32px] sm:leading-[38px]">
-              周报
-            </h1>
-            <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-              基础周报由确定性汇总生成（不调用模型），包含本周发布与回执、流量汇总、表现最好内容、数据缺失提示与基础待办建议；生成后保存在本地，刷新后仍在。
-            </p>
-          </div>
-          <div className="flex flex-wrap items-start gap-2">
-            <GenerateReportButton />
-            <EnhancedReportButton availability={aiAvailability} />
-          </div>
+        <PageHeader
+          eyebrow="数据"
+          title="周报"
+          description="基础周报由确定性汇总生成（不调用模型），包含本周发布与回执、流量汇总、表现最好内容、数据缺失提示与基础待办建议；生成后保存在本地，刷新后仍在。"
+        />
+
+        <div className="flex flex-wrap items-start gap-2">
+          <GenerateReportButton />
+          <EnhancedReportButton availability={aiAvailability} />
         </div>
+
+        <SectionTabs items={DATA_TABS} ariaLabel="数据导航" />
 
         {!current ? (
           <Card

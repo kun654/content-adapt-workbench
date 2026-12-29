@@ -217,7 +217,14 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   );
 }
 
-export function AgentSidebar({ projectId }: { projectId: string }) {
+export function AgentSidebar({
+  projectId,
+  variant = "sidebar",
+}: {
+  projectId: string;
+  variant?: "sidebar" | "page";
+}) {
+  const isPage = variant === "page";
   const router = useRouter();
   const [state, setState] = useState<ProjectChatState | null>(null);
   const [loading, setLoading] = useState(true);
@@ -492,23 +499,39 @@ export function AgentSidebar({ projectId }: { projectId: string }) {
   return (
     <aside
       aria-label="Agent 写作助手"
-      className="flex w-full min-w-0 flex-col gap-3 lg:order-2 lg:w-[390px] lg:shrink-0"
+      className={
+        isPage
+          ? "flex w-full min-w-0 flex-col gap-3"
+          : "flex w-full min-w-0 flex-col gap-3 xl:order-2 xl:w-[390px] xl:shrink-0"
+      }
     >
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full lg:hidden"
-        aria-expanded={mobileOpen}
-        aria-controls={`agent-sidebar-panel-${projectId}`}
-        onClick={() => setMobileOpen((open) => !open)}
-      >
-        {mobileOpen ? "收起 Agent 助手" : "打开 Agent 助手"}
-      </Button>
+      {isPage ? null : (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full xl:hidden"
+          aria-expanded={mobileOpen}
+          aria-controls={`agent-sidebar-panel-${projectId}`}
+          onClick={() => setMobileOpen((open) => !open)}
+        >
+          {mobileOpen ? "收起 Agent 助手" : "打开 Agent 助手"}
+        </Button>
+      )}
       <div
         id={`agent-sidebar-panel-${projectId}`}
-        className={`${mobileOpen ? "flex" : "hidden"} min-w-0 flex-col lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100vh-7rem)]`}
+        className={
+          isPage
+            ? "flex min-w-0 flex-col"
+            : `${mobileOpen ? "flex" : "hidden"} min-w-0 flex-col xl:sticky xl:top-24 xl:flex xl:max-h-[calc(100vh-7rem)]`
+        }
       >
-        <Card className="flex min-h-0 min-w-0 flex-col border-border/70 bg-card/95 lg:max-h-[calc(100vh-7rem)]">
+        <Card
+          className={
+            isPage
+              ? "flex min-h-[560px] min-w-0 flex-col border-border/70 bg-card/95 xl:h-[calc(100vh-17rem)] xl:max-h-[760px]"
+              : "flex min-h-0 min-w-0 flex-col border-border/70 bg-card/95 xl:max-h-[calc(100vh-7rem)]"
+          }
+        >
           <CardHeader className="shrink-0 gap-1.5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <CardTitle>

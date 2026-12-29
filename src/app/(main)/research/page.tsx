@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { deleteTrackAction } from "@/app/actions/research";
+import { SectionTabs } from "@/components/layout/section-tabs";
+import { HOT_TABS } from "@/components/layout/nav";
 import { ResearchDiscoveryPanel } from "@/components/research/discovery-panel";
 import { InspirationItemCard } from "@/components/research/inspiration-item-card";
 import {
@@ -66,6 +68,8 @@ export default async function ResearchPage({
             配置创作赛道，用公开搜索发现同赛道话题与作品线索，解析用户提供的公开作品链接，并把值得参考的内容沉淀到灵感池，再转为内容项目。
           </p>
         </div>
+
+        <SectionTabs items={HOT_TABS} ariaLabel="热点导航" />
 
         {errorRaw ? (
           <Alert variant="destructive">

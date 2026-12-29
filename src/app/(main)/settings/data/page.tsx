@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { SectionTabs } from "@/components/layout/section-tabs";
+import { SETTINGS_TABS } from "@/components/layout/nav";
+
 import Link from "next/link";
 import { CsvBatchList } from "@/components/data/csv-batch-list";
 import { CsvImportPanel } from "@/components/data/csv-import-panel";
@@ -57,6 +60,8 @@ export default async function DataSettingsPage() {
             兜底导入与演示数据。
           </p>
         </div>
+
+        <SectionTabs items={SETTINGS_TABS} ariaLabel="设置导航" />
 
         {!connectorReachable ? (
           <p

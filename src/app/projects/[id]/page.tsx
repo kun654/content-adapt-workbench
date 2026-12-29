@@ -102,7 +102,7 @@ export default async function ProjectDetailPage({
           ← 返回工作台
         </Link>
 
-        <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
+        <div className="flex min-w-0 flex-col gap-5 xl:flex-row xl:items-start xl:gap-6">
           <div className="flex min-w-0 flex-1 flex-col gap-5">
             <Card className="border-border/70 bg-card/95">
           <CardHeader className="gap-2">

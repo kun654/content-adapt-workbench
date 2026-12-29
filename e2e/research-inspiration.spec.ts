@@ -11,8 +11,11 @@ test("选题研究：赛道、同赛道线索、公开链接解析、手动灵�
   const publicUrl = `https://example.com${publicPath}`;
   const parsedTitlePart = `example.com${publicPath}`;
 
-  await page.goto("/");
-  await page.getByRole("link", { name: "选题研究" }).click();
+  await page.goto("/hot");
+  await page
+    .getByRole("navigation", { name: "热点导航" })
+    .getByRole("link", { name: "选题研究" })
+    .click();
   await expect(page).toHaveURL(/\/research$/);
   await expect(page.getByRole("heading", { name: "选题研究", level: 1 })).toBeVisible();
   await assertNoHorizontalOverflow(page);

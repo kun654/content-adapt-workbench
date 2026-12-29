@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { SectionTabs } from "@/components/layout/section-tabs";
+import { SETTINGS_TABS } from "@/components/layout/nav";
+
 import { ModelConnectionTest } from "@/components/settings/model-connection-test";
 import { ModelSettingsPanel } from "@/components/settings/model-settings-panel";
 import {
@@ -31,6 +34,8 @@ export default function ModelSettingsPage() {
             Agent 功能仍可正常使用。
           </p>
         </div>
+
+        <SectionTabs items={SETTINGS_TABS} ariaLabel="设置导航" />
 
         <ModelSettingsPanel config={config} />
 

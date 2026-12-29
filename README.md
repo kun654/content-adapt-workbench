@@ -3,17 +3,18 @@
 开源（MIT）、完全免费、单用户本地部署（免登录/注册/会话）的自媒体内容运营工作台：把「写作 → 多平台适配 → 发布前检查 → 排期与发布辅助 → 回执与库存 → 流量数据与周报」串成一条本地工作流；同时作为后端 / Agent 应用开发岗位的开源作品集，按 **非 Agent 功能优先、Agent 可插拔** 的路线迭代。
 
 - 四个平台：小红书、公众号、抖音、视频号。
-- 当前已完成 **M0 非 Agent 独立可用（票 01–09）**、**票 10 模型提供方与模型设置**、**票 11 Durable Agent Runtime 与 Worker**、**票 12 权限模式与人工审批**、**票 13 项目页 Agent 侧边栏与流式对话写作**、**票 14 分层长期记忆与风格偏好**、**票 15 Agent 业务工具与 AI 增强** 、**票 16 声明式技能与外部数据源（MCP）** 与 **票 22 选题研究与灵感池（含同赛道线索与公开链接解析）**，并完成 **票 25 目录结构优化（路由组共享布局、研究组件拆分、测试依赖解耦与公共工具去重）**：不需要模型 Key、不需要 Worker，Web 端即可完整使用；项目页侧边栏、平台版本页与周报页的 AI 入口在未配置模型或未启动 Worker 时显示明确中文降级提示，后续能力（票 17–21、23–24）尚未开始，默认 `MODEL_PROVIDER=fake`。需要执行 Agent 运行时再另开终端启动 Worker。
+- 当前已完成 **M0 非 Agent 独立可用（票 01–09）**、**票 10 模型提供方与模型设置**、**票 11 Durable Agent Runtime 与 Worker**、**票 12 权限模式与人工审批**、**票 13 项目页 Agent 侧边栏与流式对话写作**、**票 14 分层长期记忆与风格偏好**、**票 15 Agent 业务工具与 AI 增强** 、**票 16 声明式技能与外部数据源（MCP）** 与 **票 22 选题研究与灵感池（含同赛道线索与公开链接解析）**，**票 25 目录结构优化（路由组共享布局、研究组件拆分、测试依赖解耦与公共工具去重）**，并完成 **票 26 UI 信息架构重构（四主菜单 + 设置中心 + 演示数据大屏/热榜/行业新闻）**：不需要模型 Key、不需要 Worker，Web 端即可完整使用；项目页侧边栏、平台版本页与周报页的 AI 入口在未配置模型或未启动 Worker 时显示明确中文降级提示，后续能力（票 17–21、23–24）尚未开始，默认 `MODEL_PROVIDER=fake`。需要执行 Agent 运行时再另开终端启动 Worker。
 - 详细功能状态见 [`docs/status.md`](docs/status.md)，架构见 [`docs/architecture.md`](docs/architecture.md)，连接器说明见 [`docs/connector.md`](docs/connector.md)。
 
-## 当前已可用的功能（票 01–16、22）
+## 当前已可用的功能（票 01–16、22、26）
 
 - **内容项目**：新建/查看/删除内容项目（母稿标题 + 正文/口播稿）、项目状态（草稿/待发布/已发布）。
 - **平台版本与素材**：4 平台手动初始化/编辑（标题候选 ×3 与选定标题、正文/口播稿、标签、简介、封面文案）、图片素材上传/排序/删除；按平台汇总发布包，单字段/整版本复制，Markdown/JSON 导出与素材清单。
 - **规格检查与合规预检**：平台规格硬上限拦截与软建议、合规规则命中（违禁词、广告法极限词、站外联系方式等），规则数据驱动（`docs/rules.md`）。
 - **发布日历与回执**：按平台加入日历、月/周视图、站内提醒与逾期提示；手动维护待发布/已发布/部分发布回执（时间、链接、来源 manual/connector），可回退修改。
 - **本地创作浏览器连接器（只读同步）**：独立本机进程 `npm run connector`，用系统 Edge/Chrome 可见窗口持久 profile 登录 4 平台创作后台，只读同步自己账号的作品与流量数据；一次性配对码换令牌、仅监听 `127.0.0.1`、风险告知确认、保守失败（不写空数据/不覆盖旧数据）、定时/手动同步；登录态只留在本机浏览器 profile，不进入工作台数据库。
-- **首页仪表盘与周报**：流量汇总卡片（来源/数据时间/7 天与 30 天趋势）、内容与排期概览、发布队列提醒；`/reports` 生成确定性基础周报并导出 Markdown；连接器不可用时可用 CSV 导入或演示数据兜底（`/settings/data`）。
+- **工作台界面（票 26，仅 UI，不改内部业务）**：主导航只保留「发布（`/workspace`，含 `/calendar`、`/projects/*`）/ 数据（`/data`，含 `/reports`）/ Agent 对话（`/agent`）/ 热点（`/hot`，含 `/hot/news`、`/research`）」四主菜单，`/` 默认重定向到 `/data`；桌面左侧玻璃侧栏、手机顶部栏 + 底部胶囊导航；MCP、平台连接、模型、数据导入、技能与记忆统一收进 `/settings` 设置中心（总览 + 统一子导航覆盖 6 个既有设置页）。
+- **数据大屏、热点与周报**：`/data` 数据大屏展示粉丝增长、平台粉丝分布、粉丝画像、Top 内容与运营提示（**确定性演示数据，逐块标注「演示数据」，不联网、不写库、不调模型**），下方继续展示真实流量汇总（来源/数据时间/7 天与 30 天趋势）与发布队列；`/hot` 热榜聚合（16 条跨 6 平台、平台筛选）与 `/hot/news` 行业新闻（8 条、分类筛选）均为演示数据并明确标注；`/reports` 生成确定性基础周报并导出 Markdown；连接器不可用时可用 CSV 导入或演示数据兜底（`/settings/data`）。
 - **发布辅助（票 09）**：
   - **A（兜底，不依赖连接器）**：4 平台配置化「去发布」入口（失效回退平台主页）、按字段顺序复制引导与已复制勾选、发布前核对清单（按项目持久化、可重置）。
   - **B（连接器）**：复用票 05 规则做预填前置校验，通过本机连接器在官方发布页预填标题/正文/标签/简介/封面文案并上传素材；**绝不点击发布/提交/回车**，由用户检查后亲手发布；失败给出中文原因并回退 A；发布后可点「检测发布结果」，连接器按链接或「标题 + 时间窗口」唯一匹配后回写回执与链接（歧义/未命中不写，可手动修正）。
@@ -163,15 +164,15 @@ npx playwright test
 
 ## 架构与目录概览
 
-- `src/app`：页面、Server Actions、Route Handlers；主页面归入 `src/app/(main)/` 路由组并由 `layout.tsx` 统一渲染顶栏（URL 不变，`/projects/*` 保持独立布局）（`/`、`/workspace`、`/projects/*`、`/calendar`、`/reports`、`/research`、`/settings/connections`、`/settings/data`、`/settings/model`、`/settings/memory`、`/settings/skills`、`/settings/data-sources`、`/api/connector/*`、`/api/projects/[projectId]/chat`、`/api/runs`、`/api/runs/[id]` 与审批/取消/SSE 子路由等）。
-- `src/components`：表现层组件（ui、layout、projects、content、publish、connector、dashboard、data、reports、settings、agent、memory、skills、data-sources、research）。
+- `src/app`：页面、Server Actions、Route Handlers；主页面归入 `src/app/(main)/` 路由组并由 `layout.tsx` 统一渲染 `AppShell`（URL 不变；`/projects/*` 通过 `projects/layout.tsx` 共用同一壳）（`/` 重定向 `/data`、`/data`、`/workspace`、`/projects/*`、`/calendar`、`/agent`、`/hot`、`/hot/news`、`/reports`、`/research`、`/settings`、`/settings/connections`、`/settings/data`、`/settings/model`、`/settings/memory`、`/settings/skills`、`/settings/data-sources`、`/api/connector/*`、`/api/projects/[projectId]/chat`、`/api/runs`、`/api/runs/[id]` 与审批/取消/SSE 子路由等）。
+- `src/components`：表现层组件（ui、layout、projects、content、publish、connector、dashboard、hot、data、reports、settings、agent、memory、skills、data-sources、research；`layout` 含 `AppShell`、`SectionTabs`、`PageHeader`、`DemoBadge` 与 `nav.ts`）。
 - `src/lib`：按领域纵向切分（`db`、`shared`、`projects`、`content`、`assets`、`publish`、`traffic`、`report`、`connector`、`ai`、`agent`、`memory`、`workbench-ai`、`skills`、`mcp`、`research`；规划中 `observability`、`eval`、`data`）。`workbench-ai` 是票 15 的应用编排层（模型调用、记忆/偏好注入、结构化预校验与降级），只被 Server Action/页面调用，领域模块不反向依赖。
 - `src/test`：测试公共设施（`database.ts` 提供临时 SQLite 测试库辅助）。
 - `src/worker.ts`：Agent Worker 进程入口（`npm run worker`，与 Web 分离，不进 Next 构建）；`src/package.json` 仅声明 `"type":"module"`，让 `tsx` 以 ESM 加载 Worker 及其依赖的 ESM-only pi 包。
 - `connector/`：独立本机连接器进程（入口、浏览器启动、适配器公共层、4 平台配置与夹具、本地 API、同步/预填/回执匹配），不进入 Next 构建。
 - `drizzle/`：迁移 SQL 与元数据；`scripts/db/`：迁移/备份脚本。
 - `e2e/`：Playwright E2E、`fake-connector.mjs` 假连接器、`reset-db.mjs` E2E 数据库重置。
-- `.scratch/content-adapt-workbench/`：spec 与 01–25 票据（本地 Markdown issue tracker）。
+- `.scratch/content-adapt-workbench/`：spec 与 01–26 票据（本地 Markdown issue tracker）。
 - `docs/`：架构、连接器、功能状态、设计系统、规则、开发流程与交接提示词、ADR、调研。
 
 分层与依赖方向见 [`docs/architecture.md`](docs/architecture.md)：`app/components → lib 应用服务 → lib 领域 → 基础设施`；非 Agent 领域模块（`lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`、`lib/skills`、`lib/mcp`、`lib/research`）与 `connector/` 不依赖 `lib/agent`、`lib/ai`、`lib/workbench-ai`、pi 包（记忆自动抽取模型由 Worker 侧注入；客户端组件只经 Server Action 调用 `lib/workbench-ai`；MCP 测试文件可引用 Agent 辅助）；Playwright 只留在 `connector/` 与 `e2e/`。
@@ -191,6 +192,7 @@ npx playwright test
 
 ## 已知限制
 
+- **演示数据边界（票 26）**：数据大屏的粉丝增长/分布/画像/Top 内容/运营提示、热榜聚合与行业新闻均为纯前端确定性 fixture（不联网、不写数据库、不调用模型），界面逐块标注「演示数据 / 模拟快照」；真实流量汇总仍来自 `getDashboardTraffic` 并标注来源与数据时间，二者不混淆。当前 `verifiedAt`/联网搜索/评论同步等业务未因本次 UI 改造而改变。
 - **票 07/09 真实平台页面核对保持暂停**：4 平台 `adapterVersion` 为 `1.1.0`，`verifiedAt` 为 `null`（界面显示「未实测核对」）。发布页 URL、选择器与发布配置为待核对初始配置；使用前请按 `docs/connector.md` 维护流程在本机真实页面冒烟并手工更新。`data/connector-profile/` 保留但未登录、未采集数据。
 - **Agent 记忆、业务工具、AI 增强、技能、MCP 与选题研究已接入，后续能力尚未开始（票 17–21、23–24）**：票 10 模型提供方与 `src/lib/ai`、票 11 Durable Agent Runtime/Worker、票 12 权限模式与人工审批、票 13 项目页 Agent 侧边栏与流式对话写作、票 14 分层长期记忆与风格偏好、票 15 Agent 业务工具与 AI 增强、票 16 声明式技能与外部数据源（MCP）、票 22 选题研究与灵感池已完成（母稿采用由 Agent 调用 `save_master_draft` + 审批触发，无独立「采用」按钮）；xray/成本、评测、数据导出、Docker/CI、求职材料以及评论只读同步/发布后复盘闭环尚未实现。当前未配置模型 Key、未启动 Worker 时非 Agent 功能照常可用，侧边栏与 AI 按钮显示降级提示；运行 `POST /api/runs` 后需要 Worker 才会推进运行。`e2e/agent-sidebar.spec.ts` 自行以 fake + `e2e-writing` 启动 Worker 子进程，`e2e/e2e-workbench.spec.ts` 自行以 fake + `e2e-workbench` 启动 Worker 子进程，`e2e/skills-data-sources.spec.ts` 自行启动 Worker 与仓库 MCP 夹具服务器（全局 Playwright webServer 设置 `FAKE_MODEL_SCRIPT=e2e-workbench` 供页面直接 AI 操作，不启动 Worker），其他 04–09 E2E 保持无 Worker 通过。记忆向量接口默认关闭，只提供确定性假实现；自动抽取由 Worker 进程在 run 正常完成后调用（20s 超时，失败只写事件不改 run 状态）；AI 平台版本/周报使用离线假模型脚本测试，真实模型冒烟为可选手动项；MCP 离线测试只用仓库夹具服务器（`scripts/mcp-fixture-server.mjs`），真实外部 MCP 服务器的兼容性由用户自行配置验证。票 22 的联网搜索默认关闭，自动化测试只使用 `fake` 搜索与 `fake` 公开抓取；真实 Tavily/Brave 需配置 Key 后手动验证；同赛道线索是公开搜索结果，不是平台原生热榜，也不采集精确互动数据；公开作品解析仅支持公开静态 HTML，登录/纯动态渲染页面会失败并提示手动录入。
 - **真实模型冒烟为可选手动项**：自动化测试只使用 `MODEL_PROVIDER=fake` 与本机 mock；`/settings/model` 的「测试连接」可用于手动验证自己的 OpenAI 兼容端点。
@@ -205,7 +207,7 @@ npx playwright test
 2. 动手前把范围、实现决策、边界/安全约束、验收与测试计划更新到 spec（如涉及全局）与票据（实现决策/进度），并在票据 `## Comments` 追加带日期说明。
 3. 实现代码与测试。
 4. 完成后更新 `docs/architecture.md`、`docs/status.md`、`README.md`、`docs/connector.md` 等说明，勾选验收项、追加完成评论并按 `docs/agents/triage-labels.md` 将票据 `Status:` 更新为已完成（仅验证通过后）。
-5. 跑完整验证门禁；不要自动 commit，不要自动开始下一张票。
+5. 跑完整验证门禁；每张票验证通过并更新文档后自动 commit 到本地 `main` 并 `git push origin main`（不提交 `.env`、`data/`、`test-results/`、`.tmp/` 等本地产物；push 失败保留本地 commit 并告知重试命令）；不要自动开始下一张票。
 
 - 票据清单与状态：[`docs/status.md`](docs/status.md)
 - Markdown issue tracker 约定：[`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md)、状态标签：[`docs/agents/triage-labels.md`](docs/agents/triage-labels.md)

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { SectionTabs } from "@/components/layout/section-tabs";
+import { SETTINGS_TABS } from "@/components/layout/nav";
+
 import {
   confirmExternalActionAction,
   rejectExternalActionAction,
@@ -82,6 +85,8 @@ export default async function DataSourcesSettingsPage() {
             只能创建本地待执行任务，必须由你逐条人工确认后才会执行一次。
           </p>
         </div>
+
+        <SectionTabs items={SETTINGS_TABS} ariaLabel="设置导航" />
 
         <Card className="border-border/70 bg-card/95">
           <CardHeader>

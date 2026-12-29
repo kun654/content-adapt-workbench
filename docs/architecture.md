@@ -45,20 +45,23 @@
 ```
 src/
 ├── app/                       # 接入层：路由、页面、Server Actions、API
-│   ├── (main)/                #   主页面路由组（URL 不变，layout.tsx 统一渲染 SiteHeader）
-│   │   ├── layout.tsx         #   主布局：SiteHeader + children
-│   │   ├── page.tsx           #   首页仪表盘 `/`
-│   │   ├── workspace/  calendar/  reports/  research/
-│   │   └── settings/          #   connections / data / data-sources / memory / model / skills
+│   ├── (main)/                #   主页面路由组（URL 不变，layout.tsx 统一渲染 AppShell）
+│   │   ├── layout.tsx         #   主布局：AppShell + children
+│   │   ├── page.tsx           #   `/` 重定向到 `/data`（保留 range）
+│   │   ├── workspace/  calendar/  data/  agent/  hot/  reports/  research/
+│   │   ├── hot/news/          #   行业新闻（演示数据）
+│   │   └── settings/          #   总览 `/settings` + connections / data / data-sources / memory / model / skills
 │   ├── actions/               #   表单/操作入口（projects.ts…）
 │   ├── api/                   #   SSE 事件、health、连接器配对/ingest 等 Route Handlers
-│   ├── projects/[id]/         #   项目页（主内容 + Agent 侧边栏，独立布局与返回入口）
+│   ├── projects/              #   项目页面（layout.tsx 共用 AppShell；新建/详情/变体/发布包）
 │   ├── layout.tsx  error.tsx  not-found.tsx  globals.css
 │   └── xray/                  #   运行可观测页（票 17 规划）
 ├── components/                # 表现层：只接收 props、不直接查库
 │   ├── ui/                    #   shadcn 基础组件
-│   ├── layout/                #   顶栏 SiteHeader、NAV_ITEMS 与 resolveActiveNav 纯函数
-│   └── projects/  content/  dashboard/  publish/  agent/  settings/  research/
+│   ├── layout/                #   AppShell、SectionTabs、PageHeader、DemoBadge、NAV_ITEMS 与 resolveActiveNav 纯函数
+│   ├── dashboard/             #   真实流量汇总 + 确定性演示数据（demo-data/demo-overview/demo-fan-chart/sparkline）
+│   ├── hot/                   #   热榜聚合与行业新闻演示数据及筛选组件
+│   └── projects/  content/  publish/  agent/  settings/  research/
 ├── test/                      # 测试公共设施（database.ts：临时 SQLite 测试库）
 ├── worker.ts                  # Worker 进程入口（npm run worker，可选）
 └── lib/                       # 核心代码，按领域纵向切分
@@ -111,7 +114,7 @@ src/
    - 页面与 Server Action 直接调用这些领域服务，不经过 Agent 运行时；无模型环境变量、无 Worker 时功能完整可用（票 04–09）；
    - Agent 工具（票 15 已落地）只是薄适配层：校验参数、接入运行上下文/审批、调用已有服务；业务规则不写两份。AI 编排（模型调用、偏好/记忆注入、结构化预校验与降级）放应用层 `lib/workbench-ai/`，领域服务不反向依赖。
 2. **接入层（app / components）**
-   - 主页面位于 `src/app/(main)/` 路由组，由共享 `layout.tsx` 渲染 `SiteHeader`；`projects/*` 独立布局并保留返回入口；顶栏激活态由 `usePathname` + `resolveActiveNav` 计算；
+   - 主页面位于 `src/app/(main)/` 路由组，由共享 `layout.tsx` 渲染 `AppShell`；`projects/layout.tsx` 同样使用 `AppShell` 并保留项目页返回入口；桌面左侧栏/手机底部导航激活态由 `usePathname` + `resolveActiveNav` 计算，二级导航由 `SectionTabs` 渲染；
    - 只调用 `lib/*/service`、`validation` 与基础设施只读查询；
    - 不直接写 SQL、不直接调用模型、不 import pi-agent-core；
    - 不实现登录/会话；项目 id 等资源参数由服务端校验存在性与格式；
@@ -170,15 +173,16 @@ src/
 | `lib/skills` + `lib/mcp` | 16 技能与 MCP（已完成） |
 | `lib/research` + `app/(main)/research` + `components/research` | 22 选题研究与灵感池（已完成） |
 | `app/(main)` 路由组/布局、`components/layout`、`src/test/database.ts`、`lib/db/errors.ts`、研究 UI 拆分 | 25 代码审查与目录结构优化（已完成） |
+| `app-shell.tsx`、`section-tabs.tsx`、`page-header.tsx`、`demo-badge.tsx`、`/data`、`/agent`、`/hot`、`/hot/news`、`/settings` 总览、`components/dashboard` 演示数据、`components/hot` | 26 UI 信息架构重构（已完成） |
 | `lib/observability` + `app/xray` | 17 可观测与成本 |
 | `lib/eval` + `evals/` | 18 评测 |
 | `lib/data` | 19 本地数据导出与清空 |
 | `Dockerfile`、`compose.yaml`、CI | 20 开源部署 |
 | `docs/career/` | 21 求职材料 |
 
-## 6. 当前已落地（票 01–16、22、25）
+## 6. 当前已落地（票 01–16、22、25、26）
 
-- `src/app`（主页面在 `(main)/` 路由组：首页仪表盘 `/`、workspace、calendar、reports、research、settings/connections、settings/data、settings/model、settings/memory、settings/skills、settings/data-sources，共享 `(main)/layout.tsx` 顶栏；`projects/*` 独立布局；单用户免登录）、`src/components`（layout、projects、content、publish、connector、dashboard、data、reports、settings、agent、memory、skills、data-sources、research、ui）、`src/test/database.ts`。
+- `src/app`（主页面在 `(main)/` 路由组：`/` 重定向到数据大屏 `/data`、workspace、calendar、agent、hot、hot/news、reports、research、settings 总览与 6 个设置子页，共享 `(main)/layout.tsx` 的 `AppShell`；`projects/*` 共用 `projects/layout.tsx` 的 `AppShell`；单用户免登录）、`src/components`（layout、projects、content、publish、connector、dashboard、hot、data、reports、settings、agent、memory、skills、data-sources、research、ui）、`src/test/database.ts`。
 - `src/lib/db`（SQLite + Drizzle + 迁移 + 备份脚本）、`src/lib/projects`、`src/lib/shared`（含 `time.ts` 本地时区解析/UTC 转换）。
 - `src/lib/content`（平台版本、素材/发布包、规则规格与合规检查）、`src/lib/assets`、`src/lib/publish`（排期/日历边界、回执、库存状态、站内提醒、发布辅助 A 视图与核对清单 `assist.ts`、平台发布入口配置 `platform-config.ts`、预填编排/回执匹配窗口 `prefill.ts`；数据不依赖 Agent）。
 - `src/lib/connector`（共享类型、配对/令牌、ingest 校验与幂等落库、连接器 HTTP client（含预填/回执检测）、回执回写服务 `receipt.ts`、回环校验）与 `/api/connector/pair`、`/api/connector/ingest`、`/api/connector/receipt`、`/settings/connections`、`src/app/actions/connector.ts`、`src/components/connector`。
@@ -196,4 +200,5 @@ src/
 - 声明式技能与外部数据源（票 16）：迁移 `drizzle/0012_mean_zarda.sql` 新增 `skills`、`skill_versions`、`data_sources`、`mcp_tool_grants`、`mcp_call_records`、`external_actions`；`src/lib/skills/`（`parse.ts` frontmatter + Zod 校验、`service.ts` 幂等内置同步/自定义版本 CAS/场景与平台匹配、`labels.ts`、`types.ts`、`index.ts`）与仓库根 `skills/*.md` 5 个内置技能；`/settings/skills`、`src/components/skills/skill-forms.tsx`、`src/app/actions/skills.ts`；`src/lib/mcp/`（`config.ts` 配置校验与密钥脱敏、`schemas.ts` 工具 inputSchema 转 Zod、`client.ts` 官方 SDK stdio 客户端与超时/截断、`policy.ts` 能力建议与限流、`service.ts` 数据源 CRUD/测试连接/授权/只读审计调用/待执行任务状态机、`labels.ts`、`types.ts`、`index.ts`）；`/settings/data-sources`、`src/components/data-sources/data-source-forms.tsx`、`src/app/actions/data-sources.ts`；`src/lib/agent/tools/mcp.ts` 动态工具注册（只读 `external_read`；写/发布 `external` + `proposalOnly` 仅创建 `external_actions`，幂等键 `runId:toolCallId`、参数哈希、24h 过期）；人工确认在 `/settings/data-sources` 条件更新 `pending→executing` 后经 MCP 执行一次，成功 `executed`、MCP 错误 `failed`、异常/超时 `uncertain` 不重试，拒绝 `rejected`；限流持久化于 `mcp_call_records`（默认公开 60 次/分钟、账号 20 次/分钟，可由 `MCP_*` 环境变量覆盖），MCP 子进程仅继承 SDK 安全默认环境与配置 env；`scripts/mcp-fixture-server.mjs` 测试夹具与 `e2e/skills-data-sources.spec.ts`。测试：`src/lib/skills/skills.test.ts`、`src/lib/mcp/mcp.test.ts`、`src/lib/mcp/mcp-agent.test.ts`、`src/lib/agent/permissions.test.ts`、`src/lib/ai/boundary.test.ts`（`lib/skills`/`lib/mcp` 非 Agent 边界）。
 - 选题研究与灵感池（票 22）：迁移 `drizzle/0013_overrated_violations.sql` 新增 `research_tracks`（名称唯一、关键词/目标平台 JSON）与 `inspiration_items`（来源链接唯一、来源/类型/状态、可选赛道与项目关联、元数据 JSON）；`src/lib/research/`（`config.ts` 搜索配置与状态、`provider.ts` fake/tavily/brave 搜索与同赛道查询、`public-work.ts` SSRF 防护/逐跳重定向/512KB 与 HTML 限制/元数据提取、`service.ts` 赛道与灵感池 CRUD/去重/状态/转项目事务、`errors.ts`、`labels.ts`、`types.ts`、`index.ts`）；`src/app/actions/research.ts`、`/research` 页面（Provider 状态、赛道管理、自由/按赛道发现、公开链接解析、手动添加、灵感池筛选/精选/归档/删除/转项目）、`src/components/research/`（票 25 拆分为 `form-controls`、`track-form`、`discovery-panel`、`inspiration-forms`、`inspiration-item-card`）、顶栏「选题研究」入口；Agent 工具 `list_inspiration_items`（read）、`search_topic_leads` / `parse_public_work_link`（external_read）、`save_inspiration_item`（write，服务端固定 `sourceType=agent` 且严格拒绝载荷来源字段），PromptPlan 声明搜索/解析内容为不可信外部参考；`RESEARCH_*` 环境变量与测试专用 `RESEARCH_PUBLIC_FETCH_MODE=fake`。搜索仅返回公开线索，不抓取平台原生热榜或互动数据，公开链接仅解析用户提交的公开 HTML 元数据。测试：`src/lib/research/research.test.ts`、`src/lib/agent/tools/research-agent.test.ts`、`e2e/research-inspiration.spec.ts`。
 - 代码审查与目录结构优化（票 25）：主页面迁入 `src/app/(main)/` 路由组并由共享 `layout.tsx` 渲染顶栏，URL 保持不变；`SiteHeader` 移至 `src/components/layout/site-header.tsx`，导航配置与激活态解析拆为纯函数 `nav.ts`（`resolveActiveNav`，新增 `nav.test.ts`）；共享测试库 `src/test/database.ts`（`setupTestDatabase`/`TestDatabase`）替换原 `lib/agent/test-helpers.ts`，非 Agent 测试不再依赖 `lib/agent`；`isHttpUrl` 统一复用 `lib/shared/links.ts`，SQLite 唯一约束判断收敛到 `lib/db/errors.ts`（mcp/skills/research service 复用）；`components/research/` 拆为 `form-controls.tsx`、`track-form.tsx`、`discovery-panel.tsx`、`inspiration-forms.tsx`、`inspiration-item-card.tsx`，`/research` 页面只负责数据读取与页面编排。未改变 schema、权限、安全边界与 E2E testid；三处边界测试的页面路径同步到 `(main)`。测试：`src/components/layout/nav.test.ts`；全量 Vitest 72 文件 450 测试通过；Playwright 25 E2E 通过。大型 Agent/MCP 服务文件保留现状，后续按用例拆分。
-- 下一步：等待用户确认（可继续票 23 评论只读同步与洞察 / 票 24 复盘闭环，或票 17 可观测性 `/xray` 与成本账本）；票 07/09 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0）。
+- UI 信息架构重构（票 26，仅 UI、无 schema/迁移/Server Action/API/业务变更）：`src/components/layout/app-shell.tsx`（桌面左侧 232px 玻璃侧栏、手机顶部栏 + 底部胶囊主导航，四主菜单：发布 `/workspace`、数据 `/data`、Agent 对话 `/agent`、热点 `/hot`，设置中心 `/settings` 独立入口）、`section-tabs.tsx`、`page-header.tsx`、`demo-badge.tsx`；`nav.ts` 重写为四主菜单与 `PUBLISH_TABS`/`DATA_TABS`/`HOT_TABS`/`SETTINGS_TABS` 及 `resolveActiveNav`；`site-header.tsx` 移除；`projects/layout.tsx` 复用全局壳。`/data` 数据大屏：`components/dashboard/demo-data.ts`（确定性 fixture，锚点 2026-12-29、61 点序列；粉丝增长/平台分布/画像/Top 内容/运营提示）与 `demo-overview.tsx`、`demo-fan-chart.tsx`（SVG 单序列折线，指针/键盘提示与数据表）、`sparkline.tsx`，逐块标注「演示数据」；下方继续使用真实 `getDashboardTraffic`、`DashboardTraffic`（区间链接改 `/data?range=`，旧 testid 保留）、`DashboardPlatforms`、`DashboardQueue`。热点：`components/hot/demo-hot-data.ts`、`hot-board.tsx`（16 条跨 6 平台、平台筛选）、`news-board.tsx`（8 条行业新闻、分类筛选），`/hot` 与 `/hot/news` 标注演示/非实时。Agent：`/agent` 读取项目列表，复用 `AgentSidebar`（新增 `variant: "sidebar" | "page"`；项目详情与侧边栏分栏断点由 `lg` 调整为 `xl`），不新增/修改 API。设置中心：`/settings` 总览真实读取连接器/模型/MCP/技能等状态摘要，6 个设置页头部下方加入统一 `SETTINGS_TABS` 子导航（保留既有链接名称与 `aria-current`）。`/workspace` 增加真实统计与卡片布局，`/calendar`、`/reports`、`/research` 头部接入页头与二级导航，业务与 testid 不变。测试：`src/components/layout/nav.test.ts`、`src/components/dashboard/demo-data.test.ts`、`e2e/ui-shell.spec.ts`，并调整 `projects`/`dashboard-report`/`calendar`/`research-inspiration` 受根路径与导航影响的断言；2026-12-29 全量门禁通过（Vitest 73 文件 464 测试、Playwright 27 项）。
+- 下一步：等待用户查看界面并反馈 UI 迭代（用户满意前不改内部业务）；之后可继续票 23 评论只读同步与洞察 / 票 24 复盘闭环，或票 17 可观测性 `/xray` 与成本账本；票 07/09 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0）。

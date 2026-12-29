@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { SectionTabs } from "@/components/layout/section-tabs";
+import { SETTINGS_TABS } from "@/components/layout/nav";
+
 import { PairingCodePanel } from "@/components/connector/pairing-code-panel";
 import { PlatformCard } from "@/components/connector/platform-card";
 import { TokenList } from "@/components/connector/token-list";
@@ -73,6 +76,8 @@ export default async function ConnectionsSettingsPage() {
             profile 中运行，工作台不读取或导出 Cookie，也不保存平台密码。
           </p>
         </div>
+
+        <SectionTabs items={SETTINGS_TABS} ariaLabel="设置导航" />
 
         <Card className="border-border/70 bg-card/95">
           <CardHeader>

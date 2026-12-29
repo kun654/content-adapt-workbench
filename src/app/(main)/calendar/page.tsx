@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHeader } from "@/components/layout/page-header";
+import { SectionTabs } from "@/components/layout/section-tabs";
+import { PUBLISH_TABS } from "@/components/layout/nav";
 import { AddScheduleForm } from "@/components/publish/add-schedule-form";
 import { CalendarGrid } from "@/components/publish/calendar-grid";
 import { ScheduleEntryList } from "@/components/publish/schedule-entry-list";
@@ -102,15 +105,14 @@ export default async function CalendarPage({
     }`;
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[32px] sm:leading-[38px]">
-            发布日历
-          </h1>
-          <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-            按平台安排内容排期、查看回执状态；时间按本地时区（Asia/Shanghai）展示。
-          </p>
-        </div>
+    <div className="flex min-h-full flex-1 flex-col">
+      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+        <PageHeader
+          eyebrow="发布"
+          title="发布日历"
+          description="按平台安排内容排期、查看回执状态；时间按本地时区（Asia/Shanghai）展示。"
+        />
+        <SectionTabs items={PUBLISH_TABS} ariaLabel="发布导航" />
 
         <Card className="border-border/70 bg-card/95">
           <CardContent className="flex flex-wrap items-center justify-between gap-3">

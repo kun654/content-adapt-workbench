@@ -87,9 +87,9 @@ test("假连接器同步到数据页与首页，失败保留旧数据，生成�
   await expect(page.getByTestId("data-sources-shipinhao")).toContainText("连接器 · 2 条记录");
   await expect(page.getByTestId("data-latest-time-shipinhao")).toHaveText(timeBefore);
 
-  // 首页展示同步数据、来源与数据时间
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "首页仪表盘" })).toBeVisible();
+  // 数据大屏展示同步数据、来源与数据时间
+  await page.goto("/data");
+  await expect(page.getByRole("heading", { name: "数据大屏", level: 1 })).toBeVisible();
   await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1840");
   await expect(page.getByTestId("traffic-source-xiaohongshu")).toContainText("连接器");
   await expect(page.getByTestId("traffic-time-xiaohongshu")).toContainText("统计日期");
@@ -103,7 +103,7 @@ test("假连接器同步到数据页与首页，失败保留旧数据，生成�
   await expect(page).toHaveURL(/range=30/);
   await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1840");
 
-  // 本周排期出现在首页发布队列
+  // 本周排期出现在数据大屏发布队列
   const projectTitle = uniqueTitle("周报排期项目");
   await createProject(page, projectTitle, "用于验证首页发布队列与周报发布排期。");
   const todayKey = shanghaiDateKey(new Date());
@@ -113,7 +113,7 @@ test("假连接器同步到数据页与首页，失败保留旧数据，生成�
   await expect(
     page.getByRole("status").filter({ hasText: "已加入发布日历。" }),
   ).toBeVisible();
-  await page.goto("/");
+  await page.goto("/data");
   await expect(page.getByTestId("dashboard-queue")).toContainText(projectTitle);
   await expect(page.getByTestId("dashboard-platform-xiaohongshu")).toBeVisible();
   await expect(page.getByTestId("platform-queue-count-xiaohongshu")).toContainText("条");
@@ -188,7 +188,7 @@ test("CSV 兜底导入预览错误行并写入批次，演示数据混合来源�
     .filter({ hasText: "抖音 · 1 条记录" });
   await expect(batchRow).toHaveCount(1);
 
-  await page.goto("/");
+  await page.goto("/data");
   await expect(page.getByTestId("traffic-views-douyin")).toHaveText("777");
   await expect(page.getByTestId("traffic-source-douyin")).toContainText("CSV");
   await expect(page.getByTestId("traffic-time-douyin")).toContainText(todayKey);
@@ -205,7 +205,7 @@ test("CSV 兜底导入预览错误行并写入批次，演示数据混合来源�
   await page.getByRole("button", { name: "加载演示数据" }).click();
   await expect(page.getByTestId("demo-data-message")).toContainText("共 28 条确定性记录");
 
-  await page.goto("/");
+  await page.goto("/data");
   await expect(page.getByTestId("traffic-views-douyin")).toHaveText("4277");
   await expect(page.getByTestId("traffic-source-douyin")).toContainText("CSV、演示数据");
   await expect(page.getByTestId("traffic-source-wechat")).toContainText("演示数据");
@@ -223,7 +223,7 @@ test("CSV 兜底导入预览错误行并写入批次，演示数据混合来源�
   await batchRowToDelete.getByRole("button", { name: "确认清除" }).click();
   await expect(batchRowToDelete).toHaveCount(0);
 
-  await page.goto("/");
+  await page.goto("/data");
   await expect(page.getByTestId("traffic-views-douyin")).toHaveText("3500");
   await expect(page.getByTestId("traffic-source-douyin")).toHaveText("来源：演示数据");
 });
@@ -231,9 +231,9 @@ test("CSV 兜底导入预览错误行并写入批次，演示数据混合来源�
 test.describe("手机视口", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("首页、周报与数据页在手机宽度下无横向溢出", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByRole("heading", { name: "首页仪表盘" })).toBeVisible();
+  test("数据大屏、周报与数据页在手机宽度下无横向溢出", async ({ page }) => {
+    await page.goto("/data");
+    await expect(page.getByRole("heading", { name: "数据大屏" })).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
     await page.goto("/reports");

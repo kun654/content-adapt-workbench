@@ -292,7 +292,7 @@ test.describe("手机视口", () => {
     await assertNoHorizontalOverflow(page);
 
     await page.goto("/workspace");
-    await expect(page.getByRole("heading", { name: "我的内容项目" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "发布", level: 1 })).toBeVisible();
     await assertNoHorizontalOverflow(page);
   });
 });
