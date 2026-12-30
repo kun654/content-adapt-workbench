@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Eye, FileText, Heart, Users } from "lucide-react";
 import { CountUpNumber } from "@/components/dashboard/count-up-number";
-import { KpiCard, KpiRow } from "@/components/dashboard/kpi-row";
+import { StatCard, TrendHeroCard } from "@/components/dashboard/stat-cards";
 import { TrendChart } from "@/components/dashboard/demo-trend-chart";
 import { TRAFFIC_SOURCE_LABELS } from "@/lib/connector/types";
 import { getPlatformConfig } from "@/lib/content/platforms";
@@ -13,18 +14,16 @@ function sourceText(sources: TrafficSummary["sources"]): string {
   return sources.map((source) => TRAFFIC_SOURCE_LABELS[source]).join("、");
 }
 
+function formatFull(value: number): string {
+  return value.toLocaleString("zh-CN");
+}
+
 function buildTrendPoints(summary: TrafficSummary): DemoFanPoint[] {
-  const byDate = new Map<string, { views: number; interactions: number; followerDelta: number }>();
+  const byDate = new Map<string, { views: number }>();
   for (const platform of summary.byPlatform) {
     for (const point of platform.daily) {
-      const current = byDate.get(point.date) ?? {
-        views: 0,
-        interactions: 0,
-        followerDelta: 0,
-      };
+      const current = byDate.get(point.date) ?? { views: 0 };
       current.views += point.views;
-      current.interactions += point.interactions;
-      current.followerDelta += point.followerDelta;
       byDate.set(point.date, current);
     }
   }
@@ -41,6 +40,27 @@ function buildTrendPoints(summary: TrafficSummary): DemoFanPoint[] {
     });
 }
 
+function buildFanTrendPoints(summary: TrafficSummary): DemoFanPoint[] {
+  const byDate = new Map<string, number>();
+  for (const platform of summary.byPlatform) {
+    for (const point of platform.daily) {
+      byDate.set(point.date, (byDate.get(point.date) ?? 0) + point.followerDelta);
+    }
+  }
+  let cumulative = 0;
+  return Array.from(byDate.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, delta]) => {
+      cumulative += delta;
+      return {
+        dateKey: date,
+        label: `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`,
+        value: cumulative,
+        gained: delta,
+      };
+    });
+}
+
 export function RealDataOverview({
   summary,
   days,
@@ -53,6 +73,7 @@ export function RealDataOverview({
       ? (summary.totals.interactions / summary.totals.views) * 100
       : null;
   const trendPoints = buildTrendPoints(summary);
+  const fanTrendPoints = buildFanTrendPoints(summary);
   const topWorks = summary.works.slice(0, 5);
   const dataTime = summary.hasData
     ? summary.latestStatDate
@@ -70,89 +91,110 @@ export function RealDataOverview({
       data-testid="real-data-overview"
       className="flex flex-col gap-4"
     >
-      <KpiRow>
-        <KpiCard
-          label="粉丝"
-          value={
-            summary.hasData ? (
-              <CountUpNumber
-                value={summary.totals.followerDelta}
-                signed
-                grouping={false}
-                testId="dashboard-total-followers"
-              />
-            ) : (
-              <span data-testid="dashboard-total-followers">—</span>
-            )
-          }
-          hint="区间内粉丝净变化"
-        />
-        <KpiCard
-          label="播放 / 阅读"
-          value={
-            summary.hasData ? (
-              <CountUpNumber
-                value={summary.totals.views}
-                grouping={false}
-                testId="dashboard-total-views"
-              />
-            ) : (
-              <span data-testid="dashboard-total-views">—</span>
-            )
-          }
-          hint={`来源：${summary.hasData ? sourceText(summary.sources) : "暂无数据"}`}
-        />
-        <KpiCard
-          label="互动率"
-          value={engagementRate === null ? "—" : `${engagementRate.toFixed(1)}%`}
-          hint={
-            summary.hasData
-              ? `互动 ${summary.totals.interactions}（赞 ${summary.totals.likes} · 评 ${summary.totals.comments} · 藏 ${summary.totals.favorites}）`
-              : "暂无互动数据"
-          }
-        />
-        <KpiCard
-          label="发布数"
-          value={summary.hasData ? <span data-testid="dashboard-work-count">{summary.workCount}</span> : "—"}
-          hint={`共 ${summary.hasData ? summary.recordCount : 0} 条流量记录`}
-        />
-      </KpiRow>
-
-      <p data-testid="dashboard-total-data-time" className="text-xs text-muted-foreground">
-        {dataTime}
-      </p>
-
       {!summary.hasData ? (
-        <div
-          data-testid="traffic-empty-state"
-          className="flex flex-col items-start gap-2 rounded-[20px] border border-dashed border-border/80 bg-card/80 p-5 text-sm text-muted-foreground"
-        >
-          <p className="font-medium text-foreground">近 {days} 天还没有流量数据</p>
-          <p>连接平台账号或导入 CSV 后，这里会显示真实播放、互动与粉丝变化。</p>
-          <Link
-            href="/settings/data"
-            className="font-medium text-[var(--color-brand-ink)] hover:underline"
+        <>
+          <p data-testid="dashboard-total-data-time" className="text-xs text-muted-foreground">
+            {dataTime}
+          </p>
+          <div
+            data-testid="traffic-empty-state"
+            className="flex flex-col items-start gap-2 rounded-[20px] border border-dashed border-border/80 bg-card/80 p-5 text-sm text-muted-foreground"
           >
-            去数据导入 →
-          </Link>
-        </div>
+            <p className="font-medium text-foreground">近 {days} 天还没有流量数据</p>
+            <p>连接平台账号或导入 CSV 后，这里会显示真实播放、互动与粉丝变化。</p>
+            <Link
+              href="/settings/data"
+              className="font-medium text-[var(--color-brand-ink)] hover:underline"
+            >
+              去数据导入 →
+            </Link>
+          </div>
+        </>
       ) : (
         <>
-          <article className="flex min-w-0 flex-col gap-4 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]">
-            <div>
-              <h2 className="text-lg font-bold tracking-tight">播放 / 阅读趋势</h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                近 {days} 天每日全平台播放 / 阅读变化
-              </p>
-            </div>
-            <TrendChart
-              points={trendPoints}
-              title="播放 / 阅读趋势"
-              metricName="播放 / 阅读"
-              valueLabel="播放 / 阅读"
-              deltaLabel="较前一日"
+          <div className="grid gap-4 xl:grid-cols-2">
+            <TrendHeroCard
+              testId="real-kpi-card-fans"
+              title="粉丝变化趋势"
+              label="区间累计粉丝净增"
+              value={
+                <CountUpNumber
+                  value={summary.totals.followerDelta}
+                  signed
+                  grouping={false}
+                  testId="dashboard-total-followers"
+                  className="text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[44px]"
+                />
+              }
+              badge={`近 ${days} 天`}
+              hint={`近 ${days} 天每日粉丝净增累计 · 悬停或使用左右方向键查看每日数据`}
+              icon={<Users className="size-5" aria-hidden="true" />}
+              chart={
+                <TrendChart
+                  points={fanTrendPoints}
+                  title="粉丝变化趋势"
+                  metricName="累计粉丝净增"
+                  valueLabel="累计粉丝净增"
+                  deltaLabel="当日净变化"
+                />
+              }
             />
-          </article>
+            <TrendHeroCard
+              testId="real-kpi-card-views"
+              title="播放 / 阅读趋势"
+              label="全平台播放 / 阅读总量"
+              value={
+                <CountUpNumber
+                  value={summary.totals.views}
+                  grouping={false}
+                  testId="dashboard-total-views"
+                  className="text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[44px]"
+                />
+              }
+              badge={`近 ${days} 天`}
+              hint={`近 ${days} 天每日全平台播放 / 阅读变化 · 数据来源：${sourceText(summary.sources)}`}
+              icon={<Eye className="size-5" aria-hidden="true" />}
+              chart={
+                <TrendChart
+                  points={trendPoints}
+                  title="播放 / 阅读趋势"
+                  metricName="播放 / 阅读"
+                  valueLabel="播放 / 阅读"
+                  deltaLabel="较前一日"
+                />
+              }
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <StatCard
+              label="互动率"
+              value={
+                <span className="text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[38px]">
+                  {engagementRate === null ? "—" : `${engagementRate.toFixed(1)}%`}
+                </span>
+              }
+              hint={`互动 ${summary.totals.interactions}（赞 ${summary.totals.likes} · 评 ${summary.totals.comments} · 藏 ${summary.totals.favorites}）`}
+              icon={<Heart className="size-4" aria-hidden="true" />}
+            />
+            <StatCard
+              label="发布内容"
+              value={
+                <span
+                  data-testid="dashboard-work-count"
+                  className="text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[38px]"
+                >
+                  {summary.workCount} 个
+                </span>
+              }
+              hint={`共 ${summary.recordCount} 条流量记录`}
+              icon={<FileText className="size-4" aria-hidden="true" />}
+            />
+          </div>
+
+          <p data-testid="dashboard-total-data-time" className="text-xs text-muted-foreground">
+            {dataTime}
+          </p>
 
           <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -258,7 +300,7 @@ export function RealDataOverview({
 
           <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold tracking-tight">内容表现 Top 5</h2>
+              <h2 className="text-lg font-bold tracking-tight">Top 5 内容</h2>
               <span className="text-xs text-muted-foreground">按播放 / 阅读排序</span>
             </div>
             {topWorks.length === 0 ? (
@@ -297,10 +339,10 @@ export function RealDataOverview({
                           {getPlatformConfig(work.platform)?.name ?? work.platform}
                         </td>
                         <td className="py-3 pr-3 tabular-nums">
-                          {work.views.toLocaleString("zh-CN")}
+                          {formatFull(work.views)}
                         </td>
                         <td className="py-3 pr-3 tabular-nums">
-                          {work.interactions.toLocaleString("zh-CN")}
+                          {formatFull(work.interactions)}
                         </td>
                         <td className="py-3 tabular-nums">
                           {work.followerDelta === null

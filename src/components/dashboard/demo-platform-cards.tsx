@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { RotateCw } from "lucide-react";
-import { DemoBadge } from "@/components/layout/demo-badge";
 import { CountUpNumber } from "./count-up-number";
 import type { DemoBreakdown, DemoPlatformFans } from "./demo-data";
 import { platformAccentStyle, platformColor } from "./platform-accent";
@@ -18,11 +17,11 @@ function BreakdownList({
 }) {
   return (
     <span className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-semibold text-muted-foreground">{title}</span>
+      <span className="text-xs font-semibold text-muted-foreground">{title}</span>
       <span role="list" className="flex flex-col gap-1">
         {items.map((item) => (
           <span key={item.label} role="listitem" className="flex flex-col gap-0.5">
-            <span className="flex items-baseline justify-between gap-2 text-[11px]">
+            <span className="flex items-baseline justify-between gap-2 text-xs">
               <span>{item.label}</span>
               <CountUpNumber
                 value={item.value}
@@ -98,7 +97,7 @@ function PlatformFlipCard({
               />
               {platform.name}
             </span>
-            <DemoBadge />
+            
           </span>
           <span className="relative flex flex-col gap-1">
             <span className="text-xs font-medium text-muted-foreground">粉丝</span>
@@ -107,7 +106,7 @@ function PlatformFlipCard({
               testId={`demo-platform-followers-${platform.platformId}`}
               className="text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[36px]"
             />
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               30 日净增{" "}
               <CountUpNumber
                 value={platform.growth30d}
@@ -118,7 +117,7 @@ function PlatformFlipCard({
           </span>
           <span className="relative grid grid-cols-2 gap-2">
             <span className="rounded-[14px] bg-[var(--color-surface-muted)]/50 px-3 py-2">
-              <span className="block text-[11px] text-muted-foreground">播放 / 阅读</span>
+              <span className="block text-xs text-muted-foreground">播放 / 阅读</span>
               <span className="mt-0.5 block text-lg font-bold tabular-nums">
                 <CountUpNumber
                   value={platform.views}
@@ -128,7 +127,7 @@ function PlatformFlipCard({
               </span>
             </span>
             <span className="rounded-[14px] bg-[var(--color-surface-muted)]/50 px-3 py-2">
-              <span className="block text-[11px] text-muted-foreground">粉丝占比</span>
+              <span className="block text-xs text-muted-foreground">粉丝占比</span>
               <span className="mt-0.5 block text-lg font-bold tabular-nums">
                 <CountUpNumber
                   value={share}
@@ -139,7 +138,7 @@ function PlatformFlipCard({
               </span>
             </span>
           </span>
-          <span className="relative mt-auto flex items-center justify-between gap-2 pt-1 text-[11px] text-muted-foreground">
+          <span className="relative mt-auto flex items-center justify-between gap-2 pt-1 text-xs text-muted-foreground">
             <span>点击卡片查看粉丝画像</span>
             <span className="inline-flex items-center gap-1 font-medium text-[var(--color-brand-ink)]">
               <RotateCw className="size-3" aria-hidden="true" />
@@ -173,7 +172,7 @@ function PlatformFlipCard({
               />
               {platform.name} · 粉丝画像
             </span>
-            <DemoBadge />
+            
           </span>
           <span className="relative block">
             <BreakdownList title="年龄分布" items={platform.profile.ageBreakdown} color={color} />
@@ -181,7 +180,7 @@ function PlatformFlipCard({
           <span className="relative block">
             <BreakdownList title="城市 Top 4" items={platform.profile.cityBreakdown} color={color} />
           </span>
-          <span className="relative mt-auto flex items-center justify-end gap-1 pt-1 text-[11px] font-medium text-[var(--color-brand-ink)]">
+          <span className="relative mt-auto flex items-center justify-end gap-1 pt-1 text-xs font-medium text-[var(--color-brand-ink)]">
             <RotateCw className="size-3" aria-hidden="true" />
             点击返回平台数据
           </span>
@@ -203,7 +202,7 @@ export function DemoPlatformCards({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-lg font-bold tracking-tight">平台表现与粉丝画像</h2>
-          <DemoBadge />
+          
         </div>
         <span className="text-xs text-muted-foreground">点击卡片翻转查看各平台粉丝画像</span>
       </div>

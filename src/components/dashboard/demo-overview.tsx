@@ -1,12 +1,16 @@
-import { Eye } from "lucide-react";
+import { Eye, FileText, Heart, Users } from "lucide-react";
 import { CountUpNumber } from "./count-up-number";
-import { DemoPlatformTable } from "./demo-platform-table";
+import { DemoPlatformCards } from "./demo-platform-cards";
 import { DemoTrendChart } from "./demo-trend-chart";
-import { KpiCard, KpiRow } from "./kpi-row";
+import { StatCard, TrendHeroCard } from "./stat-cards";
 import type { DemoDashboardData } from "./demo-data";
 
 function formatFull(value: number): string {
   return value.toLocaleString("zh-CN");
+}
+
+function formatSigned(value: number): string {
+  return `${value >= 0 ? "+" : ""}${formatFull(value)}`;
 }
 
 export function DemoOverview({ data }: { data: DemoDashboardData }) {
@@ -21,22 +25,60 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
       data-testid="demo-overview"
       className="flex flex-col gap-4"
     >
-      <KpiRow>
-        <KpiCard
+      <div className="grid gap-4 xl:grid-cols-2">
+        <TrendHeroCard
           testId="demo-kpi-card-fans"
-          label="粉丝"
+          title="粉丝增长趋势"
+          label="全平台粉丝总量"
           value={
-            <CountUpNumber value={data.fansTotal} testId="demo-kpi-fans" />
+            <CountUpNumber
+              value={data.fansTotal}
+              testId="demo-kpi-fans"
+              className="text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[44px]"
+            />
           }
-          hint={`较期初 ${data.fansGrowth >= 0 ? "+" : ""}${formatFull(data.fansGrowth)}（+${fansGrowthRate.toFixed(1)}%）`}
+          badge={`${formatSigned(data.fansGrowth)} / ${data.days} 天`}
+          hint={`${data.rangeLabel} 较期初 +${fansGrowthRate.toFixed(1)}% · 悬停或使用左右方向键查看每日数据`}
+          icon={<Users className="size-5" aria-hidden="true" />}
+          chart={
+            <DemoTrendChart
+              points={data.fanSeries}
+              title="粉丝增长趋势"
+              metricName="粉丝"
+              valueLabel="粉丝总数"
+              deltaLabel="当日净增"
+            />
+          }
         />
-        <KpiCard
+        <TrendHeroCard
           testId="demo-kpi-card-views"
-          label="播放 / 阅读"
-          value={<CountUpNumber value={data.viewsTotal} compact testId="demo-kpi-views" />}
-          hint={`较上一周期 ${data.viewsGrowthRate >= 0 ? "+" : ""}${data.viewsGrowthRate}%`}
+          title="播放 / 阅读趋势"
+          label="全平台播放 / 阅读总量"
+          value={
+            <CountUpNumber
+              value={data.viewsTotal}
+              compact
+              testId="demo-kpi-views"
+              className="text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[44px]"
+            />
+          }
+          badge={`较上一周期 ${data.viewsGrowthRate >= 0 ? "+" : ""}${data.viewsGrowthRate}%`}
+          hint={`${data.rangeLabel} 每日播放 / 阅读变化 · 悬停或使用左右方向键查看每日数据`}
+          icon={<Eye className="size-5" aria-hidden="true" />}
+          chart={
+            <DemoTrendChart
+              points={data.viewsSeries}
+              title="播放 / 阅读趋势"
+              metricName="播放 / 阅读"
+              valueLabel="播放 / 阅读"
+              deltaLabel="较前一日"
+            />
+          }
         />
-        <KpiCard
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <StatCard
           testId="demo-kpi-card-engagement"
           label="互动率"
           value={
@@ -45,47 +87,29 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
               decimals={1}
               suffix="%"
               testId="demo-kpi-engagement"
+              className="text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[38px]"
             />
           }
           hint={`较上一周期 +${data.engagementDelta} 个百分点`}
+          icon={<Heart className="size-4" aria-hidden="true" />}
         />
-        <KpiCard
+        <StatCard
           testId="demo-kpi-card-posts"
-          label="发布数"
-          value={<CountUpNumber value={data.posts} suffix=" 篇" testId="demo-kpi-posts" />}
-          hint={data.rangeLabel}
+          label="发布内容"
+          value={
+            <CountUpNumber
+              value={data.posts}
+              suffix=" 篇"
+              testId="demo-kpi-posts"
+              className="text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[38px]"
+            />
+          }
+          hint={`其中 ${Math.max(1, Math.round(data.posts * 0.3))} 条为视频 / 口播内容`}
+          icon={<FileText className="size-4" aria-hidden="true" />}
         />
-      </KpiRow>
+      </div>
 
-      <article className="flex min-w-0 flex-col gap-4 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold tracking-tight">播放 / 阅读趋势</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {data.rangeLabel}每日全平台播放 / 阅读变化
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-brand-soft)] px-2.5 py-1 text-xs font-medium text-[var(--color-brand-ink)]">
-            <Eye className="size-3.5" aria-hidden="true" />
-            合计 {formatFull(data.viewsTotal)}
-          </span>
-        </div>
-        <DemoTrendChart
-          points={data.viewsSeries}
-          title="播放 / 阅读趋势"
-          metricName="播放 / 阅读"
-          valueLabel="播放 / 阅读"
-          deltaLabel="较前一日"
-        />
-      </article>
-
-      <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold tracking-tight">平台对比</h2>
-          <span className="text-xs text-muted-foreground">展开行查看各平台粉丝画像</span>
-        </div>
-        <DemoPlatformTable platforms={data.platforms} totalFollowers={data.fansTotal} />
-      </article>
+      <DemoPlatformCards platforms={data.platforms} totalFollowers={data.fansTotal} />
 
       <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
