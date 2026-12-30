@@ -20,7 +20,7 @@ export {
   type ApprovalView,
   type RunStatusView,
 } from "./approvals";
-export { getProjectChatState } from "./chat";
+export { getDefaultChatState, getProjectChatState } from "./chat";
 export { DEFAULT_AGENT_CONFIG, loadAgentConfig, type AgentConfig, type AgentEnvironment } from "./config";
 export { decideToolPermission, type ToolPermissionDecision } from "./permissions";
 export {
@@ -75,6 +75,8 @@ export {
   type WorkerAvailability,
 } from "./worker-heartbeat";
 export {
+  createConversationRuntimeToolRegistry,
+  createConversationToolRegistry,
   createDefaultToolRegistry,
   getProjectSummaryTool,
   saveMasterDraftTool,

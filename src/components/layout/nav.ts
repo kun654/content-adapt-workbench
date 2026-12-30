@@ -1,14 +1,13 @@
 export const NAV_ITEMS = [
   { key: "publish", href: "/workspace", label: "发布" },
   { key: "data", href: "/data", label: "数据" },
-  { key: "agent", href: "/agent", label: "Agent 对话" },
   { key: "hot", href: "/hot", label: "热点" },
 ] as const;
 
 export const SETTINGS_NAV_ITEM = {
   key: "settings",
-  href: "/settings",
-  label: "设置中心",
+  href: "/settings/model",
+  label: "设置",
 } as const;
 
 export type NavKey = (typeof NAV_ITEMS)[number]["key"];
@@ -38,13 +37,12 @@ export const HOT_TABS: readonly SectionTabItem[] = [
 ];
 
 export const SETTINGS_TABS: readonly SectionTabItem[] = [
-  { href: "/settings", label: "设置总览", exact: true },
-  { href: "/settings/connections", label: "连接设置" },
   { href: "/settings/model", label: "模型设置" },
-  { href: "/settings/data", label: "数据与导入" },
+  { href: "/settings/connections", label: "平台" },
   { href: "/settings/data-sources", label: "MCP 数据源" },
-  { href: "/settings/skills", label: "运营技能" },
+  { href: "/settings/skills", label: "技能" },
   { href: "/settings/memory", label: "记忆" },
+  { href: "/settings/data", label: "数据与导入" },
 ];
 
 function normalizePath(pathname: string): string {
@@ -73,7 +71,6 @@ export function resolveActiveNav(pathname: string): ActiveNavKey | undefined {
   ) {
     return "publish";
   }
-  if (matchesPath(normalized, "/agent")) return "agent";
   if (matchesPath(normalized, "/hot") || matchesPath(normalized, "/research")) {
     return "hot";
   }

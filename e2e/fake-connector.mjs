@@ -38,6 +38,7 @@ let prefillDelayMs = 0;
 let lastPrefill = null;
 let lastDetection = null;
 const openedLogins = [];
+let disabledPlatforms = [];
 
 function shanghaiDateKey(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -110,6 +111,7 @@ function statusPayload() {
     tokenId,
     browserOpen: false,
     adapters,
+    disabledPlatforms,
     scheduler: { enabled: true, stoppedForLogin: false },
   };
 }
@@ -181,6 +183,10 @@ async function handleSync(req, res) {
   const trigger = body.trigger === "scheduled" ? "scheduled" : "manual";
   if (!platforms.includes(platform)) {
     sendJson(res, 400, { error: "不支持的平台。" });
+    return;
+  }
+  if (disabledPlatforms.includes(platform)) {
+    sendJson(res, 409, { error: "平台已禁用，请先启用后再同步。" });
     return;
   }
   if (!token) {
@@ -644,6 +650,7 @@ async function handleRequest(req, res) {
       lastPrefill = null;
       lastDetection = null;
       openedLogins.length = 0;
+      disabledPlatforms = [];
     }
     if (typeof body.prefillDelayMs === "number") {
       prefillDelayMs = Math.max(0, body.prefillDelayMs);
@@ -681,10 +688,31 @@ async function handleRequest(req, res) {
       await handlePair(req, res);
       return;
     }
+    if (url.pathname === "/platform-state") {
+      const body = await readJson(req);
+      if (!platforms.includes(body.platform) || typeof body.disabled !== "boolean") {
+        sendJson(res, 400, { error: "平台禁用参数不合法。" });
+        return;
+      }
+      disabledPlatforms = body.disabled
+        ? [...new Set([...disabledPlatforms, body.platform])]
+        : disabledPlatforms.filter((item) => item !== body.platform);
+      sendJson(res, 200, {
+        ok: true,
+        platform: body.platform,
+        disabled: body.disabled,
+        message: body.disabled ? "平台已禁用。" : "平台已启用。",
+      });
+      return;
+    }
     if (url.pathname === "/open-login") {
       const body = await readJson(req);
       if (!platforms.includes(body.platform)) {
         sendJson(res, 400, { error: "不支持的平台。" });
+        return;
+      }
+      if (disabledPlatforms.includes(body.platform)) {
+        sendJson(res, 409, { error: "平台已禁用，请先启用后再操作。" });
         return;
       }
       openedLogins.push(body.platform);

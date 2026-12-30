@@ -75,9 +75,32 @@ export type ChatWorkerInfo = {
   lastSeenAt: string | null;
 };
 
+export type ChatAutoMemory = {
+  id: string;
+  kind: string;
+  content: string;
+  createdAt: string;
+  revision: number;
+  sourceRef: string;
+};
+
+export type ChatSkillOption = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
+export type ChatDataSourceOption = {
+  id: string;
+  name: string;
+};
+
 export type ProjectChatState = {
-  projectId: string;
+  projectId: string | null;
   runs: ChatRunView[];
+  memories: ChatAutoMemory[];
+  availableSkills: ChatSkillOption[];
+  availableDataSources: ChatDataSourceOption[];
   model: ChatModelInfo;
   worker: ChatWorkerInfo;
   generatedAt: string;

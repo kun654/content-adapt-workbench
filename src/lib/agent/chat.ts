@@ -1,13 +1,16 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, isNull } from "drizzle-orm";
 import { getPublicModelConfig, type ModelEnv } from "@/lib/ai";
 import { getDb } from "@/lib/db";
 import { agentRunEvents, agentRuns, contentProjects } from "@/lib/db/schema";
+import { listDataSources } from "@/lib/mcp";
+import { listRecentAutoMemoriesForProject } from "@/lib/memory/entries";
 import {
   applyChatEvent,
   type ChatApproval,
   type ChatRunView,
   type ProjectChatState,
 } from "@/lib/projects/chat-view";
+import { listSkills } from "@/lib/skills";
 import { listApprovalsForRun, type ApprovalView } from "./approvals";
 import type { AgentDb } from "./db-tx";
 import { getWorkerAvailability } from "./worker-heartbeat";
@@ -32,25 +35,20 @@ function toChatApproval(view: ApprovalView): ChatApproval {
   };
 }
 
-export async function getProjectChatState(
-  projectId: string,
+async function buildChatState(
+  projectId: string | null,
   options: { db?: AgentDb; env?: ModelEnv; now?: Date } = {},
-): Promise<ProjectChatState | null> {
+): Promise<ProjectChatState> {
   const db = options.db ?? (await getDb());
   const now = options.now ?? new Date();
-  const project = db
-    .select({ id: contentProjects.id })
-    .from(contentProjects)
-    .where(eq(contentProjects.id, projectId))
-    .limit(1)
-    .get();
-  if (!project) {
-    return null;
-  }
   const recentRuns = db
     .select()
     .from(agentRuns)
-    .where(eq(agentRuns.projectId, projectId))
+    .where(
+      projectId === null
+        ? isNull(agentRuns.projectId)
+        : eq(agentRuns.projectId, projectId),
+    )
     .orderBy(desc(agentRuns.createdAt), desc(agentRuns.id))
     .limit(PROJECT_CHAT_RUN_LIMIT)
     .all()
@@ -103,9 +101,29 @@ export async function getProjectChatState(
 
   const publicModel = getPublicModelConfig(options.env ?? process.env);
   const workerAvailability = getWorkerAvailability(db, { now });
+  const memories =
+    projectId === null
+      ? []
+      : await listRecentAutoMemoriesForProject(projectId, { db, limit: 5 });
+  const availableSkills = listSkills(db)
+    .filter((skill) => skill.enabled)
+    .map((skill) => ({ id: skill.id, name: skill.name, slug: skill.slug }));
+  const availableDataSources = listDataSources(db)
+    .filter((source) => source.enabled)
+    .map((source) => ({ id: source.id, name: source.name }));
   return {
     projectId,
     runs,
+    memories: memories.map((memory) => ({
+      id: memory.id,
+      kind: memory.kind,
+      content: memory.content,
+      createdAt: memory.createdAt.toISOString(),
+      revision: memory.revision,
+      sourceRef: memory.sourceRef,
+    })),
+    availableSkills,
+    availableDataSources,
     model: {
       valid: publicModel.valid,
       providerLabel: publicModel.providerLabel,
@@ -121,4 +139,27 @@ export async function getProjectChatState(
     },
     generatedAt: now.toISOString(),
   };
+}
+
+export async function getProjectChatState(
+  projectId: string,
+  options: { db?: AgentDb; env?: ModelEnv; now?: Date } = {},
+): Promise<ProjectChatState | null> {
+  const db = options.db ?? (await getDb());
+  const project = db
+    .select({ id: contentProjects.id })
+    .from(contentProjects)
+    .where(eq(contentProjects.id, projectId))
+    .limit(1)
+    .get();
+  if (!project) {
+    return null;
+  }
+  return buildChatState(projectId, { ...options, db });
+}
+
+export async function getDefaultChatState(
+  options: { db?: AgentDb; env?: ModelEnv; now?: Date } = {},
+): Promise<ProjectChatState> {
+  return buildChatState(null, options);
 }

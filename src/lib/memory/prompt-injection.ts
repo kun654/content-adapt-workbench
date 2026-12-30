@@ -77,7 +77,7 @@ export type MemoryPromptContext = {
 };
 
 export async function buildMemoryPromptContext(input: {
-  projectId: string;
+  projectId?: string;
   query?: string;
   now?: Date;
   limit?: number;
@@ -90,7 +90,9 @@ export async function buildMemoryPromptContext(input: {
   const search = await searchMemories(
     {
       query: input.query ?? "",
-      projectId: input.projectId,
+      ...(input.projectId
+        ? { projectId: input.projectId }
+        : { scope: "global" as const }),
       limit: input.limit ?? DEFAULT_MEMORY_SEARCH_LIMIT,
       charBudget: input.charBudget ?? DEFAULT_MEMORY_CHAR_BUDGET,
       now,

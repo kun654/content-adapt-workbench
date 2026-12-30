@@ -667,7 +667,7 @@ export function proposeExternalAction(
   input: {
     sourceId: string;
     toolName: string;
-    projectId: string;
+    projectId: string | null;
     runId: string;
     toolCallId: string;
     args: unknown;

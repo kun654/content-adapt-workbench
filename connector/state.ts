@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  CONNECTOR_PLATFORM_IDS,
+  type ConnectorPlatformId,
+} from "./adapters/common/types.ts";
 
 export type ConnectorState = {
   version: 1;
@@ -8,6 +12,7 @@ export type ConnectorState = {
   riskAcceptedAt: string | null;
   token: string | null;
   tokenId: string | null;
+  disabledPlatforms: ConnectorPlatformId[];
 };
 
 export function getProjectRoot(): string {
@@ -38,7 +43,20 @@ export function defaultState(): ConnectorState {
     riskAcceptedAt: null,
     token: null,
     tokenId: null,
+    disabledPlatforms: [],
   };
+}
+
+function normalizeDisabledPlatforms(raw: unknown): ConnectorPlatformId[] {
+  if (!Array.isArray(raw)) return [];
+  const values = new Set(
+    raw.filter(
+      (item): item is ConnectorPlatformId =>
+        typeof item === "string" &&
+        (CONNECTOR_PLATFORM_IDS as readonly string[]).includes(item),
+    ),
+  );
+  return CONNECTOR_PLATFORM_IDS.filter((platform) => values.has(platform));
 }
 
 export function loadState(statePath: string = getStatePath()): ConnectorState {
@@ -68,6 +86,7 @@ export function loadState(statePath: string = getStatePath()): ConnectorState {
       typeof record.riskAcceptedAt === "string" ? record.riskAcceptedAt : null,
     token: typeof record.token === "string" && record.token ? record.token : null,
     tokenId: typeof record.tokenId === "string" && record.tokenId ? record.tokenId : null,
+    disabledPlatforms: normalizeDisabledPlatforms(record.disabledPlatforms),
   };
 }
 
@@ -109,6 +128,26 @@ export function savePairedToken(
 ): ConnectorState {
   const state = loadState(statePath);
   const next: ConnectorState = { ...state, token, tokenId };
+  saveState(next, statePath);
+  return next;
+}
+
+export function setPlatformDisabledState(
+  statePath: string,
+  platform: ConnectorPlatformId,
+  disabled: boolean,
+): ConnectorState {
+  const state = loadState(statePath);
+  const values = new Set(state.disabledPlatforms);
+  if (disabled) {
+    values.add(platform);
+  } else {
+    values.delete(platform);
+  }
+  const next: ConnectorState = {
+    ...state,
+    disabledPlatforms: CONNECTOR_PLATFORM_IDS.filter((id) => values.has(id)),
+  };
   saveState(next, statePath);
   return next;
 }

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { assertNoHorizontalOverflow } from "./helpers";
 
-test("四主菜单、二级导航、设置中心与演示数据页面互通", async ({ page }) => {
+test("三主菜单、助手入口、设置左右布局与演示数据页面互通", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/data$/);
   await expect(page.getByRole("heading", { name: "数据大屏", level: 1 })).toBeVisible();
@@ -10,11 +10,21 @@ test("四主菜单、二级导航、设置中心与演示数据页面互通", as
   await expect(page.getByRole("heading", { name: "流量汇总" })).toBeVisible();
 
   const mainNav = page.getByTestId("desktop-main-nav");
-  await expect(mainNav.getByRole("link")).toHaveCount(4);
-  for (const name of ["发布", "数据", "Agent 对话", "热点"]) {
+  await expect(mainNav.getByRole("link")).toHaveCount(3);
+  for (const name of ["发布", "数据", "热点"]) {
     await expect(mainNav.getByRole("link", { name, exact: true })).toBeVisible();
   }
   await expect(page.getByTestId("sidebar-settings-link")).toBeVisible();
+  await expect(page.getByRole("button", { name: "打开助手" })).toBeVisible();
+  await page.goto("/settings");
+  await expect(page).toHaveURL(/\/settings\/model$/);
+  await expect(page.getByRole("heading", { name: "模型设置", level: 1 })).toBeVisible();
+  await page.goto("/data");
+  await page.getByRole("button", { name: "打开助手" }).click();
+  await expect(page.getByTestId("assistant-sidebar")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
+  await page.getByRole("button", { name: "收起助手" }).click();
+  await expect(page.getByTestId("assistant-sidebar")).toHaveCount(0);
 
   await mainNav.getByRole("link", { name: "发布", exact: true }).click();
   await expect(page).toHaveURL(/\/workspace$/);
@@ -40,14 +50,22 @@ test("四主菜单、二级导航、设置中心与演示数据页面互通", as
   await page.getByRole("button", { name: "AI 工具", exact: true }).click();
   await expect(page.getByTestId("news-item")).toHaveCount(2);
 
-  await mainNav.getByRole("link", { name: "Agent 对话", exact: true }).click();
-  await expect(page).toHaveURL(/\/agent$/);
-  await expect(page.getByRole("heading", { name: "Agent 对话", level: 1 })).toBeVisible();
+  await page.goto("/agent");
+  await expect(page).toHaveURL(/\/data$/);
+  await expect(page.getByRole("heading", { name: "数据大屏", level: 1 })).toBeVisible();
 
   await page.getByTestId("sidebar-settings-link").click();
-  await expect(page).toHaveURL(/\/settings$/);
-  await expect(page.getByRole("heading", { name: "设置中心", level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/\/settings\/model$/);
+  await expect(page.getByRole("heading", { name: "模型设置", level: 1 })).toBeVisible();
   const settingsNav = page.getByRole("navigation", { name: "设置导航" });
+  await expect(settingsNav.getByRole("link")).toHaveCount(6);
+  for (const name of ["模型设置", "平台", "MCP 数据源", "技能", "记忆", "数据与导入"]) {
+    await expect(settingsNav.getByRole("link", { name, exact: true })).toBeVisible();
+  }
+  await expect(settingsNav.getByRole("link", { name: "模型设置" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await settingsNav.getByRole("link", { name: "MCP 数据源" }).click();
   await expect(page).toHaveURL(/\/settings\/data-sources$/);
   await expect(
@@ -79,8 +97,8 @@ test.describe("手机视口", () => {
 
     await page.goto("/data");
     await page.getByTestId("mobile-settings-link").click();
-    await expect(page).toHaveURL(/\/settings$/);
-    await expect(page.getByRole("heading", { name: "设置中心", level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(/\/settings\/model$/);
+    await expect(page.getByRole("heading", { name: "模型设置", level: 1 })).toBeVisible();
     await expect(page.getByTestId("mobile-settings-link")).toHaveAttribute(
       "aria-current",
       "page",

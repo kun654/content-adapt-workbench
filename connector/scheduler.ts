@@ -12,6 +12,7 @@ export type SyncSchedulerOptions = {
     platform: ConnectorPlatformId,
     trigger: "manual" | "scheduled",
   ) => Promise<ConnectorSyncOutcome>;
+  isDisabled?: (platform: ConnectorPlatformId) => boolean;
   intervalMs?: number;
   setIntervalFn?: typeof setInterval;
   clearIntervalFn?: typeof clearInterval;
@@ -90,6 +91,9 @@ export function createSyncScheduler(options: SyncSchedulerOptions): SyncSchedule
       try {
         for (const platform of options.platforms) {
           if (loginRequiredPlatforms.has(platform)) {
+            continue;
+          }
+          if (options.isDisabled?.(platform)) {
             continue;
           }
           try {

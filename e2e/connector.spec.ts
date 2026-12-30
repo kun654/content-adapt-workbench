@@ -19,7 +19,7 @@ test("设置页生成配对码、假连接器配对、同步写入数据、登�
   await page.goto("/settings/connections");
   await expect(page.getByTestId("connector-status")).toHaveText("连接器运行中");
   await expect(page.getByTestId("connector-offline-note")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "连接设置" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "平台", exact: true })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -93,6 +93,21 @@ test("设置页生成配对码、假连接器配对、同步写入数据、登�
   await expect(page.getByTestId("failure-reason-douyin")).toContainText("登录过期");
   await expect(page.getByText("小红书同步样例作品一")).toBeVisible();
   await expect(page.getByTestId(/^sync-batch-/)).toHaveCount(2);
+
+  // 平台禁用/启用：连接器持久化、禁用后按钮禁用、刷新仍保持
+  const douyinCard = page.getByTestId("platform-card-douyin");
+  await douyinCard.getByTestId("platform-toggle-douyin").click();
+  await expect(page.getByTestId("platform-toggle-message-douyin")).toContainText("已禁用");
+  await expect(page.getByTestId("platform-state-douyin")).toHaveText("已禁用");
+  await expect(douyinCard.getByRole("button", { name: "打开登录" })).toBeDisabled();
+  await expect(douyinCard.getByRole("button", { name: "立即同步" })).toBeDisabled();
+  await page.reload();
+  await expect(page.getByTestId("platform-state-douyin")).toHaveText("已禁用");
+  await expect(page.getByTestId("platform-toggle-douyin")).toHaveText("启用");
+  await page.getByTestId("platform-toggle-douyin").click();
+  await expect(page.getByTestId("platform-toggle-message-douyin")).toContainText("已启用");
+  await expect(page.getByTestId("platform-state-douyin")).toHaveText("需重新登录");
+  await expect(page.getByTestId("platform-toggle-douyin")).toHaveText("禁用");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await assertNoHorizontalOverflow(page);

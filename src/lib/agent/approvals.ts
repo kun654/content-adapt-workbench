@@ -60,7 +60,7 @@ export type ApprovalView = {
 
 export type RunStatusView = {
   id: string;
-  projectId: string;
+  projectId: string | null;
   status: string;
   permissionMode: string;
   errorKind: string | null;

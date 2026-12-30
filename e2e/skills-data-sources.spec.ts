@@ -77,6 +77,11 @@ test.afterAll(async () => {
 });
 
 async function sendChat(page: import("@playwright/test").Page, message: string) {
+  const openButton = page.getByRole("button", { name: "打开助手" });
+  if (await openButton.isVisible()) {
+    await openButton.click();
+  }
+  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
   await page.getByLabel("给 Agent 的消息").fill(message);
   await page.getByRole("button", { name: "发送", exact: true }).click();
 }
@@ -126,6 +131,14 @@ test("运营技能：内置列表、自定义技能版本、启用注入 PromptP
 
   // 新建项目运行：PromptPlan 注入技能正文，假模型回显标记
   await createProject(page, "技能注入项目", "母稿正文。");
+  await page.getByRole("button", { name: "打开助手" }).click();
+  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
+  await page.getByTestId("assistant-composer-plus").click();
+  const skillPicker = page.getByTestId("assistant-skill-picker");
+  await expect(skillPicker).toContainText("技能：自动");
+  await skillPicker.click();
+  await page.getByLabel("选择技能 E2E 标记技能 v2").check();
+  await expect(skillPicker).toContainText("技能：1 项");
   await sendChat(page, "请按技能回复");
   await expect(page.getByText("已按技能执行：E2E_SKILL_MARKER_SKILL_123")).toBeVisible();
 
@@ -191,6 +204,14 @@ test("MCP 数据源：添加不回显 env、测试连接、保存授权、写入
 
   // 对话触发写入提议：只创建待执行任务，不调用 MCP
   await createProject(page, "MCP 任务项目", "母稿正文。");
+  await page.getByRole("button", { name: "打开助手" }).click();
+  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
+  await page.getByTestId("assistant-composer-plus").click();
+  const mcpPicker = page.getByTestId("assistant-mcp-picker");
+  await expect(mcpPicker).toContainText("MCP：自动");
+  await mcpPicker.click();
+  await page.getByLabel("选择 MCP E2E 夹具数据源").check();
+  await expect(mcpPicker).toContainText("MCP：1 个");
   await sendChat(page, "请写一条 MCP 笔记");
   await expect(
     page.getByText("已创建待执行任务，请到数据源设置页人工确认后再执行。"),

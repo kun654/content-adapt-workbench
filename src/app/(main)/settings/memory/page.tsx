@@ -1,8 +1,5 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
-import { SectionTabs } from "@/components/layout/section-tabs";
-import { SETTINGS_TABS } from "@/components/layout/nav";
-
 import Link from "next/link";
 import { forgetMemoryEntryAction } from "@/app/actions/memory";
 import {
@@ -12,13 +9,7 @@ import {
 import { StylePreferencesForm } from "@/components/memory/style-preferences-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SettingsHeader, SettingsSection } from "@/components/settings/settings-section";
 import {
   listMemoryEntries,
   listMemoryVersions,
@@ -106,43 +97,23 @@ export default async function MemorySettingsPage({
   const projectTitleById = new Map(projects.map((project) => [project.id, project.title]));
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
-            风格偏好与长期记忆
-          </h1>
-          <p className="max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
-            显式风格偏好永远是强约束；记忆条目按来源溯源并保留版本历史。编辑学习与自动抽取只写入记忆条目，不会修改显式偏好。
-          </p>
-        </div>
+    <div className="motion-rise-in flex flex-col gap-6">
+      <SettingsHeader
+        title="风格偏好与长期记忆"
+        description="显式风格偏好永远是强约束；记忆条目按来源溯源并保留版本历史。编辑学习与自动抽取只写入记忆条目，不会修改显式偏好。"
+      />
 
-        <SectionTabs items={SETTINGS_TABS} ariaLabel="设置导航" />
+      <SettingsSection
+        title="风格偏好"
+        description="保存后 revision 递增；遇到并发更新时会保留你的输入并展示服务端最新版本，确认后以新 revision 重新提交。"
+      >
+        <StylePreferencesForm preferences={preferences} />
+      </SettingsSection>
 
-        <Card className="border-border/70 bg-card/95">
-          <CardHeader>
-            <CardTitle>
-              <h2>风格偏好</h2>
-            </CardTitle>
-            <CardDescription>
-              保存后 revision 递增；遇到并发更新时会保留你的输入并展示服务端最新版本，确认后以新 revision 重新提交。
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <StylePreferencesForm preferences={preferences} />
-          </CardContent>
-        </Card>
-
-        <Card className="border-border/70 bg-card/95">
-          <CardHeader>
-            <CardTitle>
-              <h2>新建记忆</h2>
-            </CardTitle>
-            <CardDescription>
-              手动记忆来源固定记录为 manual。可设置重要度、置信度与可选有效期；过期条目不参与检索。
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+      <SettingsSection
+        title="新建记忆"
+        description="手动记忆来源固定记录为 manual。可设置重要度、置信度与可选有效期；过期条目不参与检索。"
+      >
             <MemoryCreateForm
               projects={projects.map((project) => ({
                 id: project.id,
@@ -150,19 +121,13 @@ export default async function MemorySettingsPage({
               }))}
               idempotencyKey={`manual:${randomUUID()}`}
             />
-          </CardContent>
-        </Card>
+      </SettingsSection>
 
-        <Card className="border-border/70 bg-card/95">
-          <CardHeader>
-            <CardTitle>
-              <h2>记忆管理</h2>
-            </CardTitle>
-            <CardDescription>
-              共 {activeEntries.length} 条未删除记忆{deletedEntries.length > 0 ? `（另有 ${deletedEntries.length} 条已删除，可在下方查看删除记录）` : ""}；可按 scope / kind / source 筛选，查看结构化字段、证据原文、来源运行与版本历史。
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+      <SettingsSection
+        title="记忆管理"
+        description={`共 ${activeEntries.length} 条未删除记忆${deletedEntries.length > 0 ? `（另有 ${deletedEntries.length} 条已删除，可在下方查看删除记录）` : ""}；可按 scope / kind / source 筛选，查看结构化字段、证据原文、来源运行与版本历史。`}
+      >
+        <div className="flex flex-col gap-4">
             <form method="get" className="grid gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3.5 sm:grid-cols-[1fr_1fr_1fr_auto]">
               <div className="flex min-w-0 flex-col gap-1.5">
                 <label htmlFor="filter-scope" className="text-xs font-medium text-muted-foreground">
@@ -218,7 +183,7 @@ export default async function MemorySettingsPage({
                 <AlertDescription>暂无符合条件的记忆条目。</AlertDescription>
               </Alert>
             ) : (
-              <ul className="flex flex-col gap-4" aria-label="记忆条目列表">
+              <ul className="flex flex-col divide-y divide-border/50" aria-label="记忆条目列表">
                 {activeEntries.map((entry) => {
                   const expired =
                     entry.expiresAt !== null && entry.expiresAt.getTime() <= now.getTime();
@@ -232,7 +197,7 @@ export default async function MemorySettingsPage({
                     <li
                       key={entry.id}
                       data-testid="memory-entry"
-                      className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+                      className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
@@ -405,9 +370,8 @@ export default async function MemorySettingsPage({
                 </ul>
               </details>
             ) : null}
-          </CardContent>
-        </Card>
-      </main>
+        </div>
+      </SettingsSection>
     </div>
   );
 }

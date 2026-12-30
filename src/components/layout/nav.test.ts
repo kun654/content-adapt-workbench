@@ -20,7 +20,7 @@ describe("resolveActiveNav", () => {
     ["/calendar", "publish"],
     ["/projects/123", "publish"],
     ["/projects/new", "publish"],
-    ["/agent", "agent"],
+    ["/agent", undefined],
     ["/hot", "hot"],
     ["/hot/news", "hot"],
     ["/research", "hot"],
@@ -46,8 +46,8 @@ describe("isTabActive", () => {
   it("uses exact matching for overview tabs", () => {
     expect(isTabActive("/data", DATA_TABS[0])).toBe(true);
     expect(isTabActive("/data/trend", DATA_TABS[0])).toBe(false);
-    expect(isTabActive("/settings", SETTINGS_TABS[0])).toBe(true);
-    expect(isTabActive("/settings/model", SETTINGS_TABS[0])).toBe(false);
+    expect(isTabActive("/settings/model", SETTINGS_TABS[0])).toBe(true);
+    expect(isTabActive("/settings/skills", SETTINGS_TABS[0])).toBe(false);
   });
 
   it("matches nested paths for section tabs", () => {

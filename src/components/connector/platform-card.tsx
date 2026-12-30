@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import {
   openLoginAction,
+  setPlatformDisabledAction,
   syncPlatformAction,
   type ConnectorActionState,
 } from "@/app/actions/connector";
@@ -41,6 +42,7 @@ export type PlatformCardProps = {
   adapterVersion: string | null;
   verifiedAt: string | null;
   configError: string | null;
+  disabled: boolean;
   lastSuccessAtLabel: string | null;
   latestFailure: {
     errorKindLabel: string;
@@ -59,6 +61,7 @@ export function PlatformCard({
   adapterVersion,
   verifiedAt,
   configError,
+  disabled,
   lastSuccessAtLabel,
   latestFailure,
 }: PlatformCardProps) {
@@ -70,18 +73,26 @@ export function PlatformCard({
     syncPlatformAction,
     INITIAL_STATE,
   );
+  const [stateToggle, toggleAction, togglePending] = useActionState(
+    setPlatformDisabledAction,
+    INITIAL_STATE,
+  );
 
   const loginDisabled =
-    !connectorReachable || !riskAccepted || Boolean(configError) || loginPending;
+    disabled || !connectorReachable || !riskAccepted || Boolean(configError) || loginPending;
   const syncDisabled =
+    disabled ||
     !connectorReachable ||
     !riskAccepted ||
     !paired ||
     Boolean(configError) ||
     syncPending;
+  const toggleDisabled = !connectorReachable || !riskAccepted || togglePending;
 
   let disabledHint = "";
-  if (!connectorReachable) {
+  if (disabled) {
+    disabledHint = "该平台已禁用：已暂停打开登录与手动/定时同步，启用后可恢复。";
+  } else if (!connectorReachable) {
     disabledHint = "请先在本机终端运行 npm run connector 启动连接器。";
   } else if (!riskAccepted) {
     disabledHint = "需先在连接器终端确认风险告知后才能打开平台页面或同步。";
@@ -93,7 +104,7 @@ export function PlatformCard({
     <section
       data-testid={`platform-card-${platform}`}
       aria-label={`${displayName} 连接状态`}
-      className="flex flex-col gap-4 rounded-xl border border-border/70 bg-card/95 p-5 text-card-foreground shadow-[var(--shadow-card)]"
+      className="flex flex-col gap-3 border-t border-border/60 py-5 text-card-foreground first:border-t-0 md:[&:nth-child(2)]:border-t-0 md:[&:nth-child(2)]:pt-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -105,9 +116,13 @@ export function PlatformCard({
         </div>
         <span
           data-testid={`platform-state-${platform}`}
-          className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${stateBadgeClass(state)}`}
+          className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${
+            disabled
+              ? "border-border/70 bg-[var(--color-surface-muted)] text-muted-foreground"
+              : stateBadgeClass(state)
+          }`}
         >
-          {CONNECTION_STATE_LABELS[state]}
+          {disabled ? "已禁用" : CONNECTION_STATE_LABELS[state]}
         </span>
       </div>
 
@@ -171,6 +186,19 @@ export function PlatformCard({
             {syncPending ? "同步中…" : "立即同步"}
           </Button>
         </form>
+        <form action={toggleAction} className="ml-auto">
+          <input type="hidden" name="platform" value={platform} />
+          <input type="hidden" name="disabled" value={disabled ? "false" : "true"} />
+          <Button
+            type="submit"
+            variant="ghost"
+            size="sm"
+            disabled={toggleDisabled}
+            data-testid={`platform-toggle-${platform}`}
+          >
+            {togglePending ? "处理中…" : disabled ? "启用" : "禁用"}
+          </Button>
+        </form>
       </div>
 
       {disabledHint ? (
@@ -193,6 +221,15 @@ export function PlatformCard({
           className={messageClass(syncState.ok)}
         >
           {syncState.message}
+        </p>
+      ) : null}
+      {stateToggle.message ? (
+        <p
+          role={stateToggle.ok ? "status" : "alert"}
+          data-testid={`platform-toggle-message-${platform}`}
+          className={messageClass(stateToggle.ok)}
+        >
+          {stateToggle.message}
         </p>
       ) : null}
     </section>

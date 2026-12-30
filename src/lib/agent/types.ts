@@ -152,7 +152,7 @@ export type StoredToolResult = {
 };
 
 export type AgentInput = {
-  projectId: string;
+  projectId?: string | null;
   input: string;
 };
 

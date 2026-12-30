@@ -386,21 +386,25 @@ export function detectPlatformsInInput(input: string): string[] {
 export function resolveSkillsForRun(
   input: {
     db: Database;
-    projectId: string;
+    projectId?: string;
     input: string;
   },
-  options: { now?: Date } = {},
+  options: { now?: Date; skillIds?: string[] } = {},
 ): ResolvedSkill[] {
   ensureBuiltinSkills(input.db, options);
   const scenarios = detectRunScenarios(input.input);
   const platforms = new Set<string>(detectPlatformsInInput(input.input));
-  const variantRows = input.db
-    .select({ platform: platformVariants.platform })
-    .from(platformVariants)
-    .where(eq(platformVariants.projectId, input.projectId))
-    .all();
-  for (const row of variantRows) platforms.add(row.platform);
+  if (input.projectId) {
+    const variantRows = input.db
+      .select({ platform: platformVariants.platform })
+      .from(platformVariants)
+      .where(eq(platformVariants.projectId, input.projectId))
+      .all();
+    for (const row of variantRows) platforms.add(row.platform);
+  }
 
+  const allowedSkillIds =
+    options.skillIds === undefined ? null : new Set(options.skillIds);
   const rows = input.db
     .select()
     .from(skills)
@@ -409,6 +413,7 @@ export function resolveSkillsForRun(
     .all();
   return rows
     .filter((row) => {
+      if (allowedSkillIds && !allowedSkillIds.has(row.id)) return false;
       const applies = row.appliesToJson;
       if (applies.includes("all")) return true;
       const scenarioTokens = applies.filter((token) =>

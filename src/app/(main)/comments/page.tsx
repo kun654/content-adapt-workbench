@@ -214,7 +214,7 @@ export default async function CommentsPage({
                 <AlertDescription>
                   连接器尚未配对，请到{" "}
                   <Link href="/settings/connections" className="font-medium underline">
-                    设置中心 · 连接设置
+                    设置 · 平台
                   </Link>{" "}
                   生成配对码并完成配对。
                 </AlertDescription>

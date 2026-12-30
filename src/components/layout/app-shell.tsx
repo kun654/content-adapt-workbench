@@ -1,6 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
+import {
+  useCallback,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,13 +19,20 @@ import {
   Sparkles,
 } from "lucide-react";
 import { cn } from "cn";
-import { buttonVariants } from "@/components/ui/button";
+import { AssistantSidebar } from "@/components/agent/agent-sidebar";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  DEFAULT_ASSISTANT_WIDTH,
+  clampAssistantWidth,
+  readStoredAssistantWidth,
+  subscribeBrowserPreference,
+  writeStoredAssistantWidth,
+} from "@/lib/agent/execution-mode";
 import { NAV_ITEMS, SETTINGS_NAV_ITEM, resolveActiveNav } from "./nav";
 
 const NAV_ICONS = {
   publish: Send,
   data: BarChart3,
-  agent: Bot,
   hot: Flame,
 } as const;
 
@@ -48,9 +61,25 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
   const active = resolveActiveNav(pathname);
   const settingsActive = active === SETTINGS_NAV_ITEM.key;
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const assistantWidth = useSyncExternalStore(
+    subscribeBrowserPreference,
+    () => readStoredAssistantWidth(window.innerWidth),
+    () => DEFAULT_ASSISTANT_WIDTH,
+  );
+
+  const updateAssistantWidth = useCallback((next: number) => {
+    writeStoredAssistantWidth(clampAssistantWidth(next, window.innerWidth));
+  }, []);
+
+  const openAssistant = useCallback(() => setAssistantOpen(true), []);
+  const closeAssistant = useCallback(() => setAssistantOpen(false), []);
 
   return (
-    <div className="min-h-screen w-full lg:flex lg:gap-4 lg:p-3">
+    <div
+      className="min-h-screen w-full lg:flex lg:gap-4 lg:p-3"
+      style={{ "--assistant-width": `${assistantWidth}px` } as CSSProperties}
+    >
       <aside className="glass-surface-strong sticky top-3 hidden h-[calc(100vh-1.5rem)] w-[232px] shrink-0 flex-col rounded-[22px] p-4 lg:flex">
         <Link href="/data" className="flex items-center gap-2.5 rounded-[14px] outline-none">
           <BrandMark />
@@ -131,7 +160,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        data-assistant-open={assistantOpen ? "true" : "false"}
+        className="app-content flex min-w-0 flex-1 flex-col"
+      >
         <header className="glass-surface sticky top-0 z-30 flex min-h-[52px] items-center justify-between gap-3 px-4 py-2 lg:hidden">
           <Link
             href="/data"
@@ -185,6 +217,29 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
       </div>
+
+      {!assistantOpen ? (
+        <Button
+          type="button"
+          size="lg"
+          aria-label="打开助手"
+          aria-expanded={false}
+          data-testid="assistant-toggle"
+          onClick={openAssistant}
+          className="fixed right-4 bottom-24 z-40 gap-2 rounded-full px-5 shadow-[var(--shadow-card-hover)] lg:right-6 lg:bottom-6"
+        >
+          <Bot className="size-4" aria-hidden="true" />
+          助手
+        </Button>
+      ) : null}
+
+      {assistantOpen ? (
+        <AssistantSidebar
+          width={assistantWidth}
+          onWidthChange={updateAssistantWidth}
+          onClose={closeAssistant}
+        />
+      ) : null}
     </div>
   );
 }

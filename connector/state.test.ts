@@ -8,6 +8,7 @@ import {
   loadState,
   savePairedToken,
   saveState,
+  setPlatformDisabledState,
 } from "./state.ts";
 
 const tempDirs: string[] = [];
@@ -57,6 +58,22 @@ describe("连接器本地状态文件", () => {
     expect(acceptRisk(statePath, new Date("2026-12-28T00:00:00.000Z")).riskAcceptedAt).toBe(
       acceptedAt.toISOString(),
     );
+  });
+
+  it("平台禁用状态写入本地状态文件并可重复切换", () => {
+    const statePath = tempStatePath();
+    expect(defaultState().disabledPlatforms).toEqual([]);
+    setPlatformDisabledState(statePath, "douyin", true);
+    expect(loadState(statePath).disabledPlatforms).toEqual(["douyin"]);
+    setPlatformDisabledState(statePath, "wechat", true);
+    setPlatformDisabledState(statePath, "douyin", false);
+    expect(loadState(statePath).disabledPlatforms).toEqual(["wechat"]);
+
+    fs.writeFileSync(
+      statePath,
+      JSON.stringify({ riskAccepted: true, disabledPlatforms: ["wechat", "bogus"] }),
+    );
+    expect(loadState(statePath).disabledPlatforms).toEqual(["wechat"]);
   });
 
   it("状态文件损坏或格式非法时明确报错", () => {

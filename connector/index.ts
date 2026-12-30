@@ -194,6 +194,7 @@ async function main(): Promise<void> {
         }
         return runtimeHolder.current.sync(platform, trigger);
       },
+      isDisabled: (platform) => loadState(statePath).disabledPlatforms.includes(platform),
       onError: (message) => console.error(`[定时同步] ${message}`),
     });
 

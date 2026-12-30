@@ -74,6 +74,7 @@ function makeRuntime(options?: { riskAccepted?: boolean }) {
       paired: true,
       tokenId: "token-1",
       browserOpen: false,
+      disabledPlatforms: [],
       adapters: [
         {
           platform: "xiaohongshu",
@@ -90,6 +91,7 @@ function makeRuntime(options?: { riskAccepted?: boolean }) {
     syncComments,
     prefill,
     detectReceipt,
+    setPlatformDisabled: vi.fn(),
   };
   return {
     runtime,
@@ -244,6 +246,40 @@ describe("连接器本地 HTTP API", () => {
     expect(ok.status).toBe(200);
     expect(await ok.json()).toMatchObject({ ok: true, paired: true, tokenId: "token-1" });
     expect(spies.pair).toHaveBeenCalledWith("ABCD1234");
+  });
+
+  it("平台禁用接口校验平台与布尔值并转交运行时", async () => {
+    const { runtime } = makeRuntime();
+    const setPlatformDisabled = runtime.setPlatformDisabled as ReturnType<typeof vi.fn>;
+    handle = await startConnectorServer(runtime, { port: 0 });
+
+    const invalidPlatform = await postJson("/platform-state", {
+      platform: "tiktok",
+      disabled: true,
+    });
+    expect(invalidPlatform.status).toBe(400);
+    const invalidValue = await postJson("/platform-state", {
+      platform: "douyin",
+      disabled: "yes",
+    });
+    expect(invalidValue.status).toBe(400);
+    expect(setPlatformDisabled).not.toHaveBeenCalled();
+
+    const disabled = await postJson("/platform-state", {
+      platform: "douyin",
+      disabled: true,
+    });
+    expect(disabled.status).toBe(200);
+    expect(setPlatformDisabled).toHaveBeenCalledWith("douyin", true);
+    const body = (await disabled.json()) as { message: string };
+    expect(body.message).toContain("已禁用");
+
+    const enabled = await postJson("/platform-state", {
+      platform: "douyin",
+      disabled: false,
+    });
+    expect(enabled.status).toBe(200);
+    expect(setPlatformDisabled).toHaveBeenCalledWith("douyin", false);
   });
 
   it("打开登录只转交白名单平台，非法平台被拒绝", async () => {

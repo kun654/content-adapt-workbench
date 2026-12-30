@@ -24,7 +24,19 @@ function niceTicks(min: number, max: number): number[] {
   return ticks;
 }
 
-export function DemoFanChart({ points }: { points: DemoFanPoint[] }) {
+export function DemoTrendChart({
+  points,
+  title,
+  metricName,
+  valueLabel,
+  deltaLabel,
+}: {
+  points: DemoFanPoint[];
+  title: string;
+  metricName: string;
+  valueLabel: string;
+  deltaLabel: string;
+}) {
   const gradientId = useId().replace(/:/g, "");
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -85,8 +97,8 @@ export function DemoFanChart({ points }: { points: DemoFanPoint[] }) {
 
   const summary =
     activePoint && activeIndex !== null
-      ? `${activePoint.label} 粉丝 ${formatFull(activePoint.value)}，当日净增 ${activePoint.gained}`
-      : `近 ${points.length} 天粉丝从 ${formatFull(points[0].value)} 增长到 ${formatFull(points[points.length - 1].value)}`;
+      ? `${activePoint.label} ${metricName} ${formatFull(activePoint.value)}，${deltaLabel} ${activePoint.gained >= 0 ? "+" : ""}${formatFull(activePoint.gained)}`
+      : `近 ${points.length} 天${metricName}每日趋势，最后一日 ${formatFull(points[points.length - 1]?.value ?? 0)}`;
 
   return (
     <div className="flex flex-col gap-3">
@@ -94,7 +106,7 @@ export function DemoFanChart({ points }: { points: DemoFanPoint[] }) {
         ref={containerRef}
         role="group"
         tabIndex={0}
-        aria-label={`粉丝增长趋势图，${summary}。可用左右方向键查看每日数据。`}
+        aria-label={`${title}图，${summary}。可用左右方向键查看每日数据。`}
         onPointerMove={(event) => handlePointer(event.clientX)}
         onPointerLeave={() => setActiveIndex(null)}
         onBlur={() => setActiveIndex(null)}
@@ -104,10 +116,10 @@ export function DemoFanChart({ points }: { points: DemoFanPoint[] }) {
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           role="img"
-          aria-label={`粉丝增长趋势，${summary}`}
+          aria-label={`${title}，${summary}`}
           className="h-auto w-full"
         >
-          <title>{`近 ${points.length} 天粉丝增长趋势（演示数据）`}</title>
+          <title>{`${title}（演示数据）`}</title>
           <defs>
             <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stopColor="var(--color-brand)" stopOpacity="0.24" />
@@ -210,10 +222,10 @@ export function DemoFanChart({ points }: { points: DemoFanPoint[] }) {
           >
             <span className="font-semibold text-foreground">{activePoint.label}</span>
             <span className="tabular-nums text-foreground">
-              粉丝 {formatFull(activePoint.value)}
+              {metricName} {formatFull(activePoint.value)}
             </span>
             <span className="tabular-nums text-muted-foreground">
-              当日净增 {activePoint.gained >= 0 ? "+" : ""}
+              {deltaLabel} {activePoint.gained >= 0 ? "+" : ""}
               {formatFull(activePoint.gained)}
             </span>
           </div>
@@ -229,8 +241,8 @@ export function DemoFanChart({ points }: { points: DemoFanPoint[] }) {
             <thead className="text-muted-foreground">
               <tr>
                 <th className="py-1 pr-3 font-medium">日期</th>
-                <th className="py-1 pr-3 font-medium">粉丝总数</th>
-                <th className="py-1 font-medium">当日净增</th>
+                <th className="py-1 pr-3 font-medium">{valueLabel}</th>
+                <th className="py-1 font-medium">{deltaLabel}</th>
               </tr>
             </thead>
             <tbody className="tabular-nums text-foreground">
@@ -240,7 +252,7 @@ export function DemoFanChart({ points }: { points: DemoFanPoint[] }) {
                   <td className="py-1 pr-3">{formatFull(point.value)}</td>
                   <td className="py-1">
                     {point.gained >= 0 ? "+" : ""}
-                    {point.gained}
+                    {formatFull(point.gained)}
                   </td>
                 </tr>
               ))}

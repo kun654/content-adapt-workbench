@@ -100,7 +100,15 @@
   --radius-pill: 9999px;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.07);
+  --shadow-dashboard-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+  --shadow-dashboard-card-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 18px 40px rgba(0, 0, 0, 0.11);
   --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.14);
+
+  /* 数据大屏平台色（仅用于图表/圆点/细条等视觉区分，不承载状态语义） */
+  --platform-xiaohongshu: #ff2442;
+  --platform-wechat: #07c160;
+  --platform-douyin: #1d1d1f;
+  --platform-shipinhao: #fa9d3b;
 
   /* 间距与布局 */
   --space-1: 4px;
@@ -133,6 +141,8 @@
   --motion-spring-mass: 1;
   --motion-press-scale: 0.97;
   --motion-hover-lift: -2px;
+  --motion-dashboard-lift: -8px;
+  --motion-dashboard-duration: 260ms;
   --motion-sheet-offset: 100%;
   --motion-toast-offset: 8px;
   --motion-stagger: 40ms;
@@ -215,7 +225,11 @@
 
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
     --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.4);
+    --shadow-dashboard-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.28);
+    --shadow-dashboard-card-hover: 0 2px 6px rgba(0, 0, 0, 0.45), 0 22px 48px rgba(0, 0, 0, 0.5);
     --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.55);
+
+    --platform-douyin: #f5f5f7;
   }
 }
 
@@ -293,6 +307,71 @@
   .motion-capsule-in {
     animation: wb-capsule-in var(--motion-duration-base) var(--motion-ease-spring) both;
   }
+}
+
+/* 数据大屏卡片：hover 抬起 8px 并加深阴影，只用 CSS transition；触控设备不位移 */
+.dashboard-card {
+  box-shadow: var(--shadow-dashboard-card);
+  transition:
+    transform var(--motion-dashboard-duration) var(--motion-ease-spring),
+    box-shadow var(--motion-dashboard-duration) var(--motion-ease-spring),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard),
+    background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-card:hover {
+    transform: translateY(var(--motion-dashboard-lift));
+    box-shadow: var(--shadow-dashboard-card-hover);
+  }
+}
+
+/* 数字滚动：::after 用目标值预留宽度，避免逐帧长度变化导致相邻内容抖动 */
+.count-up-number {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+.count-up-number::after {
+  content: attr(data-target);
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.count-up-number > [aria-hidden="true"] {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+/* 数据大屏平台卡片：CSS 3D 翻转（点击/键盘 Enter 或 Space 由 button 触发） */
+.flip-card {
+  perspective: 1200px;
+}
+
+.flip-card-inner {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 560ms var(--motion-ease-spring);
+}
+
+.flip-card[data-flipped="true"] .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.flip-card-back {
+  transform: rotateY(180deg);
 }
 
 /* 键盘焦点：3px 系统蓝、外偏 2px（Apple HIG / web-build Focus ring）；输入控件 2px */
@@ -381,6 +460,25 @@
   }
 }
 
+.assistant-sidebar {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .assistant-sidebar {
+    width: var(--assistant-width, 440px);
+    max-width: calc(100vw - 24px);
+  }
+
+  .app-content[data-assistant-open="true"] {
+    padding-right: calc(var(--assistant-width, 440px) + 12px);
+  }
+
+  .app-content {
+    transition: padding-right var(--motion-duration-base) var(--motion-ease-spring);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-duration-instant: 1ms;
@@ -390,6 +488,7 @@
     --motion-duration-sheet: 1ms;
     --motion-press-scale: 1;
     --motion-hover-lift: 0px;
+    --motion-dashboard-lift: 0px;
     --motion-sheet-offset: 0%;
     --motion-toast-offset: 0px;
     --motion-stagger: 0ms;

@@ -89,7 +89,7 @@ export function DataSourceCard({
   } else if (!riskAccepted) {
     disabledHint = "需先在连接器终端确认风险告知后才能同步。";
   } else if (!paired) {
-    disabledHint = "请先到连接设置完成配对后再同步。";
+    disabledHint = "请先到设置 · 平台完成配对后再同步。";
   }
 
   const sourcesText =
@@ -101,7 +101,7 @@ export function DataSourceCard({
     <section
       data-testid={`data-platform-card-${platform}`}
       aria-label={`${displayName} 数据源状态`}
-      className="flex flex-col gap-4 rounded-xl border border-border/70 bg-card/95 p-5 text-card-foreground shadow-[var(--shadow-card)]"
+      className="flex flex-col gap-3 border-t border-border/60 py-4 text-card-foreground first:border-t-0 md:[&:nth-child(2)]:border-t-0"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -128,7 +128,7 @@ export function DataSourceCard({
         </div>
         <div
           data-testid={`data-latest-batch-${platform}`}
-          className="flex flex-col gap-1.5 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/50 px-3 py-2.5"
+          className="flex flex-col gap-1.5 border-t border-border/50 pt-2.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-muted-foreground">最近批次结果</span>

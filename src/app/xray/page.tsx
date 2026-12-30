@@ -73,11 +73,11 @@ export default async function XrayPage({
           actions={
             <>
               <Link
-                href="/agent"
+                href="/workspace"
                 className={buttonVariants({ variant: "outline", size: "sm" })}
               >
                 <Bot className="size-4" aria-hidden="true" />
-                Agent 对话
+                内容项目
               </Link>
               <Link
                 href="/settings/model"
@@ -160,7 +160,7 @@ export default async function XrayPage({
           <section className="rounded-[22px] border border-dashed border-border/70 bg-card/70 p-6 text-sm leading-relaxed text-muted-foreground">
             {hasFilter
               ? "当前筛选条件下没有运行记录。可以清除筛选查看全部运行。"
-              : "还没有运行记录。在 Agent 对话中发起一次运行后，这里会显示时间线、审批、延迟与成本。"}
+              : "还没有运行记录。在助手侧栏中发起一次运行后，这里会显示时间线、审批、延迟与成本。"}
           </section>
         ) : (
           <ul className="flex min-w-0 flex-col gap-3" data-testid="xray-run-list">
@@ -186,7 +186,7 @@ export default async function XrayPage({
                       {permissionModeLabel(run.permissionMode)}
                     </span>
                     <span className="text-[11px] text-muted-foreground">
-                      {run.projectTitle ?? "未命名项目"}
+                      {run.projectId ? (run.projectTitle ?? "未命名项目") : "默认会话"}
                     </span>
                     <time
                       dateTime={run.createdAt.toISOString()}

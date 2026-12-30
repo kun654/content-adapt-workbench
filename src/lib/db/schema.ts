@@ -408,9 +408,9 @@ export const agentRuns = sqliteTable(
   "agent_runs",
   {
     id: text("id").primaryKey(),
-    projectId: text("project_id")
-      .notNull()
-      .references(() => contentProjects.id, { onDelete: "cascade" }),
+    projectId: text("project_id").references(() => contentProjects.id, {
+      onDelete: "cascade",
+    }),
     input: text("input").notNull(),
     strategy: text("strategy").$type<AgentStrategy>().notNull().default("grounded_agent_loop"),
     permissionMode: text("permission_mode").$type<AgentPermissionMode>().notNull().default("ask"),

@@ -3,6 +3,7 @@ import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Message } from "@/lib/ai";
 import { getDb } from "@/lib/db";
+import { listActiveMcpTools, mcpToolName } from "@/lib/mcp";
 import { buildMemoryPromptContext } from "@/lib/memory/prompt-injection";
 import { resolveSkillsForRun } from "@/lib/skills";
 import { agentJobs, agentRuns, approvals, toolCalls, usageLedger } from "@/lib/db/schema";
@@ -23,7 +24,11 @@ import {
   updateRunStatusTx,
   type AgentRunRow,
 } from "./state";
-import { createRuntimeToolRegistry, type ToolRegistry } from "./tools";
+import {
+  createConversationRuntimeToolRegistry,
+  createRuntimeToolRegistry,
+  type ToolRegistry,
+} from "./tools";
 import type {
   AgentCheckpoint,
   AgentLease,
@@ -50,12 +55,16 @@ export class AgentRunCreationError extends Error {
 }
 
 const createRunSchema = z.object({
-  projectId: z.string({ error: "缺少内容项目 ID" }).trim().min(1, { error: "缺少内容项目 ID" }),
+  projectId: z
+    .union([z.string().trim().min(1), z.null()])
+    .optional(),
   input: z
     .string({ error: "请输入要交给 Agent 的内容" })
     .trim()
     .min(1, { error: "请输入要交给 Agent 的内容" }),
   permissionMode: z.enum(AGENT_PERMISSION_MODES, { error: "权限模式不合法" }).optional(),
+  skillIds: z.array(z.string().trim().min(1)).max(20).optional(),
+  dataSourceIds: z.array(z.string().trim().min(1)).max(20).optional(),
 });
 
 export async function createAgentRun(
@@ -81,8 +90,11 @@ export async function createAgentRun(
       `输入不能超过 ${config.maxInputChars} 个字。`,
     );
   }
-  const project = await getProject(parsed.data.projectId);
-  if (!project) {
+  const requestedProjectId = parsed.data.projectId ?? null;
+  const project = requestedProjectId
+    ? await getProject(requestedProjectId)
+    : null;
+  if (requestedProjectId && !project) {
     throw new AgentRunCreationError("project_not_found", "内容项目不存在。");
   }
 
@@ -96,13 +108,30 @@ export async function createAgentRun(
       budgetViolationMessage(budget) ?? "已达到预算上限，无法创建新运行。",
     );
   }
+  const selectedDataSourceIds = parsed.data.dataSourceIds;
+  const onlyMcpToolNames =
+    selectedDataSourceIds === undefined
+      ? undefined
+      : listActiveMcpTools(db)
+          .filter((entry) => selectedDataSourceIds.includes(entry.sourceId))
+          .map((entry) => mcpToolName(entry.sourceId, entry.toolName));
+  const buildRuntimeRegistry = project
+    ? createRuntimeToolRegistry
+    : createConversationRuntimeToolRegistry;
   const runtimeRegistry = options.registry
     ? { registry: options.registry, mcpToolNames: [] as string[] }
-    : await createRuntimeToolRegistry({ db });
+    : await buildRuntimeRegistry({
+        db,
+        ...(onlyMcpToolNames === undefined ? {} : { onlyMcpToolNames }),
+      });
   const registry = runtimeRegistry.registry;
   const resolvedSkills = resolveSkillsForRun(
-    { db, projectId: project.id, input: parsed.data.input },
-    { now },
+    {
+      db,
+      ...(project ? { projectId: project.id } : {}),
+      input: parsed.data.input,
+    },
+    { now, skillIds: parsed.data.skillIds },
   );
   const userMessage: Message = {
     role: "user",
@@ -117,7 +146,7 @@ export async function createAgentRun(
     usage: { inputTokens: 0, outputTokens: 0, costMicros: 0 },
   };
   const memoryContext = await buildMemoryPromptContext({
-    projectId: project.id,
+    ...(project ? { projectId: project.id } : {}),
     query: parsed.data.input,
     now,
     db,
@@ -149,7 +178,7 @@ export async function createAgentRun(
       tx.insert(agentRuns)
         .values({
           id: runId,
-          projectId: project.id,
+          projectId: project?.id ?? null,
           input: parsed.data.input,
           strategy: "grounded_agent_loop",
           permissionMode,
@@ -176,7 +205,7 @@ export async function createAgentRun(
         runId,
         "run.queued",
         {
-          project_id: project.id,
+          project_id: project?.id ?? null,
           strategy: "grounded_agent_loop",
           permission_mode: permissionMode,
         },

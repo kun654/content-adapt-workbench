@@ -91,15 +91,25 @@ export {
   type ToolSummary,
 } from "./registry";
 
-export function createDefaultToolRegistry(): ToolRegistry {
-  const registry = new ToolRegistry();
-  registry.register(getProjectSummaryTool);
-  registry.register(saveMasterDraftTool);
+function registerConversationTools(registry: ToolRegistry): void {
   registry.register(saveMemoryTool);
   registry.register(updateMemoryTool);
   registry.register(forgetMemoryTool);
   registry.register(searchMemoriesTool);
   registry.register(updateStylePreferencesTool);
+}
+
+export function createConversationToolRegistry(): ToolRegistry {
+  const registry = new ToolRegistry();
+  registerConversationTools(registry);
+  return registry;
+}
+
+export function createDefaultToolRegistry(): ToolRegistry {
+  const registry = new ToolRegistry();
+  registry.register(getProjectSummaryTool);
+  registry.register(saveMasterDraftTool);
+  registerConversationTools(registry);
   registry.register(generatePlatformVariantsTool);
   registry.register(regeneratePlatformVariantTool);
   registry.register(updateVariantTool);
@@ -129,6 +139,18 @@ export async function createRuntimeToolRegistry(input: {
   onlyMcpToolNames?: string[];
 }): Promise<{ registry: ToolRegistry; mcpToolNames: string[] }> {
   const registry = createDefaultToolRegistry();
+  const mcpToolNames = await registerMcpTools(registry, {
+    db: input.db,
+    onlyMcpToolNames: input.onlyMcpToolNames,
+  });
+  return { registry, mcpToolNames };
+}
+
+export async function createConversationRuntimeToolRegistry(input: {
+  db: import("@/lib/db").Database;
+  onlyMcpToolNames?: string[];
+}): Promise<{ registry: ToolRegistry; mcpToolNames: string[] }> {
+  const registry = createConversationToolRegistry();
   const mcpToolNames = await registerMcpTools(registry, {
     db: input.db,
     onlyMcpToolNames: input.onlyMcpToolNames,

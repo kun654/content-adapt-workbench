@@ -11,30 +11,21 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { DemoBadge } from "@/components/layout/demo-badge";
-import { DemoFanChart } from "./demo-fan-chart";
+import { CountUpNumber } from "./count-up-number";
+import { DemoPlatformCards } from "./demo-platform-cards";
+import { DemoTrendChart } from "./demo-trend-chart";
 import {
   DEMO_DATA_NOTE,
   DEMO_DATA_SNAPSHOT_LABEL,
   type DemoDashboardData,
-  type DemoPlatformFans,
 } from "./demo-data";
-import { Sparkline } from "./sparkline";
 
 function formatFull(value: number): string {
   return value.toLocaleString("zh-CN");
 }
 
-function formatCompact(value: number): string {
-  if (value >= 10_000) return `${(value / 10_000).toFixed(1)} 万`;
-  return formatFull(value);
-}
-
 function formatSigned(value: number): string {
   return `${value >= 0 ? "+" : ""}${formatFull(value)}`;
-}
-
-function platformShare(platform: DemoPlatformFans, total: number): number {
-  return total > 0 ? (platform.followers / total) * 100 : 0;
 }
 
 function KpiCard({
@@ -42,50 +33,92 @@ function KpiCard({
   value,
   hint,
   icon,
-  sparkline,
+  testId,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   hint: string;
   icon: ReactNode;
-  sparkline?: { values: number[]; label: string };
+  testId?: string;
 }) {
   return (
-    <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)]">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+    <article
+      data-testid={testId}
+      className="dashboard-card group relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-[22px] border border-border/70 bg-card/95 p-5"
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -top-12 size-32 rounded-full bg-[radial-gradient(circle,var(--color-brand-soft),transparent_68%)] opacity-80 transition-transform duration-300 group-hover:scale-110"
+      />
+      <div className="relative flex items-start justify-between gap-2">
+        <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
         <span
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
+          className="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)] ring-1 ring-[color-mix(in_oklab,var(--color-brand)_16%,transparent)]"
         >
           {icon}
         </span>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <p className="text-[26px] leading-none font-bold tracking-tight tabular-nums">
-          {value}
-        </p>
-        {sparkline ? (
-          <Sparkline
-            values={sparkline.values}
-            label={sparkline.label}
-            className="h-8 w-20 shrink-0"
-          />
-        ) : null}
-      </div>
-      <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>
+      <div className="relative flex items-end">{value}</div>
+      <p className="relative text-xs leading-relaxed text-muted-foreground">{hint}</p>
     </article>
   );
 }
 
-function ProgressBar({ percent }: { percent: number }) {
+function TrendHeroCard({
+  title,
+  label,
+  value,
+  badge,
+  hint,
+  icon,
+  chart,
+  testId,
+}: {
+  title: string;
+  label: string;
+  value: ReactNode;
+  badge: string;
+  hint: string;
+  icon: ReactNode;
+  chart: ReactNode;
+  testId?: string;
+}) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-surface-muted)]">
-      <div
-        className="h-full rounded-full bg-primary"
-        style={{ width: `${Math.max(4, Math.min(100, percent))}%` }}
+    <article
+      data-testid={testId}
+      className="dashboard-card group relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-[22px] border border-border/70 bg-card/95 p-4 sm:p-5"
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-12 -top-14 size-40 rounded-full bg-[radial-gradient(circle,var(--color-brand-soft),transparent_68%)] opacity-90 transition-transform duration-300 group-hover:scale-110"
       />
-    </div>
+      <div className="relative flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-bold tracking-tight">{title}</h2>
+            <DemoBadge />
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>
+        </div>
+        <span
+          aria-hidden="true"
+          className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)] ring-1 ring-[color-mix(in_oklab,var(--color-brand)_16%,transparent)]"
+        >
+          {icon}
+        </span>
+      </div>
+      <div className="relative flex flex-wrap items-end justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">{label}</span>
+          {value}
+        </div>
+        <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-brand-ink)] tabular-nums">
+          {badge}
+        </span>
+      </div>
+      <div className="relative">{chart}</div>
+    </article>
   );
 }
 
@@ -114,124 +147,94 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          label="全平台粉丝"
-          value={formatFull(data.fansTotal)}
-          hint={`近 ${data.days} 天 ${formatSigned(data.fansGrowth)}（较期初 +${fansGrowthRate.toFixed(1)}%）`}
-          icon={<Users className="size-4" aria-hidden="true" />}
-          sparkline={{
-            values: data.fanSeries.map((point) => point.value),
-            label: `近 ${data.days} 天粉丝增长迷你趋势`,
-          }}
+      <div className="grid gap-4 xl:grid-cols-2">
+        <TrendHeroCard
+          testId="demo-kpi-card-fans"
+          title="粉丝增长趋势"
+          label="全平台粉丝总量"
+          value={
+            <CountUpNumber
+              value={data.fansTotal}
+              testId="demo-kpi-fans"
+              className="text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[44px]"
+            />
+          }
+          badge={`${formatSigned(data.fansGrowth)} / ${data.days} 天`}
+          hint={`${data.rangeLabel} 较期初 +${fansGrowthRate.toFixed(1)}% · 悬停或使用左右方向键查看每日数据`}
+          icon={<Users className="size-5" aria-hidden="true" />}
+          chart={
+            <DemoTrendChart
+              points={data.fanSeries}
+              title="粉丝增长趋势"
+              metricName="粉丝"
+              valueLabel="粉丝总数"
+              deltaLabel="当日净增"
+            />
+          }
         />
-        <KpiCard
-          label="播放 / 阅读"
-          value={formatCompact(data.viewsTotal)}
-          hint={`较上一周期 ${data.viewsGrowthRate >= 0 ? "+" : ""}${data.viewsGrowthRate}%`}
-          icon={<Eye className="size-4" aria-hidden="true" />}
+        <TrendHeroCard
+          testId="demo-kpi-card-views"
+          title="播放 / 阅读趋势"
+          label="全平台播放 / 阅读总量"
+          value={
+            <CountUpNumber
+              value={data.viewsTotal}
+              compact
+              testId="demo-kpi-views"
+              className="text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[44px]"
+            />
+          }
+          badge={`较上一周期 ${data.viewsGrowthRate >= 0 ? "+" : ""}${data.viewsGrowthRate}%`}
+          hint={`${data.rangeLabel} 每日播放 / 阅读变化 · 悬停或使用左右方向键查看每日数据`}
+          icon={<Eye className="size-5" aria-hidden="true" />}
+          chart={
+            <DemoTrendChart
+              points={data.viewsSeries}
+              title="播放 / 阅读趋势"
+              metricName="播放 / 阅读"
+              valueLabel="播放 / 阅读"
+              deltaLabel="较前一日"
+            />
+          }
         />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
         <KpiCard
+          testId="demo-kpi-card-engagement"
           label="互动率"
-          value={`${data.engagementRate}%`}
+          value={
+            <CountUpNumber
+              value={data.engagementRate}
+              decimals={1}
+              suffix="%"
+              testId="demo-kpi-engagement"
+              className="text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[38px]"
+            />
+          }
           hint={`较上一周期 +${data.engagementDelta} 个百分点`}
           icon={<Heart className="size-4" aria-hidden="true" />}
         />
         <KpiCard
+          testId="demo-kpi-card-posts"
           label="发布内容"
-          value={`${data.posts} 篇`}
-          hint={`其中 ${data.days === 7 ? 2 : 5} 条为视频 / 口播内容`}
+          value={
+            <CountUpNumber
+              value={data.posts}
+              suffix=" 篇"
+              testId="demo-kpi-posts"
+              className="text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[38px]"
+            />
+          }
+          hint={`其中 ${Math.max(1, Math.round(data.posts * 0.3))} 条为视频 / 口播内容`}
           icon={<FileText className="size-4" aria-hidden="true" />}
         />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] xl:items-start">
-        <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="flex min-w-0 flex-col gap-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-bold tracking-tight">粉丝增长趋势</h2>
-                <DemoBadge />
-              </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                {data.rangeLabel} · 当前全平台粉丝 {formatFull(data.fansTotal)} · 悬停或使用左右方向键查看每日数据
-              </p>
-            </div>
-            <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-brand-ink)] tabular-nums">
-              {formatSigned(data.fansGrowth)} / {data.days} 天
-            </span>
-          </div>
-          <DemoFanChart points={data.fanSeries} />
-        </article>
-
-        <div className="flex min-w-0 flex-col gap-4">
-          <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold tracking-tight">平台粉丝分布</h2>
-              <DemoBadge />
-            </div>
-            <ul className="flex flex-col gap-3">
-              {data.platforms.map((platform) => {
-                const share = platformShare(platform, totalFollowers);
-                return (
-                  <li key={platform.platformId} className="flex flex-col gap-1.5">
-                    <div className="flex items-baseline justify-between gap-2 text-sm">
-                      <span className="font-medium">{platform.name}</span>
-                      <span className="text-xs text-muted-foreground tabular-nums">
-                        {formatFull(platform.followers)} · {share.toFixed(1)}%
-                      </span>
-                    </div>
-                    <ProgressBar percent={share} />
-                    <p className="text-[11px] text-muted-foreground">
-                      30 日净增 {formatSigned(platform.growth30d)}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          </article>
-
-          <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold tracking-tight">粉丝画像</h2>
-              <DemoBadge />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
-              <div className="flex flex-col gap-2">
-                <h3 className="text-xs font-semibold text-muted-foreground">年龄分布</h3>
-                <ul className="flex flex-col gap-2">
-                  {data.ageBreakdown.map((item) => (
-                    <li key={item.label} className="flex flex-col gap-1">
-                      <div className="flex items-baseline justify-between gap-2 text-xs">
-                        <span>{item.label}</span>
-                        <span className="text-muted-foreground tabular-nums">{item.value}%</span>
-                      </div>
-                      <ProgressBar percent={item.share} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="flex flex-col gap-2">
-                <h3 className="text-xs font-semibold text-muted-foreground">城市分布 Top 5</h3>
-                <ul className="flex flex-col gap-2">
-                  {data.cityBreakdown.map((item) => (
-                    <li key={item.label} className="flex flex-col gap-1">
-                      <div className="flex items-baseline justify-between gap-2 text-xs">
-                        <span>{item.label}</span>
-                        <span className="text-muted-foreground tabular-nums">{item.value}%</span>
-                      </div>
-                      <ProgressBar percent={item.share} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
+      <DemoPlatformCards platforms={data.platforms} totalFollowers={totalFollowers} />
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] xl:items-start">
-        <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
+        <article className="dashboard-card flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-bold tracking-tight">内容表现 Top 5</h2>
@@ -263,13 +266,20 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
                       </span>
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Eye className="size-3" aria-hidden="true" />
-                        {formatCompact(item.views)}
+                        <CountUpNumber
+                          value={item.views}
+                          compact
+                          testId={index === 0 ? "demo-top-content-views" : undefined}
+                        />
                       </span>
                       <span className="inline-flex items-center gap-1 tabular-nums">
                         <Heart className="size-3" aria-hidden="true" />
-                        {formatCompact(item.interactions)}
+                        <CountUpNumber value={item.interactions} compact />
                       </span>
-                      <span className="tabular-nums">互动率 {item.engagementRate}%</span>
+                      <span className="tabular-nums">
+                        互动率{" "}
+                        <CountUpNumber value={item.engagementRate} decimals={1} suffix="%" />
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -277,7 +287,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
                   <div className="flex flex-col">
                     <span className="text-[11px] text-muted-foreground">涨粉</span>
                     <span className="font-semibold tabular-nums">
-                      {formatSigned(item.followerGain)}
+                      <CountUpNumber value={item.followerGain} signed />
                     </span>
                   </div>
                 </div>
@@ -286,7 +296,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
           </ul>
         </article>
 
-        <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] sm:p-5">
+        <article className="dashboard-card flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Lightbulb className="size-4 text-[var(--color-brand-ink)]" aria-hidden="true" />
             <h2 className="text-base font-bold tracking-tight">运营提示</h2>

@@ -23,7 +23,7 @@ Status: 可交给AI
 
 **非 Agent 基础功能先独立可用（票 04–09）**：不配置模型 Key、不启动 Worker 时，内容项目、平台版本手动编辑、素材/发布包、规格与合规检查、发布日历/回执、连接器只读同步、流量仪表盘/确定性周报、发布辅助与连接器预填均可使用（连接器未启动时用 CSV/复制引导/演示数据兜底）；Agent 与 AI 能力为增量接入，不替代手动路径。
 
-1. **对话写作**：用户在内容项目的 Agent 侧边栏里和 Agent 对话生成、修改母稿（标题 + 正文/口播稿），可将结果采用为母稿；Agent 带着项目上下文、用户风格偏好与长期记忆工作。
+1. **对话写作**：用户通过全局「助手」按钮唤出的侧边栏与 Agent 对话（自动带入当前内容项目上下文），生成、修改母稿（标题 + 正文/口播稿），可将结果采用为母稿；Agent 带着项目上下文、用户风格偏好与长期记忆工作。
 2. **多平台适配**：Agent 调用业务工具，把母稿按平台调性与用户习惯做轻度适配，生成 4 个平台（小红书、公众号、抖音、视频号）的标题 ×3、正文/口播稿、标签、简介、封面文案建议；用户可编辑、切换选定标题、对单个平台重生成。
 3. **发布前检查**：平台规格检查（硬上限拦截 / 软建议提示）与合规预检（违禁词、广告法风险、AI 标识提醒、版权/水印提示），规则配置数据驱动。
 4. **发布包与发布辅助**：按平台汇总字段与图片素材清单，支持单字段复制、整版本复制、整包导出；所有平台提供「去发布」跳转官方创作后台 + 按字段复制引导 + 发布前核对清单（A，兜底）；通过本地创作浏览器连接器（票 07）在官方发布页预填标题、正文、标签、简介、封面文案并上传图片/视频（B），**绝不点击发布/提交**，由用户检查后亲手发布；用户点击「检测发布结果」或再次打开作品列表时，连接器识别唯一命中的发布结果并回写回执与链接（可手动修正，票 09）。
@@ -185,6 +185,20 @@ Status: 可交给AI
 - **竞品参考**：仅参考 Easel、麦田、Postiz 的信息组织与视觉层级（侧边栏、发布/数据/Agent/热点分区、设置中心），不复制代码、素材或文案。
 - **演示区环境边界（票 27）**：票 26 新增的模拟区（`/data` 粉丝与内容分析、`/hot` 聚合热榜、`/hot/news` 行业新闻）仅在非生产环境（`NODE_ENV !== "production"`，即 `npm run dev`）保留确定性演示数据与「演示数据」标识；生产构建/启动时这些区块改为统一的「待接入」占位，不渲染模拟条目、不计算演示数据；真实流量汇总、发布队列与平台排期不受影响；既有票 08 的演示流量兜底（`/settings/data` 写入数据库的演示流量）属于已有功能，不在此限制内。
 
+### 全局助手侧边栏与设置中心左右布局（票 31 开发前确定）
+
+- **助手入口与侧栏**：主菜单去掉「Agent 对话」（保留「发布 / 数据 / 热点」三项），`/agent` 重定向 `/data`；全局壳提供「助手」按钮唤出右侧侧边栏（桌面可拖拽左边缘 360–760px 并持久化宽度、预留主内容空间；手机全屏）。侧栏打开即默认新会话，顶部为当前项目「已记住」自动记忆（可撤销），提供新会话按钮、项目选择、会话选择、技能与 MCP 数据源选择；底部仅输入框与发送。关闭侧栏即卸载并关闭 SSE，重新打开回到新会话。
+- **运行选项与执行模式**：`createAgentRun` 支持可选 `skillIds` / `dataSourceIds` 限制本次运行的技能与 MCP 工具（缺省自动；显式空数组表示不注入/不注册），Worker 仍只按 PromptPlan 快照与当前有效授权重建 MCP 注册表，审批与待确认任务边界不变；执行模式默认值改为「设置 → 模型设置 → 执行模式」的本机浏览器偏好（`localStorage`），侧栏发送时读取，API 缺省仍为 `ask`。`getProjectChatState` 增加项目最近自动记忆与已启用技能/数据源摘要；新增 `POST /api/projects/[projectId]/memories/forget` 供侧栏撤销（校验项目归属、幂等键）。
+- **设置中心**：`/settings` 改为重定向 `/settings/model`；新增设置嵌套布局（左侧菜单 + 右侧细节），菜单包含模型设置（执行模式、模型接入、测试连接）、平台（连接状态、登录、禁用/启用）、MCP 数据源、技能、记忆、数据与导入；设置细节采用平面分区/列表/分隔线而非卡片网格或 Card 外壳，保留全部表单、testid 与 URL。平台「禁用」持久化在连接器 `state.json` 的 `disabledPlatforms`，经 `/platform-state` 切换，`/status` 返回；禁用后打开登录/同步被拒绝、定时同步跳过该平台。
+- **边界**：不新增外部依赖；不改 `.env`；不改变模型 Key/MCP 环境变量不回显、连接器只读且不读取 Cookie/密码、MCP 写入仅待确认、演示数据仅开发模式展示等既有约束。
+
+### 默认会话（不绑定内容项目，票 32 开发前确定）
+
+- **数据模型**：`agent_runs.project_id` 改为可空（迁移 0017 重建表，保留外键 `ON DELETE cascade` 与 3 个索引）；`project_id IS NULL` 表示默认会话运行，删除项目不影响默认会话。`external_actions.project_id` 已有可空外键，默认会话提议写入 `NULL`。
+- **运行上下文**：`POST /api/runs` 的 `projectId` 可省略或 `null`；提供时仍校验项目存在，缺省即默认会话。默认会话只注册记忆/风格偏好工具与已授权 MCP 工具（不注册依赖 `projectId` 的项目业务工具）；`PromptPlan` 附加默认会话系统提示，禁止调用或声称修改项目、母稿、平台版本等业务数据。默认会话的记忆只检索/注入全局记忆（`scope=global`），拒绝写入、检索、更新、删除项目级记忆；技能按输入场景/平台匹配，不读取项目平台版本。
+- **状态与界面**：新增 `GET /api/chat` 返回默认会话 `ProjectChatState`（`projectId: null`，`runs` 仅 `project_id IS NULL`，`memories: []`）；`ProjectChatState.projectId` 改为 `string | null`。助手侧栏顶部项目面板新增「默认（不绑定任何项目）」选项；新会话可选择现有项目或默认；默认会话可按日期分组查看历史对话、发送新消息与审批，不显示项目自动记忆撤销。
+- **边界**：默认会话不能通过 MCP 提议或工具越权访问任意项目；既有项目会话行为、审批/Explore/Ask/Auto、技能注入与 MCP 授权/待确认任务边界不变；xray 与审批状态接口对无项目运行正常展示（不生成 `/projects/null` 链接）。
+
 ### UI 样式对齐 Apple Design Skill（票 28 开发前确定）
 
 - **只改样式层，不改布局与业务**：保持四主菜单、232px 桌面侧栏、`lg` 断点、页面内容列宽/顺序、`SectionTabs` 位置、路由、文案语义、Server Actions、数据库 schema、Agent/连接器逻辑及全部 testid 不变；仅调整视觉 token、组件外观、焦点/触控/系统偏好适配。
@@ -193,6 +207,22 @@ Status: 可交给AI
 - **玻璃纪律与系统偏好**：Liquid Glass 仅用于功能层（桌面侧栏、移动顶栏、移动底部导航、浮层）；内容卡片与 `Alert` 不使用 `backdrop-filter`。玻璃 24px blur / 180% saturate、0.5px 边框、顶部 1px 高光；常驻侧栏/底栏用更不透明的强玻璃保证可读。补齐 `prefers-reduced-transparency: reduce`（不透明 `--color-surface-elevated`、无模糊）、`prefers-contrast: more`（提高次要文字与分隔线）并保留 `prefers-reduced-motion`。
 - **组件与可访问性**：按钮 14px 圆角 + 主按钮实色蓝 + 白字；`SectionTabs` 改为 Apple 分段控件（9px 槽、2px padding/gap、7px 分段、选中滑块、扩展命中区）；输入框/文本域 44px 高、14px 圆角、`--color-fill-2` 底、`--color-placeholder`、2px 聚焦环；卡片 22px 圆角、16px 内边距；侧栏行 ≥44px、10px 圆角；移动底栏 28px 圆角、4px padding/gap、11px 标签；全局圆角收敛到 10/14/22/pill（底栏 28px 例外）；键盘焦点统一为 3px `--color-brand`、外偏 2px；触控设备按钮命中高度 ≥44px；去掉会降低对比度的 `/80`、`/90` 文字透明度修饰；页面标题统一为手机 28/34、桌面 34/41（Title 1 / Large Title）。
 - **验证**：用独立对比度脚本复核浅/深色文字组合并记录；运行类型检查、lint、Vitest、生产构建、Playwright 全量回归（含 390px 手机无横向滚动）；不改依赖。
+
+### 数据大屏数字滚动与卡片动效（票 29 开发前确定）
+
+- **只改数据大屏 UI**：范围限定 `/data` 的演示概览、真实流量汇总、平台排期与发布队列；不改数据库 schema、Server Actions、Route Handler、领域服务、演示数据口径、真实流量统计与全部既有 testid；不新增图表/动画依赖。
+- **数字滚动组件**：新增可复用客户端组件 `CountUpNumber`（`src/components/dashboard/count-up-number.tsx` + 纯格式化 `count-up-format.ts`）：首次进入视口时从 0 增长到目标值，时长 2000ms（ease-out quart），只触发一次；顶部首屏指标加载即触发，下方指标在滚动到视口附近时触发。SSR/无 JS/`prefers-reduced-motion: reduce` 直接显示目标值；格式化支持整数分组、紧凑「万」、小数/百分比、正负号与前后缀，显示宽度用 CSS `::after` 预留避免逐帧抖动；逐帧直接更新 DOM 文本避免逐帧 React 重渲染，可见动画文本 `aria-hidden`、同容器内 `.sr-only` 文本提供最终值，`data-count-up-state` 标记 `idle/running/done`。
+- **卡片悬浮**：数据大屏卡片统一使用 `.dashboard-card`（CSS `transition` 作用于 `transform` 与 `box-shadow`）：指针设备 hover 时 `translateY(-8px)` 并加深阴影，底座阴影比全站普通卡片更有层次但仍克制；触控设备不触发悬浮，`prefers-reduced-motion` 下位移归零、仅保留阴影/边框变化。不修改全站 `--motion-hover-lift`（仍为 -2px）。
+- **视觉增强（借鉴麦田 UI 思路，不复制代码/素材）**：数据大屏 KPI 数字放大并增强层级；演示平台粉丝分布增加按平台品牌色区分的堆叠占比条与图例点；真实流量与平台排期卡片增加平台色圆点/顶部细色条与轻量径向光晕；进度条使用对应平台色；保留「演示数据」标识、口径说明、真实/演示分区与生产构建待接入占位；颜色只做数据区分与装饰，不单独承载状态语义，文字继续使用语义文字色。
+- **验证**：`count-up-format.test.ts` 覆盖 0/整数分组/小数百分比/紧凑万/正负号/无分组前缀后缀；Playwright 覆盖数字最终到达目标值、视口外不提前动画、hover 抬起 8px 与阴影变化、reduced-motion 直接显示目标值、演示/真实区 testid 与生产占位不回归；再跑 typecheck、lint、Vitest、build、Playwright 全量门禁。
+
+### 数据大屏双趋势大组件与平台翻转卡片（票 30 开发前确定）
+
+- **仅改 `/data` 演示分析区 UI**：不改真实流量汇总、平台排期、发布队列、生产待接入占位、schema/Server Action/API/数据口径；继续保留「演示数据」标识与全部既有 testid。
+- **两个合并大组件**：把「全平台粉丝总量 + 粉丝增长趋势图」合并为一个大卡片（保留 `demo-kpi-card-fans` / `demo-kpi-fans`），把「播放/阅读总量 + 播放/阅读趋势图」合并为第二个大卡片（新增播放/阅读趋势数据，保留 `demo-kpi-card-views` / `demo-kpi-views`）；桌面双列并排，手机单列；数字继续使用 `CountUpNumber`（首屏滚动动画）。「互动率」「发布内容」作为次级 KPI 卡片保留在下方。折线图组件泛化为可配置指标名称/表头/提示文案，粉丝与播放/阅读复用同一组件的悬停/方向键提示与数据表。
+- **演示数据补充**：`demo-data.ts` 导出近 7/30 天 `viewsSeries`（每日播放/阅读值，`gained` 为较前一日变化）；为四个平台分别提供确定性 `views`（按固定权重分摊当期 `viewsTotal`，合计与总量一致）与 `profile`（年龄分布、城市分布各 4 项且合计 100%），四个平台画像各不相同；保留原全平台 `ageBreakdown`/`cityBreakdown` 供运营提示或兼容，不改真实数据。
+- **平台翻转卡片**：平台粉丝分布不再把所有平台挤在一个列表中，改为 4 张独立卡片网格排列（桌面 4 列、手机单列），沿用平台色圆点/顶部细条/轻量光晕与 `.dashboard-card` 悬浮；正面突出显示该平台粉丝总量与播放/阅读，附占比与 30 日净增；鼠标点击或键盘 Enter/Space 翻转到背面显示该平台年龄分布与城市 Top 4 画像；使用 CSS `perspective` + `transform-style: preserve-3d` + `rotateY(180deg)` + `backface-visibility: hidden` 与 CSS `transition` 实现 3D 翻转，再次点击翻回正面；`prefers-reduced-motion` 下不播放过渡；卡片使用真实 `<button>` 语义、`aria-pressed` 与面层 `aria-hidden`，保留 `demo-platform-followers-*`/`demo-platform-share-*`/`demo-platform-growth-*` testid，新增 `demo-platform-card-*`/`demo-platform-views-*`/`demo-platform-profile-*` testid。
+- **验证**：扩展 `demo-data.test.ts` 覆盖 viewsSeries、平台 views 合计与画像合计；新增/扩展 Playwright 覆盖点击与键盘翻转、正反面内容切换、既有数字滚动/卡片 hover/390px 无横向溢出/既有真实流量 testid 不回归；运行 typecheck、lint、Vitest、build、Playwright 全量门禁。（2026-12-30 已实现并验证，门禁结果见本票 Comments。）
 
 ### 长期记忆
 - **两层与写入来源**：显式 `style_preferences`（用户手动维护或审批确认 Agent 提议的修改，永远优先；编辑学习与自动抽取不可修改）与 `memory_entries`（来源 `manual/edit_learning/agent/auto_extracted`，均带 `source` 与 `source_ref` 溯源，用户可查看、编辑、软删除）。

@@ -80,6 +80,27 @@ function responder(context: Parameters<FauxResponseFactory>[0]): AssistantMessag
       return fauxAssistantMessage("好的，本次只做只读分析，不会修改母稿。");
     }
     const projectId = parseProjectId(systemPromptText(messages));
+    if (!projectId) {
+      if (/请记住/.test(text)) {
+        return fauxAssistantMessage(
+          [
+            fauxText("好的，我来记住。"),
+            fauxToolCall(
+              "save_memory",
+              {
+                scope: "global",
+                kind: "fact",
+                content: text,
+                idempotency_key: `e2e-default:${text}`,
+              },
+              { id: "call-save-memory" },
+            ),
+          ],
+          { stopReason: "toolUse" },
+        );
+      }
+      return fauxAssistantMessage(`这是默认会话的回复：已收到「${text}」。`);
+    }
     const draft = parseUserDraft(text);
     return fauxAssistantMessage(
       [
@@ -96,6 +117,9 @@ function responder(context: Parameters<FauxResponseFactory>[0]): AssistantMessag
   if (last.role === "toolResult") {
     const resultText = blockText(last.content);
     if (!last.isError) {
+      if (last.toolName === "save_memory") {
+        return fauxAssistantMessage("已记住，后续对话会参考这条全局记忆。");
+      }
       return fauxAssistantMessage("已保存为母稿，主内容区已更新。");
     }
     if (/Explore|只读模式|只允许只读/.test(resultText)) {
@@ -104,6 +128,9 @@ function responder(context: Parameters<FauxResponseFactory>[0]): AssistantMessag
       );
     }
     if (/user_rejected|用户拒绝/.test(resultText)) {
+      if (last.toolName === "save_memory") {
+        return fauxAssistantMessage("已取消保存，记忆保持不变。");
+      }
       return fauxAssistantMessage("已取消保存，母稿保持不变。你可以继续告诉我需要调整的地方。");
     }
     return fauxAssistantMessage("保存母稿失败，母稿未修改。请稍后重试。");

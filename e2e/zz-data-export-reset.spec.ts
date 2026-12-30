@@ -84,7 +84,7 @@ test("设置页导出下载包含当前项目，输入确认并二次确认清�
 
   await page.goto("/xray");
   await expect(
-    page.getByText("还没有运行记录。在 Agent 对话中发起一次运行后，这里会显示时间线、审批、延迟与成本。"),
+    page.getByText("还没有运行记录。在助手侧栏中发起一次运行后，这里会显示时间线、审批、延迟与成本。"),
   ).toBeVisible();
 });
 

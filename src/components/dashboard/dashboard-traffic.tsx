@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CountUpNumber } from "@/components/dashboard/count-up-number";
+import { platformAccentStyle } from "@/components/dashboard/platform-accent";
 import { TrafficTrend } from "@/components/dashboard/traffic-trend";
 import { Card } from "@/components/ui/card";
 import { TRAFFIC_SOURCE_LABELS } from "@/lib/connector/types";
@@ -104,28 +106,38 @@ export function DashboardTraffic({
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card size="sm" className="border-border/70 bg-card/95">
+        <Card size="sm" className="dashboard-card border-border/70 bg-card/95">
           <div className="flex flex-col gap-1 px-4">
             <p className="text-xs font-medium text-muted-foreground">播放/阅读总计</p>
-            <p
-              data-testid="dashboard-total-views"
-              className="text-2xl font-bold tracking-tight tabular-nums"
-            >
-              {summary.hasData ? summary.totals.views : "—"}
+            <p className="text-2xl font-bold tracking-tight tabular-nums">
+              {summary.hasData ? (
+                <CountUpNumber
+                  value={summary.totals.views}
+                  grouping={false}
+                  testId="dashboard-total-views"
+                />
+              ) : (
+                <span data-testid="dashboard-total-views">—</span>
+              )}
             </p>
             <p className="text-xs text-muted-foreground">
               来源：{summary.hasData ? sourceText(summary.sources) : "暂无数据"}
             </p>
           </div>
         </Card>
-        <Card size="sm" className="border-border/70 bg-card/95">
+        <Card size="sm" className="dashboard-card border-border/70 bg-card/95">
           <div className="flex flex-col gap-1 px-4">
             <p className="text-xs font-medium text-muted-foreground">互动合计</p>
-            <p
-              data-testid="dashboard-total-interactions"
-              className="text-2xl font-bold tracking-tight tabular-nums"
-            >
-              {summary.hasData ? summary.totals.interactions : "—"}
+            <p className="text-2xl font-bold tracking-tight tabular-nums">
+              {summary.hasData ? (
+                <CountUpNumber
+                  value={summary.totals.interactions}
+                  grouping={false}
+                  testId="dashboard-total-interactions"
+                />
+              ) : (
+                <span data-testid="dashboard-total-interactions">—</span>
+              )}
             </p>
             <p className="text-xs text-muted-foreground">
               点赞 {summary.hasData ? summary.totals.likes : "—"} · 评论{" "}
@@ -135,19 +147,25 @@ export function DashboardTraffic({
             </p>
           </div>
         </Card>
-        <Card size="sm" className="border-border/70 bg-card/95">
+        <Card size="sm" className="dashboard-card border-border/70 bg-card/95">
           <div className="flex flex-col gap-1 px-4">
             <p className="text-xs font-medium text-muted-foreground">粉丝变化</p>
-            <p
-              data-testid="dashboard-total-followers"
-              className="text-2xl font-bold tracking-tight tabular-nums"
-            >
-              {summary.hasData ? signed(summary.totals.followerDelta) : "—"}
+            <p className="text-2xl font-bold tracking-tight tabular-nums">
+              {summary.hasData ? (
+                <CountUpNumber
+                  value={summary.totals.followerDelta}
+                  grouping={false}
+                  signed
+                  testId="dashboard-total-followers"
+                />
+              ) : (
+                <span data-testid="dashboard-total-followers">—</span>
+              )}
             </p>
             <p className="text-xs text-muted-foreground">按区间内记录累加</p>
           </div>
         </Card>
-        <Card size="sm" className="border-border/70 bg-card/95">
+        <Card size="sm" className="dashboard-card border-border/70 bg-card/95">
           <div className="flex flex-col gap-1 px-4">
             <p className="text-xs font-medium text-muted-foreground">数据时间</p>
             <p
@@ -178,13 +196,26 @@ export function DashboardTraffic({
               key={platform.platform}
               data-testid={`dashboard-traffic-${platform.platform}`}
               aria-label={`${platform.displayName} 流量汇总`}
-              className="flex flex-col gap-4 rounded-xl border border-border/70 bg-card/95 p-5 text-card-foreground shadow-[var(--shadow-card)]"
+              style={platformAccentStyle(platform.platform)}
+              className="dashboard-card group relative flex flex-col gap-4 overflow-hidden rounded-xl border border-border/70 bg-card/95 p-5 text-card-foreground"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-10 -top-12 size-32 rounded-full"
+                style={{
+                  background:
+                    "radial-gradient(circle, color-mix(in oklab, var(--card-accent) 14%, transparent), transparent 68%)",
+                }}
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[var(--card-accent)]"
+              />
+              <div className="relative flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="size-2.5 rounded-full bg-primary shadow-[0_0_0_4px_var(--color-brand-soft)]"
+                    className="size-2.5 rounded-full bg-[var(--card-accent)] shadow-[0_0_0_4px_color-mix(in_oklab,var(--card-accent)_18%,transparent)]"
                   />
                   <h3 className="text-lg font-bold tracking-tight">
                     {platform.displayName}
@@ -200,32 +231,34 @@ export function DashboardTraffic({
 
               {platform.hasData ? (
                 <>
-                  <dl className="grid grid-cols-2 gap-3 text-sm">
+                  <dl className="relative grid grid-cols-2 gap-3 text-sm">
                     <div className="rounded-[14px] bg-[var(--color-surface-muted)]/50 px-3 py-2">
                       <dt className="text-xs text-muted-foreground">播放/阅读</dt>
-                      <dd
-                        data-testid={`traffic-views-${platform.platform}`}
-                        className="mt-0.5 text-xl font-bold tabular-nums"
-                      >
-                        {platform.views}
+                      <dd className="mt-0.5 text-xl font-bold tabular-nums">
+                        <CountUpNumber
+                          value={platform.views}
+                          grouping={false}
+                          testId={`traffic-views-${platform.platform}`}
+                        />
                       </dd>
                     </div>
                     <div className="rounded-[14px] bg-[var(--color-surface-muted)]/50 px-3 py-2">
                       <dt className="text-xs text-muted-foreground">互动合计</dt>
-                      <dd
-                        data-testid={`traffic-interactions-${platform.platform}`}
-                        className="mt-0.5 text-xl font-bold tabular-nums"
-                      >
-                        {platform.interactions}
+                      <dd className="mt-0.5 text-xl font-bold tabular-nums">
+                        <CountUpNumber
+                          value={platform.interactions}
+                          grouping={false}
+                          testId={`traffic-interactions-${platform.platform}`}
+                        />
                       </dd>
                     </div>
                   </dl>
-                  <p className="break-words text-xs leading-relaxed text-muted-foreground">
+                  <p className="relative break-words text-xs leading-relaxed text-muted-foreground">
                     点赞 {platform.likes} · 评论 {platform.comments} · 分享{" "}
                     {platform.shares} · 收藏 {platform.favorites} · 粉丝变化{" "}
                     {signed(platform.followerDelta)}
                   </p>
-                  <div className="flex flex-col gap-1">
+                  <div className="relative flex flex-col gap-1">
                     <TrafficTrend
                       points={platform.daily}
                       label={`${platform.displayName}近 ${platform.daily.length} 天播放/阅读趋势`}
@@ -236,7 +269,7 @@ export function DashboardTraffic({
                   </div>
                 </>
               ) : (
-                <div className="flex flex-col gap-2 rounded-[14px] border border-dashed border-border/70 p-3 text-sm text-muted-foreground">
+                <div className="relative flex flex-col gap-2 rounded-[14px] border border-dashed border-border/70 p-3 text-sm text-muted-foreground">
                   <p>该平台暂无流量数据。</p>
                   <Link
                     href="/settings/data"
@@ -249,7 +282,7 @@ export function DashboardTraffic({
 
               <p
                 data-testid={`traffic-time-${platform.platform}`}
-                className="border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground"
+                className="relative border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground"
               >
                 {dataTime}
               </p>

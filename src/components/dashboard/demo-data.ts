@@ -15,17 +15,24 @@ export type DemoFanPoint = {
   gained: number;
 };
 
+export type DemoBreakdown = {
+  label: string;
+  value: number;
+  share: number;
+};
+
+export type DemoPlatformProfile = {
+  ageBreakdown: DemoBreakdown[];
+  cityBreakdown: DemoBreakdown[];
+};
+
 export type DemoPlatformFans = {
   platformId: "xiaohongshu" | "wechat" | "douyin" | "shipinhao";
   name: string;
   followers: number;
   growth30d: number;
-};
-
-export type DemoBreakdown = {
-  label: string;
-  value: number;
-  share: number;
+  views: number;
+  profile: DemoPlatformProfile;
 };
 
 export type DemoTopContent = {
@@ -43,6 +50,7 @@ export type DemoDashboardData = {
   days: DemoRangeDays;
   rangeLabel: string;
   fanSeries: DemoFanPoint[];
+  viewsSeries: DemoFanPoint[];
   fansTotal: number;
   fansGrowth: number;
   viewsTotal: number;
@@ -101,12 +109,130 @@ function buildDailyViews(): number[] {
 
 const DAILY_VIEWS = buildDailyViews();
 
-const PLATFORMS: DemoPlatformFans[] = [
-  { platformId: "xiaohongshu", name: "小红书", followers: 48_620, growth30d: 1_280 },
-  { platformId: "wechat", name: "公众号", followers: 35_240, growth30d: 760 },
-  { platformId: "douyin", name: "抖音", followers: 28_700, growth30d: 920 },
-  { platformId: "shipinhao", name: "视频号", followers: 15_900, growth30d: 324 },
+function buildViewsSeries(): DemoFanPoint[] {
+  return DAILY_VIEWS.map((value, index) => {
+    const previous = index === 0 ? value : DAILY_VIEWS[index - 1];
+    const { dateKey, label } = dateParts(index - TOTAL_POINTS + 1);
+    return { dateKey, label, value, gained: value - previous };
+  });
+}
+
+const VIEWS_SERIES = buildViewsSeries();
+
+function breakdown(entries: Array<[string, number]>): DemoBreakdown[] {
+  return entries.map(([label, value]) => ({ label, value, share: value }));
+}
+
+const PLATFORM_PROFILES: Record<DemoPlatformFans["platformId"], DemoPlatformProfile> = {
+  xiaohongshu: {
+    ageBreakdown: breakdown([
+      ["18–24 岁", 34],
+      ["25–34 岁", 44],
+      ["35–44 岁", 17],
+      ["45 岁以上", 5],
+    ]),
+    cityBreakdown: breakdown([
+      ["上海", 19],
+      ["北京", 14],
+      ["杭州", 13],
+      ["其他城市", 54],
+    ]),
+  },
+  wechat: {
+    ageBreakdown: breakdown([
+      ["18–24 岁", 8],
+      ["25–34 岁", 38],
+      ["35–44 岁", 36],
+      ["45 岁以上", 18],
+    ]),
+    cityBreakdown: breakdown([
+      ["北京", 17],
+      ["上海", 16],
+      ["广州", 12],
+      ["其他城市", 55],
+    ]),
+  },
+  douyin: {
+    ageBreakdown: breakdown([
+      ["18–24 岁", 42],
+      ["25–34 岁", 40],
+      ["35–44 岁", 14],
+      ["45 岁以上", 4],
+    ]),
+    cityBreakdown: breakdown([
+      ["成都", 14],
+      ["广州", 13],
+      ["上海", 11],
+      ["其他城市", 62],
+    ]),
+  },
+  shipinhao: {
+    ageBreakdown: breakdown([
+      ["18–24 岁", 8],
+      ["25–34 岁", 30],
+      ["35–44 岁", 38],
+      ["45 岁以上", 24],
+    ]),
+    cityBreakdown: breakdown([
+      ["广州", 16],
+      ["上海", 14],
+      ["北京", 12],
+      ["其他城市", 58],
+    ]),
+  },
+};
+
+const PLATFORM_VIEW_WEIGHTS: Record<DemoPlatformFans["platformId"], number> = {
+  xiaohongshu: 0.36,
+  wechat: 0.24,
+  douyin: 0.28,
+  shipinhao: 0.12,
+};
+
+const PLATFORMS: Array<Omit<DemoPlatformFans, "views">> = [
+  {
+    platformId: "xiaohongshu",
+    name: "小红书",
+    followers: 48_620,
+    growth30d: 1_280,
+    profile: PLATFORM_PROFILES.xiaohongshu,
+  },
+  {
+    platformId: "wechat",
+    name: "公众号",
+    followers: 35_240,
+    growth30d: 760,
+    profile: PLATFORM_PROFILES.wechat,
+  },
+  {
+    platformId: "douyin",
+    name: "抖音",
+    followers: 28_700,
+    growth30d: 920,
+    profile: PLATFORM_PROFILES.douyin,
+  },
+  {
+    platformId: "shipinhao",
+    name: "视频号",
+    followers: 15_900,
+    growth30d: 324,
+    profile: PLATFORM_PROFILES.shipinhao,
+  },
 ];
+
+function allocatePlatformViews(total: number): Record<DemoPlatformFans["platformId"], number> {
+  const result = {} as Record<DemoPlatformFans["platformId"], number>;
+  let allocated = 0;
+  PLATFORMS.forEach((platform, index) => {
+    const value =
+      index === PLATFORMS.length - 1
+        ? total - allocated
+        : Math.round(total * PLATFORM_VIEW_WEIGHTS[platform.platformId]);
+    result[platform.platformId] = Math.max(0, value);
+    allocated += result[platform.platformId];
+  });
+  return result;
+}
 
 const AGE_BREAKDOWN: DemoBreakdown[] = [
   { label: "18–24 岁", value: 22, share: 22 },
@@ -197,11 +323,13 @@ export function getDemoDashboardData(days: DemoRangeDays): DemoDashboardData {
     previousViewsTotal > 0
       ? ((viewsTotal - previousViewsTotal) / previousViewsTotal) * 100
       : 0;
+  const platformViews = allocatePlatformViews(viewsTotal);
 
   return {
     days,
     rangeLabel: `近 ${days} 天`,
     fanSeries,
+    viewsSeries: VIEWS_SERIES.slice(startIndex),
     fansTotal: lastPoint.value,
     fansGrowth,
     viewsTotal,
@@ -209,7 +337,10 @@ export function getDemoDashboardData(days: DemoRangeDays): DemoDashboardData {
     engagementRate: days === 7 ? 6.8 : 6.4,
     engagementDelta: days === 7 ? 0.9 : 1.2,
     posts: days === 7 ? 5 : 18,
-    platforms: PLATFORMS,
+    platforms: PLATFORMS.map((platform) => ({
+      ...platform,
+      views: platformViews[platform.platformId],
+    })),
     ageBreakdown: AGE_BREAKDOWN,
     cityBreakdown: CITY_BREAKDOWN,
     topContent: TOP_CONTENT,

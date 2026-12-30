@@ -9,7 +9,11 @@ import type {
   ConnectorPrefillPayload,
   ConnectorReceiptRequest,
 } from "./contract.ts";
-import { AdapterUnavailableError, type ConnectorRuntime } from "./runtime.ts";
+import {
+  AdapterUnavailableError,
+  PlatformDisabledError,
+  type ConnectorRuntime,
+} from "./runtime.ts";
 
 export const CONNECTOR_HOST = "127.0.0.1";
 export const DEFAULT_CONNECTOR_PORT = 17890;
@@ -238,6 +242,9 @@ function mapRuntimeError(error: unknown): HttpError {
   if (error instanceof AdapterUnavailableError) {
     return new HttpError(400, error.message);
   }
+  if (error instanceof PlatformDisabledError) {
+    return new HttpError(409, error.message);
+  }
   if (error instanceof ConnectorError) {
     return new HttpError(error.kind === "selector_missing" ? 400 : 502, error.message);
   }
@@ -266,6 +273,7 @@ async function handleRequest(
   if (method !== "POST") {
     if (
       pathname === "/pair" ||
+      pathname === "/platform-state" ||
       pathname === "/open-login" ||
       pathname === "/sync" ||
       pathname === "/sync-comments" ||
@@ -302,6 +310,23 @@ async function handleRequest(
         const message = error instanceof Error ? error.message : "配对失败，请稍后重试。";
         throw new HttpError(400, message);
       }
+    }
+    case "/platform-state": {
+      requireRiskAccepted(runtime);
+      const platform = parsePlatform(body.platform);
+      if (typeof body.disabled !== "boolean") {
+        throw new HttpError(400, "缺少平台禁用状态。");
+      }
+      runtime.setPlatformDisabled(platform, body.disabled);
+      sendJson(res, 200, {
+        ok: true,
+        platform,
+        disabled: body.disabled,
+        message: body.disabled
+          ? "平台已禁用：打开登录与手动/定时同步都会跳过该平台。"
+          : "平台已启用：可以继续打开登录与同步。",
+      });
+      return;
     }
     case "/open-login": {
       requireRiskAccepted(runtime);

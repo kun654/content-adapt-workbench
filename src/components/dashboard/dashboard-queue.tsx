@@ -32,7 +32,7 @@ export function DashboardQueue({
       className="flex flex-col gap-4"
     >
       {reminders.length > 0 ? (
-        <Card className="border-border/70 bg-card/95">
+        <Card className="dashboard-card border-border/70 bg-card/95">
           <CardHeader>
             <CardTitle className="text-lg">
               <h2>即将到期提醒</h2>

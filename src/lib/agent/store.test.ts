@@ -135,6 +135,32 @@ describe("创建运行", () => {
     });
     expect(events[1].payload).toEqual({ content: "请总结这个项目" });
   });
+  it("接受可选 skillIds 与 dataSourceIds：显式空数组不注入技能/MCP 工具，缺省保持自动", async () => {
+    const projectId = await testDb.createTestProject("运行选项项目");
+    await expect(
+      createAgentRun(
+        { projectId, input: "你好", skillIds: [""] },
+        { db: testDb.db, now: () => T0 },
+      ),
+    ).rejects.toBeInstanceOf(AgentRunCreationError);
+    await expect(
+      createAgentRun(
+        { projectId, input: "你好", dataSourceIds: Array.from({ length: 21 }, (_, i) => `s${i}`) },
+        { db: testDb.db, now: () => T0 },
+      ),
+    ).rejects.toBeInstanceOf(AgentRunCreationError);
+
+    const manual = await createAgentRun(
+      { projectId, input: "请按技能回复", skillIds: [], dataSourceIds: [] },
+      { db: testDb.db, now: () => T0 },
+    );
+    const run = testDb.db.select().from(agentRuns).where(eq(agentRuns.id, manual.runId)).get();
+    expect(run?.promptPlanJson?.skills).toEqual([]);
+    expect(run?.promptPlanJson?.dataSourceTools).toEqual([]);
+    expect(run?.promptPlanJson?.availableTools.some((tool) => tool.name.startsWith("mcp__"))).toBe(
+      false,
+    );
+  });
 });
 
 describe("任务认领与状态机", () => {

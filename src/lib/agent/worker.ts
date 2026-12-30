@@ -47,6 +47,7 @@ import {
   saveCheckpointFenced,
 } from "./store";
 import {
+  createConversationRuntimeToolRegistry,
   createDefaultToolRegistry,
   createRuntimeToolRegistry,
   type ToolExecutionDecision,
@@ -311,9 +312,13 @@ async function processClaimedJob(input: {
     );
   }
   // 动态注册表按 PromptPlan 快照中的 MCP 工具名 + 当前仍有效的授权重建，撤销授权后调用会被拒绝。
+  const buildRuntimeRegistry =
+    run.projectId === null
+      ? createConversationRuntimeToolRegistry
+      : createRuntimeToolRegistry;
   const registry = input.dynamicMcp
     ? (
-        await createRuntimeToolRegistry({
+        await buildRuntimeRegistry({
           db,
           onlyMcpToolNames: promptPlan.dataSourceTools ?? [],
         })
@@ -443,7 +448,7 @@ async function processClaimedJob(input: {
       snapshotResult = await executeSnapshotTool(registry, {
         approval: claim.approval,
         modelToolCallId,
-        projectId: run.projectId,
+        projectId: run.projectId ?? "",
       });
     } catch (error) {
       if (error instanceof LeaseLostError) {
@@ -580,7 +585,7 @@ async function processClaimedJob(input: {
   };
 
   const agentTools = registry.toAgentTools(
-    { runId, projectId: run.projectId },
+    { runId, projectId: run.projectId ?? "" },
     { beforeExecute },
   );
 

@@ -123,6 +123,12 @@ export const saveMemoryTool: ToolDefinition<typeof saveMemorySchema> = {
     if (input.scope === "global" && input.projectId) {
       throw new ToolExecutionError("validation_error", "全局记忆不能指定项目。");
     }
+    if (input.scope === "project" && !context.projectId) {
+      throw new ToolExecutionError(
+        "validation_error",
+        "默认会话未绑定内容项目，只能保存全局记忆。",
+      );
+    }
     if (input.scope === "project" && input.projectId !== context.projectId) {
       throw new ToolExecutionError(
         "project_out_of_scope",
@@ -219,10 +225,16 @@ export const searchMemoriesTool: ToolDefinition<typeof searchMemoriesSchema> = {
   riskLevel: "read",
   schema: searchMemoriesSchema,
   async execute(input, context) {
+    if (!context.projectId && input.scope === "project") {
+      throw new ToolExecutionError(
+        "validation_error",
+        "默认会话未绑定内容项目，不能检索项目级记忆。",
+      );
+    }
     const result = await searchMemories({
       query: input.query ?? "",
-      projectId: context.projectId,
-      scope: input.scope,
+      ...(context.projectId ? { projectId: context.projectId } : {}),
+      scope: context.projectId ? input.scope : (input.scope ?? "global"),
       kind: input.kind,
       limit: input.limit,
     });

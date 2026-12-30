@@ -453,6 +453,19 @@ describe("MCP 写入/发布待执行任务", () => {
     });
   }
 
+  it("无项目运行提议外部动作时 projectId 写为 null", async () => {
+    const { sourceId, runId } = await setupWriteFixture();
+    const { action } = proposeExternalAction(testDb.db, {
+      sourceId,
+      toolName: "write_note",
+      projectId: null,
+      runId,
+      toolCallId: "call-default",
+      args: { title: "默认会话提议", body: "正文" },
+    });
+    expect(action.projectId).toBeNull();
+  });
+
   it("提议只创建本地任务不调用 MCP；幂等键防重复；确认后只执行一次并落日志", async () => {
     const { sourceId, logPath, projectId, runId } = await setupWriteFixture();
     const args = { title: "MCP 测试笔记", body: "正文" };

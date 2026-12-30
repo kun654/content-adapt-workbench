@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import { SectionTabs } from "@/components/layout/section-tabs";
-import { SETTINGS_TABS } from "@/components/layout/nav";
-
 import Link from "next/link";
 import { CsvBatchList } from "@/components/data/csv-batch-list";
 import { CsvImportPanel } from "@/components/data/csv-import-panel";
 import { DataManagementPanel } from "@/components/data/data-management-panel";
 import { DataSourceCard, type LatestConnectorBatchView } from "@/components/data/data-source-card";
 import { DemoDataButton } from "@/components/data/demo-data-button";
+import { SettingsHeader } from "@/components/settings/settings-section";
 import { fetchConnectorStatus } from "@/lib/connector/client";
 import { getSyncOverview } from "@/lib/connector/ingest";
 import { isConnectorTokenActive } from "@/lib/connector/pairing";
@@ -50,19 +48,11 @@ export default async function DataSettingsPage() {
   }));
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
-            数据源与导入
-          </h1>
-          <p className="max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
-            查看 4 个平台的连接状态、上次成功同步时间、最近批次结果与数据来源；连接器不可用或同步失败时保留旧数据，仍可使用 CSV
-            兜底导入与演示数据。
-          </p>
-        </div>
-
-        <SectionTabs items={SETTINGS_TABS} ariaLabel="设置导航" />
+    <div className="motion-rise-in flex flex-col gap-6">
+      <SettingsHeader
+        title="数据源与导入"
+        description="查看 4 个平台的连接状态、上次成功同步时间、最近批次结果与数据来源；连接器不可用或同步失败时保留旧数据，仍可使用 CSV 兜底导入与演示数据。"
+      />
 
         {!connectorReachable ? (
           <p
@@ -86,7 +76,7 @@ export default async function DataSettingsPage() {
               href="/settings/connections"
               className="text-sm text-[var(--color-brand-ink)] hover:underline"
             >
-              连接设置与配对
+              平台连接与配对
             </Link>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
@@ -141,7 +131,7 @@ export default async function DataSettingsPage() {
         <section
           aria-label="本地数据导出与清空"
           data-testid="data-management-section"
-          className="rounded-xl border border-border/70 bg-card/95 p-4 text-card-foreground shadow-[var(--shadow-card)] sm:p-5"
+          className="flex flex-col gap-4 border-b border-border/60 pb-6"
         >
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
@@ -158,16 +148,16 @@ export default async function DataSettingsPage() {
         <section
           aria-label="高级与兜底导入"
           data-testid="advanced-import-section"
-          className="rounded-xl border border-border/70 bg-card/95 text-card-foreground shadow-[var(--shadow-card)]"
+          className="flex flex-col border-b border-border/60 pb-6"
         >
           <details data-testid="advanced-import">
             <summary
               data-testid="advanced-import-toggle"
-              className="cursor-pointer px-5 py-4 text-base font-semibold tracking-tight outline-none"
+              className="cursor-pointer py-2 text-base font-semibold tracking-tight outline-none"
             >
               高级 / 兜底导入（CSV 导入与演示数据）
             </summary>
-            <div className="flex flex-col gap-5 border-t border-border/60 px-4 py-5 sm:px-5">
+            <div className="flex flex-col gap-5 border-t border-border/60 pt-5">
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1">
                   <h2 className="text-lg font-bold tracking-tight">CSV 兜底导入</h2>
@@ -203,7 +193,6 @@ export default async function DataSettingsPage() {
             </div>
           </details>
         </section>
-      </main>
     </div>
   );
 }

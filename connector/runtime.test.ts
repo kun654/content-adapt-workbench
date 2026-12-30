@@ -252,6 +252,21 @@ describe("连接器运行时", () => {
     });
   });
 
+  it("禁用平台持久化到状态文件，拒绝登录与同步，启用后恢复", async () => {
+    const { runtime, statePath, browser, adapter } = setup();
+    runtime.setPlatformDisabled("xiaohongshu", true);
+    expect(loadState(statePath).disabledPlatforms).toEqual(["xiaohongshu"]);
+    expect(runtime.getStatus().disabledPlatforms).toEqual(["xiaohongshu"]);
+    await expect(runtime.openLogin("xiaohongshu")).rejects.toThrow(/已禁用/);
+    await expect(runtime.sync("xiaohongshu", "manual")).rejects.toThrow(/已禁用/);
+    expect(browser.getPage).not.toHaveBeenCalled();
+
+    runtime.setPlatformDisabled("xiaohongshu", false);
+    expect(runtime.getStatus().disabledPlatforms).toEqual([]);
+    await runtime.openLogin("xiaohongshu");
+    expect(adapter.openLogin).toHaveBeenCalled();
+  });
+
   it("配对成功后把令牌保存到连接器本地状态文件", async () => {
     const { runtime, statePath, pairClient } = setup();
     const result = await runtime.pair("ABCD1234");

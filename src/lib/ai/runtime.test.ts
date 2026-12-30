@@ -378,6 +378,31 @@ describe("FAKE_MODEL_SCRIPT=e2e-writing 假模型脚本", () => {
     expect(failed.text).toContain("保存母稿失败");
   });
 
+  it("无项目 ID 的默认会话返回文本回复，并在「请记住」时调用全局 save_memory", async () => {
+    const runtime = getModelRuntime({
+      MODEL_PROVIDER: "fake",
+      FAKE_MODEL_SCRIPT: "e2e-writing",
+    });
+    const plain = await runtime.complete({
+      systemPrompt: "默认会话（未绑定任何内容项目）。",
+      messages: [{ role: "user" as const, content: "聊聊选题", timestamp: Date.now() }],
+    });
+    expect(plain.stopReason).not.toBe("toolUse");
+    expect(plain.text).toContain("默认会话");
+    const remember = await runtime.complete({
+      systemPrompt: "默认会话（未绑定任何内容项目）。",
+      messages: [{ role: "user" as const, content: "请记住我喜欢口语化", timestamp: Date.now() }],
+    });
+    expect(remember.toolCalls[0]).toMatchObject({
+      name: "save_memory",
+      arguments: {
+        scope: "global",
+        kind: "fact",
+        content: "请记住我喜欢口语化",
+      },
+    });
+  });
+
   it("未知的 FAKE_MODEL_SCRIPT 抛出配置错误，不静默回退", () => {
     expect(() =>
       getModelRuntime({ MODEL_PROVIDER: "fake", FAKE_MODEL_SCRIPT: "unknown-script" }),

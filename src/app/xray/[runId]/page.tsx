@@ -108,13 +108,15 @@ export default async function XrayRunDetailPage({
                 <ArrowLeft className="size-4" aria-hidden="true" />
                 返回运行列表
               </Link>
-              <Link
-                href={`/agent?project=${run.projectId}`}
-                className={buttonVariants({ variant: "ghost", size: "sm" })}
-              >
-                <Bot className="size-4" aria-hidden="true" />
-                Agent 对话
-              </Link>
+              {run.projectId ? (
+                <Link
+                  href={`/projects/${run.projectId}`}
+                  className={buttonVariants({ variant: "ghost", size: "sm" })}
+                >
+                  <Bot className="size-4" aria-hidden="true" />
+                  内容项目
+                </Link>
+              ) : null}
             </>
           }
         />
@@ -150,13 +152,17 @@ export default async function XrayRunDetailPage({
           </CardHeader>
           <CardContent className="flex min-w-0 flex-col gap-4">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-              <Link
-                href={`/projects/${run.projectId}`}
-                className="inline-flex items-center gap-1 font-medium text-[var(--color-brand-ink)] hover:underline"
-              >
-                {run.projectTitle ?? "查看项目"}
-                <ExternalLink className="size-3" aria-hidden="true" />
-              </Link>
+              {run.projectId ? (
+                <Link
+                  href={`/projects/${run.projectId}`}
+                  className="inline-flex items-center gap-1 font-medium text-[var(--color-brand-ink)] hover:underline"
+                >
+                  {run.projectTitle ?? "查看项目"}
+                  <ExternalLink className="size-3" aria-hidden="true" />
+                </Link>
+              ) : (
+                <span className="font-medium text-foreground">默认会话（未绑定任何项目）</span>
+              )}
               <span>{strategyLabel(run.strategy)}</span>
               <span>{permissionModeLabel(run.permissionMode)}</span>
               <span className="tabular-nums">创建于 {formatXrayTimestamp(run.createdAt)}</span>

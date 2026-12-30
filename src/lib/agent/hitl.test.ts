@@ -834,7 +834,7 @@ describe("审批过期、取消、竞态与定义校验", () => {
     const result = await executeSnapshotTool(registry, {
       approval: dispatch.approval,
       modelToolCallId: modelCallId,
-      projectId: getRun(runId).projectId,
+      projectId: getRun(runId).projectId ?? "",
     });
     const checkpoint = completeApprovalFenced(testDb.db, claimed.lease, {
       approvalId: approval.id,
@@ -1086,7 +1086,7 @@ describe("崩溃恢复、租约过期与 fencing", () => {
     const result = await executeSnapshotTool(registry, {
       approval: dispatch.approval,
       modelToolCallId: modelCallId,
-      projectId: getRun(runId).projectId,
+      projectId: getRun(runId).projectId ?? "",
     });
     expect(result.isError).toBeUndefined();
     expect(log).toHaveLength(1);
@@ -1258,7 +1258,7 @@ describe("崩溃恢复、租约过期与 fencing", () => {
     const result = await executeSnapshotTool(registry, {
       approval: dispatch.approval,
       modelToolCallId: modelCallId,
-      projectId: getRun(runId).projectId,
+      projectId: getRun(runId).projectId ?? "",
     });
     expect(
       completeApprovalFenced(testDb.db, newClaim.lease, {

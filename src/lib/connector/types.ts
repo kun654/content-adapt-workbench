@@ -93,6 +93,7 @@ export type ConnectorStatusResponse = {
   browserOpen: boolean;
   adapters: ConnectorAdapterStatus[];
   configErrors?: Partial<Record<PlatformId, string>>;
+  disabledPlatforms: PlatformId[];
   scheduler: {
     enabled: boolean;
     stoppedForLogin: boolean;

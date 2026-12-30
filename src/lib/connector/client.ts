@@ -63,6 +63,12 @@ export async function fetchConnectorStatus(
           typeof data.configErrors === "object" && data.configErrors !== null
             ? data.configErrors
             : undefined,
+        disabledPlatforms: Array.isArray(data.disabledPlatforms)
+          ? data.disabledPlatforms.filter(
+              (item): item is ConnectorStatusResponse["disabledPlatforms"][number] =>
+                typeof item === "string",
+            )
+          : [],
         scheduler: data.scheduler ?? { enabled: false, stoppedForLogin: false },
       },
     };
@@ -92,6 +98,37 @@ function errorMessageFrom(data: Record<string, unknown>, fallback: string): stri
     return data.message;
   }
   return fallback;
+}
+
+export async function requestConnectorSetPlatformDisabled(
+  platform: string,
+  disabled: boolean,
+): Promise<{ message: string }> {
+  let response: Response;
+  try {
+    response = await fetch(`${getConnectorUrl()}/platform-state`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ platform, disabled }),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    throw new ConnectorRequestError("连接器未运行，请先在本机终端执行 npm run connector。");
+  }
+  const data = await readJson(response);
+  if (!response.ok) {
+    throw new ConnectorRequestError(
+      errorMessageFrom(data, disabled ? "禁用平台失败，请稍后重试。" : "启用平台失败，请稍后重试。"),
+    );
+  }
+  return {
+    message:
+      typeof data.message === "string" && data.message.trim()
+        ? data.message
+        : disabled
+          ? "平台已禁用。"
+          : "平台已启用。",
+  };
 }
 
 export async function requestConnectorOpenLogin(

@@ -92,7 +92,7 @@ export async function registerMcpTools(
             const { action } = proposeExternalAction(input.db, {
               sourceId: entry.sourceId,
               toolName: entry.toolName,
-              projectId: context.projectId,
+              projectId: context.projectId || null,
               runId: context.runId,
               toolCallId: context.toolCallId,
               args,

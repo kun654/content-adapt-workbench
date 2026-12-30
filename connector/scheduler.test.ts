@@ -117,6 +117,21 @@ describe("低频定时同步调度器", () => {
     expect(scheduler.getState().stoppedForLogin).toBe(false);
   });
 
+  it("禁用平台在定时 tick 中被跳过", async () => {
+    const runPlatform = vi.fn(async (platform: ConnectorPlatformId) =>
+      outcome(platform, "succeeded"),
+    );
+    const scheduler = createSyncScheduler({
+      enabled: true,
+      platforms: ["xiaohongshu", "douyin"],
+      runPlatform,
+      isDisabled: (platform) => platform === "xiaohongshu",
+    });
+    await scheduler.tick();
+    expect(runPlatform).toHaveBeenCalledTimes(1);
+    expect(runPlatform).toHaveBeenCalledWith("douyin", "scheduled");
+  });
+
   it("同一平台任务串行执行，不同平台不互相阻塞", async () => {
     const serialize = createPlatformSerializer();
     const events: string[] = [];

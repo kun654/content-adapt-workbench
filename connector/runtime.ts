@@ -23,7 +23,7 @@ import type {
   IngestCommentsResponse,
 } from "./contract.ts";
 import type { SyncScheduler } from "./scheduler.ts";
-import { loadState, savePairedToken } from "./state.ts";
+import { loadState, savePairedToken, setPlatformDisabledState } from "./state.ts";
 import { runPlatformSync } from "./sync.ts";
 import { runPlatformCommentsSync } from "./sync-comments.ts";
 
@@ -34,9 +34,17 @@ export class AdapterUnavailableError extends Error {
   }
 }
 
+export class PlatformDisabledError extends Error {
+  constructor(platform: ConnectorPlatformId) {
+    super(`平台 ${platform} 已禁用，请先在设置页启用后再操作。`);
+    this.name = "PlatformDisabledError";
+  }
+}
+
 export type ConnectorRuntime = {
   getStatus(): ConnectorStatusPayload;
   pair(code: string): Promise<{ tokenId: string }>;
+  setPlatformDisabled(platform: ConnectorPlatformId, disabled: boolean): void;
   openLogin(platform: ConnectorPlatformId): Promise<void>;
   sync(
     platform: ConnectorPlatformId,
@@ -125,6 +133,7 @@ export function createConnectorRuntime(options: ConnectorRuntimeOptions): Connec
         browserOpen: options.browser.isOpen(),
         adapters,
         ...(Object.keys(configErrors).length > 0 ? { configErrors } : {}),
+        disabledPlatforms: state.disabledPlatforms,
         scheduler: options.scheduler.getState(),
       };
     },
@@ -133,7 +142,14 @@ export function createConnectorRuntime(options: ConnectorRuntimeOptions): Connec
       savePairedToken(options.statePath, result.token, result.tokenId);
       return { tokenId: result.tokenId };
     },
+    setPlatformDisabled(platform, disabled) {
+      setPlatformDisabledState(options.statePath, platform, disabled);
+    },
     async openLogin(platform) {
+      const state = loadState(options.statePath);
+      if (state.disabledPlatforms.includes(platform)) {
+        throw new PlatformDisabledError(platform);
+      }
       const adapter = requireAdapter(options.catalog, platform);
       const page = await options.browser.getPage(platform);
       await adapter.openLogin(page);
@@ -143,6 +159,9 @@ export function createConnectorRuntime(options: ConnectorRuntimeOptions): Connec
     async sync(platform, trigger) {
       const adapter = requireAdapter(options.catalog, platform);
       const state = loadState(options.statePath);
+      if (state.disabledPlatforms.includes(platform)) {
+        throw new PlatformDisabledError(platform);
+      }
       if (!state.token) {
         const batchId = randomUUID();
         return {
@@ -189,6 +208,9 @@ export function createConnectorRuntime(options: ConnectorRuntimeOptions): Connec
       });
       if (!state.token) {
         return emptyFailure("连接器尚未配对，请先在设置页生成配对码并完成配对。");
+      }
+      if (state.disabledPlatforms.includes(platform)) {
+        throw new PlatformDisabledError(platform);
       }
       if (!options.commentIngestClient) {
         return emptyFailure("连接器未配置评论回传客户端。", "network");

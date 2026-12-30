@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import {
   ConnectorRequestError,
   requestConnectorOpenLogin,
+  requestConnectorSetPlatformDisabled,
   requestConnectorSync,
 } from "@/lib/connector/client";
 import {
@@ -74,6 +75,25 @@ export async function openLoginAction(
       return { ok: false, message: error.message };
     }
     return { ok: false, message: "打开登录页失败，请确认连接器正在本机运行。" };
+  }
+}
+
+export async function setPlatformDisabledAction(
+  _previousState: ConnectorActionState | undefined,
+  formData: FormData,
+): Promise<ConnectorActionState> {
+  const platform = fieldText(formData, "platform");
+  const disabled = fieldText(formData, "disabled") === "true";
+  try {
+    const result = await requestConnectorSetPlatformDisabled(platform, disabled);
+    revalidatePath("/settings/connections");
+    revalidatePath("/settings/data");
+    return { ok: true, message: result.message };
+  } catch (error) {
+    if (error instanceof ConnectorRequestError) {
+      return { ok: false, message: error.message };
+    }
+    return { ok: false, message: "切换平台禁用状态失败，请确认连接器正在本机运行。" };
   }
 }
 

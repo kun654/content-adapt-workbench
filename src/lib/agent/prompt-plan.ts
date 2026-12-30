@@ -69,7 +69,7 @@ export type PromptPlanSkillInput = {
 };
 
 export function buildPromptPlan(input: {
-  project: { id: string; title: string; status: string; body: string };
+  project: { id: string; title: string; status: string; body: string } | null;
   tools: PromptPlanTool[];
   messages: Message[];
   now: number;
@@ -77,12 +77,19 @@ export function buildPromptPlan(input: {
   skills?: PromptPlanSkillInput[];
   dataSourceTools?: string[];
 }): PromptPlan {
-  const projectSummary = [
-    `项目 ID：${input.project.id}`,
-    `标题：${input.project.title}`,
-    `状态：${input.project.status}`,
-    `正文长度：${input.project.body.length} 字`,
-  ].join("\n");
+  const defaultSessionRule =
+    "当前是默认会话，未绑定任何内容项目：只能进行通用对话、长期记忆与已授权外部工具调用；不要调用或声称已修改项目、母稿、平台版本等业务数据，也不要保存项目级记忆。";
+  const systemRules = input.project
+    ? AGENT_SYSTEM_RULES
+    : `${AGENT_SYSTEM_RULES}\n${defaultSessionRule}`;
+  const projectSummary = input.project
+    ? [
+        `项目 ID：${input.project.id}`,
+        `标题：${input.project.title}`,
+        `状态：${input.project.status}`,
+        `正文长度：${input.project.body.length} 字`,
+      ].join("\n")
+    : "默认会话（未绑定任何内容项目）。";
   const toolLines =
     input.tools.length > 0
       ? input.tools
@@ -90,8 +97,10 @@ export function buildPromptPlan(input: {
           .join("\n")
       : "（当前无可用工具）";
   const sections = [
-    AGENT_SYSTEM_RULES,
-    `## 当前项目\n${projectSummary}`,
+    systemRules,
+    input.project
+      ? `## 当前项目\n${projectSummary}`
+      : `## 当前会话\n${projectSummary}`,
   ];
   const skills = input.skills ?? [];
   if (skills.length > 0) {
@@ -127,7 +136,7 @@ export function buildPromptPlan(input: {
   }));
   return {
     version: 1,
-    systemRules: AGENT_SYSTEM_RULES,
+    systemRules,
     projectSummary,
     availableTools: input.tools,
     recentMessages,

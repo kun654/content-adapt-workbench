@@ -25,4 +25,39 @@ describe("getDemoDashboardData", () => {
       month.fansGrowth,
     );
   });
+
+  it("builds a views series whose sum matches the period total", () => {
+    for (const days of [7, 30] as const) {
+      const data = getDemoDashboardData(days);
+      expect(data.viewsSeries).toHaveLength(days);
+      expect(data.viewsSeries[days - 1].dateKey).toBe("2026-12-29");
+      expect(data.viewsSeries.reduce((sum, point) => sum + point.value, 0)).toBe(
+        data.viewsTotal,
+      );
+      expect(data.viewsSeries[1].gained).toBe(
+        data.viewsSeries[1].value - data.viewsSeries[0].value,
+      );
+      expect(
+        data.platforms.reduce((sum, platform) => sum + platform.views, 0),
+      ).toBe(data.viewsTotal);
+      for (const platform of data.platforms) {
+        expect(platform.views).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("gives every platform deterministic profile breakdowns that total 100%", () => {
+    const data = getDemoDashboardData(30);
+    expect(data.platforms).toHaveLength(4);
+    for (const platform of data.platforms) {
+      expect(platform.profile.ageBreakdown).toHaveLength(4);
+      expect(platform.profile.cityBreakdown).toHaveLength(4);
+      expect(
+        platform.profile.ageBreakdown.reduce((sum, item) => sum + item.value, 0),
+      ).toBe(100);
+      expect(
+        platform.profile.cityBreakdown.reduce((sum, item) => sum + item.value, 0),
+      ).toBe(100);
+    }
+  });
 });

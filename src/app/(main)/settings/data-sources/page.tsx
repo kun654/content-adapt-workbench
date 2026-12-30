@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import { SectionTabs } from "@/components/layout/section-tabs";
-import { SETTINGS_TABS } from "@/components/layout/nav";
-
 import {
   confirmExternalActionAction,
   rejectExternalActionAction,
@@ -16,13 +13,7 @@ import {
 } from "@/components/data-sources/data-source-forms";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SettingsHeader, SettingsSection } from "@/components/settings/settings-section";
 import { getDb } from "@/lib/db";
 import {
   defaultEnabledForSuggestion,
@@ -74,50 +65,29 @@ export default async function DataSourcesSettingsPage() {
   const actions = listExternalActions(db, { limit: 100 });
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
-            外部数据源（MCP）
-          </h1>
-          <p className="max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
-            接入本地 stdio MCP 服务器。公开只读工具在确认分类并保存授权后可直接调用；账号只读需显式开启并受限流约束；写入/发布工具不提供自动放行，Agent
-            只能创建本地待执行任务，必须由你逐条人工确认后才会执行一次。
-          </p>
-        </div>
+    <div className="motion-rise-in flex flex-col gap-6">
+      <SettingsHeader
+        title="外部数据源（MCP）"
+        description="接入本地 stdio MCP 服务器。公开只读工具在确认分类并保存授权后可直接调用；账号只读需显式开启并受限流约束；写入/发布工具不提供自动放行，Agent 只能创建本地待执行任务，必须由你逐条人工确认后才会执行一次。"
+      />
 
-        <SectionTabs items={SETTINGS_TABS} ariaLabel="设置导航" />
+      <SettingsSection
+        title="添加 MCP 数据源"
+        description="配置仅支持 stdio 传输。环境变量值只保存在服务端，不会在页面、错误消息或日志中回显；保存后请先测试连接。"
+      >
+        <DataSourceCreateForm />
+      </SettingsSection>
 
-        <Card className="border-border/70 bg-card/95">
-          <CardHeader>
-            <CardTitle>
-              <h2>添加 MCP 数据源</h2>
-            </CardTitle>
-            <CardDescription>
-              配置仅支持 stdio 传输。环境变量值只保存在服务端，不会在页面、错误消息或日志中回显；保存后请先测试连接。
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <DataSourceCreateForm />
-          </CardContent>
-        </Card>
-
-        <Card className="border-border/70 bg-card/95">
-          <CardHeader>
-            <CardTitle>
-              <h2>已配置的数据源</h2>
-            </CardTitle>
-            <CardDescription>
-              共 {sources.length} 个数据源。每 60 秒限流按数据源 + 工具持久化计数（默认公开只读 60 次、账号只读 20 次）。
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+      <SettingsSection
+        title="已配置的数据源"
+        description={`共 ${sources.length} 个数据源。每 60 秒限流按数据源 + 工具持久化计数（默认公开只读 60 次、账号只读 20 次）。`}
+      >
             {sources.length === 0 ? (
               <Alert>
                 <AlertDescription>尚未添加 MCP 数据源。</AlertDescription>
               </Alert>
             ) : (
-              <ul className="flex flex-col gap-4" aria-label="数据源列表">
+              <ul className="flex flex-col divide-y divide-border/50" aria-label="数据源列表">
                 {sources.map((source) => {
                   const grantByTool = new Map(
                     source.grants.map((grant) => [grant.toolName, grant]),
@@ -139,7 +109,7 @@ export default async function DataSourcesSettingsPage() {
                       key={source.id}
                       data-testid="data-source-item"
                       data-source-name={source.name}
-                      className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+                      className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-base font-semibold">{source.name}</span>
@@ -240,7 +210,7 @@ export default async function DataSourcesSettingsPage() {
                         </div>
                       </details>
 
-                      <div className="mt-4 rounded-[14px] border border-border/70 bg-card/70 p-3">
+                      <div className="mt-1 border-t border-border/50 pt-3">
                         <h3 className="text-sm font-medium">工具授权</h3>
                         {source.tools.length === 0 ? (
                           <p className="mt-1.5 text-xs text-muted-foreground">
@@ -257,26 +227,18 @@ export default async function DataSourcesSettingsPage() {
                 })}
               </ul>
             )}
-          </CardContent>
-        </Card>
+      </SettingsSection>
 
-        <Card className="border-border/70 bg-card/95">
-          <CardHeader>
-            <CardTitle>
-              <h2>待执行任务</h2>
-            </CardTitle>
-            <CardDescription>
-              Agent 对 MCP 写入/发布工具的调用只会在这里生成待确认任务（参数快照不可变，24
-              小时过期）。逐条确认后服务端才会调用 MCP 一次；调用异常或超时记为「结果不确定」且不会自动重试，请人工核对。
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+      <SettingsSection
+        title="待执行任务"
+        description="Agent 对 MCP 写入/发布工具的调用只会在这里生成待确认任务（参数快照不可变，24 小时过期）。逐条确认后服务端才会调用 MCP 一次；调用异常或超时记为「结果不确定」且不会自动重试，请人工核对。"
+      >
             {actions.length === 0 ? (
               <Alert>
                 <AlertDescription>暂无待执行任务。</AlertDescription>
               </Alert>
             ) : (
-              <ul className="flex flex-col gap-3" aria-label="待执行任务列表">
+              <ul className="flex flex-col divide-y divide-border/50" aria-label="待执行任务列表">
                 {actions.map((action) => {
                   const output = resultText(action.result);
                   return (
@@ -284,7 +246,7 @@ export default async function DataSourcesSettingsPage() {
                       key={action.id}
                       data-testid="external-action-item"
                       data-tool-name={action.toolName}
-                      className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-3.5"
+                      className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span
@@ -367,9 +329,7 @@ export default async function DataSourcesSettingsPage() {
                 })}
               </ul>
             )}
-          </CardContent>
-        </Card>
-      </main>
+      </SettingsSection>
     </div>
   );
 }

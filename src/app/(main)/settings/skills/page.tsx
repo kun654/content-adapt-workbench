@@ -1,18 +1,9 @@
 import type { Metadata } from "next";
-import { SectionTabs } from "@/components/layout/section-tabs";
-import { SETTINGS_TABS } from "@/components/layout/nav";
-
 import { toggleSkillAction } from "@/app/actions/skills";
 import { SkillCreateForm, SkillEditForm } from "@/components/skills/skill-forms";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SettingsHeader, SettingsSection } from "@/components/settings/settings-section";
 import { getDb } from "@/lib/db";
 import { listSkillVersions, listSkills } from "@/lib/skills";
 import { skillAppliesToLabel } from "@/lib/skills/labels";
@@ -32,49 +23,29 @@ export default async function SkillsSettingsPage() {
   );
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
-            运营技能
-          </h1>
-          <p className="max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
-            技能是声明式 Markdown 提示词，按运行场景与项目平台匹配后注入 PromptPlan。技能不能授予工具权限、改变风险级别或执行代码；停用后仅对新运行生效。
-          </p>
-        </div>
+    <div className="motion-rise-in flex flex-col gap-6">
+      <SettingsHeader
+        title="运营技能"
+        description="技能是声明式 Markdown 提示词，按运行场景与项目平台匹配后注入 PromptPlan。技能不能授予工具权限、改变风险级别或执行代码；停用后仅对新运行生效。"
+      />
 
-        <SectionTabs items={SETTINGS_TABS} ariaLabel="设置导航" />
+      <SettingsSection
+        title="新建自定义技能"
+        description="保存后版本从 v1 开始，后续每次编辑递增版本并保留快照。标识（slug）必须唯一。"
+      >
+        <SkillCreateForm />
+      </SettingsSection>
 
-        <Card className="border-border/70 bg-card/95">
-          <CardHeader>
-            <CardTitle>
-              <h2>新建自定义技能</h2>
-            </CardTitle>
-            <CardDescription>
-              保存后版本从 v1 开始，后续每次编辑递增版本并保留快照。标识（slug）必须唯一。
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <SkillCreateForm />
-          </CardContent>
-        </Card>
-
-        <Card className="border-border/70 bg-card/95">
-          <CardHeader>
-            <CardTitle>
-              <h2>技能列表</h2>
-            </CardTitle>
-            <CardDescription>
-              内置技能（来自仓库 skills/*.md）只能启用或停用，不能编辑；自定义技能可编辑并查看版本历史。
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+      <SettingsSection
+        title="技能列表"
+        description="内置技能（来自仓库 skills/*.md）只能启用或停用，不能编辑；自定义技能可编辑并查看版本历史。"
+      >
             {skills.length === 0 ? (
               <Alert>
                 <AlertDescription>暂无技能。</AlertDescription>
               </Alert>
             ) : (
-              <ul className="flex flex-col gap-4" aria-label="技能列表">
+              <ul className="flex flex-col divide-y divide-border/50" aria-label="技能列表">
                 {skills.map((skill) => {
                   const versions = versionsBySkill.get(skill.id) ?? [];
                   return (
@@ -82,7 +53,7 @@ export default async function SkillsSettingsPage() {
                       key={skill.id}
                       data-testid="skill-item"
                       data-skill-slug={skill.slug}
-                      className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+                      className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
@@ -194,9 +165,7 @@ export default async function SkillsSettingsPage() {
                 })}
               </ul>
             )}
-          </CardContent>
-        </Card>
-      </main>
+      </SettingsSection>
     </div>
   );
 }

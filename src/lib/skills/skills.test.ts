@@ -240,6 +240,43 @@ describe("按运行场景与项目平台解析技能", () => {
     expect(disabledRun.map((skill) => skill.slug)).not.toContain(custom.slug);
   });
 
+  it("手动 skillIds 仅注入所选启用技能；显式空数组不注入技能", async () => {
+    ensureBuiltinSkills(testDb.db);
+    const first = createCustomSkill(testDb.db, {
+      slug: "manual-first",
+      name: "手动一",
+      body: "FIRST",
+      appliesTo: ["chat"],
+    });
+    const second = createCustomSkill(testDb.db, {
+      slug: "manual-second",
+      name: "手动二",
+      body: "SECOND",
+      appliesTo: ["chat"],
+    });
+    const projectId = await testDb.createTestProject("手动技能项目");
+
+    const selected = resolveSkillsForRun(
+      { db: testDb.db, projectId, input: "请按技能回复" },
+      { skillIds: [second.id] },
+    );
+    expect(selected.map((skill) => skill.id)).toEqual([second.id]);
+    expect(selected.map((skill) => skill.slug)).not.toContain(first.slug);
+
+    const none = resolveSkillsForRun(
+      { db: testDb.db, projectId, input: "请按技能回复" },
+      { skillIds: [] },
+    );
+    expect(none).toEqual([]);
+
+    setSkillEnabled(testDb.db, { skillId: second.id, enabled: false });
+    const disabled = resolveSkillsForRun(
+      { db: testDb.db, projectId, input: "请按技能回复" },
+      { skillIds: [second.id] },
+    );
+    expect(disabled).toEqual([]);
+  });
+
   it("内置技能按场景与平台匹配：小红书、适配、周报、合规检查", async () => {
     ensureBuiltinSkills(testDb.db);
     const projectId = await testDb.createTestProject("平台技能项目");

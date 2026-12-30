@@ -81,6 +81,7 @@ test("运行带工具调用与审批后，可在 /xray 查看时间线、PromptP
   const longTail = "长文结尾唯一标记";
   const longBody = `${"这是一段用于验证截断展开的长正文。".repeat(24)}${longTail}`;
   await createProject(page, title, "观测用母稿正文。");
+  await page.getByRole("button", { name: "打开助手" }).click();
   await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
 
   await page.getByLabel("给 Agent 的消息").fill(`请写一篇母稿\n标题：${title}\n正文：${longBody}`);
@@ -203,7 +204,7 @@ test.describe("手机视口", () => {
   test("/xray 列表与详情在 390px 无横向溢出", async ({ page }) => {
     const title = uniqueTitle("手机观测项目");
     await createProject(page, title, "手机端观测母稿。");
-    await page.getByRole("button", { name: "打开 Agent 助手" }).click();
+    await page.getByRole("button", { name: "打开助手" }).click();
     await page.getByLabel("给 Agent 的消息").fill(`请写一篇母稿\n标题：${title}`);
     await page.getByRole("button", { name: "发送", exact: true }).click();
     const approvalSection = page.locator('section[aria-label="审批：save_master_draft"]');

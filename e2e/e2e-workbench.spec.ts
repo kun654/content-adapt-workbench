@@ -99,6 +99,8 @@ test("业务工具与 AI 增强：侧边栏审批适配 4 平台→编辑与重�
   const projectUrl = page.url();
 
   await expect(page.getByTestId("project-ai-entry")).toBeVisible();
+  await page.getByRole("button", { name: "打开助手" }).click();
+  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
   const messageInput = page.getByLabel("给 Agent 的消息");
   await messageInput.fill("请把母稿适配到 4 个平台");
   await page.getByRole("button", { name: "发送", exact: true }).click();
@@ -113,6 +115,7 @@ test("业务工具与 AI 增强：侧边栏审批适配 4 平台→编辑与重�
   await expect(
     page.getByText("已完成平台版本的生成或更新", { exact: false }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "收起助手" }).click();
 
   await page.getByRole("link", { name: "平台版本与素材" }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}\/variants$/);

@@ -366,6 +366,10 @@ export async function runAutoMemoryExtraction(input: {
         skipped.push(skipReason);
         continue;
       }
+      if (candidate.scope === "project" && !run.projectId) {
+        skipped.push("no_project");
+        continue;
+      }
       const idempotencyKey = `auto:${runId}:${hashMemoryContent(candidate.content)}`;
       const result = await createAutoExtractedMemory(
         {

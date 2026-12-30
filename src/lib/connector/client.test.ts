@@ -65,6 +65,7 @@ describe("工作台侧连接器 HTTP client", () => {
         paired: true,
         tokenId: "token-1",
         browserOpen: false,
+        disabledPlatforms: [],
         adapters: [
           {
             platform: "xiaohongshu",
@@ -86,6 +87,7 @@ describe("工作台侧连接器 HTTP client", () => {
         paired: true,
         tokenId: "token-1",
         browserOpen: false,
+        disabledPlatforms: [],
         adapters: [
           {
             platform: "xiaohongshu",

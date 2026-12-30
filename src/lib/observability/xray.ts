@@ -20,7 +20,7 @@ export type XrayRunFilter = {
 
 export type XrayRunSummary = {
   id: string;
-  projectId: string;
+  projectId: string | null;
   projectTitle: string | null;
   input: string;
   status: string;

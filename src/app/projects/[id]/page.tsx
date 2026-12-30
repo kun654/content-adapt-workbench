@@ -1,9 +1,6 @@
-import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { forgetMemoryEntryAction } from "@/app/actions/memory";
-import { AgentSidebar } from "@/components/agent/agent-sidebar";
 import { DeleteProjectButton } from "@/components/projects/delete-project-button";
 import { AddScheduleForm } from "@/components/publish/add-schedule-form";
 import { ProjectStatusForm } from "@/components/publish/project-status-form";
@@ -11,7 +8,7 @@ import { PublishAssistSection } from "@/components/publish/publish-assist-sectio
 import { ReceiptForm } from "@/components/publish/receipt-form";
 import { ScheduleEntryList } from "@/components/publish/schedule-entry-list";
 import { ProjectReviewSection } from "@/components/review/project-review-section";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -22,8 +19,6 @@ import {
 import { listAssets } from "@/lib/assets/service";
 import { getPlatformConfig } from "@/lib/content/platforms";
 import { listVariants } from "@/lib/content/service";
-import { listRecentAutoMemoriesForProject } from "@/lib/memory/entries";
-import { formatMemoryKindLabel } from "@/lib/memory/labels";
 import { getProject } from "@/lib/projects/service";
 import { getProjectReview } from "@/lib/review";
 import { projectIdSchema } from "@/lib/projects/validation";
@@ -72,23 +67,15 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  const [
-    scheduleEntries,
-    receipts,
-    variants,
-    assetRows,
-    recentAutoMemories,
-    aiAvailability,
-    review,
-  ] = await Promise.all([
-    listProjectCalendarEntries(id),
-    listProjectReceipts(id),
-    listVariants(id),
-    listAssets(id),
-    listRecentAutoMemoriesForProject(id, { limit: 5 }),
-    getWorkbenchAiAvailability(),
-    getProjectReview(id),
-  ]);
+  const [scheduleEntries, receipts, variants, assetRows, aiAvailability, review] =
+    await Promise.all([
+      listProjectCalendarEntries(id),
+      listProjectReceipts(id),
+      listVariants(id),
+      listAssets(id),
+      getWorkbenchAiAvailability(),
+      getProjectReview(id),
+    ]);
   const assistViews = (
     await Promise.all(
       variants.map(async (variant) => {
@@ -112,8 +99,7 @@ export default async function ProjectDetailPage({
           ← 返回工作台
         </Link>
 
-        <div className="flex min-w-0 flex-col gap-5 xl:flex-row xl:items-start xl:gap-6">
-          <div className="flex min-w-0 flex-1 flex-col gap-5">
+        <div className="flex min-w-0 flex-1 flex-col gap-5">
             <Card className="border-border/70 bg-card/95">
           <CardHeader className="gap-2">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -198,50 +184,6 @@ export default async function ProjectDetailPage({
             </div>
           </CardContent>
         </Card>
-
-        {recentAutoMemories.length > 0 ? (
-          <Card className="border-border/70 bg-card/95" data-testid="remembered-section">
-            <CardHeader className="gap-1">
-              <CardTitle className="text-lg">
-                <h2>已记住</h2>
-              </CardTitle>
-              <CardDescription>
-                Agent 运行完成后自动抽取的长期记忆摘要；可在这里撤销（软删除），撤销后不再参与检索。
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ul className="flex flex-col gap-2.5" aria-label="已记住的条目">
-                {recentAutoMemories.map((memory) => (
-                  <li
-                    key={memory.id}
-                    data-testid="remembered-memory"
-                    className="flex flex-wrap items-start justify-between gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                        <span className="rounded-full bg-[var(--color-brand-soft)] px-2 py-0.5 font-medium text-[var(--color-brand-ink)]">
-                          {formatMemoryKindLabel(memory.kind)}
-                        </span>
-                        <span>{formatDateTime(memory.createdAt)}</span>
-                        <span className="break-all">来源运行：{memory.sourceRef}</span>
-                      </div>
-                      <p className="mt-1.5 break-words text-sm leading-relaxed">{memory.content}</p>
-                    </div>
-                    <form action={forgetMemoryEntryAction}>
-                      <input type="hidden" name="memoryId" value={memory.id} />
-                      <input type="hidden" name="expectedRevision" value={memory.revision} />
-                      <input type="hidden" name="idempotencyKey" value={`manual:${randomUUID()}`} />
-                      <input type="hidden" name="projectId" value={project.id} />
-                      <Button type="submit" variant="outline" size="xs">
-                        撤销
-                      </Button>
-                    </form>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        ) : null}
 
         <ProjectReviewSection review={review} availability={aiAvailability} />
 
@@ -365,9 +307,6 @@ export default async function ProjectDetailPage({
             </ul>
           </CardContent>
         </Card>
-          </div>
-
-          <AgentSidebar projectId={project.id} />
         </div>
       </main>
     </div>
