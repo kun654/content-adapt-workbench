@@ -23,10 +23,10 @@ export async function getWorkbenchAiAvailability(
   }
   const messages: string[] = [];
   if (!model.valid) {
-    messages.push(`模型未配置或配置无效：${model.error ?? "请检查模型设置。"}`);
+    messages.push("还没有配置好模型，请先在设置中完成模型接入。");
   }
   if (!workerAvailable) {
-    messages.push("Worker 未启动或暂不可用。请先运行 npm run worker 后再使用 AI 功能。");
+    messages.push("AI 助手暂不可用，请稍后重试。");
   }
   return {
     available: model.valid && workerAvailable,

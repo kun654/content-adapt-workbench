@@ -7,8 +7,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -16,9 +14,7 @@ import { ArrowUp, Brain, Check, ChevronDown, ChevronLeft, FolderClosed, MessageS
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  ASSISTANT_WIDTH_STORAGE_KEY,
   DEFAULT_EXECUTION_MODE,
-  clampAssistantWidth,
   readStoredExecutionMode,
   subscribeBrowserPreference,
 } from "@/lib/agent/execution-mode";
@@ -131,7 +127,7 @@ function ApprovalArguments({ approval }: { approval: ChatApproval }) {
     );
   }
   return (
-    <pre className="max-w-full overflow-x-auto rounded-[10px] border border-border/60 bg-card/80 px-2.5 py-2 text-[11px] leading-relaxed whitespace-pre-wrap break-words">
+    <pre className="max-w-full overflow-x-auto rounded-[10px] border border-border/60 bg-card/80 px-2.5 py-2 text-xs leading-relaxed whitespace-pre-wrap break-words">
       {previewText(JSON.stringify(approval.arguments), 300)}
     </pre>
   );
@@ -159,12 +155,12 @@ function ApprovalCard({
           {toolLabel(approval.toolName)}审批 · {approval.toolName}
         </p>
         <span
-          className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${approvalBadgeClass(approval.status)}`}
+          className={`rounded-full border px-2 py-0.5 text-xs font-medium ${approvalBadgeClass(approval.status)}`}
         >
           {statusLabel}
         </span>
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         工具：{approval.toolName} · 风险级别：{approval.riskLevel}
       </p>
       <ApprovalArguments approval={approval} />
@@ -216,8 +212,8 @@ function ToolStepItem({ step }: { step: ChatToolStep }) {
     <li className="rounded-[10px] border border-border/60 bg-card/70 px-2.5 py-2 text-xs leading-relaxed">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-medium">{step.label}</span>
-        <span className="text-[11px] text-muted-foreground">{step.name}</span>
-        <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2 py-0.5 text-[11px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">{step.name}</span>
+        <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2 py-0.5 text-xs text-muted-foreground">
           {toolStepStatusLabel(step.status)}
         </span>
       </div>
@@ -243,7 +239,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   return (
     <div className="flex justify-start">
       <div className="max-w-full rounded-[14px] border border-border/60 bg-card px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words">
-        <span className="sr-only">Agent：</span>
+        <span className="sr-only">AI 助手：</span>
         {message.content}
         {message.streaming ? (
           <span aria-hidden="true" className="ml-0.5 inline-block animate-pulse">
@@ -263,15 +259,7 @@ function newIdempotencyKey(): string {
   return `manual:${random}`;
 }
 
-export function AssistantSidebar({
-  width,
-  onWidthChange,
-  onClose,
-}: {
-  width: number;
-  onWidthChange: (width: number) => void;
-  onClose: () => void;
-}) {
+export function AssistantSidebar({ onClose }: { onClose: () => void }) {
   const pathname = usePathname() ?? "";
   const router = useRouter();
   const [projects, setProjects] = useState<ProjectOption[]>([]);
@@ -316,7 +304,6 @@ export function AssistantSidebar({
   const sourceRunIdRef = useRef<string | null>(null);
   const mountedRef = useRef(true);
   const refreshRef = useRef<() => void>(() => undefined);
-  const dragRef = useRef<{ pointerId: number; startX: number; startWidth: number } | null>(null);
   const messageAreaRef = useRef<HTMLDivElement | null>(null);
 
   const selectedProjectId = useMemo(() => {
@@ -492,14 +479,14 @@ export function AssistantSidebar({
           const message =
             "error" in body && typeof body.error === "string"
               ? body.error
-              : "加载 Agent 状态失败，请稍后重试。";
+              : "加载 AI 助手状态失败，请稍后重试。";
           throw new Error(message);
         }
         applyState(body as ProjectChatState, reconnect);
         if (mountedRef.current) setLoadError(null);
       } catch (error) {
         if (mountedRef.current && activeProjectRef.current === projectId) {
-          setLoadError(error instanceof Error ? error.message : "加载 Agent 状态失败，请稍后重试。");
+          setLoadError(error instanceof Error ? error.message : "加载 AI 助手状态失败，请稍后重试。");
         }
       }
     },
@@ -768,53 +755,18 @@ export function AssistantSidebar({
     });
   };
 
-  const handleResizePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startWidth: width,
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
     };
-  };
-
-  const handleResizePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const next = clampAssistantWidth(
-      drag.startWidth + (drag.startX - event.clientX),
-      window.innerWidth,
-    );
-    onWidthChange(next);
-  };
-
-  const handleResizePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (dragRef.current?.pointerId === event.pointerId) {
-      dragRef.current = null;
-      try {
-        event.currentTarget.releasePointerCapture(event.pointerId);
-      } catch {
-        // 指针捕获可能已由浏览器释放。
-      }
-    }
-  };
-
-  const handleResizeKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    let next: number | null = null;
-    if (event.key === "ArrowLeft") next = width + 40;
-    else if (event.key === "ArrowRight") next = width - 40;
-    else if (event.key === "Home") next = 360;
-    else if (event.key === "End") next = 760;
-    if (next === null) return;
-    event.preventDefault();
-    const clamped = clampAssistantWidth(next, window.innerWidth);
-    onWidthChange(clamped);
-    try {
-      window.localStorage.setItem(ASSISTANT_WIDTH_STORAGE_KEY, String(clamped));
-    } catch {
-      // 忽略本地存储不可用。
-    }
-  };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [onClose]);
 
   useEffect(() => {
     if (!openMenu) return;
@@ -893,30 +845,14 @@ export function AssistantSidebar({
 
   return (
     <aside
-      aria-label="Agent 助手侧栏"
+      role="dialog"
+      aria-modal="true"
+      aria-label="AI 助手"
       data-testid="assistant-sidebar"
-      style={{ "--assistant-width": `${width}px` } as CSSProperties}
-      className="assistant-sidebar fixed inset-y-0 right-0 z-50 flex h-full min-w-0 flex-col border-l border-border/70 bg-card text-card-foreground shadow-[0_0_40px_rgba(0,0,0,0.18)]"
+      className="assistant-sidebar fixed inset-y-0 right-0 z-50 flex h-full min-w-0 flex-col border-l border-border/70 bg-card text-card-foreground shadow-[var(--shadow-float)] md:rounded-l-[22px]"
     >
-      <div
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="调整助手侧栏宽度"
-        aria-valuemin={360}
-        aria-valuemax={760}
-        aria-valuenow={Math.round(width)}
-        tabIndex={0}
-        data-testid="assistant-resize-handle"
-        onPointerDown={handleResizePointerDown}
-        onPointerMove={handleResizePointerMove}
-        onPointerUp={handleResizePointerUp}
-        onPointerCancel={handleResizePointerUp}
-        onKeyDown={handleResizeKeyDown}
-        className="absolute inset-y-0 left-0 hidden w-1.5 cursor-col-resize touch-none bg-transparent outline-none transition-colors hover:bg-[var(--color-brand-soft)] focus-visible:bg-[var(--color-brand)] md:block"
-      />
-
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
-        <h2 className="sr-only">Agent 助手</h2>
+        <h2 className="sr-only">AI 助手</h2>
         <div className="relative min-w-0 flex-1" data-assistant-menu>
           <Button
             type="button"
@@ -967,7 +903,7 @@ export function AssistantSidebar({
                     />
                     <span className="min-w-0 flex-1 truncate">默认会话</span>
                     {selectedProjectId === DEFAULT_SESSION_ID ? (
-                      <span className="shrink-0 text-[11px] text-muted-foreground">当前</span>
+                      <span className="shrink-0 text-xs text-muted-foreground">当前</span>
                     ) : null}
                   </button>
                   {projects.length === 0 ? (
@@ -1004,7 +940,7 @@ export function AssistantSidebar({
                             />
                             <span className="min-w-0 flex-1 truncate">{project.title}</span>
                             {project.id === selectedProjectId ? (
-                              <span className="shrink-0 text-[11px] text-muted-foreground">当前</span>
+                              <span className="shrink-0 text-xs text-muted-foreground">当前</span>
                             ) : null}
                           </button>
                         </li>
@@ -1061,15 +997,15 @@ export function AssistantSidebar({
                       新会话
                     </button>
                     {loading && !state ? (
-                      <p className="px-2.5 py-1 text-[11px] text-muted-foreground">正在加载会话…</p>
+                      <p className="px-2.5 py-1 text-xs text-muted-foreground">正在加载会话…</p>
                     ) : runs.length === 0 ? (
-                      <p className="px-2.5 py-1 text-[11px] leading-relaxed text-muted-foreground">
+                      <p className="px-2.5 py-1 text-xs leading-relaxed text-muted-foreground">
                         暂无对话
                       </p>
                     ) : (
                       groupedRuns.map((group) => (
                         <div key={group.label}>
-                          <p className="px-2.5 pb-1 text-[11px] font-medium text-muted-foreground">
+                          <p className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">
                             {group.label}
                           </p>
                           <ul className="flex flex-col gap-0.5">
@@ -1096,7 +1032,7 @@ export function AssistantSidebar({
                                     <span className="block truncate text-[13px] text-foreground">
                                       {previewText(run.input, 28)}
                                     </span>
-                                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                                    <span className="mt-0.5 block text-xs text-muted-foreground">
                                       {runStatusLabel(run)} · {formatRunTime(run.createdAt)}
                                     </span>
                                   </span>
@@ -1168,7 +1104,7 @@ export function AssistantSidebar({
               data-testid="remembered-section"
               className="absolute right-0 top-full z-30 mt-2 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-[16px] border border-border/70 bg-card p-3 text-xs shadow-[var(--shadow-card-hover)]"
             >
-              <div className="flex items-center justify-between gap-2 text-[11px]">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-muted-foreground">已记住</span>
                 {state?.memories.length ? (
                   <span className="text-muted-foreground">{state.memories.length} 条自动记忆</span>
@@ -1186,7 +1122,7 @@ export function AssistantSidebar({
                       className="flex items-start justify-between gap-2 border-t border-border/40 pt-1.5 first:border-t-0 first:pt-0"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="text-[11px] leading-snug text-muted-foreground">
+                        <p className="text-xs leading-snug text-muted-foreground">
                           {formatMemoryKindLabel(memory.kind as MemoryKind)} ·{" "}
                           {formatDateTime(new Date(memory.createdAt))}
                         </p>
@@ -1207,7 +1143,7 @@ export function AssistantSidebar({
                   ))}
                 </ul>
               ) : (
-                <p className="text-[11px] leading-relaxed text-muted-foreground">暂无自动记忆。</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">暂无自动记忆。</p>
               )}
             </section>
           ) : null}
@@ -1220,15 +1156,20 @@ export function AssistantSidebar({
       >
         {loading && !state && hasProject ? (
           <p className="rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-3 text-xs text-muted-foreground">
-            正在加载 Agent 状态…
+            正在加载 AI 助手状态…
           </p>
         ) : null}
         {loadError ? (
           <div
             role="alert"
-            className="flex flex-col gap-2 rounded-[14px] border border-destructive/25 bg-[var(--color-danger-soft)] p-3 text-xs text-destructive"
+            className="flex flex-col gap-2 rounded-[14px] border border-destructive/25 bg-[var(--color-danger-soft)] p-3 text-xs leading-relaxed text-destructive"
           >
-            <span className="break-words">{loadError}</span>
+            <span className="font-semibold">AI 助手暂不可用</span>
+            <span className="break-words">连接服务失败，请确认本地服务正在运行后重试。</span>
+            <details className="text-[var(--color-ink-secondary)]">
+              <summary className="cursor-pointer text-xs font-medium">查看详情</summary>
+              <p className="mt-1 break-words text-[12px]">{loadError}</p>
+            </details>
             <Button
               type="button"
               size="sm"
@@ -1236,7 +1177,7 @@ export function AssistantSidebar({
               className="w-fit"
               onClick={handleRecheck}
             >
-              重新检测
+              重试
             </Button>
           </div>
         ) : null}
@@ -1257,19 +1198,24 @@ export function AssistantSidebar({
             role="status"
             className="flex flex-col gap-2 rounded-[14px] border border-destructive/25 bg-[var(--color-danger-soft)] p-3 text-xs leading-relaxed text-destructive"
           >
-            <span className="break-words">
-              模型未配置或配置无效：{state.model.error ?? "请检查模型设置。"}
-            </span>
+            <span className="font-semibold">AI 助手暂不可用</span>
+            <span className="break-words">还没有配置好模型，请先在设置中完成模型接入。</span>
+            <details className="text-[var(--color-ink-secondary)]">
+              <summary className="cursor-pointer text-xs font-medium">查看详情</summary>
+              <p className="mt-1 break-words text-[12px]">
+                {state.model.error ?? "请检查模型设置。"}
+              </p>
+            </details>
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/settings/model"
                 onClick={onClose}
                 className="rounded-full border border-current px-2.5 py-1 font-medium hover:bg-card/60"
               >
-                前往模型设置
+                前往设置
               </Link>
               <Button type="button" size="sm" variant="outline" onClick={handleRecheck}>
-                重新检测
+                重试
               </Button>
             </div>
           </div>
@@ -1278,10 +1224,19 @@ export function AssistantSidebar({
             role="status"
             className="flex flex-col gap-2 rounded-[14px] border border-[color-mix(in_oklab,var(--color-warning)_30%,transparent)] bg-[var(--color-warning-soft)]/60 p-3 text-xs leading-relaxed text-[var(--color-warning)]"
           >
-            <span className="break-words">
-              {state.worker.message ??
-                "Worker 未启动或暂不可用。请先运行 npm run worker，再点击「重新检测」。"}
-            </span>
+            <span className="font-semibold">AI 助手暂不可用</span>
+            <span className="break-words">后台执行服务没有运行，启动后即可对话。</span>
+            <details className="text-[var(--color-ink-secondary)]">
+              <summary className="cursor-pointer text-xs font-medium">查看详情</summary>
+              <div className="mt-1 flex flex-col gap-1 text-[12px]">
+                <p className="break-words">
+                  {state.worker.message ?? "后台执行服务未启动。"}
+                </p>
+                <p>
+                  启动命令：<code className="font-mono">npm run worker</code>
+                </p>
+              </div>
+            </details>
             <Button
               type="button"
               size="sm"
@@ -1289,14 +1244,14 @@ export function AssistantSidebar({
               className="w-fit"
               onClick={handleRecheck}
             >
-              重新检测
+              重试
             </Button>
           </div>
         ) : null}
         {connectionStatus === "reconnecting" ? (
           <p
             role="status"
-            className="rounded-[10px] border border-border/70 bg-[var(--color-surface-muted)]/50 px-2.5 py-1.5 text-[11px] text-muted-foreground"
+            className="rounded-[10px] border border-border/70 bg-[var(--color-surface-muted)]/50 px-2.5 py-1.5 text-xs text-muted-foreground"
           >
             事件流连接中断，正在重连…
           </p>
@@ -1325,9 +1280,27 @@ export function AssistantSidebar({
                 </Button>
               </div>
             ) : null}
-            <p className="rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-3 text-xs leading-relaxed text-muted-foreground">
-              新会话还没有对话，直接输入消息开始。
-            </p>
+            <div className="flex flex-col gap-2 rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-3 text-xs leading-relaxed text-muted-foreground">
+              <p>有什么可以帮你？直接输入消息，或试试下面的快捷指令。</p>
+              <div className="flex flex-wrap gap-1.5">
+                {["帮我整理这期内容", "检查违规词", "生成本周周报"].map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    disabled={
+                      !state.model.valid ||
+                      !state.worker.available ||
+                      sending ||
+                      Boolean(activeRun)
+                    }
+                    onClick={() => void startRun(prompt)}
+                    className="rounded-full border border-border/70 bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-[var(--color-fill-2)] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         ) : null}
 
@@ -1343,7 +1316,7 @@ export function AssistantSidebar({
             aria-label={`对话运行 ${selectedRun.createdAt}`}
             className="flex min-w-0 flex-col gap-2 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/35 p-3"
           >
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
               <span
                 className={`rounded-full border px-2 py-0.5 font-medium ${statusBadgeClass(selectedRun)}`}
               >
@@ -1480,7 +1453,7 @@ export function AssistantSidebar({
                     <Link
                       href="/settings/skills"
                       onClick={onClose}
-                      className="mt-1 border-t border-border/50 px-2 pt-1.5 text-[11px] text-[var(--color-brand-ink)] hover:underline"
+                      className="mt-1 border-t border-border/50 px-2 pt-1.5 text-xs text-[var(--color-brand-ink)] hover:underline"
                     >
                       管理技能
                     </Link>
@@ -1524,7 +1497,7 @@ export function AssistantSidebar({
                     <Link
                       href="/settings/data-sources"
                       onClick={onClose}
-                      className="mt-1 border-t border-border/50 px-2 pt-1.5 text-[11px] text-[var(--color-brand-ink)] hover:underline"
+                      className="mt-1 border-t border-border/50 px-2 pt-1.5 text-xs text-[var(--color-brand-ink)] hover:underline"
                     >
                       管理 MCP 数据源
                     </Link>
@@ -1536,7 +1509,7 @@ export function AssistantSidebar({
                 href="/settings/model"
                 onClick={onClose}
                 data-testid="assistant-execution-mode"
-                className="inline-flex h-8 w-fit items-center rounded-full border border-border/70 bg-[var(--color-surface-muted)]/50 px-3 text-[11px] text-muted-foreground hover:text-foreground"
+                className="inline-flex h-8 w-fit items-center rounded-full border border-border/70 bg-[var(--color-surface-muted)]/50 px-3 text-xs text-muted-foreground hover:text-foreground"
               >
                 执行模式：{permissionModeLabel(executionMode)} · 前往设置
               </Link>
@@ -1560,7 +1533,7 @@ export function AssistantSidebar({
               <Plus className="size-5" aria-hidden="true" />
             </Button>
             <Textarea
-              aria-label="给 Agent 的消息"
+              aria-label="给 AI 助手的消息"
               value={input}
               onChange={(event) => setInput(event.target.value)}
               placeholder={

@@ -3,14 +3,14 @@ import type { PublicModelConfig } from "@/lib/ai/config";
 
 function baseUrlText(config: PublicModelConfig): string {
   if (config.baseUrl) return config.baseUrl;
-  return config.provider === "fake" ? "不需要（fake 提供方）" : "未配置";
+  return config.provider === "fake" ? "不需要（演示模型）" : "未配置";
 }
 
 export function ModelSettingsPanel({ config }: { config: PublicModelConfig }) {
   return (
     <SettingsSection
       title="模型接入"
-      description="模型配置全部来自服务端环境变量（.env 或部署环境），本页只显示非敏感摘要，不回显 API Key。"
+      description="模型配置来自服务端环境变量（.env 或部署环境），这里只显示摘要，不显示 API Key。"
     >
       <dl className="flex flex-col text-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border/50 py-2.5">
@@ -44,7 +44,7 @@ export function ModelSettingsPanel({ config }: { config: PublicModelConfig }) {
           data-testid="model-config-valid"
           className="rounded-[10px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]"
         >
-          模型配置完整，可供 Agent 与 AI 功能使用。
+          模型配置完整，AI 助手可以使用。
         </p>
       ) : (
         <div
@@ -67,8 +67,7 @@ export function ModelSettingsPanel({ config }: { config: PublicModelConfig }) {
             </p>
           ) : null}
           <p className="text-xs leading-relaxed">
-            请在后端运行环境中设置后重启服务。未配置模型不影响内容项目、规格与合规检查、日历回执、连接器与周报等非
-            Agent 功能。
+            请在后端运行环境中设置后重启服务。未配置模型不影响内容项目、规格与合规检查、发布排期、平台连接与周报等其他功能。
           </p>
         </div>
       )}

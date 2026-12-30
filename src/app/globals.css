@@ -469,14 +469,6 @@
     width: var(--assistant-width, 440px);
     max-width: calc(100vw - 24px);
   }
-
-  .app-content[data-assistant-open="true"] {
-    padding-right: calc(var(--assistant-width, 440px) + 12px);
-  }
-
-  .app-content {
-    transition: padding-right var(--motion-duration-base) var(--motion-ease-spring);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

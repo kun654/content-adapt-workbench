@@ -122,9 +122,9 @@ export async function saveReceiptAction(
       link: fieldText(formData, "link"),
     });
     revalidatePublishPaths(receipt.projectId);
-    return { saved: true, message: "回执已保存。" };
+    return { saved: true, message: "发布结果已保存。" };
   } catch (error) {
-    return toErrorState(error, "回执保存失败，请稍后重试。");
+    return toErrorState(error, "发布结果保存失败，请稍后重试。");
   }
 }
 
@@ -238,7 +238,7 @@ export async function detectReceiptAction(
   } catch {
     return {
       ok: false,
-      message: "检测发布结果失败，请稍后重试或手动填写发布回执。",
+      message: "检测发布结果失败，请稍后重试或手动填写发布结果。",
     };
   }
 }

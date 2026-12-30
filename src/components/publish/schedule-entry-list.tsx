@@ -19,10 +19,12 @@ function receiptBadgeClass(status: CalendarEntry["receiptStatus"]): string {
 export function ScheduleEntryList({
   entries,
   showCalendarLink = true,
+  showControls = true,
   emptyText = "暂无排期。",
 }: {
   entries: CalendarEntry[];
   showCalendarLink?: boolean;
+  showControls?: boolean;
   emptyText?: string;
 }) {
   if (entries.length === 0) {
@@ -44,7 +46,7 @@ export function ScheduleEntryList({
             className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+              <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                 {platformName}
               </span>
               <Link
@@ -54,7 +56,7 @@ export function ScheduleEntryList({
                 {entry.projectTitle}
               </Link>
               <span
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${receiptBadgeClass(entry.receiptStatus)}`}
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${receiptBadgeClass(entry.receiptStatus)}`}
               >
                 {receiptStatusLabel(entry.receiptStatus)}
               </span>
@@ -70,12 +72,14 @@ export function ScheduleEntryList({
                 在日历查看
               </Link>
             ) : null}
-            <div className="mt-3">
-              <ScheduleEntryControls
-                entryId={entry.id}
-                scheduledAtValue={toDateTimeLocalValue(entry.scheduledAt)}
-              />
-            </div>
+            {showControls ? (
+              <div className="mt-3">
+                <ScheduleEntryControls
+                  entryId={entry.id}
+                  scheduledAtValue={toDateTimeLocalValue(entry.scheduledAt)}
+                />
+              </div>
+            ) : null}
           </li>
         );
       })}

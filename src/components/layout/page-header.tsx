@@ -15,20 +15,20 @@ export function PageHeader({
 }) {
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-1.5">
         {eyebrow ? (
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--color-brand-ink)] uppercase">
+          <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
             {eyebrow}
           </p>
         ) : null}
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
+          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em]">
             {title}
           </h1>
           {badge}
         </div>
         {description ? (
-          <p className="max-w-3xl text-[15px] leading-[22px] text-muted-foreground">
+          <p className="max-w-3xl text-sm leading-[22px] text-muted-foreground">
             {description}
           </p>
         ) : null}

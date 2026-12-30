@@ -73,7 +73,7 @@ export function StylePreferencesForm({
           data-testid="preferences-revision"
           className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-1 text-xs font-medium text-muted-foreground"
         >
-          当前 revision：{revision}
+          当前版本（revision）：{revision}
         </span>
         {state?.message ? (
           <span
@@ -89,14 +89,14 @@ export function StylePreferencesForm({
         <Alert variant="destructive" data-testid="preferences-conflict">
           <AlertDescription className="flex flex-col gap-1">
             <strong>已被更新</strong>
-            <span>服务端最新版本（revision {serverLatest.revision}）：</span>
+            <span>最新版本（revision {serverLatest.revision}）：</span>
             <span>
               语气：{serverLatest.tone || "未指定"}；篇幅：
               {LENGTH_LABELS[serverLatest.lengthPreference]}；emoji：
               {EMOJI_LABELS[serverLatest.emojiUsage]}；标签数量：
               {serverLatest.tagCount ?? "未指定"}
             </span>
-            <span>你的当前输入仍保留在表单中，确认后会以最新 revision 重新提交。</span>
+            <span>你的当前输入仍保留在表单中，确认后会以最新版本重新提交。</span>
           </AlertDescription>
         </Alert>
       ) : state?.message && !state.ok ? (
@@ -200,7 +200,7 @@ export function StylePreferencesForm({
           <span>
             从编辑学习
             <span className="block text-xs text-muted-foreground">
-              开启后，保存平台版本时按字段变化生成较低置信度的编辑学习记忆；默认关闭。
+              开启后，保存平台版本时会根据你的修改生成一条可信度较低的编辑学习记忆；默认关闭。
             </span>
           </span>
         </label>
@@ -215,7 +215,7 @@ export function StylePreferencesForm({
           <span>
             自动记忆
             <span className="block text-xs text-muted-foreground">
-              开启后，Agent 运行正常完成时自动抽取最多 3 条候选记忆；模型未配置时不调用。
+              开启后，AI 助手任务正常完成时会自动提炼最多 3 条候选记忆；未配置模型时不会调用。
             </span>
           </span>
         </label>
@@ -226,7 +226,7 @@ export function StylePreferencesForm({
           {pending ? "保存中…" : "保存风格偏好"}
         </Button>
         <span className="text-xs text-muted-foreground">
-          保存后 revision 递增；编辑学习与自动抽取不会修改这里的偏好。
+          保存后版本号递增；编辑学习与自动抽取不会修改这里的偏好。
         </span>
       </div>
     </form>

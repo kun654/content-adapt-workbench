@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 const APPLIES_OPTIONS: Array<{ value: string; label: string }> = [
   { value: "chat", label: "对话" },
-  { value: "adapt", label: "平台适配" },
+  { value: "adapt", label: "生成平台版本" },
   { value: "check", label: "发布前检查" },
   { value: "report", label: "周报" },
   { value: "xiaohongshu", label: "平台：小红书" },
@@ -64,7 +64,7 @@ function AppliesToFieldset({
         ))}
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        场景决定运行类型（对话/适配/检查/周报）；选择平台后，仅当项目已有该平台版本或输入提到该平台时才注入。技能只作为提示词参考，不能授予工具权限或改变风险级别。
+        场景决定在哪种任务中使用（对话、生成平台版本、检查、周报）；选择平台后，只在项目已有该平台版本或输入提到该平台时生效。技能只是提示词参考，不能授予工具权限或改变风险级别。
       </p>
     </fieldset>
   );
@@ -91,7 +91,7 @@ export function SkillCreateForm({ idPrefix: externalPrefix }: { idPrefix?: strin
           <Input id={`${idPrefix}-name`} name="name" placeholder="例如：我的小红书风格" maxLength={80} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-slug`}>技能标识（slug，可选）</Label>
+          <Label htmlFor={`${idPrefix}-slug`}>唯一标识（slug，用于内部识别，可选）</Label>
           <Input
             id={`${idPrefix}-slug`}
             name="slug"

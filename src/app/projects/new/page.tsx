@@ -28,7 +28,7 @@ export default function NewProjectPage() {
             <CardTitle className="text-2xl font-bold tracking-[-0.02em]">
               <h1>新建内容项目</h1>
             </CardTitle>
-            <CardDescription>填入母稿标题和正文或口播稿，先保存为内容项目。</CardDescription>
+            <CardDescription>填入主稿标题和正文或口播稿，先保存为内容项目。</CardDescription>
           </CardHeader>
           <CardContent>
             <ProjectForm />

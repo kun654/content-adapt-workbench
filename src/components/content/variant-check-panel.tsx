@@ -78,13 +78,13 @@ export function VariantCheckPanel({
           <RecheckButton projectId={projectId} platform={platform} />
         </div>
         <div className="flex flex-wrap gap-1.5" aria-label="检查摘要">
-          <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+          <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-1 text-xs font-medium text-muted-foreground">
             硬上限超限 {spec.hardCount}
           </span>
-          <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+          <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-1 text-xs font-medium text-muted-foreground">
             软建议提醒 {spec.warningCount}
           </span>
-          <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+          <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-1 text-xs font-medium text-muted-foreground">
             合规命中 {compliance.hits.length}
           </span>
         </div>
@@ -97,7 +97,7 @@ export function VariantCheckPanel({
         <section aria-label="规格检查" className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold tracking-tight">规格检查</h3>
-            <span className="text-[11px] text-muted-foreground">{spec.results.length} 项规则</span>
+            <span className="text-xs text-muted-foreground">{spec.results.length} 项规则</span>
           </div>
           {!spec.hasRules ? (
             <p className="rounded-[14px] border border-dashed border-border/70 p-3 text-xs text-muted-foreground">
@@ -114,7 +114,7 @@ export function VariantCheckPanel({
                     <span className="text-sm font-medium">{result.label}</span>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                           result.level === "hard"
                             ? "bg-[var(--color-danger-soft)] text-[var(--color-danger)]"
                             : "bg-[var(--color-surface-muted)] text-muted-foreground"
@@ -123,12 +123,12 @@ export function VariantCheckPanel({
                         {result.level === "hard" ? "硬上限" : "软建议"}
                       </span>
                       {!result.verified ? (
-                        <span className="rounded-full border border-dashed border-border bg-card/70 px-2 py-0.5 text-[11px] text-muted-foreground">
+                        <span className="rounded-full border border-dashed border-border bg-card/70 px-2 py-0.5 text-xs text-muted-foreground">
                           待核实
                         </span>
                       ) : null}
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${STATUS_TONES[result.status]}`}
+                        className={`rounded-full border px-2 py-0.5 text-xs font-medium ${STATUS_TONES[result.status]}`}
                       >
                         {STATUS_LABELS[result.status]}
                       </span>
@@ -140,7 +140,7 @@ export function VariantCheckPanel({
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                     {result.message}
                   </p>
-                  <p className="mt-1.5 break-words text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mt-1.5 break-words text-xs leading-relaxed text-muted-foreground">
                     来源：{result.source} · 更新于 {formatDateTime(result.updatedAt)}
                   </p>
                 </li>
@@ -170,7 +170,7 @@ export function VariantCheckPanel({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium">{hit.ruleTitle}</span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${RISK_TONES[hit.riskLevel]}`}
+                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${RISK_TONES[hit.riskLevel]}`}
                       >
                         {RISK_LABELS[hit.riskLevel]}
                       </span>
@@ -180,14 +180,14 @@ export function VariantCheckPanel({
                       <span className="rounded-md bg-card px-1.5 py-0.5 font-semibold text-[var(--color-danger)]">
                         {hit.matchedText}
                       </span>
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         · {hit.fieldLabel} 第 {hit.position + 1} 个字
                       </span>
                     </p>
                     <p className="mt-1.5 text-xs leading-relaxed text-foreground/90">
                       修改建议：{hit.suggestion}
                     </p>
-                    <p className="mt-1.5 break-words text-[11px] leading-relaxed text-muted-foreground">
+                    <p className="mt-1.5 break-words text-xs leading-relaxed text-muted-foreground">
                       来源：{hit.source} · 更新于 {formatDateTime(hit.updatedAt)}
                     </p>
                   </li>
@@ -214,7 +214,7 @@ export function VariantCheckPanel({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium">{reminder.title}</span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${RISK_TONES[reminder.riskLevel]}`}
+                        className={`rounded-full px-2 py-0.5 text-xs font-medium ${RISK_TONES[reminder.riskLevel]}`}
                       >
                         {RISK_LABELS[reminder.riskLevel]}
                       </span>
@@ -222,7 +222,7 @@ export function VariantCheckPanel({
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                       {reminder.message}
                     </p>
-                    <p className="mt-1.5 break-words text-[11px] leading-relaxed text-muted-foreground">
+                    <p className="mt-1.5 break-words text-xs leading-relaxed text-muted-foreground">
                       来源：{reminder.source} · 更新于 {formatDateTime(reminder.updatedAt)}
                       {!reminder.verified ? " · 待核实" : null}
                     </p>
@@ -232,7 +232,7 @@ export function VariantCheckPanel({
             )}
           </div>
 
-          <p className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
             {compliance.disclaimer}
           </p>
         </section>

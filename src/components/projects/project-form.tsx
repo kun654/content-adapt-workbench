@@ -24,7 +24,7 @@ export function ProjectForm() {
       ) : null}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="title">母稿标题</Label>
+        <Label htmlFor="title">主稿标题</Label>
         <Input
           id="title"
           name="title"
@@ -45,7 +45,7 @@ export function ProjectForm() {
           id="body"
           name="body"
           rows={12}
-          placeholder="粘贴你的母稿正文或口播稿，后续会基于它适配到各平台。"
+          placeholder="粘贴你的主稿正文或口播稿，后续会基于它生成各平台版本。"
           className="min-h-56"
           aria-invalid={state?.errors?.body ? true : undefined}
           aria-describedby={state?.errors?.body ? "body-error" : undefined}

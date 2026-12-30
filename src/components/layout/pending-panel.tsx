@@ -10,7 +10,7 @@ export function PendingBadge({
 }) {
   return (
     <span
-      className={`inline-flex w-fit items-center gap-1 rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-0.5 text-[11px] font-medium tracking-[0.02em] text-muted-foreground ${className}`}
+      className={`inline-flex w-fit items-center gap-1 rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-0.5 text-xs font-medium tracking-[0.02em] text-muted-foreground ${className}`}
     >
       <Construction className="size-3" aria-hidden="true" />
       {label}
@@ -52,7 +52,7 @@ export function PendingPanel({
             {items.map((item) => (
               <li
                 key={item}
-                className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/50 px-2.5 py-0.5 text-[11px] text-muted-foreground"
+                className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/50 px-2.5 py-0.5 text-xs text-muted-foreground"
               >
                 {item}
               </li>

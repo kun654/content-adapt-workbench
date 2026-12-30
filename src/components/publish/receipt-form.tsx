@@ -11,6 +11,7 @@ import {
   RECEIPT_STATUS_LABELS,
   type ReceiptStatus,
 } from "@/lib/publish/types";
+import { DateTimeFields } from "./date-time-fields";
 
 const selectClassName =
   "h-10 w-full min-w-0 rounded-[14px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring aria-invalid:border-destructive aria-invalid:ring-4 aria-invalid:ring-destructive/15";
@@ -72,7 +73,6 @@ function ReceiptFields({
   idPrefix: string;
 }) {
   const [statusValue, setStatusValue] = useState(initialStatus);
-  const [publishedAt, setPublishedAt] = useState(initialPublishedAt);
   const [linkValue, setLinkValue] = useState(initialLink);
 
   return (
@@ -88,7 +88,7 @@ function ReceiptFields({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-status`}>回执状态</Label>
+          <Label htmlFor={`${idPrefix}-status`}>发布状态</Label>
           <select
             id={`${idPrefix}-status`}
             name="status"
@@ -108,20 +108,18 @@ function ReceiptFields({
           ) : null}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-published-at`}>发布时间（可选）</Label>
-          <Input
-            id={`${idPrefix}-published-at`}
-            name="publishedAt"
-            type="datetime-local"
-            value={publishedAt}
-            onChange={(event) => setPublishedAt(event.target.value)}
-            aria-invalid={state?.errors?.publishedAt ? true : undefined}
-          />
-          {state?.errors?.publishedAt ? (
-            <p className="text-sm text-destructive">{state.errors.publishedAt}</p>
-          ) : null}
-        </div>
+        <DateTimeFields
+          name="publishedAt"
+          label="发布时间（可选）"
+          idPrefix={`${idPrefix}-published`}
+          defaultValue={initialPublishedAt}
+          defaultTime="12:00"
+          invalid={Boolean(state?.errors?.publishedAt)}
+          hint="北京时间"
+        />
+        {state?.errors?.publishedAt ? (
+          <p className="text-sm text-destructive">{state.errors.publishedAt}</p>
+        ) : null}
 
         <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
           <Label htmlFor={`${idPrefix}-link`}>发布链接（可选）</Label>
@@ -141,12 +139,12 @@ function ReceiptFields({
       </div>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        设为「待发布」会清空发布时间与链接；回执可随时回退修改。
+        设为「待发布」会清空发布时间与链接；发布结果可随时修改。
       </p>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "保存中…" : "保存回执"}
+          {pending ? "保存中…" : "保存发布结果"}
         </Button>
         {state?.saved && state.message ? (
           <p

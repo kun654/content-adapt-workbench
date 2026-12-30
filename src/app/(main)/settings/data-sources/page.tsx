@@ -67,13 +67,13 @@ export default async function DataSourcesSettingsPage() {
   return (
     <div className="motion-rise-in flex flex-col gap-6">
       <SettingsHeader
-        title="外部数据源（MCP）"
-        description="接入本地 stdio MCP 服务器。公开只读工具在确认分类并保存授权后可直接调用；账号只读需显式开启并受限流约束；写入/发布工具不提供自动放行，Agent 只能创建本地待执行任务，必须由你逐条人工确认后才会执行一次。"
+        title="MCP 数据源"
+        description="连接本机运行的外部数据服务（MCP）。公开只读工具在确认分类并保存授权后可直接调用；账号只读需手动开启并有频率限制；写入与发布类工具不会自动执行，AI 助手只能创建待办，必须由你逐条确认后才会执行一次。"
       />
 
       <SettingsSection
         title="添加 MCP 数据源"
-        description="配置仅支持 stdio 传输。环境变量值只保存在服务端，不会在页面、错误消息或日志中回显；保存后请先测试连接。"
+        description="目前只支持在本机启动的标准输入输出方式（stdio）。环境变量只保存在服务端，不会在页面、错误或日志中显示；保存后请先测试连接。"
       >
         <DataSourceCreateForm />
       </SettingsSection>

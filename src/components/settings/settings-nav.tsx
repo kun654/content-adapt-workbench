@@ -2,34 +2,68 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { cn } from "cn";
-import { SETTINGS_TABS, isTabActive } from "@/components/layout/nav";
+import {
+  SETTINGS_ADVANCED_TABS,
+  SETTINGS_REGULAR_TABS,
+  isTabActive,
+} from "@/components/layout/nav";
+
+function tabClass(active: boolean): string {
+  return cn(
+    "flex min-h-10 items-center rounded-[10px] px-3 text-sm font-medium transition-colors duration-[var(--motion-duration-fast)]",
+    active
+      ? "bg-[var(--color-fill-2)] font-semibold text-[var(--color-brand-ink)]"
+      : "text-foreground hover:bg-[var(--color-fill-2)]",
+  );
+}
 
 export function SettingsNav() {
   const pathname = usePathname() ?? "";
+  const advancedActive = SETTINGS_ADVANCED_TABS.some((item) => isTabActive(pathname, item));
   return (
     <nav
       aria-label="设置导航"
       className="flex flex-wrap gap-1 rounded-[16px] border border-border/60 bg-card/60 p-2 lg:flex-col"
     >
-      {SETTINGS_TABS.map((item) => {
+      {SETTINGS_REGULAR_TABS.map((item) => {
         const active = isTabActive(pathname, item);
         return (
           <Link
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex min-h-10 items-center rounded-[10px] px-3 text-sm font-medium transition-colors duration-[var(--motion-duration-fast)]",
-              active
-                ? "bg-[var(--color-fill-2)] font-semibold text-[var(--color-brand-ink)]"
-                : "text-foreground hover:bg-[var(--color-fill-2)]",
-            )}
+            className={tabClass(active)}
           >
             {item.label}
           </Link>
         );
       })}
+      <details open={advancedActive} className="group mt-1 border-t border-border/60 pt-1">
+        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-[10px] px-3 text-sm font-medium text-muted-foreground outline-none hover:bg-[var(--color-fill-2)] [&::-webkit-details-marker]:hidden">
+          高级设置
+          <ChevronDown
+            className="size-4 transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <div className="mt-1 flex flex-col gap-1">
+          {SETTINGS_ADVANCED_TABS.map((item) => {
+            const active = isTabActive(pathname, item);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={tabClass(active)}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      </details>
     </nav>
   );
 }

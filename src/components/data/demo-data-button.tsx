@@ -17,7 +17,7 @@ export function DemoDataButton() {
           {pending ? "加载中…" : "加载演示数据"}
         </Button>
         <span className="text-xs leading-relaxed text-muted-foreground">
-          4 个平台 × 近 7 天，共 28 条确定性记录（source=demo）。
+          4 个平台 × 近 7 天，共 28 条示例记录（来源：演示数据）。
         </span>
       </form>
       {state?.message ? (

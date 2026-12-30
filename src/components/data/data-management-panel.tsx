@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import {
   clearAllDataAction,
   type ClearAllDataActionState,
@@ -10,22 +10,33 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CLEAR_ALL_CONFIRMATION_TEXT } from "@/lib/data/validation";
 
+
 export function DataManagementPanel() {
   const [state, action, pending] = useActionState<
     ClearAllDataActionState | undefined,
     FormData
   >(clearAllDataAction, undefined);
   const [confirmation, setConfirmation] = useState("");
-  const [confirming, setConfirming] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [dangerChecked, setDangerChecked] = useState(false);
   const canStart = confirmation.trim() === CLEAR_ALL_CONFIRMATION_TEXT;
 
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !pending) setModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalOpen, pending]);
+
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h3 className="text-lg font-bold tracking-tight">导出本地数据</h3>
+        <h2 className="text-lg font-bold tracking-tight">导出本地数据</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          下载当前工作台的本地数据 JSON（内容项目与母稿、平台版本、素材清单、发布与排期、流量与同步批次、周报、偏好与记忆、运行与审批记录、技能与数据源配置）。不包含
-          API Key、模型密钥、连接器令牌/配对码哈希与连接器浏览器 profile。
+          下载当前工作台的本地数据 JSON（内容项目与主稿、平台版本、素材清单、发布与排期、流量与同步记录、周报、偏好与记忆、运行记录、技能与数据源配置）。不包含
+          API Key、模型密钥与连接器访问令牌。
         </p>
         <div>
           <a
@@ -39,19 +50,10 @@ export function DataManagementPanel() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border/60 pt-5">
-        <h3 className="text-lg font-bold tracking-tight">清空全部数据</h3>
+      <div className="flex flex-col gap-3 rounded-[20px] border border-destructive/30 bg-[var(--color-danger-soft)]/35 p-5">
+        <h2 className="text-lg font-bold tracking-tight text-destructive">危险操作：清空全部数据</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          清空前请先在终端执行{" "}
-          <code className="rounded-[10px] bg-card px-1.5 py-0.5 font-mono text-xs">
-            npm run db:backup
-          </code>{" "}
-          备份数据库。清空会删除全部内容项目、平台版本、素材文件、发布包与排期、流量、周报、记忆与偏好、技能、数据源配置与
-          Agent 运行记录，并撤销所有连接器令牌与配对码，操作不可恢复。
-        </p>
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          连接器的浏览器 profile（平台登录态）不在工作台导出与清空范围内；如需清除，请在连接器侧单独处理（例如删除本机
-          data/connector-profile/）。
+          清空后内容项目、平台版本、素材、排期、流量、周报、记忆、技能与运行记录都会被删除，连接器令牌也会失效；操作不可恢复，请先导出备份。
         </p>
 
         {state?.ok ? (
@@ -66,11 +68,14 @@ export function DataManagementPanel() {
           >
             {state.message}
           </p>
-        ) : !confirming ? (
+        ) : (
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              if (canStart) setConfirming(true);
+              if (canStart) {
+                setDangerChecked(false);
+                setModalOpen(true);
+              }
             }}
             className="flex flex-col gap-2"
           >
@@ -85,7 +90,7 @@ export function DataManagementPanel() {
                 onChange={(event) => setConfirmation(event.target.value)}
                 placeholder={CLEAR_ALL_CONFIRMATION_TEXT}
                 autoComplete="off"
-                className="sm:max-w-xs"
+                className="bg-card sm:max-w-xs"
                 disabled={pending}
               />
               <Button
@@ -96,37 +101,6 @@ export function DataManagementPanel() {
                 data-testid="clear-all-start"
               >
                 清空全部数据
-              </Button>
-            </div>
-          </form>
-        ) : (
-          <form
-            action={action}
-            className="flex flex-col gap-2 rounded-[14px] border border-destructive/25 bg-[var(--color-danger-soft)]/40 p-3"
-          >
-            <input type="hidden" name="confirmation" value={confirmation} />
-            <input type="hidden" name="secondConfirm" value="true" />
-            <p role="alert" className="text-sm font-medium text-destructive">
-              确认清空全部数据？此操作不可恢复，请确认已执行 npm run db:backup。
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="submit"
-                variant="destructive"
-                size="sm"
-                disabled={pending}
-                data-testid="clear-all-confirm"
-              >
-                {pending ? "清空中…" : "确认清空全部数据"}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setConfirming(false)}
-                disabled={pending}
-              >
-                取消
               </Button>
             </div>
           </form>
@@ -142,6 +116,74 @@ export function DataManagementPanel() {
           </p>
         ) : null}
       </div>
+
+      {modalOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="presentation"
+        >
+          <button
+            type="button"
+            aria-label="关闭确认弹窗"
+            className="absolute inset-0 bg-[rgba(14,12,10,0.38)] backdrop-blur-[2px]"
+            onClick={() => {
+              if (!pending) setModalOpen(false);
+            }}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="clear-all-modal-title"
+            data-testid="clear-all-modal"
+            className="relative z-10 flex w-full max-w-md flex-col gap-4 rounded-[22px] border border-border/70 bg-card p-6 shadow-[var(--shadow-float)]"
+          >
+            <h2 id="clear-all-modal-title" className="text-lg font-bold tracking-tight">
+              再次确认：清空全部数据？
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              此操作不可恢复，所有本地内容与记录都会被删除。建议先取消并导出备份。
+            </p>
+            <form action={action} className="flex flex-col gap-3">
+              <input type="hidden" name="confirmation" value={confirmation} />
+              <input type="hidden" name="secondConfirm" value="true" />
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={dangerChecked}
+                  onChange={(event) => setDangerChecked(event.target.checked)}
+                  disabled={pending}
+                  className="mt-0.5 size-4 shrink-0 accent-destructive"
+                />
+                <span>我确认已备份，并了解清空后无法恢复</span>
+              </label>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                点击确认后立即删除，无法撤销。
+              </p>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setModalOpen(false)}
+                  disabled={pending}
+                  data-testid="clear-all-cancel"
+                >
+                  取消
+                </Button>
+                <Button
+                  type="submit"
+                  variant="destructive"
+                  size="sm"
+                  disabled={pending || !dangerChecked}
+                  data-testid="clear-all-confirm"
+                >
+                  {pending ? "清空中…" : "确认清空全部数据"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -32,23 +32,22 @@ export function ProjectReviewAiButton({
       <form action={action}>
         <input type="hidden" name="projectId" value={projectId} />
         <Button type="submit" variant="outline" disabled={unavailable || disabled || pending}>
-          {pending ? "AI 生成中…" : "AI 复盘建议"}
+          {pending ? "AI 生成中…" : "AI 检查建议"}
         </Button>
       </form>
-      {unavailable && availability.message ? (
+      {unavailable ? (
         <p
           role="status"
           data-testid="review-ai-unavailable-hint"
           className="max-w-xs rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/55 px-3 py-2 text-xs leading-relaxed text-muted-foreground"
         >
-          {availability.message}
+          {!availability.modelValid
+            ? "还没有配置模型，请先在设置中完成模型接入。"
+            : "AI 助手暂不可用，请稍后重试。"}{" "}
           {!availability.modelValid ? (
-            <>
-              {" "}
-              <Link href="/settings/model" className="text-[var(--color-brand-ink)] hover:underline">
-                前往模型设置
-              </Link>
-            </>
+            <Link href="/settings/model" className="text-[var(--color-brand-ink)] hover:underline">
+              前往设置
+            </Link>
           ) : null}
         </p>
       ) : null}

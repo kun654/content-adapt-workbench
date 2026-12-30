@@ -40,7 +40,7 @@ export type ConnectionState =
   | "login_required";
 
 export const CONNECTION_STATE_LABELS: Record<ConnectionState, string> = {
-  connector_offline: "连接器未运行",
+  connector_offline: "尚未连接平台",
   disconnected: "未连接",
   connected: "已连接",
   login_required: "需重新登录",

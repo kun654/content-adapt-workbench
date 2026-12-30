@@ -7,9 +7,9 @@ import {
 } from "@/app/actions/publish";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PLATFORMS, type PlatformId } from "@/lib/content/platforms";
+import { DateTimeFields } from "./date-time-fields";
 
 const selectClassName =
   "h-10 w-full min-w-0 rounded-[14px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring aria-invalid:border-destructive aria-invalid:ring-4 aria-invalid:ring-destructive/15";
@@ -24,11 +24,15 @@ export function AddScheduleForm({
   projectId,
   defaultPlatform = "xiaohongshu",
   submitLabel = "新建排期",
+  defaultDateKey,
+  defaultTime = "09:00",
 }: {
   projects?: ScheduleProjectOption[];
   projectId?: string;
   defaultPlatform?: PlatformId;
   submitLabel?: string;
+  defaultDateKey?: string;
+  defaultTime?: string;
 }) {
   const [state, action, pending] = useActionState<PublishFormState | undefined, FormData>(
     createCalendarEntryAction,
@@ -44,7 +48,7 @@ export function AddScheduleForm({
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="flex flex-col gap-4">
         {projects ? (
           <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor={`${idPrefix}-project`}>内容项目</Label>
@@ -90,21 +94,18 @@ export function AddScheduleForm({
           ) : null}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-2 sm:col-span-2">
-          <Label htmlFor={`${idPrefix}-scheduled-at`}>计划发布时间</Label>
-          <Input
-            id={`${idPrefix}-scheduled-at`}
-            name="scheduledAt"
-            type="datetime-local"
-            aria-invalid={state?.errors?.scheduledAt ? true : undefined}
-          />
-          <p className="text-xs text-muted-foreground">
-            按本地时区（Asia/Shanghai）填写与展示。
-          </p>
-          {state?.errors?.scheduledAt ? (
-            <p className="text-sm text-destructive">{state.errors.scheduledAt}</p>
-          ) : null}
-        </div>
+        <DateTimeFields
+          name="scheduledAt"
+          label="计划发布时间"
+          idPrefix={`${idPrefix}-scheduled`}
+          defaultDate={defaultDateKey}
+          defaultTime={defaultTime}
+          invalid={Boolean(state?.errors?.scheduledAt)}
+          hint="北京时间"
+        />
+        {state?.errors?.scheduledAt ? (
+          <p className="text-sm text-destructive">{state.errors.scheduledAt}</p>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

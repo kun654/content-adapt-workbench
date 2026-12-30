@@ -23,6 +23,16 @@ import {
 import { formatDateTime, formatWeekRangeLabel } from "@/lib/shared/format";
 import { getWorkbenchAiAvailability } from "@/lib/workbench-ai/availability";
 
+
+function friendlyReport(text: string): string {
+  return text
+    .replaceAll("回执", "发布结果")
+    .replaceAll("确定性汇总", "规则汇总")
+    .replaceAll("Agent 增强", "AI 增强")
+    .replaceAll("Agent 生成", "AI 生成")
+    .replaceAll("确定性", "规则");
+}
+
 export const metadata: Metadata = {
   title: "周报 · 创作工作台",
 };
@@ -53,7 +63,7 @@ export default async function ReportsPage({
         <PageHeader
           eyebrow="数据"
           title="周报"
-          description="基础周报由确定性汇总生成（不调用模型），包含本周发布与回执、流量汇总、表现最好内容、数据缺失提示与基础待办建议；生成后保存在本地，刷新后仍在。"
+          description="汇总本周发布排期、发布结果与流量，查看 AI 或规则生成的周报。"
         />
 
         <div className="flex flex-wrap items-start gap-2">
@@ -71,7 +81,7 @@ export default async function ReportsPage({
             <CardHeader>
               <CardTitle className="text-lg">还没有周报</CardTitle>
               <CardDescription>
-                点击「生成本周周报」，将当前本周的发布排期、回执与流量记录汇总为一份 Markdown 周报。
+                点击「生成本周周报」，把本周的发布排期、发布结果与流量记录汇总为一份周报。
               </CardDescription>
             </CardHeader>
           </Card>
@@ -95,7 +105,7 @@ export default async function ReportsPage({
                   </CardDescription>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <CopyButton text={current.contentMarkdown} label="复制 Markdown" />
+                  <CopyButton text={friendlyReport(current.contentMarkdown)} label="复制 Markdown" />
                   <Link
                     href={`/api/reports/${current.id}/markdown`}
                     download={`weekly-report-${current.weekStart}-${current.weekEnd}.md`}
@@ -128,7 +138,7 @@ export default async function ReportsPage({
                 data-testid="report-markdown"
                 className="max-h-[600px] overflow-auto rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words"
               >
-                {current.contentMarkdown}
+                {friendlyReport(current.contentMarkdown)}
               </pre>
             </CardContent>
           </Card>
@@ -140,7 +150,7 @@ export default async function ReportsPage({
               <h2>历史周报</h2>
             </CardTitle>
             <CardDescription>
-              每次手动生成都会保存一条记录；相同数据重复生成会得到相同的确定性内容。
+              每次手动生成都会保存一条记录，相同数据重复生成会得到相同内容。
             </CardDescription>
           </CardHeader>
           <CardContent>

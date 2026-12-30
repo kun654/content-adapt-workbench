@@ -1,37 +1,28 @@
 "use client";
 
-import {
-  useCallback,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Bot,
+  CalendarDays,
+  FileText,
   Flame,
   Plus,
-  Send,
   Settings,
   Sparkles,
 } from "lucide-react";
 import { cn } from "cn";
 import { AssistantSidebar } from "@/components/agent/agent-sidebar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  DEFAULT_ASSISTANT_WIDTH,
-  clampAssistantWidth,
-  readStoredAssistantWidth,
-  subscribeBrowserPreference,
-  writeStoredAssistantWidth,
-} from "@/lib/agent/execution-mode";
+import type { SpaceMode } from "@/lib/shared/space-mode";
+import { SpaceModeSwitch } from "./space-mode-switch";
 import { NAV_ITEMS, SETTINGS_NAV_ITEM, resolveActiveNav } from "./nav";
 
 const NAV_ICONS = {
-  publish: Send,
+  content: FileText,
+  calendar: CalendarDays,
   data: BarChart3,
   hot: Flame,
 } as const;
@@ -57,38 +48,29 @@ function navIconClass(active: boolean): string {
 const NAV_ROW_CLASS =
   "group flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] outline-none transition-[background-color,color] duration-[var(--motion-duration-fast)]";
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  initialSpaceMode = "real",
+  demoEnabled = false,
+}: {
+  children: ReactNode;
+  initialSpaceMode?: SpaceMode;
+  demoEnabled?: boolean;
+}) {
   const pathname = usePathname() ?? "/";
   const active = resolveActiveNav(pathname);
   const settingsActive = active === SETTINGS_NAV_ITEM.key;
   const [assistantOpen, setAssistantOpen] = useState(false);
-  const assistantWidth = useSyncExternalStore(
-    subscribeBrowserPreference,
-    () => readStoredAssistantWidth(window.innerWidth),
-    () => DEFAULT_ASSISTANT_WIDTH,
-  );
-
-  const updateAssistantWidth = useCallback((next: number) => {
-    writeStoredAssistantWidth(clampAssistantWidth(next, window.innerWidth));
-  }, []);
 
   const openAssistant = useCallback(() => setAssistantOpen(true), []);
   const closeAssistant = useCallback(() => setAssistantOpen(false), []);
 
   return (
-    <div
-      className="min-h-screen w-full lg:flex lg:gap-4 lg:p-3"
-      style={{ "--assistant-width": `${assistantWidth}px` } as CSSProperties}
-    >
+    <div className="min-h-screen w-full lg:flex lg:gap-4 lg:p-3">
       <aside className="glass-surface-strong sticky top-3 hidden h-[calc(100vh-1.5rem)] w-[232px] shrink-0 flex-col rounded-[22px] p-4 lg:flex">
-        <Link href="/data" className="flex items-center gap-2.5 rounded-[14px] outline-none">
+        <Link href="/workspace" className="flex items-center gap-2.5 rounded-[14px] outline-none">
           <BrandMark />
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-semibold tracking-tight">创作工作台</span>
-            <span className="truncate text-[11px] tracking-[0.02em] text-muted-foreground">
-              Creator Workspace
-            </span>
-          </span>
+          <span className="truncate text-[15px] font-semibold tracking-tight">创作工作台</span>
         </Link>
 
         <Link
@@ -107,9 +89,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           data-testid="desktop-main-nav"
           className="mt-6 flex min-h-0 flex-col gap-1"
         >
-          <p className="px-3 pb-1.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-            工作区
-          </p>
           {NAV_ITEMS.map((item) => {
             const Icon = NAV_ICONS[item.key];
             const isActive = active === item.key;
@@ -134,7 +113,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
 
-        <div className="mt-auto flex flex-col gap-2 pt-4">
+        <div className="mt-auto flex flex-col gap-2.5 pt-4">
+          <SpaceModeSwitch mode={initialSpaceMode} demoEnabled={demoEnabled} />
           <Link
             href={SETTINGS_NAV_ITEM.href}
             data-testid="sidebar-settings-link"
@@ -151,41 +131,40 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
             <span className="truncate">{SETTINGS_NAV_ITEM.label}</span>
           </Link>
-          <div className="rounded-[14px] border border-border/70 bg-card/60 px-3 py-2.5">
-            <p className="text-xs font-medium">本地工作区</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
-              单用户 · 数据保存在本机
-            </p>
-          </div>
         </div>
       </aside>
 
-      <div
-        data-assistant-open={assistantOpen ? "true" : "false"}
-        className="app-content flex min-w-0 flex-1 flex-col"
-      >
-        <header className="glass-surface sticky top-0 z-30 flex min-h-[52px] items-center justify-between gap-3 px-4 py-2 lg:hidden">
+      <div className="app-content flex min-w-0 flex-1 flex-col">
+        <header className="glass-surface sticky top-0 z-30 flex min-h-[52px] items-center justify-between gap-2 px-4 py-2 lg:hidden">
           <Link
-            href="/data"
+            href="/workspace"
             className="flex min-h-11 min-w-0 items-center gap-2 rounded-full outline-none"
           >
             <BrandMark />
             <span className="truncate text-sm font-semibold tracking-tight">创作工作台</span>
           </Link>
-          <Link
-            href={SETTINGS_NAV_ITEM.href}
-            data-testid="mobile-settings-link"
-            aria-label={SETTINGS_NAV_ITEM.label}
-            aria-current={settingsActive ? "page" : undefined}
-            className={cn(
-              "inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors outline-none",
-              settingsActive
-                ? "border-transparent bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
-                : "border-border/70 bg-card/75 text-foreground",
-            )}
-          >
-            <Settings className="size-[18px]" aria-hidden="true" />
-          </Link>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <SpaceModeSwitch
+              mode={initialSpaceMode}
+              demoEnabled={demoEnabled}
+              compact
+              className="h-9"
+            />
+            <Link
+              href={SETTINGS_NAV_ITEM.href}
+              data-testid="mobile-settings-link"
+              aria-label={SETTINGS_NAV_ITEM.label}
+              aria-current={settingsActive ? "page" : undefined}
+              className={cn(
+                "inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors outline-none",
+                settingsActive
+                  ? "border-transparent bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
+                  : "border-border/70 bg-card/75 text-foreground",
+              )}
+            >
+              <Settings className="size-[18px]" aria-hidden="true" />
+            </Link>
+          </div>
         </header>
 
         <div className="min-w-0 flex-1 pb-24 lg:pb-0">{children}</div>
@@ -193,7 +172,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav
           aria-label="主导航"
           data-testid="mobile-main-nav"
-          className="glass-surface-strong fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-[360px] items-center justify-around gap-1 rounded-[28px] p-1 lg:hidden"
+          className="glass-surface-strong fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-[380px] items-center justify-around gap-1 rounded-[28px] p-1 lg:hidden"
         >
           {NAV_ITEMS.map((item) => {
             const Icon = NAV_ICONS[item.key];
@@ -204,10 +183,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-[2px] rounded-[14px] px-1 py-1.5 text-[11px] font-medium outline-none transition-colors duration-[var(--motion-duration-fast)]",
-                  isActive
-                    ? "text-[var(--color-brand-ink)]"
-                    : "text-muted-foreground",
+                  "flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-[2px] rounded-[14px] px-1 py-1.5 text-xs font-medium outline-none transition-colors duration-[var(--motion-duration-fast)]",
+                  isActive ? "text-[var(--color-brand-ink)]" : "text-muted-foreground",
                 )}
               >
                 <Icon className="size-[18px] shrink-0" aria-hidden="true" />
@@ -234,11 +211,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       ) : null}
 
       {assistantOpen ? (
-        <AssistantSidebar
-          width={assistantWidth}
-          onWidthChange={updateAssistantWidth}
-          onClose={closeAssistant}
-        />
+        <>
+          <button
+            type="button"
+            aria-label="关闭助手遮罩"
+            data-testid="assistant-backdrop"
+            onClick={closeAssistant}
+            className="fixed inset-0 z-40 bg-black/25 md:bg-black/15"
+          />
+          <AssistantSidebar onClose={closeAssistant} />
+        </>
       ) : null}
     </div>
   );

@@ -7,6 +7,7 @@ import { PlatformTabs } from "@/components/content/platform-tabs";
 import { VariantCheckPanel } from "@/components/content/variant-check-panel";
 import { VariantForm } from "@/components/content/variant-form";
 import { VariantInitializer } from "@/components/content/variant-initializer";
+import { ProjectStepNav } from "@/components/projects/project-step-nav";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -82,13 +83,17 @@ export default async function ProjectVariantsPage({
           </Link>
         </div>
 
-        <div className="motion-rise-in">
-          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
-            {project.title} · 平台版本与素材
+        <div className="motion-rise-in flex flex-col gap-1.5">
+          <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] break-words">
+            {project.title}
           </h1>
-          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-            为每个平台维护独立版本，并在保存后查看规格与合规检查；全程不需要 Agent 或模型。
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            为每个平台维护独立版本，保存后可查看规格与合规检查。
           </p>
+        </div>
+
+        <div className="motion-rise-in">
+          <ProjectStepNav projectId={project.id} activeStep="variants" />
         </div>
 
         <div className="motion-rise-in">
@@ -102,10 +107,10 @@ export default async function ProjectVariantsPage({
         <Card className="motion-rise-in border-border/70 bg-card/95">
           <CardHeader className="gap-2">
             <CardTitle className="text-lg">
-              <h2>AI 适配与合规建议</h2>
+              <h2>AI 生成平台版本与合规建议</h2>
             </CardTitle>
             <CardDescription>
-              由模型生成或重生成平台版本、给出辅助合规建议；失败不改动已有版本与手动编辑内容，规则检查与手动编辑始终可用。
+              由模型生成或重写当前平台版本并给出辅助合规建议；失败不会改动已有版本与手动编辑内容，规则检查与手动编辑始终可用。
             </CardDescription>
           </CardHeader>
           <CardContent>

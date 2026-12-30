@@ -1,91 +1,81 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
-import { Clock, FilePlus2, Layers, Plus, Send } from "lucide-react";
-import { MarkPublishedForm } from "@/components/publish/mark-published-form";
-import { ProjectStatusForm } from "@/components/publish/project-status-form";
+import { CalendarClock, Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
-import { SectionTabs } from "@/components/layout/section-tabs";
-import { PUBLISH_TABS } from "@/components/layout/nav";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PlatformIcon } from "@/components/publish/platform-icon";
+import { ProjectStatusPill } from "@/components/publish/project-status-pill";
+import { ReminderBar, type ReminderBarItem } from "@/components/publish/reminder-bar";
+import { listVariants } from "@/lib/content/service";
 import { getPlatformConfig } from "@/lib/content/platforms";
 import { listProjects } from "@/lib/projects/service";
 import { listDueReminders } from "@/lib/publish/reminders";
-import { projectStatusLabel, receiptStatusLabel } from "@/lib/publish/types";
-import { formatDateTime, formatExcerpt } from "@/lib/shared/format";
+import { listCalendarEntries } from "@/lib/publish/schedule";
+import { receiptStatusLabel } from "@/lib/publish/types";
+import { formatDateTime } from "@/lib/shared/format";
 
 export const metadata: Metadata = {
-  title: "发布 · 创作工作台",
+  title: "内容 · 创作工作台",
 };
-
-function StatCard({
-  label,
-  value,
-  hint,
-  icon,
-}: {
-  label: string;
-  value: string;
-  hint: string;
-  icon: ReactNode;
-}) {
-  return (
-    <article className="flex min-w-0 items-start gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)]">
-      <span
-        aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
-      >
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-0.5 text-xl leading-none font-bold tracking-tight tabular-nums">
-          {value}
-        </p>
-        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{hint}</p>
-      </div>
-    </article>
-  );
-}
 
 export default async function WorkspacePage({
   searchParams,
 }: {
   searchParams?: Promise<{ cleanup?: string | string[] }>;
 }) {
-  const [projects, reminders, query] = await Promise.all([
+  const [projects, reminders, entries, query] = await Promise.all([
     listProjects(),
     listDueReminders(),
+    listCalendarEntries(),
     searchParams ?? Promise.resolve({} as { cleanup?: string | string[] }),
   ]);
   const cleanupFailed = query.cleanup === "files_failed";
-  const draftCount = projects.filter((project) => project.status === "draft").length;
+  const now = Date.now();
+  const nextScheduleByProject = new Map<string, Date>();
+  for (const entry of entries) {
+    if (entry.scheduledAt.getTime() < now) continue;
+    const existing = nextScheduleByProject.get(entry.projectId);
+    if (!existing || entry.scheduledAt.getTime() < existing.getTime()) {
+      nextScheduleByProject.set(entry.projectId, entry.scheduledAt);
+    }
+  }
+  const variantLists = await Promise.all(
+    projects.map((project) => listVariants(project.id).catch(() => [])),
+  );
+  const platformsByProject = new Map(
+    projects.map((project, index) => [
+      project.id,
+      Array.from(new Set(variantLists[index].map((variant) => variant.platform))),
+    ]),
+  );
   const pendingCount = projects.filter((project) => project.status === "pending").length;
-  const publishedCount = projects.filter((project) => project.status === "published").length;
+  const reminderItems: ReminderBarItem[] = reminders.map((reminder) => ({
+    id: reminder.id,
+    projectId: reminder.projectId,
+    projectTitle: reminder.projectTitle,
+    platform: reminder.platform,
+    platformName: getPlatformConfig(reminder.platform)?.name ?? reminder.platform,
+    reminderKind: reminder.reminderKind,
+    scheduledLabel: formatDateTime(reminder.scheduledAt),
+    receiptLabel: receiptStatusLabel(reminder.receiptStatus),
+  }));
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
         <PageHeader
-          eyebrow="发布"
-          title="发布"
-          description="从一份母稿到多平台版本与发布排期，在这里统一管理内容项目和发布日历。"
+          title="内容"
+          description={`${projects.length} 个项目 · ${pendingCount} 个待发布 · ${reminders.length} 条提醒`}
           actions={
-            <Link href="/projects/new" className={buttonVariants({ size: "sm" })}>
+            <Link
+              href="/projects/new"
+              className={buttonVariants({ size: "sm", className: "gap-1.5 lg:hidden" })}
+            >
               <Plus className="size-4" aria-hidden="true" />
-              新建内容项目
+              新建内容
             </Link>
           }
         />
-
-        <SectionTabs items={PUBLISH_TABS} ariaLabel="发布导航" />
 
         {cleanupFailed ? (
           <p
@@ -97,169 +87,82 @@ export default async function WorkspacePage({
           </p>
         ) : null}
 
-        <section aria-label="发布概览" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard
-            label="全部项目"
-            value={`${projects.length} 个`}
-            hint="包含草稿、待发布与已发布"
-            icon={<Layers className="size-4" aria-hidden="true" />}
-          />
-          <StatCard
-            label="草稿"
-            value={`${draftCount} 个`}
-            hint="等待适配平台版本与排期"
-            icon={<FilePlus2 className="size-4" aria-hidden="true" />}
-          />
-          <StatCard
-            label="待发布 / 已发布"
-            value={`${pendingCount} / ${publishedCount}`}
-            hint="按项目状态汇总"
-            icon={<Send className="size-4" aria-hidden="true" />}
-          />
-          <StatCard
-            label="待处理提醒"
-            value={`${reminders.length} 条`}
-            hint="已逾期或 24 小时内到期"
-            icon={<Clock className="size-4" aria-hidden="true" />}
-          />
-        </section>
-
-        {reminders.length > 0 ? (
-          <section aria-label="发布提醒" className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold tracking-tight">发布提醒</h2>
-              <Link
-                href="/calendar"
-                className="text-sm text-[var(--color-brand-ink)] hover:underline"
-              >
-                查看发布日历
-              </Link>
-            </div>
-            <ul className="flex flex-col gap-3">
-              {reminders.map((reminder) => {
-                const platformName =
-                  getPlatformConfig(reminder.platform)?.name ?? reminder.platform;
-                const isOverdue = reminder.reminderKind === "overdue";
-                return (
-                  <li
-                    key={reminder.id}
-                    className={`flex flex-wrap items-start justify-between gap-3 rounded-[22px] border p-4 shadow-[var(--shadow-card)] ${
-                      isOverdue
-                        ? "border-[color-mix(in_oklab,var(--color-danger)_28%,transparent)] bg-[var(--color-danger-soft)]/45"
-                        : "border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)]/45"
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
-                            isOverdue
-                              ? "border-[color-mix(in_oklab,var(--color-danger)_30%,transparent)] bg-card text-[var(--color-danger)]"
-                              : "border-[color-mix(in_oklab,var(--color-warning)_30%,transparent)] bg-card text-[var(--color-warning)]"
-                          }`}
-                        >
-                          {isOverdue ? "已逾期" : "24 小时内"}
-                        </span>
-                        <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                          {platformName}
-                        </span>
-                      </div>
-                      <Link
-                        href={`/projects/${reminder.projectId}`}
-                        className="mt-2 block break-words text-sm font-medium outline-none hover:underline"
-                      >
-                        {reminder.projectTitle}
-                      </Link>
-                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                        计划时间：{formatDateTime(reminder.scheduledAt)} · 回执：
-                        {receiptStatusLabel(reminder.receiptStatus)}
-                      </p>
-                    </div>
-                    <MarkPublishedForm
-                      projectId={reminder.projectId}
-                      platform={reminder.platform}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ) : null}
+        <ReminderBar reminders={reminderItems} />
 
         <section aria-label="内容项目" className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-semibold tracking-tight">内容项目</h2>
-              <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
-                {projects.length} 个
-              </span>
-            </div>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold tracking-tight">内容项目</h2>
             <Link
               href="/calendar"
-              className="text-sm text-[var(--color-brand-ink)] hover:underline"
+              className="text-[13px] font-medium text-[var(--color-brand-ink)] hover:underline"
             >
-              去发布日历安排排期 →
+              查看日历 →
             </Link>
           </div>
 
           {projects.length === 0 ? (
-            <Card className="border-border/70 bg-card/95">
-              <CardHeader>
-                <CardTitle className="text-lg">还没有内容项目</CardTitle>
-                <CardDescription>
-                  新建一个内容项目，把母稿标题和正文或口播稿存进来。
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Link
-                  href="/projects/new"
-                  className={buttonVariants({ variant: "outline" })}
-                >
-                  创建第一个内容项目
-                </Link>
-              </CardContent>
-            </Card>
+            <div className="flex flex-col items-start gap-3 rounded-[22px] border border-dashed border-border/80 bg-card/80 p-6">
+              <div>
+                <h3 className="text-base font-semibold">还没有内容项目</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  从一个想法或主稿开始，生成各平台版本并安排发布。
+                </p>
+              </div>
+              <Link href="/projects/new" className={buttonVariants({ size: "sm" })}>
+                <Plus className="size-4" aria-hidden="true" />
+                新建内容
+              </Link>
+            </div>
           ) : (
-            <ul className="grid gap-4 lg:grid-cols-2">
-              {projects.map((project) => (
-                <li key={project.id} className="min-w-0">
-                  <Card
-                    role="article"
-                    aria-label={project.title}
-                    className="h-full border-border/70 bg-card/95 transition-shadow hover:shadow-[var(--shadow-card-hover)]"
-                  >
-                    <CardHeader className="gap-2">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <CardTitle className="text-lg">
-                          <h3>
-                            <Link
-                              href={`/projects/${project.id}`}
-                              className="rounded-lg outline-none hover:underline"
-                            >
-                              {project.title}
-                            </Link>
-                          </h3>
-                        </CardTitle>
-                        <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                          {projectStatusLabel(project.status)}
-                        </span>
+            <ul className="grid gap-3 lg:grid-cols-2">
+              {projects.map((project) => {
+                const platforms = platformsByProject.get(project.id) ?? [];
+                const nextSchedule = nextScheduleByProject.get(project.id);
+                return (
+                  <li key={project.id} className="min-w-0">
+                    <article
+                      aria-label={project.title}
+                      className="flex h-full flex-col gap-3 rounded-[20px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-card-hover)]"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="min-w-0 text-base leading-6 font-semibold tracking-tight">
+                          <Link
+                            href={`/projects/${project.id}`}
+                            className="rounded-lg outline-none hover:underline"
+                          >
+                            {project.title}
+                          </Link>
+                        </h3>
+                        <ProjectStatusPill
+                          projectId={project.id}
+                          status={project.status}
+                          testId={`project-status-pill-${project.id}`}
+                        />
                       </div>
-                      <CardDescription className="text-[13px]">
-                        状态：{projectStatusLabel(project.status)} · 保存于{" "}
-                        {formatDateTime(project.updatedAt)}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex flex-col gap-4">
-                      <p className="line-clamp-2 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
-                        {formatExcerpt(project.body)}
-                      </p>
-                      <div className="mt-auto border-t border-border/60 pt-4">
-                        <ProjectStatusForm projectId={project.id} status={project.status} />
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px] text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-1.5" aria-label="已有平台版本">
+                          {platforms.length > 0 ? (
+                            platforms.map((platform) => (
+                              <PlatformIcon key={platform} platform={platform} />
+                            ))
+                          ) : (
+                            <span className="text-xs text-muted-foreground">尚未生成平台版本</span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span className="inline-flex items-center gap-1.5">
+                            <CalendarClock className="size-3.5" aria-hidden="true" />
+                            {nextSchedule
+                              ? `下次排期 ${formatDateTime(nextSchedule)}`
+                              : "未排期"}
+                          </span>
+                          <span>更新于 {formatDateTime(project.updatedAt)}</span>
+                        </div>
                       </div>
-                    </CardContent>
-                  </Card>
-                </li>
-              ))}
+                    </article>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

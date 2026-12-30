@@ -201,7 +201,7 @@ export const DEMO_HOT_ITEMS: DemoHotItem[] = [
     heat: 1_140_000,
     trend: "steady",
     changeLabel: "持平",
-    summary: "实用型穿搭内容稳定，用户更关注单品复用率与通勤场景适配。",
+    summary: "实用型穿搭内容稳定，用户更关注单品复用率与通勤场景贴合。",
     tags: ["通勤穿搭", "一衣多穿", "秋冬"],
     spark: [42, 43, 44, 42, 45, 44, 46],
   },
@@ -314,7 +314,7 @@ export const DEMO_NEWS_ITEMS: DemoNewsItem[] = [
     category: "AI 工具",
     title: "AI 内容工作流从单点生成转向多步骤协作",
     summary:
-      "模拟资讯：创作者对 AI 的使用正在从「一键写全文」转向选题研究、资料整理、初稿生成、平台适配与发布前检查的分步协作，人工审核环节仍然保留。",
+      "模拟资讯：创作者对 AI 的使用正在从「一键写全文」转向选题研究、资料整理、初稿生成、平台改写与发布前检查的分步协作，人工审核环节仍然保留。",
     source: "演示来源 · 创作者工具志",
     publishedAt: "2026-12-28",
     readMinutes: 5,
@@ -379,7 +379,7 @@ export const DEMO_NEWS_ITEMS: DemoNewsItem[] = [
     publishedAt: "2026-12-23",
     readMinutes: 5,
     tags: ["一稿多发", "跨平台", "内容复用"],
-    takeaway: "把母稿视为资产，按平台特性改写，而不是简单复制粘贴。",
+    takeaway: "把主稿视为资产，按平台特性改写，而不是简单复制粘贴。",
   },
   {
     id: "news-8",

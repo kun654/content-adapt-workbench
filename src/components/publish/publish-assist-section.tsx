@@ -121,11 +121,11 @@ function PrefillPanel({
     <div className="flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h4 className="text-sm font-semibold">发布辅助 B：连接器预填</h4>
+          <h4 className="text-sm font-semibold">连接器预填发布页</h4>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             通过本机连接器在可见浏览器打开官方发布页，只填充字段与上传素材；
             <strong className="font-medium text-foreground">绝不点击发布或提交</strong>
-            ，由你检查后亲手发布。连接器不可用时会提示并回退下方发布辅助 A。
+            ，由你检查后亲手发布。连接器不可用时会提示并回退下方的逐字段复制方式。
           </p>
         </div>
         <form action={action}>
@@ -158,7 +158,7 @@ function PrefillPanel({
           <p className="text-xs leading-relaxed text-muted-foreground">{result.message}</p>
           {result.fallbackToAssistA ? (
             <p className="text-xs leading-relaxed text-[var(--color-warning)]">
-              已回退发布辅助 A：请使用下方「去发布」与逐字段复制引导手动发布。
+              已回退到逐字段复制方式：请使用下方「去发布」与逐字段复制引导手动发布。
             </p>
           ) : null}
           {result.fields.length > 0 ? (
@@ -185,7 +185,7 @@ function PrefillPanel({
           ) : null}
           {result.adapterVersion ? (
             <p data-testid={`prefill-adapter-${platform}`} className="text-xs text-muted-foreground">
-              本次预填适配器 v{result.adapterVersion} · 最后验证日期：
+              本次预填连接方式 v{result.adapterVersion} · 最后验证日期：
               {formatVerifiedAt(result.verifiedAt)}
             </p>
           ) : null}
@@ -217,8 +217,8 @@ function DetectReceiptPanel({
         <div>
           <h4 className="text-sm font-semibold">发布后：检测发布结果</h4>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            由连接器读取作品列表，按链接或「标题 + 发布时间窗口」唯一匹配后自动写回回执与链接；
-            未命中或有多个候选时不会自动写入，请在下方「发布回执」手动确认。
+            由连接器读取作品列表，按链接或「标题 + 发布时间窗口」唯一匹配后自动写回发布结果与链接；
+            未命中或有多个候选时不会自动写入，请在下方「发布结果」手动确认。
           </p>
         </div>
         <form action={action}>
@@ -247,7 +247,7 @@ function DetectReceiptPanel({
         >
           <p className={detection.ok ? "font-medium text-[var(--color-success)]" : "font-medium"}>
             {detection.status === "matched"
-              ? "已自动写回发布回执"
+              ? "已自动写回发布结果"
               : detection.status === "ambiguous"
                 ? "存在多个候选作品，未自动写入"
                 : detection.status === "not_found"
@@ -257,7 +257,7 @@ function DetectReceiptPanel({
           <p className="text-muted-foreground">{detection.message}</p>
           {detection.status === "ambiguous" ? (
             <p className="text-muted-foreground">
-              候选数量：{detection.candidateCount}，请在下方发布回执手动确认链接与发布时间。
+              候选数量：{detection.candidateCount}，请在下方发布结果中手动确认链接与发布时间。
             </p>
           ) : null}
           {detection.receipt?.link ? (
@@ -265,7 +265,7 @@ function DetectReceiptPanel({
           ) : null}
           {detection.adapterVersion ? (
             <p className="text-muted-foreground">
-              适配器 v{detection.adapterVersion} · 最后验证日期：
+              连接方式 v{detection.adapterVersion} · 最后验证日期：
               {formatVerifiedAt(detection.verifiedAt)}
             </p>
           ) : null}
@@ -289,7 +289,7 @@ export function PublishAssistSection({
         return (
           <section
             key={config.platform}
-            aria-label={`${config.displayName} 发布辅助`}
+            aria-label={`${config.displayName} 发布方式`}
             data-testid={`publish-assist-${config.platform}`}
             className="flex flex-col gap-4 rounded-[22px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-4"
           >
@@ -332,7 +332,7 @@ export function PublishAssistSection({
 
             <div className="flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
               <div>
-                <h4 className="text-sm font-semibold">发布辅助 A：去发布与逐字段复制引导</h4>
+                <h4 className="text-sm font-semibold">逐字段复制到官方发布页</h4>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   不依赖连接器。按字段顺序逐项复制到官方创作后台；勾选状态按项目保存，可随时重置。
                 </p>

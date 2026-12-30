@@ -134,7 +134,7 @@ export async function loadDemoDataAction(): Promise<DemoDataState> {
     revalidateTrafficPaths();
     return {
       ok: true,
-      message: `已加载演示数据：${result.platforms} 个平台 × ${result.days} 天，共 ${result.recordCount} 条确定性记录。`,
+      message: `已加载演示数据：${result.platforms} 个平台 × ${result.days} 天，共 ${result.recordCount} 条示例记录。`,
     };
   } catch {
     return { ok: false, message: "加载演示数据失败，请稍后重试。" };

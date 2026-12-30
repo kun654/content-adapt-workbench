@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { DateTimeFields } from "@/components/publish/date-time-fields";
 import { formatMemoryKindLabel, memoryScopeLabel } from "@/lib/memory/labels";
 import {
   MEMORY_KINDS,
@@ -55,7 +56,7 @@ export function MemoryCreateForm({
       ) : null}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-scope`}>作用域</Label>
+          <Label htmlFor={`${idPrefix}-scope`}>适用范围（scope）</Label>
           <select
             id={`${idPrefix}-scope`}
             name="scope"
@@ -132,7 +133,7 @@ export function MemoryCreateForm({
           />
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-importance`}>重要度</Label>
+          <Label htmlFor={`${idPrefix}-importance`}>重要度（1–5，越高越优先）</Label>
           <select
             id={`${idPrefix}-importance`}
             name="importance"
@@ -147,16 +148,13 @@ export function MemoryCreateForm({
             ))}
           </select>
         </div>
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-expires`}>有效期（可选）</Label>
-          <Input
-            id={`${idPrefix}-expires`}
-            name="expiresAt"
-            type="datetime-local"
-            value={expiresAt}
-            onChange={(event) => setExpiresAt(event.target.value)}
-          />
-        </div>
+        <DateTimeFields
+          name="expiresAt"
+          label="有效期（留空为永久有效）"
+          idPrefix={`${idPrefix}-expires`}
+          defaultValue={expiresAt}
+          defaultTime="23:59"
+        />
       </div>
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={pending}>
@@ -206,10 +204,10 @@ export function MemoryEditForm({
           <AlertDescription className="flex flex-col gap-1">
             <strong>已被更新</strong>
             <span>
-              服务端最新版本（revision {latest.revision}）：
+              最新版本（revision {latest.revision}）：
               {formatMemoryKindLabel(latest.kind)} · {latest.content}
             </span>
-            <span>你的当前输入仍保留在表单中，确认后会以最新 revision 重新提交。</span>
+            <span>你的当前输入仍保留在表单中，确认后会以最新版本重新提交。</span>
           </AlertDescription>
         </Alert>
       ) : state?.message ? (
@@ -235,7 +233,7 @@ export function MemoryEditForm({
           </select>
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-confidence`}>置信度</Label>
+          <Label htmlFor={`${idPrefix}-confidence`}>置信度（0–1，可信程度）</Label>
           <Input
             id={`${idPrefix}-confidence`}
             name="confidence"
@@ -248,7 +246,7 @@ export function MemoryEditForm({
           />
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-importance`}>重要度</Label>
+          <Label htmlFor={`${idPrefix}-importance`}>重要度（1–5，越高越优先）</Label>
           <select
             id={`${idPrefix}-importance`}
             name="importance"
@@ -263,16 +261,13 @@ export function MemoryEditForm({
             ))}
           </select>
         </div>
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <Label htmlFor={`${idPrefix}-expires`}>有效期（清空即清除）</Label>
-          <Input
-            id={`${idPrefix}-expires`}
-            name="expiresAt"
-            type="datetime-local"
-            value={expiresAt}
-            onChange={(event) => setExpiresAt(event.target.value)}
-          />
-        </div>
+        <DateTimeFields
+          name="expiresAt"
+          label="有效期（留空为永久有效）"
+          idPrefix={`${idPrefix}-expires`}
+          defaultValue={expiresAt}
+          defaultTime="23:59"
+        />
       </div>
       <div className="flex min-w-0 flex-col gap-1.5">
         <Label htmlFor={`${idPrefix}-content`}>内容</Label>
@@ -290,7 +285,7 @@ export function MemoryEditForm({
           {pending ? "保存中…" : "保存修改"}
         </Button>
         <span className="text-xs text-muted-foreground">
-          当前 revision {revision} · 更新于 {formatDateTime(entry.updatedAt)}
+          当前版本（revision）{revision} · 更新于 {formatDateTime(entry.updatedAt)}
         </span>
       </div>
     </form>

@@ -10,7 +10,7 @@ export const DEFAULT_MODEL_PROVIDER: ModelProvider = "fake";
 export const FAKE_MODEL_NAME = "fake-model";
 
 export const MODEL_PROVIDER_LABELS: Record<ModelProvider, string> = {
-  fake: "确定性假模型（fake）",
+  fake: "演示模型（不用于真实生成）",
   "openai-compatible": "OpenAI 兼容端点（openai-compatible）",
 };
 

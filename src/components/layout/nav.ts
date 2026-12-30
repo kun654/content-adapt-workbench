@@ -1,5 +1,6 @@
 export const NAV_ITEMS = [
-  { key: "publish", href: "/workspace", label: "发布" },
+  { key: "content", href: "/workspace", label: "内容" },
+  { key: "calendar", href: "/calendar", label: "日历" },
   { key: "data", href: "/data", label: "数据" },
   { key: "hot", href: "/hot", label: "热点" },
 ] as const;
@@ -19,6 +20,7 @@ export type SectionTabItem = {
   exact?: boolean;
 };
 
+// 兼容旧引用，待测试更新后移除；页面已不再使用发布子标签。
 export const PUBLISH_TABS: readonly SectionTabItem[] = [
   { href: "/workspace", label: "内容项目", exact: true },
   { href: "/calendar", label: "发布日历" },
@@ -36,13 +38,22 @@ export const HOT_TABS: readonly SectionTabItem[] = [
   { href: "/research", label: "选题研究" },
 ];
 
-export const SETTINGS_TABS: readonly SectionTabItem[] = [
-  { href: "/settings/model", label: "模型设置" },
-  { href: "/settings/connections", label: "平台" },
+export const SETTINGS_REGULAR_TABS: readonly SectionTabItem[] = [
+  { href: "/settings/connections", label: "平台账号" },
+  { href: "/settings/data", label: "数据导入导出" },
+  { href: "/settings/model", label: "AI 助手" },
+];
+
+export const SETTINGS_ADVANCED_TABS: readonly SectionTabItem[] = [
   { href: "/settings/data-sources", label: "MCP 数据源" },
-  { href: "/settings/skills", label: "技能" },
-  { href: "/settings/memory", label: "记忆" },
-  { href: "/settings/data", label: "数据与导入" },
+  { href: "/settings/skills", label: "技能提示词" },
+  { href: "/settings/memory", label: "记忆管理" },
+  { href: "/settings/developer", label: "开发者选项" },
+];
+
+export const SETTINGS_TABS: readonly SectionTabItem[] = [
+  ...SETTINGS_REGULAR_TABS,
+  ...SETTINGS_ADVANCED_TABS,
 ];
 
 function normalizePath(pathname: string): string {
@@ -64,12 +75,11 @@ export function resolveActiveNav(pathname: string): ActiveNavKey | undefined {
   ) {
     return "data";
   }
-  if (
-    matchesPath(normalized, "/workspace") ||
-    matchesPath(normalized, "/calendar") ||
-    matchesPath(normalized, "/projects")
-  ) {
-    return "publish";
+  if (matchesPath(normalized, "/workspace") || matchesPath(normalized, "/projects")) {
+    return "content";
+  }
+  if (matchesPath(normalized, "/calendar")) {
+    return "calendar";
   }
   if (matchesPath(normalized, "/hot") || matchesPath(normalized, "/research")) {
     return "hot";

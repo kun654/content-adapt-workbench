@@ -85,11 +85,11 @@ export function DataSourceCard({
 
   let disabledHint = "";
   if (!connectorReachable) {
-    disabledHint = "连接器未运行；旧数据仍保留，可继续使用 CSV 导入或演示数据。";
+    disabledHint = "尚未连接平台；旧数据仍保留，可继续使用 CSV 导入或演示数据。";
   } else if (!riskAccepted) {
-    disabledHint = "需先在连接器终端确认风险告知后才能同步。";
+    disabledHint = "需先确认风险告知后才能同步。";
   } else if (!paired) {
-    disabledHint = "请先到设置 · 平台完成配对后再同步。";
+    disabledHint = "请先到设置 · 平台账号完成配对后再同步。";
   }
 
   const sourcesText =
@@ -189,7 +189,7 @@ export function DataSourceCard({
           </Button>
         </form>
         <span className="text-xs text-muted-foreground">
-          同步失败或连接器不可用时保留旧数据，不写入空数据。
+          同步失败或连接器不可用时保留旧数据。
         </span>
       </div>
 

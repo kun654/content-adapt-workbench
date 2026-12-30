@@ -172,7 +172,7 @@ export default async function CommentsPage({
             评论洞察
           </h1>
           <p className="max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
-            通过本地连接器只读同步自己账号作品的评论，按确定性规则归类高频问题、反对意见、用户需求与可转选题，并由你人工确认转为灵感池条目。连接器不会回复、点赞或私信，也不会绕过验证码或风控。
+            只读同步自己账号作品的评论，按规则归类问题、异议、需求与选题，由你确认转为灵感条目。
           </p>
         </div>
 
@@ -202,19 +202,19 @@ export default async function CommentsPage({
             {!connectorReachable ? (
               <Alert>
                 <AlertDescription>
-                  连接器未运行：请在本机终端执行 npm run connector，并在连接器终端确认风险告知。
+                  尚未连接平台，请先到设置 → 平台账号 完成连接并确认风险告知。
                 </AlertDescription>
               </Alert>
             ) : !status?.riskAccepted ? (
               <Alert>
-                <AlertDescription>连接器已运行但尚未确认风险告知，请先在连接器终端确认。</AlertDescription>
+                <AlertDescription>连接器已启动但尚未确认风险告知，请先在连接器端确认。</AlertDescription>
               </Alert>
             ) : !status.paired ? (
               <Alert>
                 <AlertDescription>
-                  连接器尚未配对，请到{" "}
+                  尚未完成配对，请到{" "}
                   <Link href="/settings/connections" className="font-medium underline">
-                    设置 · 平台
+                    设置 · 平台账号
                   </Link>{" "}
                   生成配对码并完成配对。
                 </AlertDescription>
@@ -234,10 +234,10 @@ export default async function CommentsPage({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex flex-col gap-1.5">
                 <CardTitle>
-                  <h2>评论洞察（规则分类 {insights?.algorithmVersion ?? "rules-v1"}）</h2>
+                  <h2>评论洞察（规则分类）</h2>
                 </CardTitle>
                 <CardDescription>
-                  确定性关键词规则分类，不调用模型；结果与示例仅作运营参考。
+                  按关键词规则分类，不调用模型；结果与示例仅作运营参考。
                   {insights
                     ? `最近生成：${formatDateTime(new Date(insights.generatedAt))} · 来源评论 ${insights.commentCount} 条。`
                     : ""}
@@ -263,7 +263,7 @@ export default async function CommentsPage({
             {!insights || insights.commentCount === 0 ? (
               <Alert>
                 <AlertDescription>
-                  暂无评论洞察。同步评论成功后会按确定性规则自动生成；也可在补充评论后点击「重新生成洞察」。
+                  暂无评论洞察。同步评论成功后会自动生成；也可在补充评论后点击「重新生成洞察」。
                 </AlertDescription>
               </Alert>
             ) : (

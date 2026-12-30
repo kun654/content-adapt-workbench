@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { Clock, Lightbulb } from "lucide-react";
 import {
   DEMO_NEWS_CATEGORIES,
@@ -47,7 +46,7 @@ export function NewsBoard({ items }: { items: DemoNewsItem[] }) {
             ))}
           </div>
           <p role="status" className="text-xs text-muted-foreground tabular-nums">
-            显示 {filtered.length} / {items.length} 条演示资讯
+            显示 {filtered.length} / {items.length} 条
           </p>
         </div>
       </div>
@@ -59,7 +58,7 @@ export function NewsBoard({ items }: { items: DemoNewsItem[] }) {
             data-testid="news-item"
             className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-card-hover)] sm:p-5"
           >
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 font-medium text-[var(--color-brand-ink)]">
                 {item.category}
               </span>
@@ -83,7 +82,7 @@ export function NewsBoard({ items }: { items: DemoNewsItem[] }) {
               {item.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/50 px-2 py-0.5 text-[11px] text-muted-foreground"
+                  className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/50 px-2 py-0.5 text-xs text-muted-foreground"
                 >
                   #{tag}
                 </span>
@@ -101,12 +100,6 @@ export function NewsBoard({ items }: { items: DemoNewsItem[] }) {
                   <span className="text-muted-foreground">{item.takeaway}</span>
                 </span>
               </p>
-              <Link
-                href="/research"
-                className="inline-flex h-8 w-fit shrink-0 items-center rounded-full border border-border/70 bg-card px-3 text-xs font-medium text-foreground transition-colors outline-none hover:bg-[var(--color-surface-muted)]"
-              >
-                去选题研究 →
-              </Link>
             </div>
           </article>
         ))}

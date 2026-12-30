@@ -1,45 +1,53 @@
-import Link from "next/link";
-import { getPlatformConfig } from "@/lib/content/platforms";
-import type { CalendarEntry } from "@/lib/publish/types";
-import { receiptStatusLabel } from "@/lib/publish/types";
+"use client";
+
 import {
   CALENDAR_WEEKDAYS,
   formatDayNumber,
-  formatTime,
 } from "@/lib/shared/format";
 
-function chipClass(status: CalendarEntry["receiptStatus"]): string {
-  if (status === "published") {
-    return "border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] text-[var(--color-success)]";
-  }
-  if (status === "partial") {
-    return "border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] text-[var(--color-warning)]";
-  }
-  return "border-border/70 bg-card text-foreground";
+export type CalendarEntryView = {
+  id: string;
+  projectId: string;
+  projectTitle: string;
+  platform: string;
+  platformName: string;
+  timeLabel: string;
+  dateTimeLabel: string;
+  dateKey: string;
+  receiptStatus: "pending" | "published" | "partial";
+  receiptStatusLabel: string;
+};
+
+function dotClass(status: CalendarEntryView["receiptStatus"]): string {
+  if (status === "published") return "bg-[var(--color-success)]";
+  if (status === "partial") return "bg-[var(--color-warning)]";
+  return "bg-[var(--color-brand)]";
 }
 
 export function CalendarGrid({
   weeks,
-  byDate,
+  entriesByDate,
   selectedDateKey,
   todayKey,
   monthKey,
   view,
+  onSelectDate,
 }: {
   weeks: string[][];
-  byDate: Map<string, CalendarEntry[]>;
+  entriesByDate: Record<string, CalendarEntryView[]>;
   selectedDateKey: string;
   todayKey: string;
   monthKey?: string;
   view: "month" | "week";
+  onSelectDate: (dateKey: string) => void;
 }) {
   return (
-    <div className="rounded-[22px] border border-border/70 bg-card/95 p-2 shadow-[var(--shadow-card)]">
+    <div className="rounded-[22px] border border-border/70 bg-card p-2 shadow-[var(--shadow-card)]">
       <div className="grid grid-cols-7 gap-1 border-b border-border/60 pb-2">
         {CALENDAR_WEEKDAYS.map((label) => (
           <div
             key={label}
-            className="px-1 py-1 text-center text-[11px] font-medium text-muted-foreground"
+            className="px-1 py-1 text-center text-xs font-medium text-muted-foreground"
           >
             {label}
           </div>
@@ -49,63 +57,66 @@ export function CalendarGrid({
         {weeks.map((week) => (
           <div key={week[0]} className="grid grid-cols-7 gap-1">
             {week.map((dateKey) => {
-              const dayEntries = byDate.get(dateKey) ?? [];
+              const dayEntries = entriesByDate[dateKey] ?? [];
               const isSelected = dateKey === selectedDateKey;
               const isToday = dateKey === todayKey;
               const inMonth = !monthKey || dateKey.startsWith(monthKey);
               return (
-                <div
+                <button
                   key={dateKey}
-                  className={`min-w-0 rounded-[14px] border p-1.5 ${
-                    view === "week" ? "min-h-[170px]" : "min-h-[96px]"
+                  type="button"
+                  aria-label={`选择日期 ${dateKey}`}
+                  aria-current={isSelected ? "date" : undefined}
+                  onClick={() => onSelectDate(dateKey)}
+                  className={`flex min-w-0 flex-col rounded-[14px] border p-1.5 text-left outline-none transition-colors ${
+                    view === "week" ? "min-h-[160px]" : "min-h-[82px] sm:min-h-[100px]"
                   } ${
                     isSelected
                       ? "border-[color-mix(in_oklab,var(--color-brand)_45%,transparent)] bg-[var(--color-brand-soft)]/40"
                       : inMonth
-                        ? "border-border/60 bg-[var(--color-surface-muted)]/35"
-                        : "border-border/50 bg-card/50"
+                        ? "border-border/60 bg-[var(--color-surface-muted)]/35 hover:bg-[var(--color-surface-muted)]/60"
+                        : "border-border/50 bg-card/50 hover:bg-[var(--color-surface-muted)]/40"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <Link
-                      href={`/calendar?view=${view}&date=${dateKey}`}
-                      aria-label={`选择日期 ${dateKey}`}
-                      aria-current={isSelected ? "date" : undefined}
-                      className={`inline-flex size-6 items-center justify-center rounded-full text-xs font-medium outline-none transition-colors ${
+                  <span className="flex items-center justify-between gap-1">
+                    <span
+                      className={`inline-flex size-6 items-center justify-center rounded-full text-xs font-medium ${
                         isSelected
                           ? "bg-primary text-primary-foreground"
-                          : "text-foreground hover:bg-card"
+                          : "text-foreground"
                       }`}
                     >
                       {formatDayNumber(dateKey)}
-                    </Link>
+                    </span>
                     {isToday ? (
-                      <span className="text-[11px] font-medium text-[var(--color-brand-ink)]">
+                      <span className="text-xs font-medium text-[var(--color-brand-ink)]">
                         今天
                       </span>
                     ) : null}
-                  </div>
-                  <div className="mt-1 flex min-w-0 flex-col gap-1">
-                    {dayEntries.map((entry) => {
-                      const platformName =
-                        getPlatformConfig(entry.platform)?.name ?? entry.platform;
-                      return (
-                        <Link
-                          key={entry.id}
-                          href={`/calendar?view=${view}&date=${dateKey}`}
-                          className={`block min-w-0 rounded-[10px] border px-1.5 py-1 text-[11px] leading-tight outline-none transition-shadow hover:shadow-xs ${chipClass(entry.receiptStatus)}`}
-                        >
-                          <span className="block truncate font-medium">
-                            {formatTime(entry.scheduledAt)} {entry.projectTitle}
-                          </span>
-                          <span className="block truncate text-[11px]">
-                            {platformName} · {receiptStatusLabel(entry.receiptStatus)}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
+                  </span>
+                  <span className="mt-1 flex min-w-0 flex-col gap-1">
+                    {dayEntries.map((entry) => (
+                      <span
+                        key={entry.id}
+                        data-testid={`calendar-entry-${entry.id}`}
+                        className="block min-w-0 rounded-[10px] border border-border/60 bg-card px-1 py-1 text-[12px] leading-tight"
+                      >
+                        <span className="flex min-w-0 items-center gap-1">
+                          <span
+                            aria-hidden="true"
+                            className={`size-1.5 shrink-0 rounded-full ${dotClass(entry.receiptStatus)}`}
+                          />
+                          <span className="truncate font-medium">{entry.projectTitle}</span>
+                        </span>
+                        <span className="mt-0.5 flex min-w-0 items-center justify-between gap-1 text-[12px] text-muted-foreground">
+                          <span className="truncate">{entry.platformName}</span>
+                          <span className="shrink-0 tabular-nums">{entry.timeLabel}</span>
+                        </span>
+                        <span className="sr-only">{entry.receiptStatusLabel}</span>
+                      </span>
+                    ))}
+                  </span>
+                </button>
               );
             })}
           </div>

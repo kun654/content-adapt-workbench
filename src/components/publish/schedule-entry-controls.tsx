@@ -8,8 +8,7 @@ import {
 } from "@/app/actions/publish";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DateTimeFields } from "./date-time-fields";
 
 export function ScheduleEntryControls({
   entryId,
@@ -32,17 +31,13 @@ export function ScheduleEntryControls({
     <div className="flex flex-col gap-2 border-t border-border/60 pt-3">
       <form action={updateAction} noValidate className="flex flex-col gap-2">
         <input type="hidden" name="id" value={entryId} />
-        <Label htmlFor={`${idPrefix}-time`} className="text-xs">
-          修改排期时间
-        </Label>
-        <Input
-          id={`${idPrefix}-time`}
+        <DateTimeFields
           name="scheduledAt"
-          type="datetime-local"
+          label="修改排期时间"
+          idPrefix={`${idPrefix}-time`}
           defaultValue={scheduledAtValue}
-          aria-invalid={
-            updateState?.errors?.scheduledAt || updateState?.errors?.id ? true : undefined
-          }
+          invalid={Boolean(updateState?.errors?.scheduledAt || updateState?.errors?.id)}
+          hint="北京时间"
         />
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit" size="sm" disabled={updatePending}>

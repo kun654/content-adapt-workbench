@@ -40,7 +40,7 @@ function SyncPlatformRow({
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-semibold">{info.displayName}</p>
           <span className="text-xs text-muted-foreground">
-            {info.adapterVersion ? `适配器 v${info.adapterVersion}` : "适配器不可用"}
+            {info.adapterVersion ? `连接方式 v${info.adapterVersion}` : "连接方式不可用"}
           </span>
           <span className="text-xs text-muted-foreground">
             {info.verifiedAt ?? "未实测核对"}
@@ -60,7 +60,7 @@ function SyncPlatformRow({
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
         {info.configError
-          ? `适配器配置错误：${info.configError}`
+          ? `连接配置异常：${info.configError}`
           : info.latestStatusLabel
             ? `最近同步：${info.latestStatusLabel}${
                 info.latestStartedAtLabel ? `（${info.latestStartedAtLabel}）` : ""
@@ -107,11 +107,11 @@ export function CommentsSyncPanel({
 }) {
   let disabledHint = "";
   if (!connectorReachable) {
-    disabledHint = "连接器未运行：请在本机终端执行 npm run connector。";
+    disabledHint = "尚未连接平台，请先到设置 → 平台账号 完成连接。";
   } else if (!riskAccepted) {
-    disabledHint = "需先在连接器终端确认风险告知后才能同步评论。";
+    disabledHint = "需先确认风险告知后才能同步评论。";
   } else if (!paired) {
-    disabledHint = "请先在设置中心 /settings/connections 完成连接器配对。";
+    disabledHint = "请先到设置 → 平台账号完成配对。";
   }
   const baseDisabled = !connectorReachable || !riskAccepted || !paired;
   return (
@@ -123,7 +123,7 @@ export function CommentsSyncPanel({
           disabled={baseDisabled || Boolean(info.configError)}
           disabledHint={
             info.configError
-              ? "修复该平台适配器配置后可继续同步。"
+              ? "修复该平台连接配置后可继续同步。"
               : baseDisabled
                 ? disabledHint
                 : ""

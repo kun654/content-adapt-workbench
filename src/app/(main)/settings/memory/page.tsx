@@ -99,20 +99,20 @@ export default async function MemorySettingsPage({
   return (
     <div className="motion-rise-in flex flex-col gap-6">
       <SettingsHeader
-        title="风格偏好与长期记忆"
-        description="显式风格偏好永远是强约束；记忆条目按来源溯源并保留版本历史。编辑学习与自动抽取只写入记忆条目，不会修改显式偏好。"
+        title="记忆管理"
+        description="风格偏好是 AI 助手始终遵守的强约束；记忆条目记录可复用的经验并保留每次修改的历史。从编辑中学习与自动抽取只会新增记忆，不会改动风格偏好。"
       />
 
       <SettingsSection
         title="风格偏好"
-        description="保存后 revision 递增；遇到并发更新时会保留你的输入并展示服务端最新版本，确认后以新 revision 重新提交。"
+        description="每次保存都会让版本号（revision）加一；如果同时在其他窗口修改过，会保留你的输入并显示最新版本，确认后以新版本重新提交。"
       >
         <StylePreferencesForm preferences={preferences} />
       </SettingsSection>
 
       <SettingsSection
         title="新建记忆"
-        description="手动记忆来源固定记录为 manual。可设置重要度、置信度与可选有效期；过期条目不参与检索。"
+        description="手动添加的记忆来源固定记录为「手动」。可设置重要度（1–5，越高越优先）、置信度（0–1，表示可信程度）与有效期；过期条目不再参与检索。"
       >
             <MemoryCreateForm
               projects={projects.map((project) => ({
@@ -125,13 +125,13 @@ export default async function MemorySettingsPage({
 
       <SettingsSection
         title="记忆管理"
-        description={`共 ${activeEntries.length} 条未删除记忆${deletedEntries.length > 0 ? `（另有 ${deletedEntries.length} 条已删除，可在下方查看删除记录）` : ""}；可按 scope / kind / source 筛选，查看结构化字段、证据原文、来源运行与版本历史。`}
+        description={`共 ${activeEntries.length} 条有效记忆${deletedEntries.length > 0 ? `（另有 ${deletedEntries.length} 条已删除，可在下方查看）` : ""}；可按适用范围（scope）、类型（kind）与来源（source）筛选。删除采用软删除：条目会移入已删除列表并可查看历史，不会立即彻底清除。`}
       >
         <div className="flex flex-col gap-4">
             <form method="get" className="grid gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3.5 sm:grid-cols-[1fr_1fr_1fr_auto]">
               <div className="flex min-w-0 flex-col gap-1.5">
                 <label htmlFor="filter-scope" className="text-xs font-medium text-muted-foreground">
-                  scope
+                  适用范围
                 </label>
                 <select id="filter-scope" name="scope" defaultValue={scope ?? ""} className={selectClassName}>
                   <option value="">全部</option>
@@ -144,7 +144,7 @@ export default async function MemorySettingsPage({
               </div>
               <div className="flex min-w-0 flex-col gap-1.5">
                 <label htmlFor="filter-kind" className="text-xs font-medium text-muted-foreground">
-                  kind
+                  类型
                 </label>
                 <select id="filter-kind" name="kind" defaultValue={kind ?? ""} className={selectClassName}>
                   <option value="">全部</option>
@@ -157,7 +157,7 @@ export default async function MemorySettingsPage({
               </div>
               <div className="flex min-w-0 flex-col gap-1.5">
                 <label htmlFor="filter-source" className="text-xs font-medium text-muted-foreground">
-                  source
+                  来源
                 </label>
                 <select id="filter-source" name="source" defaultValue={source ?? ""} className={selectClassName}>
                   <option value="">全部</option>
@@ -218,7 +218,7 @@ export default async function MemorySettingsPage({
                           </span>
                         ) : null}
                         <span className="ml-auto text-xs text-muted-foreground">
-                          revision {entry.revision} · 更新于 {formatDateTime(entry.updatedAt)}
+                          版本 {entry.revision}（revision）· 更新于 {formatDateTime(entry.updatedAt)}
                         </span>
                       </div>
 
@@ -226,11 +226,11 @@ export default async function MemorySettingsPage({
 
                       <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
                         <div>
-                          <dt className="text-muted-foreground">置信度</dt>
+                          <dt className="text-muted-foreground">置信度（0–1）</dt>
                           <dd>{entry.confidence.toFixed(2)}</dd>
                         </div>
                         <div>
-                          <dt className="text-muted-foreground">重要度</dt>
+                          <dt className="text-muted-foreground">重要度（1–5）</dt>
                           <dd>{entry.importance}</dd>
                         </div>
                         <div>
@@ -286,7 +286,7 @@ export default async function MemorySettingsPage({
                           <input type="hidden" name="idempotencyKey" value={deleteKey} />
                           <input type="hidden" name="projectId" value={entry.projectId ?? ""} />
                           <Button type="submit" variant="destructive" size="xs">
-                            软删除
+                            删除
                           </Button>
                         </form>
                         <details className="min-w-0 flex-1 text-xs">
@@ -348,7 +348,7 @@ export default async function MemorySettingsPage({
                           <span>{formatMemoryKindLabel(entry.kind)}</span>
                           <span>来源：{formatMemorySourceLabel(entry.source)}</span>
                           <span>
-                            revision {entry.revision} · 删除于{" "}
+                            版本 {entry.revision} · 删除于{" "}
                             {formatDateTime(entry.deletedAt ?? entry.updatedAt)}
                           </span>
                         </div>

@@ -8,7 +8,7 @@ import { getPublicModelConfig } from "@/lib/ai/config";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "模型设置 · 创作工作台",
+  title: "AI 助手 · 创作工作台",
 };
 
 export default function ModelSettingsPage() {
@@ -17,13 +17,13 @@ export default function ModelSettingsPage() {
   return (
     <div className="motion-rise-in flex flex-col gap-6">
       <SettingsHeader
-        title="模型设置"
-        description="配置 Agent 的默认执行模式，查看当前模型提供方、模型名、Base URL 与 API Key 是否已配置，并在服务端测试一次极短连接。未配置模型或配置无效时，工作台的非 Agent 功能仍可正常使用。"
+        title="AI 助手"
+        description="配置 AI 助手的模型接入与执行模式；未配置模型时其他功能仍可正常使用。"
       />
 
       <SettingsSection
         title="执行模式"
-        description="决定新会话里 Agent 对写操作与工具调用的默认权限策略。"
+        description="决定 AI 助手在新会话中写操作与调用工具的默认权限。"
       >
         <ExecutionModeSetting />
       </SettingsSection>
@@ -31,8 +31,8 @@ export default function ModelSettingsPage() {
       <ModelSettingsPanel config={config} />
 
       <SettingsSection
-        title="测试连接"
-        description="由服务端读取完整配置并发起一次极短请求，失败时返回中文分类原因，不回显请求头。"
+        title="测试模型连接"
+        description="用当前配置发送一次极短请求，验证模型是否可用。"
       >
         {!config.valid ? (
           <p

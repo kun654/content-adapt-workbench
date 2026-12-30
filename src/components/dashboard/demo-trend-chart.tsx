@@ -24,7 +24,7 @@ function niceTicks(min: number, max: number): number[] {
   return ticks;
 }
 
-export function DemoTrendChart({
+export function TrendChart({
   points,
   title,
   metricName,
@@ -119,7 +119,7 @@ export function DemoTrendChart({
           aria-label={`${title}，${summary}`}
           className="h-auto w-full"
         >
-          <title>{`${title}（演示数据）`}</title>
+          <title>{title}</title>
           <defs>
             <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stopColor="var(--color-brand)" stopOpacity="0.24" />
@@ -143,8 +143,8 @@ export function DemoTrendChart({
                   x={PADDING.left - 10}
                   y={y + 4}
                   textAnchor="end"
-                  className="fill-muted-foreground text-[11px]"
-                  style={{ fontSize: 11 }}
+                  className="fill-muted-foreground"
+                  style={{ fontSize: 12 }}
                 >
                   {formatFull(tick)}
                 </text>
@@ -173,7 +173,7 @@ export function DemoTrendChart({
                 y={HEIGHT - 10}
                 textAnchor={index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"}
                 className="fill-muted-foreground"
-                style={{ fontSize: 11 }}
+                style={{ fontSize: 12 }}
               >
                 {point.label}
               </text>
@@ -263,3 +263,6 @@ export function DemoTrendChart({
     </div>
   );
 }
+
+
+export const DemoTrendChart = TrendChart;

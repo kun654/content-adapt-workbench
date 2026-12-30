@@ -11,6 +11,14 @@ import { formatDateTime } from "@/lib/shared/format";
 
 export const dynamic = "force-dynamic";
 
+
+function friendlySkillText(text: string): string {
+  return text
+    .replaceAll("回执", "发布结果")
+    .replaceAll("母稿", "主稿")
+    .replaceAll("适配", "改写");
+}
+
 export const metadata: Metadata = {
   title: "运营技能 · 创作工作台",
 };
@@ -25,20 +33,20 @@ export default async function SkillsSettingsPage() {
   return (
     <div className="motion-rise-in flex flex-col gap-6">
       <SettingsHeader
-        title="运营技能"
-        description="技能是声明式 Markdown 提示词，按运行场景与项目平台匹配后注入 PromptPlan。技能不能授予工具权限、改变风险级别或执行代码；停用后仅对新运行生效。"
+        title="技能提示词"
+        description="技能提示词是给 AI 助手的场景化写作参考：按对话、生成平台版本、检查或周报等场景，在合适时加入发给模型的提示词计划。技能不能授予工具权限、改变风险级别或执行代码；停用后只影响之后的运行。"
       />
 
       <SettingsSection
         title="新建自定义技能"
-        description="保存后版本从 v1 开始，后续每次编辑递增版本并保留快照。标识（slug）必须唯一。"
+        description="保存后从 v1 开始，每次编辑都会版本加一并保留历史快照。唯一标识（slug，用于内部识别）不能重复。"
       >
         <SkillCreateForm />
       </SettingsSection>
 
       <SettingsSection
         title="技能列表"
-        description="内置技能（来自仓库 skills/*.md）只能启用或停用，不能编辑；自定义技能可编辑并查看版本历史。"
+        description="内置技能只能启用或停用；自定义技能可以编辑并查看历史版本。"
       >
             {skills.length === 0 ? (
               <Alert>
@@ -59,7 +67,7 @@ export default async function SkillsSettingsPage() {
                         <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
                           {skill.builtin ? "内置" : "自定义"}
                         </span>
-                        <span className="text-base font-semibold">{skill.name}</span>
+                        <span className="text-base font-semibold">{friendlySkillText(skill.name)}</span>
                         <code className="rounded-[10px] border border-border/70 bg-card px-1.5 py-0.5 text-xs">
                           {skill.slug}
                         </code>
@@ -89,7 +97,7 @@ export default async function SkillsSettingsPage() {
                       </div>
 
                       {skill.description ? (
-                        <p className="mt-2 text-sm text-muted-foreground">{skill.description}</p>
+                        <p className="mt-2 text-sm text-muted-foreground">{friendlySkillText(skill.description)}</p>
                       ) : null}
 
                       <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
@@ -101,7 +109,7 @@ export default async function SkillsSettingsPage() {
                                 key={token}
                                 className="rounded-full border border-border/70 bg-card px-2 py-0.5"
                               >
-                                {skillAppliesToLabel(token)}
+                                {friendlySkillText(skillAppliesToLabel(token))}
                               </span>
                             ))}
                           </dd>
@@ -119,7 +127,7 @@ export default async function SkillsSettingsPage() {
                       <details className="mt-3 rounded-[10px] border border-border/60 bg-card/70 p-3">
                         <summary className="cursor-pointer text-sm font-medium">技能正文</summary>
                         <pre className="mt-2 max-h-72 overflow-auto break-words whitespace-pre-wrap text-xs leading-relaxed">
-                          {skill.body}
+                          {friendlySkillText(skill.body)}
                         </pre>
                       </details>
 
@@ -151,10 +159,10 @@ export default async function SkillsSettingsPage() {
                                 <span className="text-muted-foreground">
                                   {formatDateTime(version.createdAt)}
                                 </span>
-                                <span>{version.snapshot.name}</span>
+                                <span>{friendlySkillText(version.snapshot.name)}</span>
                               </div>
                               <p className="mt-1 break-words text-muted-foreground">
-                                {version.snapshot.description || "（无描述）"}
+                                {version.snapshot.description ? friendlySkillText(version.snapshot.description) : "（无描述）"}
                               </p>
                             </li>
                           ))}

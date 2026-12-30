@@ -92,20 +92,19 @@ export function AiVariantActions({
         </form>
       </div>
 
-      {disabled && availability.message ? (
+      {disabled ? (
         <div
           data-testid="ai-unavailable-hint"
           role="status"
           className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/55 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground"
         >
-          {availability.message}
+          {!availability.modelValid
+            ? "还没有配置模型，请先在设置中完成模型接入；手动编辑与规则检查不受影响。"
+            : "AI 助手暂不可用，请稍后重试；手动编辑与规则检查不受影响。"}{" "}
           {!availability.modelValid ? (
-            <>
-              {" "}
-              <Link href="/settings/model" className="text-[var(--color-brand-ink)] hover:underline">
-                前往模型设置
-              </Link>
-            </>
+            <Link href="/settings/model" className="text-[var(--color-brand-ink)] hover:underline">
+              前往设置
+            </Link>
           ) : null}
         </div>
       ) : null}

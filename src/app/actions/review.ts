@@ -30,12 +30,12 @@ export async function generateProjectReviewAdviceAction(
     revalidatePath(`/projects/${projectId}`);
     return {
       ok: true,
-      message: `已生成 AI 复盘建议（模型：${result.review.aiAdvice?.model ?? "unknown"}）。`,
+      message: `已生成 AI 检查建议（模型：${result.review.aiAdvice?.model ?? "unknown"}）。`,
     };
   } catch (error) {
     if (error instanceof ReviewValidationError || error instanceof ReviewNotFoundError) {
       return { ok: false, message: error.message };
     }
-    return { ok: false, message: "生成 AI 复盘建议失败，请稍后重试。" };
+    return { ok: false, message: "生成 AI 检查建议失败，请稍后重试。" };
   }
 }
