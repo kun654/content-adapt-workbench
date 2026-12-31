@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useId, useState } from "react";
 import {
   createCalendarEntryAction,
+  publishProjectNowAction,
   type PublishFormState,
 } from "@/app/actions/publish";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -29,6 +30,7 @@ export function AddScheduleForm({
   defaultDateKey,
   defaultTime = "09:00",
   defaultAutoPublish = true,
+  allowImmediatePublish = false,
   onSaved,
 }: {
   projects?: ScheduleProjectOption[];
@@ -39,12 +41,17 @@ export function AddScheduleForm({
   defaultDateKey?: string;
   defaultTime?: string;
   defaultAutoPublish?: boolean;
+  allowImmediatePublish?: boolean;
   onSaved?: () => void;
 }) {
   const [state, action, pending] = useActionState<PublishFormState | undefined, FormData>(
-    createCalendarEntryAction,
+    (previousState, formData) =>
+      formData.get("publishMode") === "immediate"
+        ? publishProjectNowAction(previousState, formData)
+        : createCalendarEntryAction(previousState, formData),
     undefined,
   );
+  const [publishMode, setPublishMode] = useState<"schedule" | "immediate">("schedule");
   const idPrefix = useId();
   const initialPlatforms =
     defaultPlatforms && defaultPlatforms.length > 0 ? defaultPlatforms : [defaultPlatform];
@@ -71,7 +78,40 @@ export function AddScheduleForm({
         </Alert>
       ) : null}
 
+      <input type="hidden" name="publishMode" value={publishMode} />
+
       <div className="flex flex-col gap-4">
+        {allowImmediatePublish ? (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs font-medium text-muted-foreground">发布方式</span>
+            <div
+              role="group"
+              aria-label="发布方式"
+              className="grid grid-cols-2 gap-0.5 border border-border bg-[var(--color-surface)] p-0.5 sm:max-w-xs"
+            >
+              {(
+                [
+                  { key: "schedule", label: "定时发布" },
+                  { key: "immediate", label: "立即发布" },
+                ] as const
+              ).map((option) => (
+                <button
+                  key={option.key}
+                  type="button"
+                  aria-pressed={publishMode === option.key}
+                  onClick={() => setPublishMode(option.key)}
+                  className={`min-h-8 rounded-[3px] px-2 text-[13px] font-medium transition-colors ${
+                    publishMode === option.key
+                      ? "bg-[var(--color-ink)] text-[var(--color-canvas)]"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {projects ? (
           <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor={`${idPrefix}-project`}>作品</Label>
@@ -151,40 +191,55 @@ export function AddScheduleForm({
           ) : null}
         </div>
 
-        <DateTimeFields
-          name="scheduledAt"
-          label="计划发布时间"
-          idPrefix={`${idPrefix}-scheduled`}
-          defaultDate={defaultDateKey}
-          defaultTime={defaultTime}
-          invalid={Boolean(state?.errors?.scheduledAt)}
-          hint="北京时间"
-        />
-        {state?.errors?.scheduledAt ? (
-          <p className="text-sm text-destructive">{state.errors.scheduledAt}</p>
-        ) : null}
-
-        <label className="flex items-start gap-2.5 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-3">
-          <input
-            type="checkbox"
-            name="autoPublish"
-            value="true"
-            checked={autoPublish}
-            onChange={(event) => setAutoPublish(event.target.checked)}
-            className="mt-0.5 size-4 accent-[var(--color-brand)]"
-          />
-          <span>
-            <span className="block text-[13px] font-medium">到点自动发布</span>
-            <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-              到点且开启自动化时，将按排期写入本地发布结果并更新作品状态；不会自动点击平台发布。
+        {publishMode === "immediate" ? (
+          <div className="border border-border bg-[var(--color-surface)] p-3 text-xs leading-relaxed">
+            <b className="block text-[13px] text-foreground">保存后立即发布</b>
+            <span className="mt-1 block text-muted-foreground">
+              所选平台都已有内容时，保存后直接记为已发布并更新作品状态；有平台未生成内容时会提示先补齐。
             </span>
-          </span>
-        </label>
+          </div>
+        ) : (
+          <>
+            <DateTimeFields
+              name="scheduledAt"
+              label="计划发布时间"
+              idPrefix={`${idPrefix}-scheduled`}
+              defaultDate={defaultDateKey}
+              defaultTime={defaultTime}
+              invalid={Boolean(state?.errors?.scheduledAt)}
+              hint="北京时间"
+            />
+            {state?.errors?.scheduledAt ? (
+              <p className="text-sm text-destructive">{state.errors.scheduledAt}</p>
+            ) : null}
+
+            <label className="flex items-start gap-2.5 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-3">
+              <input
+                type="checkbox"
+                name="autoPublish"
+                value="true"
+                checked={autoPublish}
+                onChange={(event) => setAutoPublish(event.target.checked)}
+                className="mt-0.5 size-4 accent-[var(--color-brand)]"
+              />
+              <span>
+                <span className="block text-[13px] font-medium">到点自动发布</span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                  到点且开启自动化时，将按排期写入本地发布结果并更新作品状态；不会自动点击平台发布。
+                </span>
+              </span>
+            </label>
+          </>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
-          {pending ? "保存中…" : submitLabel}
+          {pending
+            ? "保存中…"
+            : publishMode === "immediate"
+              ? "立即发布"
+              : submitLabel}
         </Button>
         {state?.saved && state.message ? (
           <p

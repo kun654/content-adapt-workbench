@@ -224,7 +224,7 @@ export default async function ProjectDetailPage({
                   <h2>时间与发布</h2>
                 </CardTitle>
                 <CardDescription>
-                  为当前作品选择平台和发布时间，加入日历；时间按北京时间展示。
+                  为当前作品选择平台后加入日历，或直接立即发布；定时时间按北京时间展示。
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-5">
@@ -234,6 +234,7 @@ export default async function ProjectDetailPage({
                     variants.length > 0 ? variants.map((variant) => variant.platform) : undefined
                   }
                   submitLabel="加入发布日历"
+                  allowImmediatePublish
                 />
                 <div>
                   <h3 className="mb-2 text-[13px] font-medium tracking-wide text-muted-foreground">
