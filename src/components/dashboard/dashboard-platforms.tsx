@@ -70,7 +70,7 @@ export function DashboardPlatforms({
               </p>
               <dl className="relative grid grid-cols-2 gap-2 text-xs">
                 <div className="rounded-[4px] bg-[var(--color-surface-muted)]/55 px-2.5 py-2">
-                  <dt className="text-muted-foreground">平台版本</dt>
+                  <dt className="text-muted-foreground">各平台内容</dt>
                   <dd className="mt-0.5 text-sm font-semibold tabular-nums">
                     <CountUpNumber
                       value={variantCounts[platform.id] ?? 0}
@@ -95,7 +95,7 @@ export function DashboardPlatforms({
               {nextEntry ? (
                 <p className="relative text-xs leading-relaxed text-muted-foreground">
                   下一条：{nextEntry.projectTitle} · {formatDateTime(nextEntry.scheduledAt)} ·
-                  回执{receiptStatusLabel(nextEntry.receiptStatus)}
+                  发布结果{receiptStatusLabel(nextEntry.receiptStatus)}
                   {pendingCount > 0 ? `（待发布 ${pendingCount} 条）` : ""}
                 </p>
               ) : (

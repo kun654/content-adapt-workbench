@@ -56,6 +56,7 @@ const assets = [
     mimeType: "image/png",
     size: 10,
     storagePath: "project-1/a1.png",
+    durationSeconds: null,
     sortOrder: 0,
     createdAt: new Date(),
   },

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { deleteProjectData } from "@/lib/data/projects";
 import { fieldText } from "@/lib/shared/forms";
-import { createProject } from "@/lib/projects/service";
+import { createProject, updateProjectMasterDraft } from "@/lib/projects/service";
 import {
   projectIdSchema,
   projectSchema,
@@ -40,6 +40,53 @@ export async function createProjectAction(
   revalidatePath("/");
   revalidatePath("/workspace");
   redirect(`/projects/${projectId}`);
+}
+
+export async function createProjectDraftAction(
+  _previousState: ProjectFormState | undefined,
+  formData: FormData,
+): Promise<ProjectFormState & { projectId?: string }> {
+  const parsed = projectSchema.safeParse({
+    title: fieldText(formData, "title"),
+    body: fieldText(formData, "body"),
+  });
+  if (!parsed.success) {
+    return { errors: toProjectFieldErrors(parsed.error) };
+  }
+  try {
+    const project = await createProject(parsed.data);
+    revalidatePath("/");
+    revalidatePath("/workspace");
+    return { projectId: project.id };
+  } catch {
+    return { message: "保存失败，请稍后重试。" };
+  }
+}
+
+export async function updateProjectContentAction(
+  _previousState: ProjectFormState | undefined,
+  formData: FormData,
+): Promise<ProjectFormState> {
+  const id = fieldText(formData, "projectId");
+  if (!projectIdSchema.safeParse(id).success) {
+    return { message: "项目 ID 无效。" };
+  }
+  const parsed = projectSchema.safeParse({
+    title: fieldText(formData, "title"),
+    body: fieldText(formData, "body"),
+  });
+  if (!parsed.success) {
+    return { errors: toProjectFieldErrors(parsed.error) };
+  }
+  try {
+    const project = await updateProjectMasterDraft(id, parsed.data);
+    if (!project) return { message: "项目不存在。" };
+  } catch {
+    return { message: "保存失败，请稍后重试。" };
+  }
+  revalidatePath("/workspace");
+  revalidatePath(`/projects/${id}`);
+  return { message: "作品信息已保存。" };
 }
 
 export async function deleteProjectAction(formData: FormData): Promise<void> {

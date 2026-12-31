@@ -9,6 +9,8 @@ import {
   ContentValidationError,
   getVariant,
   initializeVariant,
+  listVariants,
+  type PlatformVariant,
 } from "@/lib/content/service";
 import {
   checkVariant,
@@ -56,6 +58,39 @@ export type RecheckVariantState = {
   error?: string;
   checkedAt?: string;
 };
+
+export type SerializedVariant = {
+  platform: string;
+  title: string;
+  body: string;
+  tags: string[];
+  intro: string;
+  coverText: string;
+};
+
+export type GenerateSelectedState = {
+  ok?: boolean;
+  message?: string;
+  variants?: SerializedVariant[];
+  generatedPlatforms?: string[];
+};
+
+export type SaveVariantEditorState = {
+  ok?: boolean;
+  message?: string;
+  variant?: SerializedVariant;
+};
+
+function serializeVariant(variant: PlatformVariant): SerializedVariant {
+  return {
+    platform: variant.platform,
+    title: variant.titleCandidates[variant.selectedTitleIndex] ?? variant.titleCandidates[0] ?? "",
+    body: variant.body,
+    tags: variant.tags,
+    intro: variant.intro,
+    coverText: variant.coverText,
+  };
+}
 
 function revalidateProject(projectId: string): void {
   revalidatePath(`/projects/${projectId}`);
@@ -158,7 +193,7 @@ export async function saveVariantAction(
   }
 
   revalidateProject(projectId);
-  return { saved: true, message: "平台版本已保存。" };
+  return { saved: true, message: "各平台内容已保存。" };
 }
 
 export async function recheckVariantAction(
@@ -239,10 +274,116 @@ export async function generateVariantsAction(
     revalidateProject(projectId);
     return {
       ok: true,
-      message: `已生成 ${result.variants.length} 个平台版本。`,
+      message: `已生成 ${result.variants.length} 个平台内容。`,
     };
   } catch (error) {
     return { ok: false, message: safeAiErrorMessage(error) };
+  }
+}
+
+export async function generateSelectedVariantsAction(
+  _previousState: GenerateSelectedState | undefined,
+  formData: FormData,
+): Promise<GenerateSelectedState> {
+  const projectId = fieldText(formData, "projectId");
+  if (!projectIdSchema.safeParse(projectId).success) {
+    return { ok: false, message: "项目 ID 无效。" };
+  }
+  const selected = formData
+    .getAll("platforms")
+    .filter((value): value is string => typeof value === "string" && value.trim() !== "");
+  if (selected.length === 0) {
+    return { ok: false, message: "请至少选择一个发布平台。" };
+  }
+  const generated: string[] = [];
+  try {
+    for (const platform of selected) {
+      if (!isPlatformId(platform)) {
+        return { ok: false, message: "不支持的平台。" };
+      }
+      const existing = await getVariant(projectId, platform);
+      if (!existing) {
+        await initializeVariant({ projectId, platform, mode: "master" });
+        generated.push(platform);
+      }
+    }
+    const variants = await listVariants(projectId);
+    revalidateProject(projectId);
+    return {
+      ok: true,
+      message:
+        generated.length > 0
+          ? `已为 ${generated.length} 个平台生成基础内容，可逐个修改。`
+          : "所选平台均已有内容，可直接编辑；如需重写可在 AI 区域重新生成。",
+      variants: variants.map(serializeVariant),
+      generatedPlatforms: generated,
+    };
+  } catch (error) {
+    if (error instanceof ContentNotFoundError) {
+      return { ok: false, message: error.message };
+    }
+    return { ok: false, message: "生成失败，请稍后重试。" };
+  }
+}
+
+export async function saveVariantEditorAction(
+  _previousState: SaveVariantEditorState | undefined,
+  formData: FormData,
+): Promise<SaveVariantEditorState> {
+  const projectId = fieldText(formData, "projectId");
+  if (!projectIdSchema.safeParse(projectId).success) {
+    return { ok: false, message: "项目 ID 无效。" };
+  }
+  const platform = fieldText(formData, "platform");
+  if (!isPlatformId(platform)) {
+    return { ok: false, message: "不支持的平台。" };
+  }
+  const existing = await getVariant(projectId, platform).catch(() => null);
+  if (!existing) {
+    return { ok: false, message: "各平台内容不存在，请先生成。" };
+  }
+  const title = fieldText(formData, "title");
+  const body = fieldText(formData, "body");
+  const tags = parseTags(fieldText(formData, "tags"));
+  const coverText = fieldText(formData, "coverText");
+  const introField = formData.get("intro");
+  const intro = typeof introField === "string" ? introField : existing.intro;
+  const safeTitle = title.trim() ? title : (existing.titleCandidates[0] ?? "");
+  const titleCandidates = [
+    safeTitle,
+    existing.titleCandidates[1]?.trim() ? existing.titleCandidates[1] : safeTitle,
+    existing.titleCandidates[2]?.trim() ? existing.titleCandidates[2] : safeTitle,
+  ];
+  try {
+    await saveVariantWithSpecCheck(projectId, platform, {
+      titleCandidates,
+      selectedTitleIndex: 0,
+      body,
+      tags,
+      intro,
+      coverText,
+    });
+    const saved = await getVariant(projectId, platform);
+    revalidateProject(projectId);
+    return {
+      ok: true,
+      message: "各平台内容已保存。",
+      variant: saved ? serializeVariant(saved) : undefined,
+    };
+  } catch (error) {
+    if (error instanceof ContentHardLimitError) {
+      return { ok: false, message: error.message };
+    }
+    if (error instanceof ContentValidationError) {
+      const messages = Object.values(error.fieldErrors as Record<string, unknown>)
+        .flatMap((value) => (Array.isArray(value) ? value : [value]))
+        .filter((value): value is string => typeof value === "string" && value.length > 0);
+      return { ok: false, message: messages[0] ?? "内容校验失败。" };
+    }
+    if (error instanceof ContentNotFoundError) {
+      return { ok: false, message: error.message };
+    }
+    return { ok: false, message: "保存失败，请稍后重试。" };
   }
 }
 

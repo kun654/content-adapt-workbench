@@ -27,6 +27,7 @@ export const CLEAR_ALL_TABLE_NAMES = [
   "publish_checklists",
   "publish_receipts",
   "calendar_entries",
+  "automation_settings",
   "publish_packs",
   "assets",
   "platform_variants",

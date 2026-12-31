@@ -35,7 +35,7 @@ export function DataManagementPanel() {
       <div className="flex flex-col gap-2">
         <h2 className="text-lg font-bold tracking-tight">导出本地数据</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          下载当前工作台的本地数据 JSON（内容项目与主稿、平台版本、素材清单、发布与排期、流量与同步记录、周报、偏好与记忆、运行记录、技能与数据源配置）。不包含
+          下载当前工作台的本地数据 JSON（内容项目与作品正文、各平台内容、素材清单、发布与排期、流量与同步记录、周报、偏好与记忆、运行记录、技能与数据源配置）。不包含
           API Key、模型密钥与连接器访问令牌。
         </p>
         <div>
@@ -53,7 +53,7 @@ export function DataManagementPanel() {
       <div className="flex flex-col gap-3 rounded-[4px] border border-destructive/30 bg-[var(--color-danger-soft)]/35 p-5">
         <h2 className="text-lg font-bold tracking-tight text-destructive">危险操作：清空全部数据</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          清空后内容项目、平台版本、素材、排期、流量、周报、记忆、技能与运行记录都会被删除，连接器令牌也会失效；操作不可恢复，请先导出备份。
+          清空后内容项目、各平台内容、素材、排期、流量、周报、记忆、技能与运行记录都会被删除，连接器令牌也会失效；操作不可恢复，请先导出备份。
         </p>
 
         {state?.ok ? (

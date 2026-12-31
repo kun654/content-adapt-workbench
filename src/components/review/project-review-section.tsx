@@ -14,7 +14,7 @@ function formatIso(value: string | null): string {
 
 function friendly(text: string): string {
   return text
-    .replaceAll("回执", "发布结果")
+    .replaceAll("发布结果", "发布结果")
     .replaceAll("确定性规则", "规则")
     .replaceAll("确定性复盘", "发布检查")
     .replaceAll("复盘", "检查");
@@ -40,7 +40,7 @@ export function ProjectReviewSection({
       <div>
         <h2 className="text-lg font-bold tracking-tight">发布检查</h2>
         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-          汇总平台版本、排期、发布结果、关联流量与评论；未同步的流量不按 0 计。
+          汇总各平台内容、排期、发布结果、关联流量与评论；未同步的流量不按 0 计。
         </p>
       </div>
 
@@ -58,7 +58,7 @@ export function ProjectReviewSection({
           data-testid="project-review-empty"
           className="rounded-[4px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-4 text-sm leading-relaxed text-muted-foreground"
         >
-          暂无平台版本、排期、发布结果、流量或评论数据。先创建平台版本、加入排期或记录发布结果。
+          暂无各平台内容、排期、发布结果、流量或评论数据。先创建各平台内容、加入排期或记录发布结果。
         </p>
       ) : (
         <>

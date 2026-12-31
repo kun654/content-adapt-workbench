@@ -86,33 +86,31 @@ test("假连接器同步到数据页与首页，失败保留旧数据，生成�
   await page.goto("/data");
   await expect(page.getByRole("heading", { name: "数据", level: 1 })).toBeVisible();
   await expect(page.getByTestId("real-data-overview")).toBeVisible();
-  await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1,840");
+  await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1840");
   await expect(page.getByTestId("traffic-source-xiaohongshu")).toContainText("连接器");
-  await expect(page.getByTestId("traffic-time-xiaohongshu")).toContainText("统计日期");
-  await expect(page.getByTestId("traffic-time-xiaohongshu")).toContainText("同步于");
-  await expect(page.getByTestId("traffic-views-shipinhao")).toHaveText("1,840");
+  await expect(page.getByTestId("traffic-time-xiaohongshu")).toContainText(/\d{4}-\d{2}-\d{2}/);
+  await expect(page.getByTestId("traffic-time-xiaohongshu")).toContainText(/\d{4}年\d{1,2}月\d{1,2}日/);
+  await expect(page.getByTestId("traffic-views-shipinhao")).toHaveText("1840");
   await expect(
     page.getByTestId("dashboard-total-views").locator(".."),
   ).toHaveAttribute("data-target", /\d/);
-  await expect(page.getByTestId("platform-trend-chart")).toBeVisible();
-  await expect(page.getByTestId("data-conclusions")).toBeVisible();
+  await expect(page.getByTestId("dashboard-traffic-xiaohongshu")).toBeVisible();
   await page.getByRole("link", { name: "近 30 天" }).click();
   await expect(page).toHaveURL(/range=30/);
-  await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1,840");
+  await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1840");
 
   // 新建项目并加入日历
   const projectTitle = uniqueTitle("周报排期项目");
   await createProject(page, projectTitle, "用于验证首页发布队列与周报发布排期。");
   const todayKey = shanghaiDateKey(new Date());
-  await page.getByTestId("project-step-nav").getByRole("link", { name: "排期" }).click();
-  await page.getByLabel("发布平台").selectOption("xiaohongshu");
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "时间与发布" }).click();
   await fillDateTime(page, "计划发布时间", `${todayKey}T10:00`);
   await page.getByRole("button", { name: "加入发布日历" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "已加入发布日历。" }),
   ).toBeVisible();
   await page.goto(`/calendar?date=${todayKey}`);
-  await expect(page.getByTestId("calendar-drawer")).toContainText(projectTitle);
+  await expect(page.getByTestId("calendar-agenda")).toContainText(projectTitle);
 
   // 生成周报、导出 Markdown、刷新后仍在
   await page.goto("/reports");
@@ -203,7 +201,7 @@ test("CSV 兜底导入预览错误行并写入批次，真实空间不混入演�
   await page.goto("/data");
   await expect(page.getByTestId("traffic-views-douyin")).toHaveText("777");
   await expect(page.getByTestId("traffic-source-douyin")).toContainText("CSV");
-  await expect(page.getByTestId("traffic-views-douyin")).not.toHaveText("4,277");
+  await expect(page.getByTestId("traffic-views-douyin")).not.toHaveText("4277");
 
   // 清除 CSV 批次后，仅移除该批次 CSV 记录，演示数据保留在导入列表
   await page.goto("/settings/data");
@@ -217,8 +215,8 @@ test("CSV 兜底导入预览错误行并写入批次，真实空间不混入演�
   await expect(batchRowToDelete).toHaveCount(0);
 
   await page.goto("/data");
-  await expect(page.getByTestId("traffic-views-douyin")).toHaveText("—");
-  await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1,840");
+  await expect(page.getByTestId("dashboard-traffic-douyin")).toContainText("—");
+  await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1840");
 });
 
 test.describe("手机视口", () => {

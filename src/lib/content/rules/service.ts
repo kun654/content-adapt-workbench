@@ -123,7 +123,7 @@ async function loadVariantForCheck(projectId: string, platform: string): Promise
   }
   const variant = await getVariant(projectId, platform);
   if (!variant) {
-    throw new ContentNotFoundError("平台版本不存在，请先初始化");
+    throw new ContentNotFoundError("各平台内容不存在，请先初始化");
   }
   return variant;
 }
@@ -207,7 +207,7 @@ export async function saveVariantWithSpecCheck(
   }
   const existing = await getVariant(projectId, platform);
   if (!existing) {
-    throw new ContentNotFoundError("平台版本不存在，请先初始化");
+    throw new ContentNotFoundError("各平台内容不存在，请先初始化");
   }
   let rules: PlatformRuleProfile[];
   if (rulesOverride) {

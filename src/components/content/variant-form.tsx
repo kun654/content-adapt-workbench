@@ -148,7 +148,7 @@ export function VariantForm({ variant }: { variant: PlatformVariant }) {
 
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
         <Button type="submit" disabled={pending}>
-          {pending ? "保存中…" : "保存平台版本"}
+          {pending ? "保存中…" : "保存各平台内容"}
         </Button>
         {state?.saved && state.message ? (
           <p

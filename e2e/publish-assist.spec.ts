@@ -74,31 +74,30 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
   const masterBody = "第一，早睡。\n第二，少看手机。";
   await createProject(page, title, masterBody);
 
-  await page.getByTestId("project-step-nav").getByRole("link", { name: "平台版本" }).click();
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "各平台内容" }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}\/variants$/);
-  await expect(page.getByRole("heading", { name: "小红书版本" })).toBeVisible();
   const projectId = page.url().match(/projects\/([0-9a-f-]{36})\/variants/)![1];
   const projectUrl = `/projects/${projectId}`;
 
-  await page.getByRole("button", { name: "从主稿初始化" }).click();
-  await page.getByLabel("标题候选 1").fill("发布辅助标题一");
-  await page.getByLabel("标题候选 2").fill("发布辅助标题二");
-  await page.getByLabel("标题候选 3").fill("发布辅助标题三");
-  await page.getByRole("radio", { name: "选定标题 2" }).check();
-  await page.getByLabel("正文/口播稿").fill("小红书正文：先早睡。");
-  await page.getByLabel("标签").fill("早起, 效率\n自律");
-  await page.getByLabel("简介").fill("小红书简介");
-  await page.getByLabel("封面文案").fill("早起封面");
-  await page.getByRole("button", { name: "保存平台版本" }).click();
-  await expect(page.getByText("平台版本已保存。")).toBeVisible();
+  await page.getByRole("tab", { name: /小红书/ }).click();
+  await page.getByRole("button", { name: "批量生成所选内容" }).click();
+  await expect(page.getByRole("status")).toContainText("已为 4 个平台生成基础内容");
+  await page.locator("#editor-title-xiaohongshu").fill("发布辅助标题一");
+  await page.locator("#editor-body-xiaohongshu").fill("小红书正文：先早睡。");
+  await page.locator("#editor-tags-xiaohongshu").fill("早起, 效率, 自律");
+  await page.locator("#editor-intro-xiaohongshu").fill("小红书简介");
+  await page.locator("#editor-cover-xiaohongshu").fill("早起封面");
+  await page.getByRole("button", { name: "保存内容" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "各平台内容已保存。" })).toBeVisible();
 
+  await page.goto(`${projectUrl}?step=master`);
   await page
-    .getByLabel("上传图片素材")
+    .getByLabel("上传图片或视频素材")
     .setInputFiles({ name: "cover-a.png", mimeType: "image/png", buffer: PNG_1X1 });
-  await page.getByRole("button", { name: "上传素材" }).click();
   await expect(page.getByText("已上传 cover-a.png")).toBeVisible();
 
   await page.goto(`${projectUrl}?step=result`);
+  await page.getByTestId("publish-assist-fold").locator("summary").click();
   const xhs = page.getByTestId("publish-assist-xiaohongshu");
   await expect(xhs).toBeVisible();
   await expect(xhs.getByTestId("go-publish-xiaohongshu")).toHaveAttribute(
@@ -110,14 +109,14 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
 
   // 发布辅助 A：逐字段复制与已复制状态。
   const titleItem = xhs.getByTestId("copy-item-xiaohongshu-title");
-  await expect(titleItem).toContainText("发布辅助标题二");
+  await expect(titleItem).toContainText("发布辅助标题一");
   await expect(xhs.getByTestId("copy-item-xiaohongshu-tags")).toContainText("早起, 效率, 自律");
   await expect(xhs.getByTestId("copy-item-xiaohongshu-assets")).toContainText("1. cover-a.png");
   await titleItem.getByRole("button", { name: "复制选定标题" }).click();
   await expect(titleItem.getByText("已复制", { exact: true })).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toBe("发布辅助标题二");
+    .toBe("发布辅助标题一");
 
   // 核对清单与逐字段勾选持久化，重置后清空。
   await toggleCheckboxAndWait(page, titleItem, "已复制到平台发布页");
@@ -127,6 +126,7 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
     "已核对标题、正文、标签、简介与封面文案完整",
   );
   await page.reload();
+  await page.getByTestId("publish-assist-fold").locator("summary").click();
   await expect(xhs.getByTestId("copy-item-xiaohongshu-title").getByRole("checkbox")).toBeChecked();
   await expect(
     xhs.getByTestId("checklist-xiaohongshu-fields-complete").getByRole("checkbox"),
@@ -143,6 +143,7 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
     xhs.getByTestId("checklist-xiaohongshu-fields-complete").getByRole("checkbox"),
   ).not.toBeChecked();
   await page.reload();
+  await page.getByTestId("publish-assist-fold").locator("summary").click();
   await expect(xhs.getByTestId("copy-item-xiaohongshu-title").getByRole("checkbox")).not.toBeChecked();
 
   // 连接器未配对：预填失败并回退发布辅助 A，去发布与复制引导仍可用。
@@ -156,6 +157,7 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
 
   await pairFakeConnector(page, request);
   await page.goto(`${projectUrl}?step=result`);
+  await page.getByTestId("publish-assist-fold").locator("summary").click();
 
   // 预填成功：请求中提示、逐字段结果、需手动项、适配器版本与未实测核对说明。
   await setFakeControl(request, { platform: "xiaohongshu", prefillDelayMs: 800 });
@@ -178,7 +180,7 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
   const prefillState = await fakeControl(request);
   expect(prefillState.lastPrefill?.platform).toBe("xiaohongshu");
   expect(prefillState.lastPrefill?.projectId).toBe(projectId);
-  expect(prefillState.lastPrefill?.fields?.title).toBe("发布辅助标题二");
+  expect(prefillState.lastPrefill?.fields?.title).toBe("发布辅助标题一");
   expect(prefillState.lastPrefill?.fields?.body).toBe("小红书正文：先早睡。");
   expect(prefillState.lastPrefill?.fields?.tags).toEqual(["早起", "效率", "自律"]);
   expect(prefillState.lastPrefill?.fields?.intro).toBe("小红书简介");
@@ -255,7 +257,7 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
     .toBe("https://example.invalid/xiaohongshu/work/fake-published");
   const detection = (await fakeControl(request)).lastDetection;
   expect(detection?.projectId).toBe(projectId);
-  expect(detection?.title).toBe("发布辅助标题二");
+  expect(detection?.title).toBe("发布辅助标题一");
   expect(new Date(detection!.windowStart!).getTime()).toBeLessThan(
     new Date(detection!.windowEnd!).getTime(),
   );
@@ -277,14 +279,15 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
   await expect(receipt).toContainText("来源：手动");
 });
 
-test("没有平台版本时发布辅助提示先去初始化平台版本", async ({ page }) => {
-  await createProject(page, uniqueTitle("无平台版本"), "尚未生成平台版本的母稿。");
-  await expect(page.getByTestId("project-ai-entry")).toContainText("用 AI 生成各平台版本");
-  await expect(page.getByRole("link", { name: "打开平台版本" })).toBeVisible();
+test("没有各平台内容时发布辅助提示先去生成各平台内容", async ({ page }) => {
+  await createProject(page, uniqueTitle("无各平台内容"), "尚未生成各平台内容的作品正文。");
+  await expect(page.getByTestId("project-ai-entry")).toContainText("用 AI 生成各平台内容");
+  await expect(page.getByRole("link", { name: "打开各平台内容" })).toBeVisible();
   await page.getByTestId("project-step-nav").getByRole("link", { name: "发布结果" }).click();
-  await expect(page.getByTestId("result-empty")).toContainText("还没有平台版本");
+  await expect(page.getByTestId("result-empty")).toContainText("还没有各平台内容");
+  await page.getByTestId("publish-assist-fold").locator("summary").click();
   await expect(
-    page.getByText("还没有平台版本，先生成平台版本后再打开发布页。"),
+    page.getByText("还没有各平台内容，先生成各平台内容后再打开发布页。"),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "生成平台版本" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "生成各平台内容" })).toBeVisible();
 });

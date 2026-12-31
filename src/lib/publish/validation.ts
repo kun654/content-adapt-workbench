@@ -49,6 +49,16 @@ export const calendarEntryInputSchema = z.object({
   projectId: projectIdSchema,
   platform: platformSchema,
   scheduledAt: scheduledAtSchema,
+  autoPublish: z.boolean().optional(),
+});
+
+export const calendarEntriesInputSchema = z.object({
+  projectId: projectIdSchema,
+  platforms: z
+    .array(platformSchema, { error: "不支持的平台" })
+    .min(1, { error: "至少选择一个发布平台" }),
+  scheduledAt: scheduledAtSchema,
+  autoPublish: z.boolean().optional(),
 });
 
 export const calendarEntryUpdateSchema = z.object({
@@ -60,8 +70,8 @@ export const calendarEntryDeleteSchema = z.object({
   id: entryIdSchema,
 });
 
-export const receiptStatusSchema = z.enum(RECEIPT_STATUSES, { error: "回执状态无效" });
-export const receiptSourceSchema = z.enum(RECEIPT_SOURCES, { error: "回执来源无效" });
+export const receiptStatusSchema = z.enum(RECEIPT_STATUSES, { error: "发布结果状态无效" });
+export const receiptSourceSchema = z.enum(RECEIPT_SOURCES, { error: "发布结果来源无效" });
 
 export const receiptInputSchema = z.object({
   projectId: projectIdSchema,
@@ -80,6 +90,8 @@ export const updateProjectStatusSchema = z.object({
 const FIELD_KEYS: (keyof PublishFieldErrors)[] = [
   "projectId",
   "platform",
+  "platforms",
+  "autoPublish",
   "scheduledAt",
   "id",
   "status",

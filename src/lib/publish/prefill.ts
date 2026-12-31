@@ -147,7 +147,7 @@ export async function prefillVariantForPublish(
   if (!variant) {
     return failureOutcome(
       platform,
-      "尚未初始化该平台版本，请先到「平台版本与素材」保存版本后再预填，或使用发布辅助 A。",
+      "尚未生成该平台内容，请先到「各平台内容」保存版本后再预填，或使用发布辅助 A。",
       manualFields,
     );
   }
@@ -166,7 +166,7 @@ export async function prefillVariantForPublish(
   if (blockingReasons.length > 0) {
     return failureOutcome(
       platform,
-      `预填前校验未通过：${blockingReasons.join("；")}。请修改平台版本后重试，或使用发布辅助 A 手动复制发布。`,
+      `预填前校验未通过：${blockingReasons.join("；")}。请修改各平台内容后重试，或使用发布辅助 A 手动复制发布。`,
       manualFields,
     );
   }
@@ -263,11 +263,11 @@ export async function detectPublishReceiptForVariant(
   }
   const variant = await getVariant(projectId, platform);
   if (!variant) {
-    return fail("尚未初始化该平台版本，无法检测发布结果，请手动填写回执。");
+    return fail("尚未生成该平台内容，无法检测发布结果，请手动填写发布结果。");
   }
   const title = (variant.titleCandidates[variant.selectedTitleIndex] ?? "").trim();
   if (!title) {
-    return fail("该平台版本尚未选定标题，无法匹配发布结果，请手动填写发布回执。");
+    return fail("该平台内容尚未选定标题，无法匹配发布结果，请手动填写发布结果。");
   }
   const blocker = await connectorPublishBlocker();
   if (blocker) {
@@ -301,6 +301,6 @@ export async function detectPublishReceiptForVariant(
     if (error instanceof ConnectorRequestError) {
       return fail(`检测发布结果失败：${error.message}`);
     }
-    return fail("检测发布结果失败：连接器请求异常，请手动填写回执。");
+    return fail("检测发布结果失败：连接器请求异常，请手动填写发布结果。");
   }
 }

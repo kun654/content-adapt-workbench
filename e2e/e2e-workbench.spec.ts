@@ -6,6 +6,7 @@ import {
   assertNoHorizontalOverflow,
   createProject,
   fillDateTime,
+  selectOnlyPlatform,
   uniqueTitle,
 } from "./helpers";
 
@@ -122,30 +123,32 @@ test("业务工具与 AI 增强：侧边栏审批适配 4 平台→编辑与重�
   ).toBeVisible();
   await page.getByRole("button", { name: "收起助手" }).click();
 
-  await page.getByTestId("project-step-nav").getByRole("link", { name: "平台版本" }).click();
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "各平台内容" }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}\/variants$/);
-  await expect(page.getByRole("heading", { name: "小红书版本" })).toBeVisible();
-  await expect(page.getByTestId("ai-unavailable-hint")).toHaveCount(0);
-  await expect(page.getByLabel("标题候选 1")).toHaveValue("小红书标题一");
+  await page.getByRole("tab", { name: /小红书/ }).click();
+  await expect(page.locator("#editor-title-xiaohongshu")).toHaveValue("小红书标题一");
 
-  // 手动编辑并切换选定标题，验证 AI 入口未破坏手动编辑路径
-  await page.getByRole("radio", { name: "选定标题 2" }).check();
-  await page.getByLabel("正文/口播稿").fill("手动编辑后的正文。");
-  await page.getByRole("button", { name: "保存平台版本" }).click();
-  await expect(page.getByText("平台版本已保存。")).toBeVisible();
+  // 手动编辑，验证 AI 入口未破坏手动编辑路径
+  await page.locator("#editor-title-xiaohongshu").fill("手动编辑标题");
+  await page.locator("#editor-body-xiaohongshu").fill("手动编辑后的正文。");
+  await page.getByRole("button", { name: "保存内容" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "各平台内容已保存。" })).toBeVisible();
 
   // 单平台重生成
+  await page.getByTestId("ai-variant-fold").locator("summary").click();
+  await expect(page.getByTestId("ai-unavailable-hint")).toHaveCount(0);
   await page.getByRole("button", { name: "重新生成小红书版本" }).click();
   await expect(page.getByTestId("ai-variant-message")).toContainText(
     "已重新生成小红书版本（批次 2）",
   );
-  await expect(page.getByLabel("标题候选 1")).toHaveValue("小红书新版标题一");
-  await expect(page.getByLabel("正文/口播稿")).toHaveValue(/重生成版/);
+  await expect(page.locator("#editor-title-xiaohongshu")).toHaveValue("小红书新版标题一");
+  await expect(page.locator("#editor-body-xiaohongshu")).toHaveValue(/重生成版/);
 
   // 规格与合规规则检查仍在，AI 辅助建议可加载并展示
-  const panel = page.getByRole("complementary", { name: "发布前检查面板" });
-  await expect(panel.getByText("硬上限超限 0")).toBeVisible();
-  await expect(panel.getByText(/不是法律意见，也不承诺内容不会被处置/).first()).toBeVisible();
+  const checkFold = page.getByTestId("variant-check-fold");
+  await checkFold.locator("summary").click();
+  await expect(checkFold.getByText("硬上限超限 0", { exact: true })).toBeVisible();
+  await expect(checkFold.getByText(/不是法律意见，也不承诺内容不会被处置/).first()).toBeVisible();
 
   await page.getByRole("button", { name: "获取 AI 合规建议" }).click();
   const aiResult = page.getByTestId("ai-compliance-result");
@@ -157,7 +160,7 @@ test("业务工具与 AI 增强：侧边栏审批适配 4 平台→编辑与重�
   // 加入日历并更新回执
   await page.goto(`${projectUrl}?step=schedule`);
   const todayKey = shanghaiDateKey(new Date());
-  await page.getByLabel("发布平台").selectOption("xiaohongshu");
+  await selectOnlyPlatform(page, "小红书");
   await fillDateTime(page, "计划发布时间", `${todayKey}T10:00`);
   await page.getByRole("button", { name: "加入发布日历" }).click();
   await expect(

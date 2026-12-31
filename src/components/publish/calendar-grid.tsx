@@ -1,6 +1,6 @@
 "use client";
 
-import { PlatformDot, StatusDot } from "@/components/shared/platform-badge";
+import { PlatformBadge, StatusDot } from "@/components/shared/platform-badge";
 import { ProjectThumbnail } from "@/components/shared/project-thumbnail";
 import {
   CALENDAR_WEEKDAYS,
@@ -20,6 +20,7 @@ export type CalendarEntryView = {
   receiptStatus: "pending" | "published" | "partial";
   receiptStatusLabel: string;
   unifiedStatus: UnifiedStatus;
+  autoPublish: boolean;
   coverUrl?: string | null;
 };
 
@@ -41,7 +42,8 @@ export function CalendarGrid({
   onSelectDate: (dateKey: string) => void;
 }) {
   return (
-    <div className="rounded-none border border-border bg-card">
+    <div className="w-full min-w-0 overflow-x-auto rounded-none border border-border bg-card">
+      <div className="min-w-[620px]">
       <div className="grid grid-cols-7 border-b border-border bg-[var(--color-canvas)]/70">
         {CALENDAR_WEEKDAYS.map((label) => (
           <div
@@ -101,7 +103,7 @@ export function CalendarGrid({
                       <span
                         key={entry.id}
                         data-testid={`calendar-entry-${entry.id}`}
-                        className="block min-w-0 border border-border bg-[var(--color-surface)] px-1.5 py-1 text-[11.5px] leading-tight transition-colors hover:border-[var(--color-separator-strong)]"
+                        className="relative block min-w-0 border border-border bg-[var(--color-surface)] px-1.5 py-1 text-[11.5px] leading-tight transition-colors hover:border-[var(--color-separator-strong)]"
                         style={{ borderLeft: `3px solid ${STATUS_THEME[entry.unifiedStatus].color}` }}
                       >
                         <span className="flex min-w-0 items-center gap-1">
@@ -113,10 +115,18 @@ export function CalendarGrid({
                             className="shrink-0"
                           />
                           <span className="truncate font-semibold">{entry.projectTitle}</span>
+                          {entry.autoPublish ? (
+                            <span
+                              data-testid="calendar-auto-badge"
+                              className="ml-auto shrink-0 rounded-[2px] bg-[var(--color-ink)] px-1 py-0.5 text-[9px] leading-none font-semibold text-[var(--color-canvas)]"
+                            >
+                              自动
+                            </span>
+                          ) : null}
                         </span>
                         <span className="mt-0.5 flex min-w-0 items-center justify-between gap-1 text-[11px] text-muted-foreground">
                           <span className="inline-flex min-w-0 items-center gap-1 truncate">
-                            <PlatformDot platform={entry.platform} size="sm" />
+                            <PlatformBadge platform={entry.platform} size="sm" showName={false} />
                             <span className="truncate">{entry.platformName}</span>
                           </span>
                           <span className="inline-flex shrink-0 items-center gap-1">
@@ -136,6 +146,7 @@ export function CalendarGrid({
             })}
           </div>
         ))}
+      </div>
       </div>
     </div>
   );

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { PlatformBadge, StatusDot } from "@/components/shared/platform-badge";
@@ -13,12 +14,14 @@ import {
   shiftMonthAnchor,
   shiftWeekAnchor,
 } from "@/lib/publish/calendar";
+import type { AutomationSettings } from "@/lib/publish/automation";
 import {
   formatDateKeyWithWeekday,
   formatMonthLabel,
   formatWeekRangeLabel,
 } from "@/lib/shared/format";
 import { AddScheduleForm, type ScheduleProjectOption } from "./add-schedule-form";
+import { AutomationPanel } from "./automation-panel";
 import { CalendarGrid, type CalendarEntryView } from "./calendar-grid";
 
 type CalendarViewMode = "month" | "week";
@@ -28,14 +31,17 @@ export function CalendarWorkspace({
   anchorDateKey,
   entries,
   projects,
+  automationSettings,
   initialDrawerOpen = false,
 }: {
   view: CalendarViewMode;
   anchorDateKey: string;
   entries: CalendarEntryView[];
   projects: ScheduleProjectOption[];
+  automationSettings: AutomationSettings;
   initialDrawerOpen?: boolean;
 }) {
+  const router = useRouter();
   const todayKey = getTodayDateKey();
   const [selectedDateKey, setSelectedDateKey] = useState(anchorDateKey);
   const [drawer, setDrawer] = useState<{ dateKey: string } | null>(
@@ -83,6 +89,10 @@ export function CalendarWorkspace({
     setDrawer({ dateKey });
   };
 
+  const selectDate = (dateKey: string) => {
+    setSelectedDateKey(dateKey);
+  };
+
   const viewLinkClass = (isActive: boolean) =>
     `relative min-h-7 min-w-11 rounded-[3px] px-3 py-1 text-[12.5px] font-medium transition-colors duration-[var(--motion-duration-fast)] ${
       isActive
@@ -90,74 +100,152 @@ export function CalendarWorkspace({
         : "text-muted-foreground hover:text-foreground"
     }`;
 
-  const drawerEntries = drawer ? entriesByDate[drawer.dateKey] ?? [] : [];
+  const selectedEntries = entriesByDate[selectedDateKey] ?? [];
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href={calendarHref(previousDateKey)}
-            aria-label={`上一${navigationUnit}`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            ← 上一{navigationUnit}
-          </Link>
-          <Link
-            href={calendarHref(todayKey)}
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            今天
-          </Link>
-          <Link
-            href={calendarHref(nextDateKey)}
-            aria-label={`下一${navigationUnit}`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            下一{navigationUnit} →
-          </Link>
-        </div>
-        <h2 className="text-center text-[18px] font-bold tracking-[-0.01em]">{rangeLabel}</h2>
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label="日历视图"
-            className="flex items-center gap-0.5 rounded-[4px] border border-border bg-[var(--color-surface)] p-0.5"
-          >
-            <Link
-              href={calendarHref(anchorDateKey, "month")}
-              aria-current={view === "month" ? "page" : undefined}
-              className={viewLinkClass(view === "month")}
-            >
-              月视图
-            </Link>
-            <Link
-              href={calendarHref(anchorDateKey, "week")}
-              aria-current={view === "week" ? "page" : undefined}
-              className={viewLinkClass(view === "week")}
-            >
-              周视图
-            </Link>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={calendarHref(previousDateKey)}
+                aria-label={`上一${navigationUnit}`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                ← 上一{navigationUnit}
+              </Link>
+              <Link
+                href={calendarHref(todayKey)}
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
+              >
+                今天
+              </Link>
+              <Link
+                href={calendarHref(nextDateKey)}
+                aria-label={`下一${navigationUnit}`}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                下一{navigationUnit} →
+              </Link>
+            </div>
+            <h2 className="text-center text-[18px] font-bold tracking-[-0.01em]">{rangeLabel}</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label="日历视图"
+                className="flex items-center gap-0.5 rounded-[4px] border border-border bg-[var(--color-surface)] p-0.5"
+              >
+                <Link
+                  href={calendarHref(anchorDateKey, "month")}
+                  aria-current={view === "month" ? "page" : undefined}
+                  className={viewLinkClass(view === "month")}
+                >
+                  月视图
+                </Link>
+                <Link
+                  href={calendarHref(anchorDateKey, "week")}
+                  aria-current={view === "week" ? "page" : undefined}
+                  className={viewLinkClass(view === "week")}
+                >
+                  周视图
+                </Link>
+              </div>
+              <button
+                type="button"
+                data-testid="calendar-new-button"
+                onClick={() => openCreate(selectedDateKey)}
+                className={buttonVariants({ size: "sm", className: "gap-1.5" })}
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                新建排期
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => openCreate(selectedDateKey)}
-            className={buttonVariants({ size: "sm", className: "gap-1.5" })}
-          >
-            <Plus className="size-4" aria-hidden="true" />排期
-          </button>
-        </div>
-      </div>
 
-      <CalendarGrid
-        weeks={calendar.weeks}
-        entriesByDate={entriesByDate}
-        selectedDateKey={selectedDateKey}
-        todayKey={todayKey}
-        monthKey={view === "month" ? calendar.monthKey : undefined}
-        view={view}
-        onSelectDate={openCreate}
-      />
+          <CalendarGrid
+            weeks={calendar.weeks}
+            entriesByDate={entriesByDate}
+            selectedDateKey={selectedDateKey}
+            todayKey={todayKey}
+            monthKey={view === "month" ? calendar.monthKey : undefined}
+            view={view}
+            onSelectDate={selectDate}
+          />
+
+          <section
+            aria-label="当天议程"
+            data-testid="calendar-agenda"
+            className="flex flex-col gap-3 border border-border bg-card p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[15px] font-bold tracking-[-0.01em]">
+                {formatDateKeyWithWeekday(selectedDateKey)} 议程
+              </h3>
+              <button
+                type="button"
+                onClick={() => openCreate(selectedDateKey)}
+                className={buttonVariants({ variant: "outline", size: "xs" })}
+              >
+                <Plus className="size-3" aria-hidden="true" />
+                添加排期
+              </button>
+            </div>
+            {selectedEntries.length === 0 ? (
+              <p className="text-[13px] text-muted-foreground">当天没有排期。</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {selectedEntries.map((entry) => (
+                  <li
+                    key={entry.id}
+                    data-testid={`calendar-agenda-entry-${entry.id}`}
+                    className="flex flex-wrap items-center gap-2 border border-border bg-[var(--color-surface)] px-3 py-2"
+                    style={{
+                      borderLeftWidth: "3px",
+                    }}
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold tabular-nums">
+                      <PlatformBadge platform={entry.platform} size="sm" showName={false} />
+                      {entry.timeLabel}
+                    </span>
+                    <ProjectThumbnail
+                      title={entry.projectTitle}
+                      coverUrl={entry.coverUrl}
+                      platform={entry.platform}
+                      size="xs"
+                    />
+                    <Link
+                      href={`/projects/${entry.projectId}?step=schedule`}
+                      className="min-w-0 flex-1 truncate text-[13px] font-medium outline-none hover:underline"
+                    >
+                      {entry.projectTitle}
+                    </Link>
+                    {entry.autoPublish ? (
+                      <span className="rounded-[2px] border border-border bg-[var(--color-surface-muted)] px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                        自动
+                      </span>
+                    ) : null}
+                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                      <StatusDot status={entry.unifiedStatus} showLabel={false} />
+                      {entry.receiptStatusLabel}
+                    </span>
+                    <Link
+                      href={`/projects/${entry.projectId}?step=schedule`}
+                      className="text-xs font-medium text-[var(--color-brand-ink)] hover:underline"
+                    >
+                      编辑排期
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside className="min-w-0 lg:sticky lg:top-6">
+          <AutomationPanel settings={automationSettings} />
+        </aside>
+      </div>
 
       {drawer ? (
         <>
@@ -170,9 +258,9 @@ export function CalendarWorkspace({
           />
           <aside
             role="dialog"
-            aria-label="日期排期抽屉"
+            aria-label="新建排期抽屉"
             data-testid="calendar-drawer"
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[400px] flex-col border-l border-border bg-card shadow-[var(--shadow-float)]"
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[420px] flex-col border-l border-border bg-card shadow-[var(--shadow-float)]"
           >
             <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-4 py-4">
               <div className="min-w-0">
@@ -195,7 +283,7 @@ export function CalendarWorkspace({
               <section aria-label="新建排期" className="flex flex-col gap-3">
                 {projects.length === 0 ? (
                   <div className="flex flex-col gap-2 rounded-none border border-dashed border-border p-4 text-sm text-muted-foreground">
-                    <p>还没有内容项目，先新建一个再排期。</p>
+                    <p>还没有作品，先新建一个再排期。</p>
                     <Link
                       href="/projects/new"
                       className={buttonVariants({
@@ -212,54 +300,49 @@ export function CalendarWorkspace({
                     projects={projects}
                     defaultDateKey={drawer.dateKey}
                     submitLabel="加入日历"
+                    onSaved={() => {
+                      setDrawer(null);
+                      router.refresh();
+                    }}
                   />
                 )}
               </section>
-
-              {drawerEntries.length > 0 ? (
-                <section aria-label="当天排期" className="flex flex-col gap-2.5">
-                  <h3 className="text-base font-semibold">当天排期</h3>
-                  <ul className="flex flex-col gap-2.5">
-                    {drawerEntries.map((entry) => (
-                      <li
-                        key={entry.id}
-                        data-testid={`calendar-drawer-entry-${entry.id}`}
-                        className="rounded-none border border-border bg-[var(--color-surface)] p-3"
-                      >
-                        <div className="flex flex-wrap items-center gap-2">
-                          <PlatformBadge platform={entry.platform} size="sm" />
-                          <ProjectThumbnail
-                            title={entry.projectTitle}
-                            coverUrl={entry.coverUrl}
-                            platform={entry.platform}
-                            size="xs"
-                          />
-                          <Link
-                            href={`/projects/${entry.projectId}?step=schedule`}
-                            className="min-w-0 flex-1 truncate text-sm font-medium outline-none hover:underline"
-                          >
-                            {entry.projectTitle}
-                          </Link>
-                          <StatusDot status={entry.unifiedStatus} />
-                        </div>
-                        <p className="mt-1.5 text-[13px] text-muted-foreground">
-                          计划时间：{entry.dateTimeLabel}
-                        </p>
-                        <Link
-                          href={`/projects/${entry.projectId}?step=schedule`}
-                          className="mt-1.5 inline-block text-[13px] font-medium text-[var(--color-brand-ink)] hover:underline"
-                        >
-                          去项目里编辑排期 →
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
+              {drawerEntriesHint(drawer.dateKey, entriesByDate)}
             </div>
           </aside>
         </>
       ) : null}
     </>
+  );
+}
+
+function drawerEntriesHint(
+  dateKey: string,
+  entriesByDate: Record<string, CalendarEntryView[]>,
+): ReactNode {
+  const list = entriesByDate[dateKey] ?? [];
+  if (list.length === 0) return null;
+  return (
+    <section className="flex flex-col gap-2 border-t border-border pt-4">
+      <h3 className="text-sm font-semibold">当天已有排期（{list.length}）</h3>
+      <ul className="flex flex-col gap-1.5">
+        {list.map((entry) => (
+          <li
+            key={entry.id}
+            data-testid={`calendar-drawer-entry-${entry.id}`}
+            className="flex items-center gap-2 text-[12.5px] text-muted-foreground"
+          >
+            <span className="tabular-nums">{entry.timeLabel}</span>
+            <PlatformBadge platform={entry.platform} size="sm" showName={false} />
+            <span className="truncate text-foreground">{entry.projectTitle}</span>
+            {entry.autoPublish ? (
+              <span className="ml-auto shrink-0 rounded-[2px] border border-border px-1 py-0.5 text-[10px]">
+                自动
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

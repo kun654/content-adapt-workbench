@@ -17,6 +17,7 @@ function entry(
     receiptPublishedAt: null,
     receiptLink: null,
     receiptSource: "manual",
+    autoPublish: false,
     createdAt: new Date("2026-12-01T00:00:00.000Z"),
     updatedAt: new Date("2026-12-01T00:00:00.000Z"),
     ...overrides,

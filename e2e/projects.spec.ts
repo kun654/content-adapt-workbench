@@ -1,55 +1,112 @@
 import { expect, test } from "@playwright/test";
 import { assertNoHorizontalOverflow, createProject, uniqueTitle } from "./helpers";
 
-test("无需登录即可新建内容项目，在列表和详情查看，刷新后内容仍在", async ({ page }) => {
+const PNG_1X1 = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test("无需登录即可分三步新建作品，排期后面板、日历与详情均可查看", async ({ page }) => {
   await page.goto("/workspace");
   await page.getByRole("link", { name: "新建内容", exact: true }).first().click();
   await expect(page).toHaveURL(/\/projects\/new$/);
-  await expect(page.getByRole("heading", { name: "新建内容项目" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "新建发布" })).toBeVisible();
 
   const title = uniqueTitle("关于早起的三件事");
   const body = "第一，早睡。\n第二，少看手机。\n第三，固定起床时间。";
-  await page.getByLabel("主稿标题").fill(title);
-  await page.getByLabel("正文/口播稿").fill(body);
-  await page.getByRole("button", { name: "保存内容项目" }).click();
+  await page.getByLabel("作品标题").fill(title);
+  await page.getByLabel("作品正文或口播稿").fill(body);
 
+  const fileInput = page.getByLabel("选择作品素材");
+  await fileInput.setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1X1 });
+  await expect(page.getByRole("img", { name: "cover.png" })).toBeVisible();
+  await expect(page.getByText("主图")).toBeVisible();
+  await page.getByRole("button", { name: "移除素材 cover.png" }).click();
+  await expect(page.getByRole("img", { name: "cover.png" })).toHaveCount(0);
+  await fileInput.setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1X1 });
+  await expect(page.getByRole("img", { name: "cover.png" })).toBeVisible();
+
+  await page.getByRole("button", { name: /下一步：选择平台/ }).click();
+  await expect(page.getByRole("heading", { name: "各平台内容" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /小红书/ }).first()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  await page.getByRole("button", { name: "批量生成所选内容" }).click();
+  await expect(page.getByRole("status")).toContainText("已为 4 个平台生成基础内容");
+  await expect(page.getByText("小红书已生成")).toBeVisible();
+
+  await page.locator("#editor-title-xiaohongshu").fill("小红书标题");
+  await page.getByRole("button", { name: "保存内容" }).click();
+  await expect(page.getByText("各平台内容已保存。")).toBeVisible();
+
+  await page.getByRole("button", { name: /下一步：时间与发布/ }).click();
+  await expect(page.getByRole("heading", { name: "发布方式与时间" })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "到点自动发布" })).toBeChecked();
+  await page.getByRole("button", { name: "保存并加入日历" }).click();
+  await expect(page).toHaveURL(/\/calendar\?date=\d{4}-\d{2}-\d{2}$/);
+
+  const agenda = page.getByTestId("calendar-agenda");
+  await expect(agenda).toContainText(title);
+  await expect(agenda).toContainText("小红书");
+
+  await page.goto("/workspace");
+  const article = page.getByRole("article", { name: title });
+  await expect(article).toBeVisible();
+  await expect(article).toContainText("1 张");
+  await article.getByRole("link", { name: title }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole("heading", { name: title })).toBeVisible();
-  await expect(page.getByRole("button", { name: /项目状态：计划中/ })).toBeVisible();
-  await expect(page.getByTestId("master-draft-body")).toContainText("第一，早睡。");
+  await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+  await expect(page.getByTestId("project-body-editor")).toHaveValue(body);
+  await expect(page.getByRole("img", { name: "素材缩略图 cover.png" })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: title })).toBeVisible();
-  await expect(page.getByTestId("master-draft-body")).toContainText("第三，固定起床时间。");
+  await expect(page.getByTestId("project-body-editor")).toHaveValue(body);
+});
 
-  await page.getByRole("link", { name: "← 返回内容" }).click();
-  await expect(page).toHaveURL(/\/workspace$/);
-  await expect(page.getByTestId("current-project-card")).toContainText(title);
-  await expect(page.getByRole("article", { name: title })).toBeVisible();
+test("立即发布后作品直接标记为已发布并跳到内容列表展示刚发布", async ({ page }) => {
+  const title = uniqueTitle("立即发布作品");
+  await page.goto("/projects/new");
+  await page.getByLabel("作品标题").fill(title);
+  await page.getByLabel("作品正文或口播稿").fill("立即发布测试正文。");
+  await page.getByRole("button", { name: /下一步：选择平台/ }).click();
 
-  await page.getByRole("link", { name: title }).first().click();
-  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
+  // 取消全选后只保留小红书
+  await page.getByRole("button", { name: "取消全选" }).click();
+  await page.getByRole("button", { name: /小红书/ }).first().click();
+  await page.getByRole("button", { name: "批量生成所选内容" }).click();
+  await expect(page.getByRole("status")).toContainText("已为 1 个平台生成基础内容");
+
+  await page.getByRole("button", { name: /下一步：时间与发布/ }).click();
+  await page.getByRole("group", { name: "发布方式" }).getByRole("button", { name: "立即发布" }).click();
+  await page.getByTestId("wizard-submit").click();
+  await expect(page).toHaveURL(/\/workspace\?published=[0-9a-f-]{36}$/);
+  const article = page.getByRole("article", { name: title });
+  await expect(article).toBeVisible();
+  await expect(article).toContainText("已发布 · 刚刚");
+  await expect(article).not.toContainText("待发布");
 });
 
 test("根路径直接进入数据页", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/data$/);
   await expect(page.getByRole("heading", { name: "数据", level: 1 })).toBeVisible();
-  await expect(page.getByTestId("data-kpi-row")).toBeVisible();
+  await expect(page.getByTestId("demo-overview")).toBeVisible();
 });
 
-test("新建内容项目表单校验显示中文错误提示", async ({ page }) => {
+test("新建发布第一步校验显示中文错误提示", async ({ page }) => {
   await page.goto("/projects/new");
-  await page.getByRole("button", { name: "保存内容项目" }).click();
+  await page.getByRole("button", { name: /下一步：选择平台/ }).click();
 
   await expect(page).toHaveURL(/\/projects\/new$/);
-  await expect(page.getByText("请填写母稿标题")).toBeVisible();
-  await expect(page.getByText("请填写母稿正文或口播稿")).toBeVisible();
+  await expect(page.getByText("请填写作品标题")).toBeVisible();
+  await expect(page.getByText("请填写作品正文或口播稿")).toBeVisible();
 });
 
-test("删除内容项目需要二次确认，取消不删除，确认后不可再访问", async ({ page }) => {
+test("删除作品需要二次确认，取消不删除，确认后不可再访问", async ({ page }) => {
   const title = uniqueTitle("待删除项目");
-  await createProject(page, title, "这是一段准备被删除的母稿。");
+  await createProject(page, title, "这是一段准备被删除的作品正文。");
   const projectUrl = page.url();
 
   await page.getByRole("button", { name: "删除项目" }).click();
@@ -71,19 +128,24 @@ test("删除内容项目需要二次确认，取消不删除，确认后不可�
 test.describe("手机视口", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("内容项目列表、新建表单与详情在手机宽度下无横向滚动", async ({ page }) => {
+  test("内容列表、新建向导与详情在手机宽度下无横向滚动", async ({ page }) => {
     await page.goto("/workspace");
     await assertNoHorizontalOverflow(page);
     await page.goto("/projects/new");
-    await expect(page.getByRole("heading", { name: "新建内容项目" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "新建发布" })).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
-    const title = uniqueTitle("手机端项目");
-    await page.getByLabel("主稿标题").fill(title);
-    await page.getByLabel("正文/口播稿").fill("手机端的母稿正文，用来检查详情页排版。");
-    await page.getByRole("button", { name: "保存内容项目" }).click();
-    await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
-    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await page.getByLabel("作品标题").fill(uniqueTitle("手机端项目"));
+    await page.getByLabel("作品正文或口播稿").fill("手机端的作品正文，用来检查详情页排版。");
+    await page.getByRole("button", { name: /下一步：选择平台/ }).click();
+    await expect(page.getByRole("heading", { name: "各平台内容" })).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+
+    const response = await page.request.get("/api/projects");
+    const payload = (await response.json()) as { projects: Array<{ id: string; title: string }> };
+    const latest = payload.projects.at(-1)!;
+    await page.goto(`/projects/${latest.id}`);
+    await expect(page.getByRole("heading", { name: latest.title, level: 1 })).toBeVisible();
     await assertNoHorizontalOverflow(page);
   });
 });

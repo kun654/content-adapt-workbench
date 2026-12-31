@@ -12,7 +12,7 @@ import {
   resolveUploadRoot,
   writeAssetFile,
 } from "./storage";
-import { AssetValidationError, validateAssetUpload } from "./validation";
+import { AssetValidationError, MAX_PROJECT_ASSETS, validateAssetUpload } from "./validation";
 
 export type AssetRecord = {
   id: string;
@@ -21,6 +21,7 @@ export type AssetRecord = {
   mimeType: string;
   size: number;
   storagePath: string;
+  durationSeconds: number | null;
   sortOrder: number;
   createdAt: Date;
 };
@@ -34,6 +35,7 @@ const assetColumns = {
   mimeType: assets.mimeType,
   size: assets.size,
   storagePath: assets.storagePath,
+  durationSeconds: assets.durationSeconds,
   sortOrder: assets.sortOrder,
   createdAt: assets.createdAt,
 };
@@ -79,13 +81,33 @@ export async function listProjectCoverAssets(): Promise<Map<string, AssetRecord>
   return covers;
 }
 
+export async function listAllAssetsByProject(): Promise<Map<string, AssetRecord[]>> {
+  const db = await getDb();
+  const rows = await db
+    .select(assetColumns)
+    .from(assets)
+    .orderBy(asc(assets.sortOrder), asc(assets.createdAt));
+  const grouped = new Map<string, AssetRecord[]>();
+  for (const row of rows) {
+    const list = grouped.get(row.projectId);
+    if (list) list.push(row);
+    else grouped.set(row.projectId, [row]);
+  }
+  return grouped;
+}
+
 export function assetFileUrl(projectId: string, assetId: string): string {
   return `/api/projects/${projectId}/assets/${assetId}/file?download=0`;
 }
 
 export async function uploadAsset(
   projectId: string,
-  input: { filename: string; mimeType: string; bytes: Uint8Array },
+  input: {
+    filename: string;
+    mimeType: string;
+    bytes: Uint8Array;
+    durationSeconds?: number | null;
+  },
 ): Promise<AssetRecord> {
   assertValidProjectId(projectId);
   const validated = validateAssetUpload(input);
@@ -95,6 +117,9 @@ export async function uploadAsset(
   }
 
   const existing = await listAssets(projectId);
+  if (existing.length >= MAX_PROJECT_ASSETS) {
+    throw new AssetValidationError(`最多添加 ${MAX_PROJECT_ASSETS} 个素材`);
+  }
   const nextSortOrder = existing.length > 0 ? existing[existing.length - 1].sortOrder + 1 : 0;
   const assetId = randomUUID();
   const storagePath = `${projectId}/${assetId}.${validated.extension}`;
@@ -111,6 +136,7 @@ export async function uploadAsset(
         filename: validated.filename,
         mimeType: validated.mimeType,
         size: validated.size,
+        durationSeconds: validated.durationSeconds,
         storagePath,
         sortOrder: nextSortOrder,
       })

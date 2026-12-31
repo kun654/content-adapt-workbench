@@ -1,16 +1,16 @@
 import { z } from "zod";
 
-// 限制单次输入长度，避免超长母稿带来模型调用与存储成本（spec 成本控制）。
+// 限制单次输入长度，避免超长作品正文带来模型调用与存储成本（spec 成本控制）。
 export const projectSchema = z.object({
   title: z
-    .string({ error: "请填写母稿标题" })
+    .string({ error: "请填写作品标题" })
     .trim()
-    .min(1, { error: "请填写母稿标题" })
+    .min(1, { error: "请填写作品标题" })
     .max(100, { error: "标题不能超过 100 个字" }),
   body: z
-    .string({ error: "请填写母稿正文或口播稿" })
+    .string({ error: "请填写作品正文或口播稿" })
     .trim()
-    .min(1, { error: "请填写母稿正文或口播稿" })
+    .min(1, { error: "请填写作品正文或口播稿" })
     .max(50000, { error: "正文不能超过 50000 个字" }),
 });
 

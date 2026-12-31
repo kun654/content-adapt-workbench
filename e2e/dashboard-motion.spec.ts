@@ -36,10 +36,10 @@ test.describe("数据页数字滚动动效", () => {
     });
     await expect(views).toHaveText(viewsTarget ?? "");
 
-    await expect(page.getByTestId("kpi-delta-fans-today")).toHaveText(/^[+-]?[\d,]+$/);
-    await expect(page.getByTestId("kpi-delta-views-week")).toHaveText(/^[+-]?\d+\.\d%$/);
-    await expect(page.getByTestId("kpi-delta-engagement-month")).toHaveText(
-      /^(0|[+-]\d+\.\dpp)$/,
+    await expect(page.getByTestId("demo-kpi-engagement")).toHaveText(/^\d+\.\d%$/);
+    await expect(page.getByTestId("demo-kpi-posts")).toHaveText(/^\d+ 篇$/);
+    await expect(page.getByTestId("demo-platform-share-xiaohongshu")).toHaveText(
+      /^\d+\.\d%$/,
     );
   });
 });

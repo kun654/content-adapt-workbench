@@ -200,7 +200,7 @@ export function StylePreferencesForm({
           <span>
             从编辑学习
             <span className="block text-xs text-muted-foreground">
-              开启后，保存平台版本时会根据你的修改生成一条可信度较低的编辑学习记忆；默认关闭。
+              开启后，保存各平台内容时会根据你的修改生成一条可信度较低的编辑学习记忆；默认关闭。
             </span>
           </span>
         </label>

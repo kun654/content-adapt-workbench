@@ -12,9 +12,9 @@ export function ProjectStepNav({
   activeStep: ProjectStepKey;
 }) {
   const steps: Array<{ key: ProjectStepKey; label: string; href: string }> = [
-    { key: "master", label: "主稿", href: `/projects/${projectId}?step=master` },
-    { key: "variants", label: "平台版本", href: `/projects/${projectId}/variants` },
-    { key: "schedule", label: "排期", href: `/projects/${projectId}?step=schedule` },
+    { key: "master", label: "作品正文", href: `/projects/${projectId}?step=master` },
+    { key: "variants", label: "各平台内容", href: `/projects/${projectId}/variants` },
+    { key: "schedule", label: "时间与发布", href: `/projects/${projectId}?step=schedule` },
     { key: "result", label: "发布结果", href: `/projects/${projectId}?step=result` },
   ];
   return (

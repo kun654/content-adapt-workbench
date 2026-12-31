@@ -3,6 +3,7 @@ import {
   assertNoHorizontalOverflow,
   createProject,
   fillDateTime,
+  openVariantsStep,
   uniqueTitle,
 } from "./helpers";
 
@@ -61,31 +62,76 @@ function receiptRegion(page: Page, platformName: string) {
   return page.getByRole("region", { name: `${platformName} 发布结果` });
 }
 
-async function openStep(page: Page, step: "排期" | "发布结果") {
+async function openStep(page: Page, step: "时间与发布" | "发布结果") {
   await page.getByTestId("project-step-nav").getByRole("link", { name: step }).click();
 }
 
 async function initVariant(page: Page, platformName: string, platformId: string) {
-  await page.getByTestId("project-step-nav").getByRole("link", { name: "平台版本" }).click();
-  await page
-    .getByRole("navigation", { name: "平台" })
-    .getByRole("link", { name: platformName })
-    .click();
-  await expect(page).toHaveURL(new RegExp(`platform=${platformId}$`));
-  await expect(page.getByRole("heading", { name: `${platformName}版本` })).toBeVisible();
-  await page.getByRole("button", { name: "从主稿初始化" }).click();
-  await page.getByLabel("标题候选 1").fill(`${platformName}标题一`);
-  await page.getByLabel("标题候选 2").fill(`${platformName}标题二`);
-  await page.getByLabel("标题候选 3").fill(`${platformName}标题三`);
-  await page.getByRole("button", { name: "保存平台版本" }).click();
-  await expect(page.getByText("平台版本已保存。")).toBeVisible();
+  await openVariantsStep(page);
+  await page.getByRole("button", { name: "批量生成所选内容" }).click();
+  await expect(page.getByRole("status")).toContainText("已为 4 个平台生成基础内容");
+  await page.getByRole("tab", { name: new RegExp(platformName) }).click();
+  await page.locator(`#editor-title-${platformId}`).fill(`${platformName}标题`);
+  await page.locator(`#editor-body-${platformId}`).fill(`${platformName}正文内容`);
+  await page.getByRole("button", { name: "保存内容" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "各平台内容已保存。" })).toBeVisible();
 }
 
-test("项目加入日历，日历月/周视图可见；填写发布结果并更新项目状态，刷新后仍在且发布结果可回退", async ({
+async function selectOnlyPlatform(
+  scope: Page | ReturnType<Page["getByTestId"]>,
+  platformName: string,
+) {
+  const group = scope.getByRole("group", { name: "发布平台" });
+  for (const name of ["小红书", "公众号", "抖音", "视频号"]) {
+    const box = group.getByRole("checkbox", { name: new RegExp(name) });
+    if (name === platformName) {
+      if (!(await box.isChecked())) await box.check();
+    } else if (await box.isChecked()) {
+      await box.uncheck();
+    }
+  }
+}
+
+test("自动化面板可持久化开关并立即检查", async ({ page }) => {
+  await page.goto("/calendar");
+  const panel = page.getByTestId("automation-panel");
+  await expect(panel).toBeVisible();
+  await expect(panel.getByTestId("automation-enabled-count")).toContainText("已启用 3 项");
+
+  const precheck = panel.getByRole("switch", { name: "发布前检查" });
+  await expect(precheck).toBeChecked();
+  await precheck.uncheck();
+  await expect(panel.getByRole("status")).toContainText("自动化设置已保存");
+  await page.reload();
+  await expect(page.getByTestId("automation-panel").getByRole("switch", { name: "发布前检查" })).not.toBeChecked();
+  await page.getByTestId("automation-panel").getByRole("switch", { name: "发布前检查" }).check();
+  await expect(page.getByTestId("automation-panel").getByRole("status")).toContainText(
+    "自动化设置已保存",
+  );
+
+  const master = page.getByTestId("automation-panel").getByRole("switch", { name: "自动化总开关" });
+  await master.uncheck();
+  await expect(page.getByTestId("automation-panel").getByRole("status")).toContainText(
+    "自动化设置已保存",
+  );
+  await page.reload();
+  await expect(
+    page.getByTestId("automation-panel").getByRole("switch", { name: "自动化总开关" }),
+  ).not.toBeChecked();
+  await page.getByTestId("automation-panel").getByRole("switch", { name: "自动化总开关" }).check();
+  await expect(page.getByTestId("automation-panel").getByRole("status")).toContainText(
+    "自动化设置已保存",
+  );
+
+  await page.getByTestId("automation-panel").getByRole("button", { name: "立即检查" }).click();
+  await expect(page.getByTestId("automation-panel").getByRole("status")).toBeVisible();
+});
+
+test("项目加入日历，日历议程/月周视图可见；填写发布结果并更新项目状态，刷新后仍在且发布结果可回退", async ({
   page,
 }) => {
   const title = uniqueTitle("日历发布会结果项目");
-  await createProject(page, title, "用于验证日历、发布结果与库存状态的母稿。");
+  await createProject(page, title, "用于验证日历、发布结果与库存状态的作品正文。");
   const projectUrl = page.url();
   await initVariant(page, "小红书", "xiaohongshu");
 
@@ -94,8 +140,8 @@ test("项目加入日历，日历月/周视图可见；填写发布结果并更�
   const scheduleInput = shanghaiLocalInput(futureDayKey, "10:30");
   const scheduleTimeText = expectedDateTime(futureDayKey, "10:30");
 
-  await openStep(page, "排期");
-  await page.getByLabel("发布平台").selectOption("xiaohongshu");
+  await openStep(page, "时间与发布");
+  await selectOnlyPlatform(page, "小红书");
   await fillDateTime(page, "计划发布时间", scheduleInput);
   await page.getByRole("button", { name: "加入发布日历" }).click();
   await expect(page.getByRole("status").filter({ hasText: "已加入发布日历。" })).toBeVisible();
@@ -108,13 +154,14 @@ test("项目加入日历，日历月/周视图可见；填写发布结果并更�
 
   await projectEntry.getByRole("link", { name: "在日历查看" }).click();
   await expect(page).toHaveURL(new RegExp(`/calendar\\?date=${futureDayKey}$`));
+  await expect(page.getByTestId("calendar-drawer")).toHaveCount(0);
 
-  const drawer = page.getByTestId("calendar-drawer");
-  await expect(drawer).toBeVisible();
-  const selectedEntry = drawer.getByRole("listitem").filter({ hasText: title });
-  await expect(selectedEntry).toContainText("小红书");
-  await expect(selectedEntry).toContainText("计划中");
-  await expect(selectedEntry).toContainText(`计划时间：${scheduleTimeText}`);
+  const agenda = page.getByTestId("calendar-agenda");
+  const agendaEntry = agenda.getByRole("listitem").filter({ hasText: title });
+  await expect(agendaEntry).toContainText("小红书");
+  await expect(agendaEntry).toContainText("10:30");
+  await expect(agendaEntry).toContainText("待发布");
+  await expect(agendaEntry).toContainText("自动");
 
   const dateCell = page.getByRole("button", { name: `选择日期 ${futureDayKey}` });
   await expect(dateCell).toHaveAttribute("aria-current", "date");
@@ -122,10 +169,8 @@ test("项目加入日历，日历月/周视图可见；填写发布结果并更�
   await expect(gridEntry).toBeVisible();
   await expect(gridEntry).toContainText("10:30");
   await expect(gridEntry).toContainText("小红书");
-  await expect(gridEntry.getByRole("img", { name: "小红书" })).toBeVisible();
+  await expect(gridEntry).toContainText("自动");
 
-  await page.getByRole("button", { name: "关闭抽屉" }).click();
-  await expect(page.getByTestId("calendar-drawer")).toHaveCount(0);
   const viewGroup = page.getByRole("group", { name: "日历视图" });
   await viewGroup.getByRole("link", { name: "周视图" }).click();
   await expect(page).toHaveURL(new RegExp(`view=week.*date=${futureDayKey}`));
@@ -135,11 +180,9 @@ test("项目加入日历，日历月/周视图可见；填写发布结果并更�
   );
   await expect(page.getByRole("button", { name: `选择日期 ${futureDayKey}` })).toBeVisible();
   await expect(
-    page.getByTestId("calendar-drawer").getByRole("link", { name: title }),
+    page.getByTestId("calendar-agenda").getByRole("listitem").filter({ hasText: title }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "关闭抽屉" }).click();
-  await expect(page.getByTestId("calendar-drawer")).toHaveCount(0);
   await viewGroup.getByRole("link", { name: "月视图" }).click();
   await expect(page).toHaveURL(new RegExp(`view=month.*date=${futureDayKey}`));
   await expect(viewGroup.getByRole("link", { name: "月视图" })).toHaveAttribute(
@@ -192,14 +235,10 @@ test("项目加入日历，日历月/周视图可见；填写发布结果并更�
   await page.getByRole("link", { name: "← 返回内容" }).click();
   await expect(page).toHaveURL(/\/workspace$/);
   const projectCard = page.getByRole("article", { name: title });
-  await expect(
-    projectCard.getByRole("button", { name: /项目状态：已发布/ }),
-  ).toBeVisible();
+  await expect(projectCard).toContainText("已发布");
 
   await page.reload();
-  await expect(
-    projectCard.getByRole("button", { name: /项目状态：已发布/ }),
-  ).toBeVisible();
+  await expect(projectCard).toContainText("已发布");
 
   await page.goto(`${projectUrl}?step=result`);
   const persistedReceipt = receiptRegion(page, "小红书");
@@ -227,11 +266,11 @@ test("项目加入日历，日历月/周视图可见；填写发布结果并更�
   ).toBeVisible();
 });
 
-test("首页显示逾期与 24 小时内提醒，可快捷标记已发布；日历页可新建排期，项目里可改期和删除排期", async ({
+test("首页显示逾期与 24 小时内提醒，可快捷标记已发布；日历抽屉可新建排期，项目里可改期和删除排期", async ({
   page,
 }) => {
   const title = uniqueTitle("发布提醒项目");
-  await createProject(page, title, "用于验证站内提醒与日历排期管理的母稿。");
+  await createProject(page, title, "用于验证站内提醒与日历排期管理的作品正文。");
   const projectUrl = page.url();
   await initVariant(page, "抖音", "douyin");
 
@@ -240,13 +279,14 @@ test("首页显示逾期与 24 小时内提醒，可快捷标记已发布；日�
   const overdueInput = shanghaiInputValue(overdueDate);
   const upcomingInput = shanghaiInputValue(upcomingDate);
 
-  await openStep(page, "排期");
-  await page.getByLabel("发布平台").selectOption("douyin");
+  await openStep(page, "时间与发布");
+  await selectOnlyPlatform(page, "抖音");
   await fillDateTime(page, "计划发布时间", overdueInput);
+  await page.getByRole("checkbox", { name: /到点自动发布/ }).uncheck();
   await page.getByRole("button", { name: "加入发布日历" }).click();
   await expect(page.getByText("已加入发布日历。")).toBeVisible();
 
-  await page.getByLabel("发布平台").selectOption("shipinhao");
+  await selectOnlyPlatform(page, "视频号");
   await fillDateTime(page, "计划发布时间", upcomingInput);
   await page.getByRole("button", { name: "加入发布日历" }).click();
   const scheduleList = page.getByRole("list", { name: "排期列表" });
@@ -254,12 +294,8 @@ test("首页显示逾期与 24 小时内提醒，可快捷标记已发布；日�
 
   await page.goto("/workspace");
   const reminders = page.getByRole("region", { name: "发布提醒" });
-  const overdueItem = reminders
-    .getByText("已逾期", { exact: true })
-    .locator("..");
-  const upcomingItem = reminders
-    .getByText("24 小时内", { exact: true })
-    .locator("..");
+  const overdueItem = reminders.getByText("已逾期", { exact: true }).locator("..");
+  const upcomingItem = reminders.getByText("24 小时内", { exact: true }).locator("..");
   await expect(overdueItem).toContainText(title);
   await expect(overdueItem).toContainText("抖音");
   await expect(overdueItem).toContainText("发布状态：待发布");
@@ -294,23 +330,28 @@ test("首页显示逾期与 24 小时内提醒，可快捷标记已发布；日�
   const updateInput = shanghaiLocalInput(farDayKey, "18:45");
 
   await page.goto(`/calendar?date=${farDayKey}&view=month`);
+  // 点击日期只切换议程，不自动打开抽屉
+  await page.getByRole("button", { name: `选择日期 ${farDayKey}` }).click();
+  await expect(page.getByTestId("calendar-drawer")).toHaveCount(0);
+  await page.getByTestId("calendar-new-button").click();
   const drawer = page.getByTestId("calendar-drawer");
-  await drawer.getByLabel("内容项目").selectOption({ label: title });
-  await drawer.getByLabel("发布平台").selectOption("wechat");
+  await expect(drawer).toBeVisible();
+  await drawer.getByLabel("作品", { exact: true }).selectOption({ label: title });
+  await selectOnlyPlatform(drawer, "公众号");
   await fillDateTime(drawer, "计划发布时间", createInput);
   await drawer.getByRole("button", { name: "加入日历" }).click();
-  await expect(drawer.getByRole("status").filter({ hasText: "已加入发布日历。" })).toBeVisible();
+  await expect(page.getByTestId("calendar-drawer")).toHaveCount(0);
 
-  const wechatDrawerEntry = drawer.getByRole("listitem").filter({ hasText: "公众号" });
-  await expect(wechatDrawerEntry).toContainText(title);
-  await expect(wechatDrawerEntry).toContainText("计划中");
-  await expect(wechatDrawerEntry).toContainText(
-    `计划时间：${expectedDateTime(farDayKey, "09:00")}`,
-  );
+  const agendaEntry = page
+    .getByTestId("calendar-agenda")
+    .getByRole("listitem")
+    .filter({ hasText: title });
+  await expect(agendaEntry).toContainText("公众号");
+  await expect(agendaEntry).toContainText("09:00");
+  await expect(agendaEntry).toContainText("自动");
   const gridCell = page.getByRole("button", { name: `选择日期 ${farDayKey}` });
-  await expect(
-    gridCell.getByTestId(/^calendar-entry-/).filter({ hasText: title }),
-  ).toContainText("09:00");
+  const gridEntry = gridCell.getByTestId(/^calendar-entry-/).filter({ hasText: title });
+  await expect(gridEntry).toContainText("09:00");
 
   await page.goto(`${projectUrl}?step=schedule`);
   const list = page.getByRole("list", { name: "排期列表" });
@@ -324,7 +365,10 @@ test("首页显示逾期与 24 小时内提醒，可快捷标记已发布；日�
   await wechatEntry.getByRole("button", { name: "删除排期" }).click();
   await expect(list.getByRole("listitem").filter({ hasText: "公众号" })).toHaveCount(0);
   await page.goto(`/calendar?date=${farDayKey}`);
-  await expect(page.getByTestId("calendar-drawer").getByRole("listitem")).toHaveCount(0);
+  await expect(page.getByTestId("calendar-drawer")).toHaveCount(0);
+  await expect(
+    page.getByTestId("calendar-agenda").getByRole("listitem").filter({ hasText: title }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: `选择日期 ${farDayKey}` }),
   ).not.toContainText(title);
@@ -341,8 +385,8 @@ test.describe("手机视口", () => {
 
     const futureDate = addDays(new Date(), 3);
     const futureDayKey = shanghaiDateKey(futureDate);
-    await openStep(page, "排期");
-    await page.getByLabel("发布平台").selectOption("xiaohongshu");
+    await openStep(page, "时间与发布");
+    await selectOnlyPlatform(page, "小红书");
     await fillDateTime(page, "计划发布时间", shanghaiLocalInput(futureDayKey, "10:30"));
     await page.getByRole("button", { name: "加入发布日历" }).click();
     await expect(page.getByText("已加入发布日历。")).toBeVisible();
@@ -350,8 +394,14 @@ test.describe("手机视口", () => {
 
     await page.goto(`/calendar?date=${futureDayKey}`);
     await expect(page.getByRole("heading", { name: "日历", level: 1 })).toBeVisible();
-    await expect(page.getByTestId("calendar-drawer")).toContainText(title);
+    await expect(page.getByTestId("calendar-agenda")).toContainText(title);
+    await expect(page.getByTestId("automation-panel")).toBeVisible();
     await assertNoHorizontalOverflow(page);
+
+    await page.getByTestId("calendar-new-button").click();
+    await expect(page.getByTestId("calendar-drawer")).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+    await page.getByRole("button", { name: "关闭抽屉" }).click();
 
     await page.goto("/workspace");
     await expect(page.getByRole("heading", { name: "内容", level: 1 })).toBeVisible();

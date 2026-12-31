@@ -41,7 +41,7 @@ export default async function PublishPackPage({
             href={`/projects/${project.id}/variants`}
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
-            编辑平台版本与素材
+            编辑各平台内容与素材
           </Link>
         </div>
 
@@ -77,12 +77,12 @@ export default async function PublishPackPage({
         {pack.platforms.length === 0 ? (
           <Alert>
             <AlertDescription>
-              还没有平台版本。先到
+              还没有各平台内容。先到
               <Link
                 href={`/projects/${project.id}/variants`}
                 className="mx-1 font-medium underline underline-offset-4"
               >
-                平台版本与素材
+                各平台内容与素材
               </Link>
               为至少一个平台创建版本。
             </AlertDescription>

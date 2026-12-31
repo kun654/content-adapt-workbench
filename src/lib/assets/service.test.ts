@@ -10,6 +10,7 @@ import {
   deleteAsset,
   deleteProjectAssets,
   getAssetFile,
+  listAllAssetsByProject,
   listAssets,
   moveAsset,
   uploadAsset,
@@ -21,7 +22,12 @@ import {
   resolveUploadRoot,
   resolveWithinRoot,
 } from "./storage";
-import { AssetValidationError, MAX_ASSET_SIZE_BYTES, validateAssetUpload } from "./validation";
+import {
+  AssetValidationError,
+  MAX_ASSET_SIZE_BYTES,
+  MAX_PROJECT_ASSETS,
+  validateAssetUpload,
+} from "./validation";
 
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
 const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
@@ -195,5 +201,59 @@ describe("素材服务", () => {
     await deleteProjectAssets(project.id);
     await expect(fs.stat(path.join(uploadDir, project.id))).rejects.toThrow();
     await expect(deleteProjectAssets("../evil")).rejects.toThrow(AssetValidationError);
+  });
+
+  it("接受常见视频格式并读取时长，拒绝伪造视频内容", () => {
+    const MP4_BYTES = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+    const MOV_BYTES = new Uint8Array([0, 0, 0, 0x14, 0x66, 0x74, 0x79, 0x70, 0x71, 0x74, 0x20, 0x20]);
+    const WEBM_BYTES = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x9f]);
+
+    const mp4 = validateAssetUpload({
+      filename: "成片.mp4",
+      mimeType: "video/mp4",
+      bytes: MP4_BYTES,
+      durationSeconds: 42.6,
+    });
+    expect(mp4).toMatchObject({
+      kind: "video",
+      extension: "mp4",
+      mimeType: "video/mp4",
+      durationSeconds: 43,
+    });
+    expect(
+      validateAssetUpload({ filename: "成片.mov", mimeType: "video/quicktime", bytes: MOV_BYTES }).extension,
+    ).toBe("mov");
+    expect(
+      validateAssetUpload({ filename: "成片.webm", mimeType: "video/webm", bytes: WEBM_BYTES }).extension,
+    ).toBe("webm");
+    expect(
+      validateAssetUpload({ filename: "成片.mp4", mimeType: "video/mp4", bytes: MP4_BYTES, durationSeconds: -1 })
+        .durationSeconds,
+    ).toBeNull();
+    expect(() =>
+      validateAssetUpload({ filename: "伪造.mp4", mimeType: "video/mp4", bytes: PNG_BYTES }),
+    ).toThrow("文件内容不是有效的视频格式");
+    expect(() =>
+      validateAssetUpload({ filename: "伪造.mov", mimeType: "video/quicktime", bytes: MP4_BYTES }),
+    ).toThrow(AssetValidationError);
+    expect(() =>
+      validateAssetUpload({ filename: "假图片.mp4", mimeType: "video/mp4", bytes: PNG_BYTES }),
+    ).toThrow(AssetValidationError);
+  });
+
+  it("同一作品最多上传 9 个素材，并可按作品汇总素材", async () => {
+    const project = await createProject({ title: "素材上限项目", body: "正文" });
+    for (let index = 0; index < MAX_PROJECT_ASSETS; index += 1) {
+      await uploadAsset(project.id, {
+        filename: `图${index}.png`,
+        mimeType: "image/png",
+        bytes: PNG_BYTES,
+      });
+    }
+    await expect(
+      uploadAsset(project.id, { filename: "第十个.png", mimeType: "image/png", bytes: PNG_BYTES }),
+    ).rejects.toThrow(`最多添加 ${MAX_PROJECT_ASSETS} 个素材`);
+    const grouped = await listAllAssetsByProject();
+    expect(grouped.get(project.id)).toHaveLength(MAX_PROJECT_ASSETS);
   });
 });

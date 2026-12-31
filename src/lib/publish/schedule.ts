@@ -6,6 +6,7 @@ import { getProject } from "@/lib/projects/service";
 import { projectIdSchema } from "@/lib/projects/validation";
 import { parseDateTimeInput } from "@/lib/shared/time";
 import {
+  calendarEntriesInputSchema,
   calendarEntryDeleteSchema,
   calendarEntryInputSchema,
   calendarEntryUpdateSchema,
@@ -25,6 +26,7 @@ const entryRecordColumns = {
   projectId: calendarEntries.projectId,
   platform: calendarEntries.platform,
   scheduledAt: calendarEntries.scheduledAt,
+  autoPublish: calendarEntries.autoPublish,
   createdAt: calendarEntries.createdAt,
   updatedAt: calendarEntries.updatedAt,
 };
@@ -51,6 +53,7 @@ function toCalendarEntry(row: {
   projectId: string;
   platform: string;
   scheduledAt: Date;
+  autoPublish: boolean;
   createdAt: Date;
   updatedAt: Date;
   projectTitle: string;
@@ -132,11 +135,45 @@ export async function createCalendarEntry(input: unknown): Promise<CalendarEntry
       projectId: parsed.data.projectId,
       platform: parsed.data.platform,
       scheduledAt,
+      autoPublish: parsed.data.autoPublish ?? false,
       createdAt: now,
       updatedAt: now,
     })
     .returning(entryRecordColumns);
   return row;
+}
+
+export async function createCalendarEntries(input: unknown): Promise<CalendarEntryRecord[]> {
+  const parsed = calendarEntriesInputSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new PublishValidationError(toPublishFieldErrors(parsed.error));
+  }
+  const scheduledAt = parseScheduledAt(parsed.data.scheduledAt);
+  const project = await getProject(parsed.data.projectId);
+  if (!project) {
+    throw new PublishNotFoundError("项目不存在");
+  }
+  const platforms = Array.from(new Set(parsed.data.platforms));
+  const db = await getDb();
+  const now = new Date();
+  const autoPublish = parsed.data.autoPublish ?? false;
+  const rows: CalendarEntryRecord[] = [];
+  for (const platform of platforms) {
+    const [row] = await db
+      .insert(calendarEntries)
+      .values({
+        id: randomUUID(),
+        projectId: parsed.data.projectId,
+        platform,
+        scheduledAt,
+        autoPublish,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning(entryRecordColumns);
+    rows.push(row);
+  }
+  return rows;
 }
 
 export async function updateCalendarEntry(input: unknown): Promise<CalendarEntryRecord> {

@@ -41,6 +41,13 @@
 - 依赖方向单向：`app/components → lib 应用服务 → lib 领域 → lib 基础设施`；`lib/agent` 只能作为入口侧的外层，调用领域服务，不能被领域服务反向依赖。基础设施不认识页面/React；领域不认识 Drizzle 之外的 Agent 类型；`connector/` 是独立进程边界，不进入 Next 构建。
 - **部署形态（票 20）**：`Dockerfile` 构建单一生产镜像（Node 24、非 root `nextjs`、`/data` 卷），`compose.yaml` 以同一镜像启动 `web`（Next.js）与 `worker`（`tsx src/worker.ts`），两者共享 `/data/workbench.db` 与 `/data/uploads`，且都可独立启动：`worker` 不是 `web` 的前置条件，未配置模型或未启动 Worker 时 Web 非 Agent 路径照常可用。入口脚本 `docker/entrypoint.sh` 先以 `withMigrationLock`（`src/lib/db/migrations.ts` 的 `<db>.migrate.lock` 跨进程文件锁）串行执行迁移再 `exec` 目标命令，因此 Web/Worker 并发启动安全、迁移可重复执行；`GET /api/health` 以 `SELECT 1` 探测 SQLite（`no-store`，成功 200/`{status:"ok",database:"ok"}`、失败 503 且不泄露细节），供 Compose 健康检查与运维探活。生产镜像复制 `src`、`scripts`、`drizzle`、`skills`、`evals` 与生产依赖（`tsx`/`better-sqlite3` 可用），不复制 `connector/`、`.env`、`data/` 与测试产物；连接器仍只在本机 Node/图形界面运行，不进镜像。CI（`.github/workflows/ci.yml`）在 push/PR 上安装依赖与 Chromium 后运行 typecheck、lint、Vitest、build、Playwright 与确定性 `npm run eval`，不配置真实模型/平台密钥。
 
+## 1.1 原型落地阶段 1 增量（票 35）
+
+- `assets` 增加可空 `duration_seconds`（视频上传时客户端读取并随上传提交），`calendar_entries` 增加 `auto_publish`（默认 false），新增单行 `automation_settings` 表；迁移由 drizzle-kit 增量生成，旧库无损。
+- 素材上传新增 Route Handler `POST /api/projects/[projectId]/assets`（FormData: file, durationSeconds），复用 `lib/assets` 校验（图片 JPG/PNG/WebP/GIF ≤10MB，视频 MP4/WebM/MOV ≤200MB，字节签名校验，项目素材上限 9 个）；既有 Server Action 保留兼容。
+- `lib/publish/automation.ts` 提供 `getAutomationSettings` / `updateAutomationSettings` / `runDueAutomation`：内容页与日历页服务端加载时调用钩子；对到点、开启自动发布且发布结果为待发布的排期做可选规则检查（硬上限超限或缺内容则跳过），通过后写入本地发布结果（source=automation）并更新项目状态为已发布。**不调用连接器、不驱动浏览器点击平台发布**，发布安全边界不变。
+- 新建向导与项目详情第 3 步通过 Server Actions 调用既有领域服务；批量生成内容为按所选平台创建/复用平台内容的本地基础草稿（不依赖模型/Worker），AI 生成保留在项目详情折叠区。
+
 ## 2. 目录结构
 
 ```

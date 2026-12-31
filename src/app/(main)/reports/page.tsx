@@ -26,7 +26,7 @@ import { getWorkbenchAiAvailability } from "@/lib/workbench-ai/availability";
 
 function friendlyReport(text: string): string {
   return text
-    .replaceAll("回执", "发布结果")
+    .replaceAll("发布结果", "发布结果")
     .replaceAll("确定性汇总", "规则汇总")
     .replaceAll("Agent 增强", "AI 增强")
     .replaceAll("Agent 生成", "AI 生成")

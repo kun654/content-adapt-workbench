@@ -196,7 +196,7 @@ describe("AI 复盘建议（workbench-ai）", () => {
     if (result.status === "fallback") {
       expect(result.error).toContain("已保留确定性复盘");
       expect(result.review.hasAnyData).toBe(true);
-      expect(result.review.summary.join("\n")).toContain("回执：已发布");
+      expect(result.review.summary.join("\n")).toContain("发布结果：已发布");
     }
     const db = await getDb();
     expect(db.select().from(projectReviewAdvice).all()).toHaveLength(0);

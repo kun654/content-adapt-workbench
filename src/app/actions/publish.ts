@@ -14,10 +14,20 @@ import {
 } from "@/lib/publish/prefill";
 import { markPlatformPublished, upsertPublishReceipt } from "@/lib/publish/receipts";
 import {
+  createCalendarEntries,
   createCalendarEntry,
   deleteCalendarEntry,
   updateCalendarEntry,
 } from "@/lib/publish/schedule";
+import {
+  updateAutomationSettings,
+  type AutomationSettings,
+  type AutomationSettingsInput,
+} from "@/lib/publish/automation";
+import {
+  MissingVariantContentError,
+  publishProjectImmediately,
+} from "@/lib/publish/immediate";
 import {
   PublishNotFoundError,
   PublishValidationError,
@@ -67,16 +77,89 @@ export async function createCalendarEntryAction(
   _previousState: PublishFormState | undefined,
   formData: FormData,
 ): Promise<PublishFormState> {
+  const projectId = fieldText(formData, "projectId");
+  const autoPublish = ["true", "on", "1"].includes(fieldText(formData, "autoPublish"));
+  const platforms = formData
+    .getAll("platforms")
+    .filter((value): value is string => typeof value === "string" && value.trim() !== "");
   try {
+    if (platforms.length > 0) {
+      const entries = await createCalendarEntries({
+        projectId,
+        platforms,
+        scheduledAt: fieldText(formData, "scheduledAt"),
+        autoPublish,
+      });
+      revalidatePublishPaths(entries[0]?.projectId ?? projectId);
+      return { saved: true, message: "已加入发布日历。" };
+    }
     const entry = await createCalendarEntry({
-      projectId: fieldText(formData, "projectId"),
+      projectId,
       platform: fieldText(formData, "platform"),
       scheduledAt: fieldText(formData, "scheduledAt"),
+      autoPublish,
     });
     revalidatePublishPaths(entry.projectId);
     return { saved: true, message: "已加入发布日历。" };
   } catch (error) {
     return toErrorState(error, "排期保存失败，请稍后重试。");
+  }
+}
+
+export async function saveAutomationSettingsAction(
+  _previousState: { ok?: boolean; message?: string } | undefined,
+  formData: FormData,
+): Promise<{ ok?: boolean; message?: string; settings?: AutomationSettings }> {
+  const field = fieldText(formData, "field");
+  const enabled = fieldText(formData, "enabled") === "true";
+  const patch: AutomationSettingsInput = {};
+  if (field === "master") patch.masterEnabled = enabled;
+  else if (field === "autoPublish") patch.autoPublishEnabled = enabled;
+  else if (field === "precheck") patch.precheckEnabled = enabled;
+  else if (field === "backfill") patch.backfillEnabled = enabled;
+  else return { ok: false, message: "自动化选项无效。" };
+  try {
+    const settings = await updateAutomationSettings(patch);
+    revalidatePublishPaths();
+    return { ok: true, settings };
+  } catch {
+    return { ok: false, message: "自动化配置保存失败，请稍后重试。" };
+  }
+}
+
+export async function runAutomationNowAction(): Promise<{
+  ok: boolean;
+  published?: number;
+  skipped?: number;
+  message?: string;
+}> {
+  try {
+    const { runDueAutomation } = await import("@/lib/publish/automation");
+    const result = await runDueAutomation();
+    revalidatePublishPaths();
+    return { ok: true, published: result.published, skipped: result.skipped };
+  } catch {
+    return { ok: false, message: "自动化执行失败，请稍后重试。" };
+  }
+}
+
+export async function publishProjectNowAction(
+  _previousState: PublishFormState | undefined,
+  formData: FormData,
+): Promise<PublishFormState & { projectId?: string }> {
+  const projectId = fieldText(formData, "projectId");
+  const platforms = formData
+    .getAll("platforms")
+    .filter((value): value is string => typeof value === "string" && value.trim() !== "");
+  try {
+    const result = await publishProjectImmediately({ projectId, platforms });
+    revalidatePublishPaths(result.projectId);
+    return { saved: true, message: "已发布。", projectId: result.projectId };
+  } catch (error) {
+    if (error instanceof MissingVariantContentError) {
+      return { errors: { platforms: "所选平台还有未生成的内容，请先补齐后再发布。" } };
+    }
+    return toErrorState(error, "发布失败，请稍后重试。");
   }
 }
 

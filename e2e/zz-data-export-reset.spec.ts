@@ -16,14 +16,11 @@ test("删除单个内容项目后详情 404 且上传素材文件被清理", asy
   const projectId = new URL(projectUrl).pathname.split("/").pop();
   expect(projectId).toBeTruthy();
 
-  await page.getByTestId("project-step-nav").getByRole("link", { name: "平台版本" }).click();
-  await expect(page).toHaveURL(/\/variants$/);
-  await page.getByLabel("上传图片素材").setInputFiles({
+  await page.getByLabel("上传图片或视频素材").setInputFiles({
     name: "delete-me.png",
     mimeType: "image/png",
     buffer: PNG_1X1,
   });
-  await page.getByRole("button", { name: "上传素材" }).click();
   await expect(page.getByText("已上传 delete-me.png")).toBeVisible();
 
   const uploadDir = path.resolve(process.cwd(), E2E_UPLOAD_DIR, projectId!);

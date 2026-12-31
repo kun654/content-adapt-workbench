@@ -4,7 +4,7 @@ export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 export const RECEIPT_STATUSES = ["pending", "published", "partial"] as const;
 export type ReceiptStatus = (typeof RECEIPT_STATUSES)[number];
 
-export const RECEIPT_SOURCES = ["manual", "connector"] as const;
+export const RECEIPT_SOURCES = ["manual", "connector", "automation"] as const;
 export type ReceiptSource = (typeof RECEIPT_SOURCES)[number];
 
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
@@ -22,6 +22,7 @@ export const RECEIPT_STATUS_LABELS: Record<ReceiptStatus, string> = {
 export const RECEIPT_SOURCE_LABELS: Record<ReceiptSource, string> = {
   manual: "手动",
   connector: "连接器",
+  automation: "自动",
 };
 
 export function projectStatusLabel(status: string): string {
@@ -39,6 +40,8 @@ export function receiptSourceLabel(source: string): string {
 export type PublishFieldErrors = {
   projectId?: string;
   platform?: string;
+  platforms?: string;
+  autoPublish?: string;
   scheduledAt?: string;
   id?: string;
   status?: string;
@@ -63,6 +66,7 @@ export type CalendarEntryRecord = {
   projectId: string;
   platform: string;
   scheduledAt: Date;
+  autoPublish: boolean;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -73,6 +77,7 @@ export type CalendarEntry = {
   projectTitle: string;
   platform: string;
   scheduledAt: Date;
+  autoPublish: boolean;
   receiptStatus: ReceiptStatus;
   receiptPublishedAt: Date | null;
   receiptLink: string | null;

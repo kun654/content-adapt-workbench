@@ -120,6 +120,7 @@ export const assets = sqliteTable(
     mimeType: text("mime_type").notNull(),
     size: integer("size").notNull(),
     storagePath: text("storage_path").notNull(),
+    durationSeconds: integer("duration_seconds"),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
   },
@@ -201,6 +202,7 @@ export const calendarEntries = sqliteTable(
       .references(() => contentProjects.id, { onDelete: "cascade" }),
     platform: text("platform").notNull(),
     scheduledAt: integer("scheduled_at", { mode: "timestamp_ms" }).notNull(),
+    autoPublish: integer("auto_publish", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
   },
@@ -247,6 +249,18 @@ export const publishChecklists = sqliteTable(
     uniqueIndex("publish_checklists_project_platform_idx").on(table.projectId, table.platform),
   ],
 );
+
+// 单行自动化配置（id 固定为 default），由日历页/内容页的 runDueAutomation 钩子消费。
+export const automationSettings = sqliteTable("automation_settings", {
+  id: text("id").primaryKey(),
+  masterEnabled: integer("master_enabled", { mode: "boolean" }).notNull().default(true),
+  autoPublishEnabled: integer("auto_publish_enabled", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  precheckEnabled: integer("precheck_enabled", { mode: "boolean" }).notNull().default(true),
+  backfillEnabled: integer("backfill_enabled", { mode: "boolean" }).notNull().default(true),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+});
 
 export const connectorPairingCodes = sqliteTable(
   "connector_pairing_codes",

@@ -167,7 +167,7 @@ test("全局助手侧栏：默认新会话、记忆置顶撤销、会话切换�
 
   await expect(firstApproval).toContainText("已完成");
   await expect(page.getByRole("heading", { name: "早起的三件事", level: 1 })).toBeVisible();
-  await expect(page.getByTestId("master-draft-body")).toContainText("第三，固定起床时间。");
+  await expect(page.getByTestId("project-body-editor")).toHaveValue(/第三，固定起床时间。/);
   await expect(page.getByText("已保存为母稿，主内容区已更新。")).toBeVisible();
   await expect(page.getByText("已更新母稿「早起的三件事」")).toBeVisible();
 
@@ -189,8 +189,8 @@ test("全局助手侧栏：默认新会话、记忆置顶撤销、会话切换�
   await expect(secondApproval).toContainText("已拒绝");
   await expect(secondApproval).toContainText("用户拒绝。");
   await expect(page.getByRole("heading", { name: "早起的三件事", level: 1 })).toBeVisible();
-  await expect(page.getByTestId("master-draft-body")).toContainText(
-    "第一，早睡。\n第二，少看手机。\n第三，固定起床时间。",
+  await expect(page.getByTestId("project-body-editor")).toHaveValue(
+    /第一，早睡。\n第二，少看手机。\n第三，固定起床时间。/,
   );
   await expect(page.getByText("已取消保存，母稿保持不变。", { exact: false })).toBeVisible();
 
@@ -236,7 +236,7 @@ test("全局助手侧栏：默认新会话、记忆置顶撤销、会话切换�
   await expect(
     page.getByRole("heading", { name: "早起的三件事（修订版）", level: 1 }),
   ).toBeVisible();
-  await expect(page.getByTestId("master-draft-body")).toContainText("第一，早睡早起。");
+  await expect(page.getByTestId("project-body-editor")).toHaveValue(/第一，早睡早起。/);
   await expect(page.getByText("已更新母稿「早起的三件事（修订版）」")).toBeVisible();
 
   // 执行模式默认值移到设置页并保存在浏览器，侧栏只读展示
@@ -265,7 +265,7 @@ test("全局助手侧栏：默认新会话、记忆置顶撤销、会话切换�
     page.getByText("当前为 Explore 只读模式，不能保存母稿", { exact: false }),
   ).toBeVisible();
   await expect(approvals).toHaveCount(0);
-  await expect(page.getByTestId("master-draft-body")).toContainText("第一，早睡早起。");
+  await expect(page.getByTestId("project-body-editor")).toHaveValue(/第一，早睡早起。/);
 
   await assertNoHorizontalOverflow(page);
 });

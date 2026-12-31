@@ -171,8 +171,8 @@ export function buildProjectReview(input: ProjectReviewBuildInput): ProjectRevie
   summary.push(`项目「${input.project.title}」（${projectStatusLabel(status)}）。`);
 
   if (!hasAnyData) {
-    summary.push("暂无平台版本、排期、回执、流量或评论数据，暂无法生成复盘建议。");
-    notes.push("补充平台版本、发布排期或发布回执，并在发布后同步流量数据，再回到这里复盘。");
+    summary.push("暂无各平台内容、排期、发布结果、流量或评论数据，暂无法生成复盘建议。");
+    notes.push("补充各平台内容、发布排期或发布结果，并在发布后同步流量数据，再回到这里复盘。");
   } else {
     const topPlatform = platforms.reduce<ProjectReviewPlatform | null>((best, current) => {
       if (!current.traffic || current.traffic.interactions <= 0) {
@@ -187,7 +187,7 @@ export function buildProjectReview(input: ProjectReviewBuildInput): ProjectRevie
     for (const platform of platforms) {
       const name = platform.displayName;
       const receiptText =
-        `回执：${receiptStatusLabel(platform.receipt.status)}` +
+        `发布结果：${receiptStatusLabel(platform.receipt.status)}` +
         (platform.receipt.publishedAt
           ? `（${platform.receipt.publishedAt.slice(0, 10)}）`
           : "");
@@ -200,7 +200,7 @@ export function buildProjectReview(input: ProjectReviewBuildInput): ProjectRevie
         platform.comments.count > 0
           ? `评论：${platform.comments.count} 条（提问 ${platform.comments.questionCount}、异议 ${platform.comments.objectionCount}、需求 ${platform.comments.demandCount}）`
           : "评论：暂无关联评论";
-      const variantText = platform.variant ? "" : "未创建平台版本；";
+      const variantText = platform.variant ? "" : "未生成各平台内容；";
       summary.push(
         `${name}：${variantText}${receiptText}；排期 ${platform.schedule.count} 条；${trafficText}；${commentText}。`,
       );
@@ -211,8 +211,8 @@ export function buildProjectReview(input: ProjectReviewBuildInput): ProjectRevie
           id: `${idPrefix}:missing-variant`,
           platform: platform.platform,
           kind: "complete",
-          title: `${name}：补齐平台版本`,
-          detail: "已有排期、回执、流量或评论记录，但还没有该平台的版本；请先创建并保存平台版本，便于后续检查与发布。",
+          title: `${name}：补齐各平台内容`,
+          detail: "已有排期、发布结果、流量或评论记录，但还没有该平台的内容；请先创建并保存各平台内容，便于后续检查与发布。",
         });
       }
       if (platform.variant && platform.variant.specHardCount > 0) {
@@ -221,7 +221,7 @@ export function buildProjectReview(input: ProjectReviewBuildInput): ProjectRevie
           platform: platform.platform,
           kind: "fix_content",
           title: `${name}：修复 ${platform.variant.specHardCount} 项规格硬上限`,
-          detail: "平台版本触发规格硬上限，发布前请先调整到平台限制内。",
+          detail: "各平台内容触发规格硬上限，发布前请先调整到平台限制内。",
         });
       }
       if (platform.variant && platform.variant.complianceHighCount > 0) {
@@ -243,11 +243,11 @@ export function buildProjectReview(input: ProjectReviewBuildInput): ProjectRevie
           id: `${idPrefix}:missing-receipt`,
           platform: platform.platform,
           kind: "publish_followup",
-          title: `${name}：补录发布回执`,
+          title: `${name}：补录发布结果`,
           detail:
             platform.traffic !== null
-              ? "已有流量记录但回执仍为待发布；请确认已发布并补录回执与链接。"
-              : "已加入发布日历但回执仍为待发布；发布后请补录回执与链接。",
+              ? "已有流量记录但发布结果仍为待发布；请确认已发布并补录发布结果与链接。"
+              : "已加入发布日历但发布结果仍为待发布；发布后请补录发布结果与链接。",
         });
       }
       if (platform.traffic) {
@@ -318,7 +318,7 @@ export function buildProjectReview(input: ProjectReviewBuildInput): ProjectRevie
         platform: "all",
         kind: "complete",
         title: "项目状态仍为草稿",
-        detail: "已有回执或流量记录，建议确认发布进度并更新项目状态。",
+        detail: "已有发布结果或流量记录，建议确认发布进度并更新项目状态。",
       });
     }
 

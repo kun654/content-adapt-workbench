@@ -7,7 +7,7 @@ test("主导航、助手入口、设置左右布局与演示数据页面互通",
   await expect(page.getByRole("heading", { name: "数据", level: 1 })).toBeVisible();
   await expect(page.getByTestId("demo-mode-notice")).toContainText("当前为演示数据");
   await expect(page.getByTestId("demo-overview")).toBeVisible();
-  await expect(page.getByTestId("data-kpi-row")).toBeVisible();
+  await expect(page.getByTestId("demo-kpi-card-fans")).toBeVisible();
 
   const mainNav = page.getByTestId("desktop-main-nav");
   await expect(mainNav.getByRole("link")).toHaveCount(4);
@@ -30,7 +30,7 @@ test("主导航、助手入口、设置左右布局与演示数据页面互通",
   await mainNav.getByRole("link", { name: "内容", exact: true }).click();
   await expect(page).toHaveURL(/\/workspace$/);
   await expect(page.getByRole("heading", { name: "内容", level: 1 })).toBeVisible();
-  await expect(page.getByTestId("current-project-card").or(page.getByText("还没有内容项目"))).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "内容筛选" })).toBeVisible();
 
   await mainNav.getByRole("link", { name: "日历", exact: true }).click();
   await expect(page).toHaveURL(/\/calendar$/);

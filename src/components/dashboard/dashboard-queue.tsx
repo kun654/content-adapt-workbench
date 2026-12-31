@@ -79,7 +79,7 @@ export function DashboardQueue({
                         {reminder.projectTitle}
                       </Link>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                        计划时间：{formatDateTime(reminder.scheduledAt)} · 回执：
+                        计划时间：{formatDateTime(reminder.scheduledAt)} · 发布结果：
                         {receiptStatusLabel(reminder.receiptStatus)}
                       </p>
                     </div>

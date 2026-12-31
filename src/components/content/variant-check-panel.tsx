@@ -89,7 +89,7 @@ export function VariantCheckPanel({
           </span>
         </div>
         <p className="rounded-[4px] bg-[var(--color-surface-muted)]/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-          检查基于最近保存的平台版本。{spec.advice} 已核实的硬上限超出时会拦截保存。
+          检查基于最近保存的各平台内容。{spec.advice} 已核实的硬上限超出时会拦截保存。
         </p>
       </CardHeader>
 

@@ -81,7 +81,7 @@ export async function generateProjectReviewAdviceWithAi(
     return {
       status: "fallback",
       fallback: true,
-      error: "当前项目暂无版本、排期、回执、流量或评论数据，无法生成 AI 复盘建议。",
+      error: "当前项目暂无各平台内容、排期、发布结果、流量或评论数据，无法生成 AI 复盘建议。",
       review,
     };
   }

@@ -5,6 +5,7 @@ import {
   assertNoHorizontalOverflow,
   createProject,
   fillDateTime,
+  selectOnlyPlatform,
   uniqueTitle,
 } from "./helpers";
 
@@ -49,17 +50,16 @@ test("项目页发布检查：排期/发布结果/CSV 关联流量生成摘要�
   const projectId = page.url().match(/projects\/([0-9a-f-]{36})$/)![1];
   const todayKey = shanghaiDateKey(new Date());
 
-  await page.getByTestId("project-step-nav").getByRole("link", { name: "平台版本" }).click();
-  await expect(page.getByRole("heading", { name: "小红书版本" })).toBeVisible();
-  await page.getByRole("button", { name: "从主稿初始化" }).click();
-  await page.getByLabel("标题候选 1").fill("发布检查标题一");
-  await page.getByLabel("标题候选 2").fill("发布检查标题二");
-  await page.getByLabel("标题候选 3").fill("发布检查标题三");
-  await page.getByRole("button", { name: "保存平台版本" }).click();
-  await expect(page.getByText("平台版本已保存。")).toBeVisible();
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "各平台内容" }).click();
+  await page.getByRole("tab", { name: /小红书/ }).click();
+  await page.getByRole("button", { name: "批量生成所选内容" }).click();
+  await expect(page.getByRole("status")).toContainText("已为 4 个平台生成基础内容");
+  await page.locator("#editor-title-xiaohongshu").fill("发布检查标题一");
+  await page.getByRole("button", { name: "保存内容" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "各平台内容已保存。" })).toBeVisible();
 
-  await page.getByTestId("project-step-nav").getByRole("link", { name: "排期" }).click();
-  await page.getByLabel("发布平台").selectOption("xiaohongshu");
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "时间与发布" }).click();
+  await selectOnlyPlatform(page, "小红书");
   await fillDateTime(page, "计划发布时间", `${todayKey}T10:00`);
   await page.getByRole("button", { name: "加入发布日历" }).click();
   await expect(
@@ -162,13 +162,13 @@ test("发布检查空状态与未同步流量：不按 0 计并提示补录发�
   const projectId = page.url().match(/projects\/([0-9a-f-]{36})$/)![1];
 
   await expect(page.getByTestId("project-review-empty")).toContainText(
-    "暂无平台版本、排期、发布结果、流量或评论数据",
+    "暂无各平台内容、排期、发布结果、流量或评论数据",
   );
   await expect(page.getByRole("button", { name: "AI 检查建议" })).toHaveCount(0);
 
   const todayKey = shanghaiDateKey(new Date());
-  await page.getByTestId("project-step-nav").getByRole("link", { name: "排期" }).click();
-  await page.getByLabel("发布平台").selectOption("xiaohongshu");
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "时间与发布" }).click();
+  await selectOnlyPlatform(page, "小红书");
   await fillDateTime(page, "计划发布时间", `${todayKey}T10:00`);
   await page.getByRole("button", { name: "加入发布日历" }).click();
   await expect(

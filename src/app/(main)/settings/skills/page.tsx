@@ -14,8 +14,8 @@ export const dynamic = "force-dynamic";
 
 function friendlySkillText(text: string): string {
   return text
-    .replaceAll("回执", "发布结果")
-    .replaceAll("母稿", "主稿")
+    .replaceAll("发布结果", "发布结果")
+    .replaceAll("作品正文", "作品正文")
     .replaceAll("适配", "改写");
 }
 
@@ -34,7 +34,7 @@ export default async function SkillsSettingsPage() {
     <div className="motion-rise-in flex flex-col gap-6">
       <SettingsHeader
         title="技能提示词"
-        description="技能提示词是给 AI 助手的场景化写作参考：按对话、生成平台版本、检查或周报等场景，在合适时加入发给模型的提示词计划。技能不能授予工具权限、改变风险级别或执行代码；停用后只影响之后的运行。"
+        description="技能提示词是给 AI 助手的场景化写作参考：按对话、生成各平台内容、检查或周报等场景，在合适时加入发给模型的提示词计划。技能不能授予工具权限、改变风险级别或执行代码；停用后只影响之后的运行。"
       />
 
       <SettingsSection

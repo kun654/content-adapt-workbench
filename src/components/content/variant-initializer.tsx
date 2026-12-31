@@ -45,11 +45,11 @@ export function VariantInitializer({
           <input type="hidden" name="platform" value={platform} />
           <input type="hidden" name="mode" value="master" />
           <p className="text-sm leading-relaxed text-muted-foreground">
-            以主稿标题作为第 1 个标题候选，主稿正文作为正文。
+            以作品标题作为第 1 个标题候选，作品正文作为正文。
           </p>
           <div>
             <Button type="submit" disabled={masterPending || blankPending}>
-              {masterPending ? "初始化中…" : "从主稿初始化"}
+              {masterPending ? "初始化中…" : "从作品正文初始化"}
             </Button>
           </div>
         </form>

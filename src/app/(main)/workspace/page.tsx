@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarClock, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
-import { buttonVariants } from "@/components/ui/button";
-import { ProjectStatusPill } from "@/components/publish/project-status-pill";
 import { ReminderBar, type ReminderBarItem } from "@/components/publish/reminder-bar";
-import { PlatformDot } from "@/components/shared/platform-badge";
-import { ProjectThumbnail } from "@/components/shared/project-thumbnail";
-import { assetFileUrl, listProjectCoverAssets } from "@/lib/assets/service";
-import { listVariants } from "@/lib/content/service";
+import { buttonVariants } from "@/components/ui/button";
+import { WorkspaceList, type WorkspaceProjectView } from "@/components/workspace/workspace-list";
+import { assetFileUrl, listAllAssetsByProject } from "@/lib/assets/service";
 import { getPlatformConfig } from "@/lib/content/platforms";
+import { listVariants } from "@/lib/content/service";
+import { listProjectPlatformMetrics } from "@/lib/dashboard/project-metrics";
 import { listProjects } from "@/lib/projects/service";
+import { runDueAutomation } from "@/lib/publish/automation";
+import { listProjectReceipts } from "@/lib/publish/receipts";
 import { listDueReminders } from "@/lib/publish/reminders";
 import { listCalendarEntries } from "@/lib/publish/schedule";
 import { receiptStatusLabel } from "@/lib/publish/types";
-import { formatDateTime } from "@/lib/shared/format";
+import { formatDateTime, formatExcerpt } from "@/lib/shared/format";
 import { parseDateKey, toDateKey } from "@/lib/shared/time";
 
 export const metadata: Metadata = {
@@ -25,12 +26,27 @@ function currentTimeMs(): number {
   return Date.now();
 }
 
-function startOfWeekDateKey(dateKey: string): string {
-  const { year, month, day } = parseDateKey(dateKey);
-  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-  const offset = weekday === 0 ? 6 : weekday - 1;
-  const start = new Date(Date.UTC(year, month - 1, day - offset));
-  return `${start.getUTCFullYear()}-${String(start.getUTCMonth() + 1).padStart(2, "0")}-${String(start.getUTCDate()).padStart(2, "0")}`;
+function formatShortSchedule(date: Date, now: number): string {
+  const dayKey = toDateKey(date);
+  const todayKey = toDateKey(new Date(now));
+  const tomorrowKey = toDateKey(new Date(now + 24 * 60 * 60 * 1000));
+  const time = new Intl.DateTimeFormat("zh-CN", {
+    timeZone: "Asia/Shanghai",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(date);
+  const { month, day } = parseDateKey(dayKey);
+  if (dayKey === todayKey) return `今天 ${time}`;
+  if (dayKey === tomorrowKey) return `明天 ${time}`;
+  return `${month}月${day}日 ${time}`;
+}
+
+function formatDuration(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds));
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
+  return `${minutes}:${String(rest).padStart(2, "0")}`;
 }
 
 export default async function WorkspacePage({
@@ -38,53 +54,113 @@ export default async function WorkspacePage({
 }: {
   searchParams?: Promise<{ cleanup?: string | string[] }>;
 }) {
-  const [projects, reminders, entries, covers, query] = await Promise.all([
-    listProjects(),
-    listDueReminders(),
-    listCalendarEntries(),
-    listProjectCoverAssets(),
-    searchParams ?? Promise.resolve({} as { cleanup?: string | string[] }),
-  ]);
+  await runDueAutomation().catch(() => undefined);
+  const [projects, reminders, entries, assetsByProject, metricsByProject, query] =
+    await Promise.all([
+      listProjects(),
+      listDueReminders(),
+      listCalendarEntries(),
+      listAllAssetsByProject(),
+      listProjectPlatformMetrics(),
+      searchParams ?? Promise.resolve({} as { cleanup?: string | string[] }),
+    ]);
   const cleanupFailed = query.cleanup === "files_failed";
   const now = currentTimeMs();
-  const todayKey = toDateKey(new Date(now));
-  const weekStartKey = startOfWeekDateKey(todayKey);
-  const nextScheduleByProject = new Map<string, Date>();
-  let publishedThisWeek = 0;
+  const nextScheduleByProject = new Map<
+    string,
+    { scheduledAt: Date; autoPublish: boolean }
+  >();
+  const scheduleExistence = new Set<string>();
   for (const entry of entries) {
+    scheduleExistence.add(entry.projectId);
     if (entry.scheduledAt.getTime() >= now) {
       const existing = nextScheduleByProject.get(entry.projectId);
-      if (!existing || entry.scheduledAt.getTime() < existing.getTime()) {
-        nextScheduleByProject.set(entry.projectId, entry.scheduledAt);
+      if (!existing || entry.scheduledAt.getTime() < existing.scheduledAt.getTime()) {
+        nextScheduleByProject.set(entry.projectId, {
+          scheduledAt: entry.scheduledAt,
+          autoPublish: entry.autoPublish,
+        });
       }
     }
-    const entryKey = toDateKey(entry.scheduledAt);
-    if (
-      (entry.receiptStatus === "published" || entry.receiptStatus === "partial") &&
-      entryKey >= weekStartKey &&
-      entryKey <= todayKey
-    ) {
-      publishedThisWeek += 1;
-    }
   }
-  const variantLists = await Promise.all(
-    projects.map((project) => listVariants(project.id).catch(() => [])),
-  );
+  const [variantLists, receiptLists] = await Promise.all([
+    Promise.all(projects.map((project) => listVariants(project.id).catch(() => []))),
+    Promise.all(projects.map((project) => listProjectReceipts(project.id).catch(() => []))),
+  ]);
   const platformsByProject = new Map(
     projects.map((project, index) => [
       project.id,
       Array.from(new Set(variantLists[index].map((variant) => variant.platform))),
     ]),
   );
-  const pendingCount = projects.filter((project) => project.status === "pending").length;
-  const currentProject = projects[0] ?? null;
-  const currentPlatforms = currentProject
-    ? platformsByProject.get(currentProject.id) ?? []
-    : [];
-  const currentCover = currentProject ? covers.get(currentProject.id) : undefined;
-  const currentNextSchedule = currentProject
-    ? nextScheduleByProject.get(currentProject.id)
-    : undefined;
+  const publishedAtByProject = new Map<string, number>();
+  receiptLists.forEach((receipts, index) => {
+    const project = projects[index];
+    let latest: number | null = null;
+    for (const receipt of receipts) {
+      if (receipt.status === "published" && receipt.publishedAt) {
+        const time = receipt.publishedAt.getTime();
+        if (latest === null || time > latest) latest = time;
+      }
+    }
+    if (latest !== null && project) publishedAtByProject.set(project.id, latest);
+  });
+
+  const projectViews: WorkspaceProjectView[] = projects.map((project) => {
+    const assets = assetsByProject.get(project.id) ?? [];
+    const images = assets.filter((asset) => asset.mimeType.startsWith("image/"));
+    const videos = assets.filter((asset) => asset.mimeType.startsWith("video/"));
+    const platforms = platformsByProject.get(project.id) ?? [];
+    const nextSchedule = nextScheduleByProject.get(project.id);
+    const hasSchedule = scheduleExistence.has(project.id);
+    const effectiveStatus: WorkspaceProjectView["status"] =
+      project.status === "published" ? "published" : hasSchedule ? "pending" : "draft";
+    const publishedAtMs = publishedAtByProject.get(project.id) ?? null;
+    let statusLabel = "草稿";
+    if (effectiveStatus === "published") {
+      const diff = publishedAtMs !== null ? now - publishedAtMs : Number.POSITIVE_INFINITY;
+      if (!Number.isFinite(diff) || diff < 24 * 60 * 60 * 1000) {
+        statusLabel = "已发布 · 刚刚";
+      } else {
+        statusLabel = `已发布 · ${Math.max(1, Math.floor(diff / (24 * 60 * 60 * 1000)))} 天`;
+      }
+    } else if (effectiveStatus === "pending") {
+      statusLabel = "待发布";
+    }
+    const firstVideo = videos[0];
+    const isVideo = videos.length > 0;
+    const mediaBadge = isVideo
+      ? firstVideo?.durationSeconds != null
+        ? formatDuration(firstVideo.durationSeconds)
+        : "视频"
+      : `${images.length} 张`;
+    const scheduleLabel = nextSchedule
+      ? `${formatShortSchedule(nextSchedule.scheduledAt, now)}`
+      : hasSchedule
+        ? "已排期"
+        : "未排期";
+    return {
+      id: project.id,
+      title: project.title,
+      excerpt: formatExcerpt(project.body, 90),
+      type: isVideo ? "video" : "image",
+      mediaBadge,
+      coverUrl: images[0] ? assetFileUrl(project.id, images[0].id) : undefined,
+      platforms,
+      scheduleLabel,
+      hasSchedule,
+      autoPublish: Boolean(nextSchedule?.autoPublish),
+      status: effectiveStatus,
+      statusLabel,
+      publishedAtMs,
+      metrics:
+        effectiveStatus === "published"
+          ? (metricsByProject[project.id] ?? null)
+          : null,
+      metricsUpdatedLabel: null,
+    };
+  });
+
   const reminderItems: ReminderBarItem[] = reminders.map((reminder) => ({
     id: reminder.id,
     projectId: reminder.projectId,
@@ -95,18 +171,16 @@ export default async function WorkspacePage({
     scheduledLabel: formatDateTime(reminder.scheduledAt),
     receiptLabel: receiptStatusLabel(reminder.receiptStatus),
   }));
-  const keyStats = [
-    { label: "本周发布", value: publishedThisWeek, testId: "current-project-week-count" },
-    { label: "待发布", value: pendingCount, testId: "current-project-pending-count" },
-    { label: "待处理提醒", value: reminders.length, testId: "current-project-reminder-count" },
-  ];
+  const pendingCount = projectViews.filter((project) => project.status === "pending").length;
+  const draftCount = projectViews.filter((project) => project.status === "draft").length;
+  const publishedCount = projectViews.filter((project) => project.status === "published").length;
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <main className="motion-rise-in mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <PageHeader
           title="内容"
-          description={`${projects.length} 个项目 · ${pendingCount} 个待发布 · ${reminders.length} 条提醒`}
+          description={`${projects.length} 个作品 · ${pendingCount} 个待发布 · ${draftCount} 个草稿 · ${publishedCount} 个已发布`}
           actions={
             <Link
               href="/projects/new"
@@ -130,181 +204,7 @@ export default async function WorkspacePage({
 
         <ReminderBar reminders={reminderItems} />
 
-        {currentProject ? (
-          <section
-            aria-label="当前项目"
-            data-testid="current-project-card"
-            className="flex flex-col gap-5 rounded-none border border-border bg-card p-5 lg:flex-row lg:items-center lg:justify-between lg:p-6"
-          >
-            <div className="flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
-              <ProjectThumbnail
-                title={currentProject.title}
-                coverUrl={
-                  currentCover
-                    ? assetFileUrl(currentProject.id, currentCover.id)
-                    : undefined
-                }
-                platform={currentPlatforms[0]}
-                size="lg"
-              />
-              <div className="flex min-w-0 flex-col gap-2">
-                <p className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">当前项目</p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="min-w-0 text-[21px] leading-[1.25] font-extrabold tracking-[-0.02em] break-words">
-                    <Link
-                      href={`/projects/${currentProject.id}`}
-                      className="rounded-[4px] outline-none hover:underline"
-                    >
-                      {currentProject.title}
-                    </Link>
-                  </h2>
-                  <ProjectStatusPill
-                    projectId={currentProject.id}
-                    status={currentProject.status}
-                    testId={`project-status-pill-${currentProject.id}`}
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    {currentPlatforms.length > 0 ? (
-                      <>
-                        {currentPlatforms.map((platform) => (
-                          <PlatformDot key={platform} platform={platform} size="sm" />
-                        ))}
-                        <span className="ml-1">
-                          {currentPlatforms
-                            .map((platform) => getPlatformConfig(platform)?.name ?? platform)
-                            .join(" / ")}
-                        </span>
-                      </>
-                    ) : (
-                      <span>尚未生成平台版本</span>
-                    )}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CalendarClock className="size-3.5" aria-hidden="true" />
-                    {currentNextSchedule
-                      ? `下次排期 ${formatDateTime(currentNextSchedule)}`
-                      : "暂未排期"}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <dl className="grid shrink-0 grid-cols-3 divide-x divide-border border-t border-border pt-4 lg:min-w-[320px] lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
-              {keyStats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="flex min-w-0 flex-col justify-center gap-1.5 px-3 text-center sm:px-4"
-                >
-                  <dd
-                    data-testid={stat.testId}
-                    className="order-1 text-[28px] leading-none font-extrabold tracking-[-0.03em] tabular-nums sm:text-[32px]"
-                  >
-                    {stat.value}
-                  </dd>
-                  <dt className="order-2 text-xs font-medium text-muted-foreground sm:text-[13px]">
-                    {stat.label}
-                  </dt>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ) : null}
-
-        <section aria-label="内容项目" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[17px] font-bold tracking-[-0.01em]">全部内容</h2>
-            <Link
-              href="/calendar"
-              className="text-[13px] font-medium text-[var(--color-brand-ink)] hover:underline"
-            >
-              查看日历 →
-            </Link>
-          </div>
-
-          {projects.length === 0 ? (
-            <div className="flex flex-col items-start gap-3 rounded-none border border-dashed border-border bg-card p-6">
-              <div>
-                <h3 className="text-base font-semibold">还没有内容项目</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  从一个想法或主稿开始，生成各平台版本并安排发布。
-                </p>
-              </div>
-              <Link href="/projects/new" className={buttonVariants({ size: "sm" })}>
-                <Plus className="size-4" aria-hidden="true" />
-                新建内容
-              </Link>
-            </div>
-          ) : (
-            <ul aria-label="内容项目列表" className="flex flex-col border border-border bg-card">
-              {projects.map((project) => {
-                const platforms = platformsByProject.get(project.id) ?? [];
-                const nextSchedule = nextScheduleByProject.get(project.id);
-                const cover = covers.get(project.id);
-                return (
-                  <li key={project.id} className="min-w-0 border-b border-border last:border-b-0">
-                    <article
-                      aria-label={project.title}
-                      className="group flex min-w-0 items-center gap-3.5 px-3 py-3 transition-colors hover:bg-[var(--color-surface)] sm:gap-4 sm:px-4"
-                    >
-                      <ProjectThumbnail
-                        title={project.title}
-                        coverUrl={cover ? assetFileUrl(project.id, cover.id) : undefined}
-                        platform={platforms[0]}
-                        size="sm"
-                      />
-                      <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <h3 className="min-w-0 truncate text-[16px] leading-6 font-bold tracking-[-0.01em]">
-                          <Link
-                            href={`/projects/${project.id}`}
-                            className="rounded-[4px] outline-none hover:underline"
-                          >
-                            {project.title}
-                          </Link>
-                        </h3>
-                        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:text-[13px]">
-                          <span
-                            className="inline-flex items-center gap-1.5"
-                            aria-label="已有平台版本"
-                          >
-                            {platforms.length > 0 ? (
-                              <>
-                                {platforms.map((platform) => (
-                                  <PlatformDot key={platform} platform={platform} size="sm" />
-                                ))}
-                                <span className="truncate">
-                                  {platforms
-                                    .map(
-                                      (platform) =>
-                                        getPlatformConfig(platform)?.name ?? platform,
-                                    )
-                                    .join(" / ")}
-                                </span>
-                              </>
-                            ) : (
-                              <span>尚未生成平台版本</span>
-                            )}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <CalendarClock className="size-3.5 shrink-0" aria-hidden="true" />
-                            {nextSchedule
-                              ? `下次排期 ${formatDateTime(nextSchedule)}`
-                              : "未排期"}
-                          </span>
-                        </div>
-                      </div>
-                      <ProjectStatusPill
-                        projectId={project.id}
-                        status={project.status}
-                        testId={`project-status-pill-${project.id}`}
-                      />
-                    </article>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+        <WorkspaceList projects={projectViews} />
       </main>
     </div>
   );
