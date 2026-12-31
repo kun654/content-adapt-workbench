@@ -208,7 +208,7 @@ export function AppShell({
           aria-expanded={false}
           data-testid="assistant-toggle"
           onClick={openAssistant}
-          className="fixed right-4 bottom-24 z-40 gap-2 rounded-full px-5 text-[13px] shadow-[var(--shadow-float)] lg:right-6 lg:bottom-6"
+          className="fixed right-4 bottom-24 z-40 h-[38px] gap-1.5 rounded-full bg-[var(--color-ink)] px-3.5 text-[13px] font-semibold text-[var(--color-surface)] shadow-[var(--shadow-float)] hover:bg-[#2b2a26] lg:right-6 lg:bottom-6"
         >
           <Bot className="size-4" aria-hidden="true" />
           助手

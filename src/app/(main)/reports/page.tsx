@@ -26,11 +26,14 @@ import { getWorkbenchAiAvailability } from "@/lib/workbench-ai/availability";
 
 function friendlyReport(text: string): string {
   return text
-    .replaceAll("发布结果", "发布结果")
     .replaceAll("确定性汇总", "规则汇总")
     .replaceAll("Agent 增强", "AI 增强")
     .replaceAll("Agent 生成", "AI 生成")
     .replaceAll("确定性", "规则");
+}
+
+function formatMetric(value: number): string {
+  return value.toLocaleString("zh-CN");
 }
 
 export const metadata: Metadata = {
@@ -134,12 +137,162 @@ export default async function ReportsPage({
                   : "暂无流量数据"}
                 。缺失平台与未同步提示见周报正文。
               </p>
-              <pre
-                data-testid="report-markdown"
-                className="max-h-[600px] overflow-auto rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words"
+
+              <div
+                data-testid="report-summary-grid"
+                className="grid grid-cols-2 border-y border-border py-3.5 sm:grid-cols-4"
               >
-                {friendlyReport(current.contentMarkdown)}
-              </pre>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[22px] leading-tight font-bold tracking-[-0.02em] tabular-nums">
+                    {current.summary.traffic.hasData
+                      ? formatMetric(current.summary.traffic.totals.views)
+                      : "—"}
+                  </span>
+                  <span className="text-xs text-muted-foreground">播放 / 阅读</span>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[22px] leading-tight font-bold tracking-[-0.02em] tabular-nums">
+                    {current.summary.traffic.hasData
+                      ? formatMetric(current.summary.traffic.totals.interactions)
+                      : "—"}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    互动
+                    {current.summary.traffic.hasData &&
+                    current.summary.traffic.totals.views > 0
+                      ? ` · 互动率 ${(
+                          (current.summary.traffic.totals.interactions /
+                            current.summary.traffic.totals.views) *
+                          100
+                        ).toFixed(1)}%`
+                      : ""}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[22px] leading-tight font-bold tracking-[-0.02em] tabular-nums">
+                    {current.summary.traffic.hasData
+                      ? `${current.summary.traffic.totals.followerDelta >= 0 ? "+" : ""}${formatMetric(current.summary.traffic.totals.followerDelta)}`
+                      : "—"}
+                  </span>
+                  <span className="text-xs text-muted-foreground">涨粉</span>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[22px] leading-tight font-bold tracking-[-0.02em] tabular-nums">
+                    {current.summary.publish.publishedCount} 篇
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    已发布 / 排期 {current.summary.publish.scheduledCount} 条
+                  </span>
+                </div>
+              </div>
+
+              {current.summary.aiNarrative ? (
+                <section
+                  data-testid="report-ai-narrative"
+                  className="flex flex-col gap-2"
+                >
+                  <h3 className="text-xs font-semibold tracking-[0.04em] text-muted-foreground">
+                    AI 叙述
+                  </h3>
+                  <p className="border-l-2 border-[var(--color-brand)] bg-[var(--color-surface-muted)]/35 p-3 text-[13px] leading-relaxed whitespace-pre-wrap">
+                    {current.summary.aiNarrative}
+                  </p>
+                </section>
+              ) : null}
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                <section className="flex flex-col gap-2" data-testid="report-highlights">
+                  <h3 className="text-xs font-semibold tracking-[0.04em] text-muted-foreground">
+                    本周亮点
+                  </h3>
+                  {current.summary.notes.length === 0 ? (
+                    <p className="border border-dashed border-border p-3 text-xs text-muted-foreground">
+                      本周暂无亮点记录。
+                    </p>
+                  ) : (
+                    <ul className="flex flex-col gap-2">
+                      {current.summary.notes.map((note, index) => (
+                        <li
+                          key={`${index}-${note}`}
+                          data-testid="report-highlight-item"
+                          className="flex items-start gap-2.5 border border-border bg-[var(--color-surface-muted)]/35 p-3 text-[13px] leading-relaxed"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-[2px] bg-[var(--color-brand-soft)] text-[10px] font-bold text-[var(--color-brand-ink)] tabular-nums"
+                          >
+                            {index + 1}
+                          </span>
+                          <span className="min-w-0 break-words">{note}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+
+                <section className="flex flex-col gap-2" data-testid="report-suggestions">
+                  <h3 className="text-xs font-semibold tracking-[0.04em] text-muted-foreground">
+                    下周建议
+                  </h3>
+                  {current.summary.suggestions.length === 0 &&
+                  (current.summary.aiSuggestions?.length ?? 0) === 0 ? (
+                    <p className="border border-dashed border-border p-3 text-xs text-muted-foreground">
+                      本周暂无建议。
+                    </p>
+                  ) : (
+                    <ul className="flex flex-col gap-2">
+                      {current.summary.suggestions.map((suggestion, index) => (
+                        <li
+                          key={`${index}-${suggestion}`}
+                          data-testid="report-suggestion-item"
+                          className="flex items-start gap-2.5 border border-border bg-[var(--color-surface-muted)]/35 p-3 text-[13px] leading-relaxed"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-[2px] bg-[var(--color-brand-soft)] text-[10px] font-bold text-[var(--color-brand-ink)] tabular-nums"
+                          >
+                            {index + 1}
+                          </span>
+                          <span className="min-w-0 break-words">{suggestion}</span>
+                        </li>
+                      ))}
+                      {(current.summary.aiSuggestions ?? []).map((suggestion, index) => (
+                        <li
+                          key={`ai-${index}-${suggestion}`}
+                          data-testid="report-ai-suggestion-item"
+                          className="flex items-start gap-2.5 border border-border bg-card p-3 text-[13px] leading-relaxed"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-[2px] bg-[var(--color-brand)] text-[10px] font-bold text-primary-foreground"
+                          >
+                            AI
+                          </span>
+                          <span className="min-w-0 break-words">{suggestion}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </div>
+
+              <details
+                data-testid="report-raw"
+                className="group border-t border-border pt-3"
+              >
+                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-sm font-semibold marker:hidden">
+                  <span>原始 Markdown</span>
+                  <span className="text-xs font-normal text-muted-foreground">
+                    点击展开或折叠
+                  </span>
+                </summary>
+                <pre
+                  data-testid="report-markdown"
+                  className="mt-3 max-h-[600px] overflow-auto rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words"
+                >
+                  {friendlyReport(current.contentMarkdown)}
+                </pre>
+              </details>
             </CardContent>
           </Card>
         )}

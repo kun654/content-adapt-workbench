@@ -332,7 +332,7 @@ test("默认会话（不绑定任何项目）：可选默认、发送消息、�
   await assertNoHorizontalOverflow(page);
 });
 
-test("助手侧栏以遮罩弹层打开：桌面宽度 440，点击遮罩与 Escape 均可关闭且无横向溢出", async ({
+test("助手侧栏以遮罩弹层打开：桌面宽度 424，点击遮罩与 Escape 均可关闭且无横向溢出", async ({
   page,
 }) => {
   await createProject(page, "弹层测试项目", "弹层测试母稿正文。");
@@ -343,7 +343,7 @@ test("助手侧栏以遮罩弹层打开：桌面宽度 440，点击遮罩与 Esc
   await expect(backdrop).toBeVisible();
   await expect(sidebar).toHaveAttribute("role", "dialog");
   const initialBox = await sidebar.boundingBox();
-  expect(initialBox?.width ?? 0).toBeCloseTo(440, 0);
+  expect(initialBox?.width ?? 0).toBeCloseTo(424, 0);
   await assertNoHorizontalOverflow(page);
 
   await backdrop.click({ position: { x: 20, y: 20 } });

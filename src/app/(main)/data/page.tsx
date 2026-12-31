@@ -7,7 +7,10 @@ import { DemoModeNotice } from "@/components/layout/demo-mode-notice";
 import { DemoOverview } from "@/components/dashboard/demo-overview";
 import { RealDataOverview } from "@/components/dashboard/real-overview";
 import { getDemoDashboardData } from "@/components/dashboard/demo-data";
+import { buildDemoDashboardModel } from "@/components/dashboard/demo-model";
+import { buildRealDashboardModel } from "@/lib/dashboard/real-model";
 import { getSpaceMode } from "@/lib/shared/space-mode-server";
+import { addDaysToDateKey, toDateKey } from "@/lib/shared/time";
 import {
   getRecentDateRange,
   listTrafficSummaryRecordsInRange,
@@ -36,15 +39,20 @@ export default async function DataPage({
   const days = parseTrafficRangeDays(query.range);
   const spaceMode = await getSpaceMode();
   const demo = spaceMode === "demo" ? getDemoDashboardData(days) : null;
+  const demoConclusions =
+    spaceMode === "demo" ? buildDemoDashboardModel(days).conclusions : null;
   const now = new Date();
-  let traffic = null;
+  let real = null;
   if (spaceMode === "real") {
     const { startKey, endKey } = getRecentDateRange(days, now);
-    const records = await listTrafficSummaryRecordsInRange(startKey, endKey);
-    traffic = summarizeTraffic(
-      records.filter((record) => record.source !== "demo"),
-      { startKey, endKey },
-    );
+    const sixtyStartKey = addDaysToDateKey(toDateKey(now), -59);
+    const records = (
+      await listTrafficSummaryRecordsInRange(sixtyStartKey, toDateKey(now))
+    ).filter((record) => record.source !== "demo");
+    real = {
+      summary: summarizeTraffic(records, { startKey, endKey }),
+      model: buildRealDashboardModel(records, days, now),
+    };
   }
 
   return (
@@ -86,10 +94,10 @@ export default async function DataPage({
         {spaceMode === "demo" && demo ? (
           <>
             <DemoModeNotice />
-            <DemoOverview data={demo} />
+            <DemoOverview data={demo} conclusions={demoConclusions ?? []} />
           </>
-        ) : traffic ? (
-          <RealDataOverview summary={traffic} days={days} />
+        ) : real ? (
+          <RealDataOverview summary={real.summary} model={real.model} days={days} />
         ) : null}
       </main>
     </div>

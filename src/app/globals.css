@@ -469,7 +469,7 @@
 
 @media (min-width: 768px) {
   .assistant-sidebar {
-    width: var(--assistant-width, 440px);
+    width: var(--assistant-width, 424px);
     max-width: calc(100vw - 24px);
   }
 }

@@ -48,6 +48,13 @@
 - `lib/publish/automation.ts` 提供 `getAutomationSettings` / `updateAutomationSettings` / `runDueAutomation`：内容页与日历页服务端加载时调用钩子；对到点、开启自动发布且发布结果为待发布的排期做可选规则检查（硬上限超限或缺内容则跳过），通过后写入本地发布结果（source=automation）并更新项目状态为已发布。**不调用连接器、不驱动浏览器点击平台发布**，发布安全边界不变。
 - 新建向导与项目详情第 3 步通过 Server Actions 调用既有领域服务；批量生成内容为按所选平台创建/复用平台内容的本地基础草稿（不依赖模型/Worker），AI 生成保留在项目详情折叠区。
 
+## 1.2 原型落地阶段 2 增量（票 36）
+
+- `/data` 演示与真实模式统一为：趋势大卡 + 互动率/发布内容小卡 + 4 张平台表现与粉丝画像翻牌卡 + `DataConclusions`；演示模式移除「内容表现 Top 5」，真实模式移除旧「平台对比」表与「Top 5 内容」表。
+- 真实模式由 `data/page.tsx` 读取近 60 天真实流量记录（过滤 `source === "demo"`）并调用 `buildRealDashboardModel(records, days, now)` 生成平台卡片与结论；`components/dashboard/real-platform-cards.tsx` 新增真实平台翻牌卡，保留 `dashboard-traffic-*` / `traffic-views-*` / `traffic-interactions-*` / `traffic-source-*` / `traffic-time-*` 语义，无画像数据时背面如实显示「暂无粉丝画像数据」，不编造年龄/城市分布。
+- `/comments` 评论洞察与已同步评论改为卡片列表，原始评论列表与筛选放入可折叠 `<details open>`；`/reports` 周报新增摘要指标网格、亮点/建议卡片列表与可折叠原始 Markdown；仅调整展示层级，不改 Server Action、数据表、只读同步与报告生成逻辑。
+- 助手侧栏默认宽度由 440px 对齐原型图 2 的 424px，FAB 采用原型黑色胶囊样式，既有项目/会话/记忆/技能/MCP/审批/运行观测功能与 testid 保持不变。
+
 ## 2. 目录结构
 
 ```
@@ -68,7 +75,7 @@ src/
 │   ├── ui/                    #   shadcn 基础组件
 │   ├── layout/                #   AppShell（票 31/33 全局助手浮层、移动底栏、空间切换）、SectionTabs、PageHeader、DemoBadge、PendingPanel/PendingBadge、NAV_ITEMS 与 resolveActiveNav 纯函数
 │   ├── shared/                #   票 34 全站复用：platform-badge.tsx（PlatformDot/PlatformBadge/StatusDot）、project-thumbnail.tsx（ProjectThumbnail）
-│   ├── dashboard/             #   票 34 数据页：data-dashboard.tsx、kpi-row、platform-share-bar、stacked-trend-chart、data-conclusions、platform-compare-table、content-matrix、sparkline、count-up-*、demo-data/demo-model/real-model、platform-accent
+│   ├── dashboard/             #   票 34/36 数据页：data-dashboard.tsx、kpi-row、platform-share-bar、stacked-trend-chart、data-conclusions、platform-compare-table、content-matrix、sparkline、count-up-*、demo-data/demo-model/real-model、platform-accent、demo-platform-cards、real-platform-cards、demo-overview、real-overview
 │   ├── hot/                   #   热榜聚合与行业新闻演示数据及筛选组件
 │   └── projects/  content/  publish/  review/  agent/（全局 AssistantSidebar）  settings/（SettingsNav/SettingsSection/ExecutionModeSetting）  research/  comments/  xray/
 ├── test/                      # 测试公共设施（database.ts：临时 SQLite 测试库）

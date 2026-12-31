@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import {
   clearCommentsAction,
   convertCommentInsightAction,
@@ -7,6 +8,7 @@ import {
   generateCommentInsightsAction,
 } from "@/app/actions/comments";
 import { CommentsSyncPanel, type CommentPlatformSyncInfo } from "@/components/comments/comments-sync-panel";
+import { platformAccentStyle } from "@/components/dashboard/platform-accent";
 import { SectionTabs } from "@/components/layout/section-tabs";
 import { DATA_TABS } from "@/components/layout/nav";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -321,95 +323,126 @@ export default async function CommentsPage({
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
-            <form method="get" action="/comments" className="flex flex-wrap items-end gap-2">
-              <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                平台
-                <select
-                  name="platform"
-                  defaultValue={platform ?? ""}
-                  className="h-11 rounded-[4px] border border-border bg-[var(--color-fill-2)] px-3 text-sm text-foreground"
-                >
-                  <option value="">全部平台</option>
-                  {PLATFORMS.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-xs text-muted-foreground">
-                关键词
-                <input
-                  type="search"
-                  name="q"
-                  defaultValue={keyword}
-                  maxLength={100}
-                  placeholder="搜索评论 / 作者 / 作品"
-                  className="h-11 w-full rounded-[4px] border border-border bg-[var(--color-fill-2)] px-4 text-sm text-foreground placeholder:text-[var(--color-placeholder)]"
-                />
-              </label>
-              <Button type="submit" variant="outline" size="sm">
-                筛选
-              </Button>
-              {platform || keyword ? (
-                <Link
-                  href="/comments"
-                  className="inline-flex h-9 items-center rounded-[4px] px-3 text-sm text-muted-foreground hover:underline"
-                >
-                  清除筛选
-                </Link>
-              ) : null}
-            </form>
-
-            {comments.length === 0 ? (
-              <Alert>
-                <AlertDescription>
-                  {totalComments === 0
-                    ? "暂无已同步评论。启动连接器并点击上方「同步评论」后，评论会显示在这里。"
-                    : "没有符合筛选条件的评论，可调整平台或关键词。"}
-                </AlertDescription>
-              </Alert>
-            ) : (
-              <ul className="flex flex-col gap-3" aria-label="评论列表">
-                {comments.map((comment) => (
-                  <li
-                    key={comment.id}
-                    data-testid="comment-item"
-                    className="flex flex-col gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 p-4"
+            <details
+              open
+              data-testid="comments-raw"
+              className="group flex flex-col gap-3 border-t border-border pt-3"
+            >
+              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-sm font-semibold marker:hidden">
+                <span>
+                  原始评论（当前显示 {comments.length} 条 / 共 {totalComments} 条）
+                </span>
+                <span className="text-xs font-normal text-muted-foreground">
+                  点击展开或折叠
+                </span>
+              </summary>
+              <p className="-mt-1 text-xs leading-relaxed text-muted-foreground">
+                评论只保存展示所需最小字段，按平台 + 评论 ID 去重；仅只读同步，不提供回复、点赞、私信或删除原平台评论。
+              </p>
+              <form method="get" action="/comments" className="flex flex-wrap items-end gap-2">
+                <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+                  平台
+                  <select
+                    name="platform"
+                    defaultValue={platform ?? ""}
+                    className="h-11 rounded-[4px] border border-border bg-[var(--color-fill-2)] px-3 text-sm text-foreground"
                   >
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <span className="rounded-[3px] bg-[var(--color-brand-soft)] px-2.5 py-0.5 font-medium text-[var(--color-brand-ink)]">
-                        {platformName(comment.platform)}
-                      </span>
-                      <span>作品：{comment.workTitle}</span>
-                      {comment.projectTitle ? (
-                        <span>关联项目：{comment.projectTitle}</span>
-                      ) : null}
-                      {comment.commentedAt ? (
-                        <span>评论时间：{formatDateTime(comment.commentedAt)}</span>
-                      ) : null}
-                      <span className="ml-auto">同步于 {formatDateTime(comment.syncedAt)}</span>
-                    </div>
-                    <p className="break-words whitespace-pre-wrap text-sm leading-relaxed">
-                      {comment.content}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <span>{comment.authorName}</span>
-                      {comment.likeCount !== null ? <span>{comment.likeCount} 赞</span> : null}
-                      {comment.replyCount !== null ? (
-                        <span>{comment.replyCount} 回复</span>
-                      ) : null}
-                      <form action={deleteCommentAction} className="ml-auto">
-                        <input type="hidden" name="commentId" value={comment.id} />
-                        <Button type="submit" variant="outline" size="xs">
-                          删除
-                        </Button>
-                      </form>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
+                    <option value="">全部平台</option>
+                    {PLATFORMS.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex min-w-[200px] flex-1 flex-col gap-1 text-xs text-muted-foreground">
+                  关键词
+                  <input
+                    type="search"
+                    name="q"
+                    defaultValue={keyword}
+                    maxLength={100}
+                    placeholder="搜索评论 / 作者 / 作品"
+                    className="h-11 w-full rounded-[4px] border border-border bg-[var(--color-fill-2)] px-4 text-sm text-foreground placeholder:text-[var(--color-placeholder)]"
+                  />
+                </label>
+                <Button type="submit" variant="outline" size="sm">
+                  筛选
+                </Button>
+                {platform || keyword ? (
+                  <Link
+                    href="/comments"
+                    className="inline-flex h-9 items-center rounded-[4px] px-3 text-sm text-muted-foreground hover:underline"
+                  >
+                    清除筛选
+                  </Link>
+                ) : null}
+              </form>
+
+              {comments.length === 0 ? (
+                <Alert>
+                  <AlertDescription>
+                    {totalComments === 0
+                      ? "暂无已同步评论。启动连接器并点击上方「同步评论」后，评论会显示在这里。"
+                      : "没有符合筛选条件的评论，可调整平台或关键词。"}
+                  </AlertDescription>
+                </Alert>
+              ) : (
+                <ul className="flex flex-col gap-2.5" aria-label="评论列表">
+                  {comments.map((comment) => (
+                    <li
+                      key={comment.id}
+                      data-testid="comment-item"
+                      className="flex flex-col gap-2 border border-border bg-card p-4 text-card-foreground transition-colors hover:border-[color-mix(in_oklab,var(--color-brand)_28%,var(--color-border))]"
+                      style={platformAccentStyle(comment.platform)}
+                    >
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
+                          <span
+                            aria-hidden="true"
+                            className="size-2 shrink-0 rounded-full bg-[var(--card-accent)]"
+                          />
+                          {comment.authorName}
+                        </span>
+                        <span className="inline-flex items-center gap-1 border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                          <span
+                            aria-hidden="true"
+                            className="size-1.5 rounded-full bg-[var(--card-accent)]"
+                          />
+                          {platformName(comment.platform)}
+                        </span>
+                        {comment.commentedAt ? (
+                          <span>{formatDateTime(comment.commentedAt)}</span>
+                        ) : null}
+                        <span className="ml-auto inline-flex items-center gap-1">
+                          <Heart className="size-3" aria-hidden="true" />
+                          赞 {comment.likeCount ?? "—"}
+                        </span>
+                      </div>
+                      <p className="break-words whitespace-pre-wrap text-[13.5px] leading-relaxed">
+                        {comment.content}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border/70 pt-2.5 text-xs text-muted-foreground">
+                        <span className="min-w-0 truncate">作品：{comment.workTitle}</span>
+                        {comment.projectTitle ? (
+                          <span>关联项目：{comment.projectTitle}</span>
+                        ) : null}
+                        {comment.replyCount !== null ? (
+                          <span>{comment.replyCount} 回复</span>
+                        ) : null}
+                        <span>同步于 {formatDateTime(comment.syncedAt)}</span>
+                        <form action={deleteCommentAction} className="ml-auto">
+                          <input type="hidden" name="commentId" value={comment.id} />
+                          <Button type="submit" variant="outline" size="xs">
+                            删除
+                          </Button>
+                        </form>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </details>
           </CardContent>
         </Card>
       </main>

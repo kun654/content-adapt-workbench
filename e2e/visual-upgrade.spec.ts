@@ -90,7 +90,7 @@ test("内容列表项与日历排期项含缩略图、平台标识与状态", as
   await expect(agendaEntry).toContainText("自动");
 });
 
-test("数据页演示模式展示趋势大卡、指标卡、平台翻牌卡与内容表现 Top 5，且无假数据建议区块", async ({
+test("数据页演示模式展示趋势大卡、指标卡、平台翻牌卡与数据结论，且不展示内容表现 Top 5", async ({
   page,
 }) => {
   await page.goto("/data");
@@ -125,7 +125,11 @@ test("数据页演示模式展示趋势大卡、指标卡、平台翻牌卡与�
   await xhsCard.click();
   await expect(xhsCard).toHaveAttribute("data-flipped", "false");
 
-  await expect(page.getByTestId("demo-top-content-views")).toBeVisible();
+  await expect(page.getByTestId("demo-top-content-views")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "内容表现 Top 5" })).toHaveCount(0);
+  const demoConclusions = page.getByTestId("data-conclusions");
+  await expect(demoConclusions).toBeVisible();
+  await expect(demoConclusions).toContainText("近 7 天涨粉最多的是");
   await page.getByRole("link", { name: "近 30 天" }).click();
   await expect(page).toHaveURL(/range=30/);
   await expect(page.getByTestId("demo-kpi-card-fans")).toBeVisible();
@@ -134,7 +138,7 @@ test("数据页演示模式展示趋势大卡、指标卡、平台翻牌卡与�
   await assertNoHorizontalOverflow(page);
 });
 
-test("数据页真实模式展示真实流量、平台对比与 Top 5 内容，且不混入演示数据", async ({
+test("数据页真实模式展示真实流量、平台翻牌卡与数据结论，且不混入演示数据", async ({
   page,
 }) => {
   await useRealSpace(page);
@@ -206,15 +210,22 @@ test("数据页真实模式展示真实流量、平台对比与 Top 5 内容，�
   await expect(page.getByTestId("traffic-source-xiaohongshu")).toContainText("CSV");
   await expect(page.getByTestId("traffic-time-xiaohongshu")).toContainText(todayKey);
 
-  const topContent = page.getByRole("heading", { name: "Top 5 内容" }).locator("..").locator("..");
-  const rowA = topContent.getByRole("row").filter({ hasText: titleA });
-  await expect(rowA).toHaveCount(1);
-  await expect(rowA).toContainText("80,000");
-  await expect(rowA).toContainText("65");
-  const rowB = topContent.getByRole("row").filter({ hasText: titleB });
-  await expect(rowB).toHaveCount(1);
-  await expect(rowB).toContainText("60,000");
-  await expect(rowB).toContainText("13");
+  await expect(page.getByTestId("real-platform-cards")).toBeVisible();
+  const realXhsCard = page.getByTestId("real-platform-card-xiaohongshu");
+  await expect(realXhsCard).toBeVisible();
+  await expect(realXhsCard).toHaveAttribute("data-flipped", "false");
+  await realXhsCard.getByRole("button").first().click();
+  await expect(realXhsCard).toHaveAttribute("data-flipped", "true");
+  await expect(page.getByTestId("real-platform-profile-xiaohongshu")).toContainText(
+    "暂无粉丝画像数据",
+  );
+  await realXhsCard.getByRole("button").last().click();
+  await expect(realXhsCard).toHaveAttribute("data-flipped", "false");
+  await expect(page.getByTestId("data-conclusions")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "内容表现 Top 5" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Top 5 内容" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "平台对比" })).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(titleA);
 
   await page.getByRole("link", { name: "近 30 天" }).click();
   await expect(page).toHaveURL(/range=30/);

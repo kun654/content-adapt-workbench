@@ -851,14 +851,14 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
       data-testid="assistant-sidebar"
       className="assistant-sidebar fixed inset-y-0 right-0 z-50 flex h-full min-w-0 flex-col border-l border-border bg-card text-card-foreground shadow-[var(--shadow-float)]"
     >
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
+      <header className="flex shrink-0 items-center justify-between gap-1.5 border-b border-border bg-card px-3.5 py-3">
         <h2 className="sr-only">AI 助手</h2>
         <div className="relative min-w-0 flex-1" data-assistant-menu>
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="max-w-full gap-1.5 rounded-[4px] px-2.5"
+            className="max-w-full gap-1.5 rounded-[4px] px-1.5 text-[13.5px] font-semibold"
             aria-haspopup="dialog"
             aria-expanded={openMenu === "sessions"}
             aria-controls="assistant-sessions-panel"
@@ -1400,7 +1400,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
       </div>
 
       <form
-        className="shrink-0 min-w-0 px-4 pb-4 pt-2"
+        className="shrink-0 min-w-0 px-3.5 pb-3.5 pt-2"
         onSubmit={(event) => {
           event.preventDefault();
           void startRun(input);
