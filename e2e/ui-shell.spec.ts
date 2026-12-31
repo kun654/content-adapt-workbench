@@ -19,7 +19,8 @@ test("主导航、助手入口、设置左右布局与演示数据页面互通",
   await expect(page.getByRole("button", { name: "打开助手" })).toBeVisible();
   await page.goto("/settings");
   await expect(page).toHaveURL(/\/settings\/model$/);
-  await expect(page.getByRole("heading", { name: "AI 助手", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "设置", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI 助手", level: 2 })).toBeVisible();
   await page.goto("/data");
   await page.getByRole("button", { name: "打开助手" }).click();
   await expect(page.getByTestId("assistant-sidebar")).toBeVisible();
@@ -59,20 +60,22 @@ test("主导航、助手入口、设置左右布局与演示数据页面互通",
 
   await page.getByTestId("sidebar-settings-link").click();
   await expect(page).toHaveURL(/\/settings\/model$/);
-  await expect(page.getByRole("heading", { name: "AI 助手", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "设置", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI 助手", level: 2 })).toBeVisible();
   const settingsNav = page.getByRole("navigation", { name: "设置导航" });
-  for (const name of ["平台账号", "数据导入导出", "AI 助手"]) {
+  for (const name of ["AI 助手", "平台与同步", "MCP 服务", "技能", "数据与导入", "开发者选项"]) {
     await expect(settingsNav.getByRole("link", { name, exact: true })).toBeVisible();
   }
   await expect(settingsNav.getByRole("link", { name: "AI 助手" })).toHaveAttribute(
     "aria-current",
     "page",
   );
-  await expect(settingsNav.getByText("高级设置")).toBeVisible();
-  await settingsNav.getByRole("link", { name: "数据导入导出" }).click();
+  await expect(settingsNav.getByText("高级设置")).toHaveCount(0);
+  await expect(settingsNav.getByRole("link", { name: "记忆管理" })).toBeVisible();
+  await settingsNav.getByRole("link", { name: "数据与导入" }).click();
   await expect(page).toHaveURL(/\/settings\/data$/);
   await expect(
-    settingsNav.getByRole("link", { name: "数据导入导出" }),
+    settingsNav.getByRole("link", { name: "数据与导入" }),
   ).toHaveAttribute("aria-current", "page");
 });
 
@@ -97,7 +100,8 @@ test.describe("手机视口", () => {
     await page.goto("/data");
     await page.getByTestId("mobile-settings-link").click();
     await expect(page).toHaveURL(/\/settings\/model$/);
-    await expect(page.getByRole("heading", { name: "AI 助手", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "设置", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "AI 助手", level: 2 })).toBeVisible();
     await expect(page.getByTestId("mobile-settings-link")).toHaveAttribute(
       "aria-current",
       "page",

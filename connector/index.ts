@@ -9,6 +9,12 @@ import {
   createSyncScheduler,
   isScheduledSyncEnabled,
 } from "./scheduler.ts";
+import {
+  DEFAULT_SYNC_SCHEDULE,
+  isSyncDue,
+  type SyncScheduleSettings,
+  type SyncScheduleState,
+} from "./sync-schedule.ts";
 import { startConnectorServer } from "./server.ts";
 import {
   acceptRisk,
@@ -18,6 +24,7 @@ import {
   savePairedToken,
 } from "./state.ts";
 import {
+  fetchSyncSchedule,
   ingestBatchToWorkbench,
   ingestCommentsToWorkbench,
   pairWithWorkbench,
@@ -63,7 +70,7 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const acceptRiskFlag = args.includes("--accept-risk");
   const statePath = getStatePath();
-  let state;
+  let state: ReturnType<typeof loadState>;
 
   try {
     state = loadState(statePath);
@@ -185,8 +192,30 @@ async function main(): Promise<void> {
     const scheduledEnabled = isScheduledSyncEnabled();
     const runtimeHolder: { current: ConnectorRuntime | null } = { current: null };
 
+    const scheduleState: SyncScheduleState = {
+      lastRunAtMs: Date.now(),
+      lastDailyKey: null,
+    };
+    let syncSchedule: SyncScheduleSettings = DEFAULT_SYNC_SCHEDULE;
+    const refreshSyncSchedule = async () => {
+      if (!state.token) return;
+      try {
+        syncSchedule = await fetchSyncSchedule(state.token);
+      } catch (error) {
+        console.error(
+          `[同步设置] 读取工作台同步时间失败，暂时沿用上次设置：${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      }
+    };
+    await refreshSyncSchedule();
     scheduler = createSyncScheduler({
       enabled: scheduledEnabled,
+      intervalMs: 60_000,
+      isEnabled: () => scheduledEnabled && syncSchedule.mode !== "manual",
+      shouldRun: () => isSyncDue(syncSchedule, new Date(), scheduleState),
+      beforeTick: refreshSyncSchedule,
       platforms: [...CONNECTOR_PLATFORM_IDS],
       runPlatform: (platform, trigger) => {
         if (!runtimeHolder.current) {
@@ -215,7 +244,13 @@ async function main(): Promise<void> {
     console.log(`连接器已启动：${serverHandle.url}（仅监听 127.0.0.1）。`);
     console.log(
       `系统浏览器：${channel}（可见窗口，profile 目录：${getProfileDir()}）；定时同步：${
-        scheduledEnabled ? "每日一次" : "已关闭"
+        !scheduledEnabled
+          ? "已关闭"
+          : syncSchedule.mode === "manual"
+            ? "仅手动"
+            : syncSchedule.mode === "interval"
+              ? `每 ${syncSchedule.intervalHours} 小时`
+              : `每天 ${syncSchedule.times.join("、")}`
       }。`,
     );
     if (!state.token) {

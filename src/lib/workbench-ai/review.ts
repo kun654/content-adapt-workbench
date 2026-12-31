@@ -1,6 +1,6 @@
 import { projectReviewAdviceSchema } from "@/lib/content/ai-schemas";
 import { getDb } from "@/lib/db";
-import { getPublicModelConfig } from "@/lib/ai/config";
+import { getEffectivePublicModelConfigFromDb } from "@/lib/settings/model-settings";
 import { generateObject } from "@/lib/ai";
 import {
   getProjectReview,
@@ -126,7 +126,7 @@ export async function generateProjectReviewAdviceWithAi(
     }
     const model =
       options.runtime?.modelName ??
-      getPublicModelConfig(options.env).modelName ??
+      (await getEffectivePublicModelConfigFromDb(options.env)).modelName ??
       "unknown";
     const db = await getDb();
     const saved = saveProjectReviewAdvice(db, {

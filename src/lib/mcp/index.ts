@@ -37,6 +37,7 @@ export {
   callMcpReadTool,
   confirmExternalAction,
   createDataSource,
+  deleteDataSource,
   expireStaleActions,
   listActiveMcpTools,
   listDataSources,

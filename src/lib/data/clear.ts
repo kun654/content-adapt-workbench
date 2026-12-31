@@ -41,6 +41,8 @@ export const CLEAR_ALL_TABLE_NAMES = [
   "connector_tokens",
   "connector_pairing_codes",
   "agent_workers",
+  "workbench_settings",
+  "model_settings",
   "accounts",
   "content_projects",
 ] as const;

@@ -36,6 +36,7 @@ export {
   fauxThinking,
   fauxToolCall,
   getModelRuntime,
+  getModelRuntimeForState,
   type AiToolCall,
   type AiUsage,
   type ChatRequestOptions,
@@ -58,6 +59,7 @@ export {
 export {
   CONNECTION_TEST_TIMEOUT_MS,
   testModelConnection,
+  testModelConnectionFromState,
   type ConnectionTestResult,
   type TestConnectionOptions,
 } from "./connection";

@@ -328,3 +328,66 @@ describe("按运行场景与项目平台解析技能", () => {
     expect(check.map((skill) => skill.slug)).toContain("pre-publish-compliance");
   });
 });
+
+describe("技能复制、删除与导入（阶段 4）", () => {
+  function seedSkill(slug: string, builtin = false) {
+    const now = new Date();
+    const id = randomUUID();
+    testDb.db
+      .insert(skills)
+      .values({
+        id,
+        slug,
+        name: "基准技能",
+        description: "描述",
+        body: "正文要点",
+        appliesToJson: ["chat", "xiaohongshu"],
+        toolsJson: null,
+        triggerText: "用户提到小红书时",
+        enabled: true,
+        version: 1,
+        builtin,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .run();
+    return id;
+  }
+
+  it("复制内置技能为自定义 v1，删除仅允许自定义", async () => {
+    const { duplicateSkill, deleteCustomSkill, SkillError } = await import("./index");
+    const builtinId = seedSkill("builtin-copy-src", true);
+    const copy = duplicateSkill(testDb.db, { skillId: builtinId });
+    expect(copy.builtin).toBe(false);
+    expect(copy.name).toBe("基准技能 副本");
+    expect(copy.version).toBe(1);
+    expect(copy.triggerText).toBe("用户提到小红书时");
+    expect(copy.appliesTo).toEqual(["chat", "xiaohongshu"]);
+    expect(copy.slug).not.toBe("builtin-copy-src");
+    expect(() => deleteCustomSkill(testDb.db, { skillId: builtinId })).toThrow(SkillError);
+    const removed = deleteCustomSkill(testDb.db, { skillId: copy.id });
+    expect(removed.name).toBe("基准技能 副本");
+    expect(testDb.db.select().from(skills).all().some((s) => s.id === copy.id)).toBe(false);
+  });
+
+  it("导入 .md 技能真实落库、支持触发条件并拒绝非 .md 与重复 slug", async () => {
+    const { importSkillMarkdown, SkillError } = await import("./index");
+    const imported = importSkillMarkdown(testDb.db, {
+      fileName: "voice-script.md",
+      content: `---\nslug: imported-voice\nname: 导入口播技能\ndescription: 导入测试\ntrigger: 提到口播时\n---\n第一句给结论。`,
+    });
+    expect(imported.slug).toBe("imported-voice");
+    expect(imported.triggerText).toBe("提到口播时");
+    expect(imported.appliesTo).toEqual(["chat"]);
+    expect(imported.builtin).toBe(false);
+    expect(() =>
+      importSkillMarkdown(testDb.db, {
+        fileName: "voice-script.md",
+        content: `---\nslug: imported-voice\nname: 重复\n---\n正文`,
+      }),
+    ).toThrow(SkillError);
+    expect(() => importSkillMarkdown(testDb.db, { fileName: "skill.zip", content: "x" })).toThrow(
+      SkillError,
+    );
+  });
+});

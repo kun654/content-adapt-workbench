@@ -1,24 +1,170 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import {
   clearAllDataAction,
   type ClearAllDataActionState,
 } from "@/app/actions/data";
+import {
+  setAutoBackupAction,
+  updateExportScopeAction,
+} from "@/app/actions/settings";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CLEAR_ALL_CONFIRMATION_TEXT } from "@/lib/data/validation";
+import type { ExportScope } from "@/lib/settings/types";
 
+const EXPORT_SCOPE_OPTIONS: Array<{ key: keyof ExportScope; label: string }> = [
+  { key: "content", label: "内容与素材" },
+  { key: "schedule", label: "排期与发布结果" },
+  { key: "data", label: "流量数据" },
+  { key: "prefs", label: "设置与偏好" },
+];
 
-export function DataManagementPanel() {
+export function ExportScopePanel({ initialScope }: { initialScope: ExportScope }) {
+  const [scope, setScope] = useState<ExportScope>(initialScope);
+  const [message, setMessage] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function toggle(key: keyof ExportScope) {
+    const next = { ...scope, [key]: !scope[key] };
+    const previous = scope;
+    setScope(next);
+    setMessage(null);
+    startTransition(async () => {
+      const result = await updateExportScopeAction(next);
+      if (result.ok && result.exportScope) {
+        setScope(result.exportScope);
+        setMessage("导出范围已保存。");
+      } else {
+        setScope(previous);
+        setMessage(result.message);
+      }
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+        选择要包含在 JSON 备份里的内容。导出文件不包含 API Key、模型密钥与连接器访问令牌。
+      </p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="导出范围">
+        {EXPORT_SCOPE_OPTIONS.map((option) => (
+          <button
+            key={option.key}
+            type="button"
+            aria-pressed={scope[option.key]}
+            disabled={pending}
+            onClick={() => toggle(option.key)}
+            data-testid={`export-scope-${option.key}`}
+            className={`inline-flex h-[30px] items-center gap-1.5 rounded-[4px] border px-2.5 text-[12px] transition-colors ${
+              scope[option.key]
+                ? "border-foreground bg-card font-semibold text-foreground"
+                : "border-border text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`grid size-[13px] place-items-center rounded-[2px] border text-[10px] leading-none ${
+                scope[option.key]
+                  ? "border-foreground bg-foreground text-card"
+                  : "border-border text-transparent"
+              }`}
+            >
+              ✓
+            </span>
+            {option.label}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <a
+          href="/api/data/export"
+          download="workbench-data-export.json"
+          data-testid="export-data-link"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          导出 JSON
+        </a>
+        {message ? (
+          <span role="status" data-testid="export-scope-message" className="text-[12px] text-muted-foreground">
+            {message}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function AutoBackupPanel({ initialEnabled }: { initialEnabled: boolean }) {
+  const [enabled, setEnabled] = useState(initialEnabled);
+  const [message, setMessage] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function toggle() {
+    const next = !enabled;
+    const previous = enabled;
+    setEnabled(next);
+    setMessage(null);
+    startTransition(async () => {
+      const result = await setAutoBackupAction(next);
+      if (result.ok && typeof result.autoBackup === "boolean") {
+        setEnabled(result.autoBackup);
+        setMessage(result.autoBackup ? "已开启自动备份偏好。" : "已关闭自动备份偏好。");
+      } else {
+        setEnabled(previous);
+        setMessage(result.message);
+      }
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[5px] border border-border bg-card px-4 py-3">
+        <div className="min-w-0">
+          <p className="text-[13px] font-semibold">每天自动备份</p>
+          <p className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">
+            记录是否希望每天自动备份的偏好；当前版本尚未内置定时快照任务，请定期手动导出 JSON 备份。
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={enabled}
+          aria-label="每天自动备份"
+          disabled={pending}
+          onClick={toggle}
+          className={`relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full border transition-colors disabled:opacity-60 ${
+            enabled
+              ? "border-foreground bg-foreground"
+              : "border-border bg-[var(--color-surface-muted)]"
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className={`block size-3 rounded-full bg-card shadow-sm transition-transform ${
+              enabled ? "translate-x-[15px]" : "translate-x-[2px]"
+            }`}
+          />
+        </button>
+      </div>
+      {message ? (
+        <p role="status" data-testid="auto-backup-message" className="text-[12px] text-muted-foreground">
+          {message}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function ClearAllDangerPanel() {
   const [state, action, pending] = useActionState<
     ClearAllDataActionState | undefined,
     FormData
   >(clearAllDataAction, undefined);
   const [confirmation, setConfirmation] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
-  const [dangerChecked, setDangerChecked] = useState(false);
   const canStart = confirmation.trim() === CLEAR_ALL_CONFIRMATION_TEXT;
 
   useEffect(() => {
@@ -31,95 +177,56 @@ export function DataManagementPanel() {
   }, [modalOpen, pending]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h2 className="text-lg font-bold tracking-tight">导出本地数据</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          下载当前工作台的本地数据 JSON（内容项目与作品正文、各平台内容、素材清单、发布与排期、流量与同步记录、周报、偏好与记忆、运行记录、技能与数据源配置）。不包含
-          API Key、模型密钥与连接器访问令牌。
+    <div className="flex flex-col gap-3">
+      {state?.ok ? (
+        <p
+          role={state.fileCleanupError ? "alert" : "status"}
+          data-testid="clear-all-message"
+          className={
+            state.fileCleanupError
+              ? "w-fit rounded-[3px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1.5 text-xs font-medium text-destructive"
+              : "w-fit rounded-[3px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-1.5 text-xs font-medium text-[var(--color-success)]"
+          }
+        >
+          {state.message}
         </p>
-        <div>
-          <a
-            href="/api/data/export"
-            download="workbench-data-export.json"
-            data-testid="export-data-link"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            下载数据导出 JSON
-          </a>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3 rounded-[4px] border border-destructive/30 bg-[var(--color-danger-soft)]/35 p-5">
-        <h2 className="text-lg font-bold tracking-tight text-destructive">危险操作：清空全部数据</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          清空后内容项目、各平台内容、素材、排期、流量、周报、记忆、技能与运行记录都会被删除，连接器令牌也会失效；操作不可恢复，请先导出备份。
-        </p>
-
-        {state?.ok ? (
-          <p
-            role={state.fileCleanupError ? "alert" : "status"}
-            data-testid="clear-all-message"
-            className={
-              state.fileCleanupError
-                ? "w-fit rounded-[3px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1.5 text-xs font-medium text-destructive"
-                : "w-fit rounded-[3px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-1.5 text-xs font-medium text-[var(--color-success)]"
-            }
-          >
-            {state.message}
-          </p>
-        ) : (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (canStart) {
-                setDangerChecked(false);
-                setModalOpen(true);
-              }
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[5px] border border-[color-mix(in_oklab,var(--destructive)_35%,transparent)] bg-[var(--color-danger-soft)]/35 px-4 py-3">
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold">清空全部数据</p>
+            <p className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">
+              删除所有内容、排期、偏好和平台连接，无法恢复；请先导出备份。
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="clear-all-open"
+            onClick={() => {
+              setConfirmation("");
+              setModalOpen(true);
             }}
-            className="flex flex-col gap-2"
+            className="border-[color-mix(in_oklab,var(--destructive)_45%,transparent)] text-[var(--color-accent,var(--destructive))]"
           >
-            <Label htmlFor="clear-all-confirmation-input">
-              输入「{CLEAR_ALL_CONFIRMATION_TEXT}」以继续
-            </Label>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Input
-                id="clear-all-confirmation-input"
-                data-testid="clear-all-confirmation-input"
-                value={confirmation}
-                onChange={(event) => setConfirmation(event.target.value)}
-                placeholder={CLEAR_ALL_CONFIRMATION_TEXT}
-                autoComplete="off"
-                className="bg-card sm:max-w-xs"
-                disabled={pending}
-              />
-              <Button
-                type="submit"
-                variant="destructive"
-                size="sm"
-                disabled={!canStart || pending}
-                data-testid="clear-all-start"
-              >
-                清空全部数据
-              </Button>
-            </div>
-          </form>
-        )}
+            清空…
+          </Button>
+        </div>
+      )}
 
-        {!state?.ok && state?.message ? (
-          <p
-            role="alert"
-            data-testid="clear-all-message"
-            className="w-fit rounded-[3px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1.5 text-xs font-medium text-destructive"
-          >
-            {state.message}
-          </p>
-        ) : null}
-      </div>
+      {!state?.ok && state?.message ? (
+        <p
+          role="alert"
+          data-testid="clear-all-message"
+          className="w-fit rounded-[3px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1.5 text-xs font-medium text-destructive"
+        >
+          {state.message}
+        </p>
+      ) : null}
 
-      {modalOpen ? (
+      {modalOpen && !state?.ok ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4"
           role="presentation"
         >
           <button
@@ -135,30 +242,32 @@ export function DataManagementPanel() {
             aria-modal="true"
             aria-labelledby="clear-all-modal-title"
             data-testid="clear-all-modal"
-            className="relative z-10 flex w-full max-w-md flex-col gap-4 rounded-[4px] border border-border bg-card p-6 shadow-[var(--shadow-float)]"
+            className="relative z-10 flex w-full max-w-md flex-col gap-4 rounded-[5px] border border-border bg-card p-6 shadow-[var(--shadow-float)]"
           >
-            <h2 id="clear-all-modal-title" className="text-lg font-bold tracking-tight">
+            <h2 id="clear-all-modal-title" className="text-[17px] font-bold tracking-tight">
               再次确认：清空全部数据？
             </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
               此操作不可恢复，所有本地内容与记录都会被删除。建议先取消并导出备份。
             </p>
             <form action={action} className="flex flex-col gap-3">
               <input type="hidden" name="confirmation" value={confirmation} />
               <input type="hidden" name="secondConfirm" value="true" />
-              <label className="flex items-start gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={dangerChecked}
-                  onChange={(event) => setDangerChecked(event.target.checked)}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="clear-all-confirmation-input">
+                  输入「{CLEAR_ALL_CONFIRMATION_TEXT}」以继续
+                </Label>
+                <Input
+                  id="clear-all-confirmation-input"
+                  data-testid="clear-all-confirmation-input"
+                  value={confirmation}
+                  onChange={(event) => setConfirmation(event.target.value)}
+                  placeholder={CLEAR_ALL_CONFIRMATION_TEXT}
+                  autoComplete="off"
                   disabled={pending}
-                  className="mt-0.5 size-4 shrink-0 accent-destructive"
+                  className="bg-card"
                 />
-                <span>我确认已备份，并了解清空后无法恢复</span>
-              </label>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                点击确认后立即删除，无法撤销。
-              </p>
+              </div>
               <div className="flex flex-wrap justify-end gap-2">
                 <Button
                   type="button"
@@ -174,7 +283,7 @@ export function DataManagementPanel() {
                   type="submit"
                   variant="destructive"
                   size="sm"
-                  disabled={pending || !dangerChecked}
+                  disabled={!canStart || pending}
                   data-testid="clear-all-confirm"
                 >
                   {pending ? "清空中…" : "确认清空全部数据"}

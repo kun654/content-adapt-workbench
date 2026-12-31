@@ -1,6 +1,6 @@
-import { loadModelConfig, type ModelEnv, type ModelProvider } from "./config";
+import { loadModelConfig, type ModelConfigState, type ModelEnv, type ModelProvider } from "./config";
 import { AI_ERROR_LABELS, toAiError, type AiErrorKind } from "./errors";
-import { getModelRuntime } from "./runtime";
+import { getModelRuntimeForState } from "./runtime";
 
 export const CONNECTION_TEST_TIMEOUT_MS = 15_000;
 
@@ -28,7 +28,14 @@ export async function testModelConnection(
   options: TestConnectionOptions = {},
 ): Promise<ConnectionTestResult> {
   const env = options.env ?? process.env;
-  const state = loadModelConfig(env);
+  return testModelConnectionFromState(loadModelConfig(env), options);
+}
+
+export async function testModelConnectionFromState(
+  state: ModelConfigState,
+  options: TestConnectionOptions = {},
+): Promise<ConnectionTestResult> {
+  const env = options.env ?? process.env;
   if (!state.config) {
     return {
       ok: false,
@@ -39,7 +46,7 @@ export async function testModelConnection(
 
   const startedAt = Date.now();
   try {
-    const runtime = getModelRuntime(env);
+    const runtime = getModelRuntimeForState(state, { env });
     const result = await runtime.complete(
       {
         systemPrompt: "你是一个连接测试助手。",

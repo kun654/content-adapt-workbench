@@ -23,10 +23,11 @@ test("设置页生成配对码、假连接器配对、同步写入数据、登�
   await setFakeControl(request, { reset: true });
 
   await page.goto("/settings/connections");
-  await expect(page.getByRole("heading", { name: "平台账号", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "设置", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "平台与同步", level: 2 })).toBeVisible();
   await expect(page.getByTestId("connector-status")).toHaveText("连接器运行中");
   await expect(page.getByTestId("connector-offline-note")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "平台账号", exact: true })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "平台与同步", exact: true })).toHaveAttribute(
     "aria-current",
     "page",
   );

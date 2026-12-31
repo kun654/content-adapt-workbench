@@ -3,6 +3,7 @@ import { PairingCodePanel } from "@/components/connector/pairing-code-panel";
 import { PlatformTable, type PlatformTableRow } from "@/components/connector/platform-table";
 import { TokenList } from "@/components/connector/token-list";
 import { SettingsHeader, SettingsSection } from "@/components/settings/settings-section";
+import { SyncSettingsPanel } from "@/components/settings/sync-settings-panel";
 import { fetchConnectorStatus } from "@/lib/connector/client";
 import {
   getSyncOverview,
@@ -19,10 +20,12 @@ import {
   type ConnectorErrorKind,
 } from "@/lib/connector/types";
 import { getPlatformConfig, PLATFORMS } from "@/lib/content/platforms";
+import { getDb } from "@/lib/db";
+import { getWorkbenchSettings } from "@/lib/settings/workbench-settings";
 import { formatDateKeyLabel, formatDateTime } from "@/lib/shared/format";
 
 export const metadata: Metadata = {
-  title: "平台账号 · 创作工作台",
+  title: "平台与同步 · 创作工作台",
 };
 
 function platformName(platform: string): string {
@@ -37,6 +40,11 @@ export default async function ConnectionsSettingsPage() {
     getSyncOverview(),
     listTrafficRecords(20),
   ]);
+
+  const db = await getDb();
+  const workbenchSettings = getWorkbenchSettings(db);
+  const latestBatch = batches[0] ?? null;
+  const lastSyncLabel = latestBatch ? formatDateTime(latestBatch.startedAt) : null;
 
   const connectorReachable = statusResult.reachable;
   const status = statusResult.reachable ? statusResult.status : null;
@@ -92,8 +100,8 @@ export default async function ConnectionsSettingsPage() {
   return (
     <div className="motion-rise-in flex flex-col gap-6">
       <SettingsHeader
-        title="平台账号"
-        description="查看四个平台的连接状态，打开登录或同步作品数据；只读同步，不保存密码。"
+        title="平台与同步"
+        description="管理已连接平台，以及数据在什么时间自动同步；只读同步，不保存密码。"
       />
 
       {connectorReachable && status ? (
@@ -108,7 +116,11 @@ export default async function ConnectionsSettingsPage() {
             <span className="text-xs text-muted-foreground">
               {paired ? "已配对" : connectorTokenRevoked ? "需重新配对" : "未配对"} · 风险告知
               {riskAccepted ? "已确认" : "未确认"} · 定时同步
-              {status.scheduler.enabled ? "每日一次" : "已关闭"}
+              {!status.scheduler.enabled
+                ? "已关闭"
+                : workbenchSettings.sync.mode === "manual"
+                  ? "仅手动"
+                  : "按同步时间设置"}
             </span>
           </div>
           {status.scheduler.stoppedForLogin ? (
@@ -143,15 +155,25 @@ export default async function ConnectionsSettingsPage() {
       )}
 
       <SettingsSection
-        title="四个平台的连接状态"
+        title="已连接平台"
         description="打开登录会在本机浏览器弹出官方创作后台；禁用后暂停该平台的登录与同步。"
       >
         {connectorReachable && (!riskAccepted || !paired) ? (
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="mb-3 text-sm leading-relaxed text-muted-foreground">
             请先确认风险告知并完成配对，再登录与同步平台。
           </p>
         ) : null}
         <PlatformTable rows={rows} />
+      </SettingsSection>
+
+      <SettingsSection
+        title="同步时间"
+        description="设置每天定时、固定间隔或仅手动同步；时间以 Asia/Shanghai 时区为准。"
+      >
+        <SyncSettingsPanel
+          initial={workbenchSettings.sync}
+          lastSyncLabel={lastSyncLabel}
+        />
       </SettingsSection>
 
       <details

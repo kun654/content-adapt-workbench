@@ -39,16 +39,16 @@ export const HOT_TABS: readonly SectionTabItem[] = [
 ];
 
 export const SETTINGS_REGULAR_TABS: readonly SectionTabItem[] = [
-  { href: "/settings/connections", label: "平台账号" },
-  { href: "/settings/data", label: "数据导入导出" },
   { href: "/settings/model", label: "AI 助手" },
+  { href: "/settings/connections", label: "平台与同步" },
+  { href: "/settings/data-sources", label: "MCP 服务" },
+  { href: "/settings/skills", label: "技能" },
+  { href: "/settings/data", label: "数据与导入" },
+  { href: "/settings/developer", label: "开发者选项" },
 ];
 
 export const SETTINGS_ADVANCED_TABS: readonly SectionTabItem[] = [
-  { href: "/settings/data-sources", label: "MCP 数据源" },
-  { href: "/settings/skills", label: "技能提示词" },
   { href: "/settings/memory", label: "记忆管理" },
-  { href: "/settings/developer", label: "开发者选项" },
 ];
 
 export const SETTINGS_TABS: readonly SectionTabItem[] = [

@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { createWorkerOwner, runWorkerOnce } from "@/lib/agent/worker";
 import { loadAgentConfig } from "@/lib/agent/config";
 import {
@@ -5,7 +6,9 @@ import {
   touchWorkerHeartbeat,
 } from "@/lib/agent/worker-heartbeat";
 import { generateObject, getModelRuntime, ModelConfigError, type ModelRuntime } from "@/lib/ai";
-import { closeDatabase, getDb } from "@/lib/db";
+import { closeDatabase, getDb, type Database } from "@/lib/db";
+import { resolveDatabasePath } from "@/lib/db/config";
+import { getEffectiveModelRuntime } from "@/lib/settings/model-settings";
 import {
   createJsonLogger,
   createTraceRuntime,
@@ -44,8 +47,15 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 async function main(): Promise<void> {
   loadEnvFile();
   let runtime: ModelRuntime;
+  let openedDb: Database | null = null;
   try {
-    runtime = getModelRuntime();
+    // 数据库里保存过模型配置时优先使用；未创建数据库/未保存时保持环境变量行为。
+    if (fs.existsSync(resolveDatabasePath())) {
+      openedDb = await getDb();
+      runtime = getEffectiveModelRuntime(openedDb, process.env);
+    } else {
+      runtime = getModelRuntime();
+    }
   } catch (error) {
     if (error instanceof ModelConfigError) {
       console.error(`模型配置错误：${error.message}`);
@@ -70,7 +80,7 @@ async function main(): Promise<void> {
   process.on("SIGTERM", () => requestStop("SIGTERM"));
   process.on("SIGINT", () => requestStop("SIGINT"));
 
-  const db = await getDb();
+  const db = openedDb ?? (await getDb());
   touchWorkerHeartbeat(db, owner);
   log.info("worker_started", { poll_ms: config.pollMs });
   try {

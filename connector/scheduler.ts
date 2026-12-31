@@ -13,6 +13,12 @@ export type SyncSchedulerOptions = {
     trigger: "manual" | "scheduled",
   ) => Promise<ConnectorSyncOutcome>;
   isDisabled?: (platform: ConnectorPlatformId) => boolean;
+  /** 可选：动态判断是否启用（例如数据库里切到「仅手动同步」）。 */
+  isEnabled?: () => boolean;
+  /** 可选：到点才执行（例如按每天定时/间隔同步设置）。 */
+  shouldRun?: () => boolean;
+  /** 可选：每次 tick 前刷新远程设置（例如从工作台拉取同步时间）。 */
+  beforeTick?: () => Promise<void> | void;
   intervalMs?: number;
   setIntervalFn?: typeof setInterval;
   clearIntervalFn?: typeof clearInterval;
@@ -79,12 +85,23 @@ export function createSyncScheduler(options: SyncSchedulerOptions): SyncSchedule
     },
     getState() {
       return {
-        enabled: options.enabled,
+        enabled: options.isEnabled ? options.isEnabled() : options.enabled,
         stoppedForLogin: loginRequiredPlatforms.size > 0,
       };
     },
     async tick() {
       if (!options.enabled || ticking) {
+        return;
+      }
+      if (options.beforeTick) {
+        try {
+          await options.beforeTick();
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          options.onError?.(`刷新同步设置失败：${message}`);
+        }
+      }
+      if (options.shouldRun && !options.shouldRun()) {
         return;
       }
       ticking = true;

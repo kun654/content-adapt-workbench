@@ -7,6 +7,7 @@ import {
   syncPlatformAction,
   type ConnectorActionState,
 } from "@/app/actions/connector";
+import { PlatformIcon } from "@/components/publish/platform-icon";
 import { Button } from "@/components/ui/button";
 import {
   CONNECTION_STATE_LABELS,
@@ -82,46 +83,40 @@ function PlatformRow({ row }: { row: PlatformTableRow }) {
   const toggleDisabled = !row.connectorReachable || !row.riskAccepted || togglePending;
 
   return (
-    <tr data-testid={`platform-card-${row.platform}`} className="border-t border-border align-top text-sm">
-      <th scope="row" className="py-4 pr-4 text-left font-semibold">
-        {row.displayName}
-      </th>
-      <td className="py-4 pr-4">
-        <span
-          data-testid={`platform-state-${row.platform}`}
-          className={`inline-flex items-center whitespace-nowrap rounded-[3px] border px-2.5 py-1 text-xs font-medium ${stateBadgeClass(row.state, row.disabled)}`}
-        >
-          {row.disabled ? "已禁用" : CONNECTION_STATE_LABELS[row.state]}
-        </span>
-      </td>
-      <td className="py-4 pr-4 text-xs leading-relaxed text-muted-foreground">
-        <span className="block text-foreground">
-          {row.lastSuccessAtLabel ?? "尚无成功同步记录"}
-        </span>
-        {row.latestFailure ? (
-          <span data-testid={`failure-reason-${row.platform}`} className="mt-1 block text-destructive">
-            最近失败（{row.latestFailure.startedAtLabel}）：{row.latestFailure.errorKindLabel} ·{" "}
-            {row.latestFailure.errorMessage}
-          </span>
-        ) : null}
-        {row.configError ? (
-          <span data-testid={`config-error-${row.platform}`} className="mt-1 block text-destructive">
-            配置异常：{row.configError}
-          </span>
-        ) : null}
-      </td>
-      <td className="py-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <form action={loginAction}>
-            <input type="hidden" name="platform" value={row.platform} />
-            <Button type="submit" variant="outline" size="sm" disabled={loginDisabled}>
-              {loginPending ? "打开中…" : "打开登录"}
-            </Button>
-          </form>
+    <div
+      data-testid={`platform-card-${row.platform}`}
+      className="flex flex-col gap-2.5 border-t border-border py-3.5 text-sm first:border-t-0 first:pt-0 last:pb-0"
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <PlatformIcon platform={row.platform} size="md" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-semibold">{row.displayName}</span>
+            <span
+              data-testid={`platform-state-${row.platform}`}
+              className={`inline-flex items-center whitespace-nowrap rounded-[3px] border px-2 py-0.5 text-[11px] font-medium ${stateBadgeClass(row.state, row.disabled)}`}
+            >
+              {row.disabled ? "已禁用" : CONNECTION_STATE_LABELS[row.state]}
+            </span>
+          </div>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            上次成功同步：
+            <span className="text-foreground">
+              {row.lastSuccessAtLabel ?? "尚无成功同步记录"}
+            </span>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
           <form action={syncAction}>
             <input type="hidden" name="platform" value={row.platform} />
             <Button type="submit" variant="outline" size="sm" disabled={syncDisabled}>
               {syncPending ? "同步中…" : "立即同步"}
+            </Button>
+          </form>
+          <form action={loginAction}>
+            <input type="hidden" name="platform" value={row.platform} />
+            <Button type="submit" variant="outline" size="sm" disabled={loginDisabled}>
+              {loginPending ? "打开中…" : "打开登录"}
             </Button>
           </form>
           <form action={toggleAction}>
@@ -133,50 +128,57 @@ function PlatformRow({ row }: { row: PlatformTableRow }) {
               size="sm"
               disabled={toggleDisabled}
               data-testid={`platform-toggle-${row.platform}`}
+              aria-pressed={!row.disabled}
             >
               {togglePending ? "处理中…" : row.disabled ? "启用" : "禁用"}
             </Button>
           </form>
         </div>
-        {row.disabled ? (
-          <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted-foreground">
-            已暂停登录与同步，启用后可恢复。
+      </div>
+
+      {row.latestFailure ? (
+        <p
+          data-testid={`failure-reason-${row.platform}`}
+          className="text-xs leading-relaxed text-destructive"
+        >
+          最近失败（{row.latestFailure.startedAtLabel}）：{row.latestFailure.errorKindLabel} ·{" "}
+          {row.latestFailure.errorMessage}
+        </p>
+      ) : null}
+      {row.configError ? (
+        <p
+          data-testid={`config-error-${row.platform}`}
+          className="text-xs leading-relaxed text-destructive"
+        >
+          配置异常：{row.configError}
+        </p>
+      ) : null}
+      {row.disabled ? (
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          已暂停登录与同步，启用后可恢复。
+        </p>
+      ) : null}
+      {[loginState, syncState, toggleState].map((state, index) =>
+        state.message ? (
+          <p
+            key={index}
+            role={state.ok ? "status" : "alert"}
+            className={messageClass(state.ok)}
+          >
+            {state.message}
           </p>
-        ) : null}
-        {[loginState, syncState, toggleState].map((state, index) =>
-          state.message ? (
-            <p
-              key={index}
-              role={state.ok ? "status" : "alert"}
-              className={`mt-2 ${messageClass(state.ok)}`}
-            >
-              {state.message}
-            </p>
-          ) : null,
-        )}
-      </td>
-    </tr>
+        ) : null,
+      )}
+    </div>
   );
 }
 
 export function PlatformTable({ rows }: { rows: PlatformTableRow[] }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-left">
-        <thead>
-          <tr className="text-xs font-medium text-muted-foreground">
-            <th scope="col" className="pb-3 pr-4">平台</th>
-            <th scope="col" className="pb-3 pr-4">状态</th>
-            <th scope="col" className="pb-3 pr-4">上次同步</th>
-            <th scope="col" className="pb-3">操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <PlatformRow key={row.platform} row={row} />
-          ))}
-        </tbody>
-      </table>
+    <div className="flex flex-col">
+      {rows.map((row) => (
+        <PlatformRow key={row.platform} row={row} />
+      ))}
     </div>
   );
 }

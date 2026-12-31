@@ -1,3 +1,7 @@
+import {
+  normalizeSyncSchedule,
+  type SyncScheduleSettings,
+} from "./sync-schedule.ts";
 import type {
   ConnectorBatchPayload,
   ConnectorCommentBatchPayload,
@@ -82,6 +86,31 @@ async function postJson(
     throw new WorkbenchClientError("工作台返回了无法解析的响应。", response.status);
   }
   return data;
+}
+
+export async function fetchSyncSchedule(token: string): Promise<SyncScheduleSettings> {
+  const url = `${getWorkbenchUrl()}/api/connector/schedule`;
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "GET",
+      headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(5_000),
+    });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "";
+    throw new WorkbenchClientError(
+      `无法连接工作台（${getWorkbenchUrl()}），请确认工作台已启动且 WORKBENCH_URL 配置正确${detail ? `：${detail}` : ""}`,
+    );
+  }
+  const data = await readJsonResponse(response);
+  if (!response.ok) {
+    throw new WorkbenchClientError(
+      errorMessageFrom(data, `工作台返回错误（HTTP ${response.status}）。`),
+      response.status,
+    );
+  }
+  return normalizeSyncSchedule(data);
 }
 
 export async function pairWithWorkbench(

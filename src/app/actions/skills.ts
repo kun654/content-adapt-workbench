@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import {
   createCustomSkill,
+  deleteCustomSkill,
+  duplicateSkill,
+  importSkillMarkdown,
   setSkillEnabled,
   SkillError,
   updateCustomSkill,
@@ -45,6 +48,8 @@ export async function createSkillAction(
       body: fieldText(formData, "body"),
       appliesTo: parseAppliesTo(formData),
       tools: parseTools(formData),
+      triggerText: fieldText(formData, "triggerText"),
+      enabled: formData.get("enabled") !== "false",
     });
     revalidatePath("/settings/skills");
     return {
@@ -77,6 +82,10 @@ export async function updateSkillAction(
       body: fieldText(formData, "body"),
       appliesTo: parseAppliesTo(formData),
       tools: parseTools(formData),
+      triggerText: fieldText(formData, "triggerText"),
+      ...(formData.get("enabled") === null
+        ? {}
+        : { enabled: fieldText(formData, "enabled") !== "false" }),
     });
     revalidatePath("/settings/skills");
     return {
@@ -103,4 +112,69 @@ export async function toggleSkillAction(formData: FormData): Promise<void> {
     }
   }
   revalidatePath("/settings/skills");
+}
+
+export async function duplicateSkillAction(
+  _previousState: SkillFormActionState | undefined,
+  formData: FormData,
+): Promise<SkillFormActionState> {
+  const db = await getDb();
+  try {
+    const skill = duplicateSkill(db, {
+      skillId: fieldText(formData, "skillId"),
+      name: fieldText(formData, "name") || undefined,
+    });
+    revalidatePath("/settings/skills");
+    return { ok: true, message: `已复制为自定义技能「${skill.name}」（v1）。` };
+  } catch (error) {
+    if (error instanceof SkillError) {
+      return { ok: false, message: error.message };
+    }
+    return { ok: false, message: "技能复制失败，请稍后重试。" };
+  }
+}
+
+export async function deleteSkillAction(
+  _previousState: SkillFormActionState | undefined,
+  formData: FormData,
+): Promise<SkillFormActionState> {
+  const db = await getDb();
+  try {
+    const removed = deleteCustomSkill(db, { skillId: fieldText(formData, "skillId") });
+    revalidatePath("/settings/skills");
+    return { ok: true, message: `已删除技能「${removed.name}」。` };
+  } catch (error) {
+    if (error instanceof SkillError) {
+      return { ok: false, message: error.message };
+    }
+    return { ok: false, message: "技能删除失败，请稍后重试。" };
+  }
+}
+
+export async function importSkillAction(
+  _previousState: SkillFormActionState | undefined,
+  formData: FormData,
+): Promise<SkillFormActionState> {
+  const db = await getDb();
+  try {
+    const file = formData.get("file");
+    if (!(file instanceof File) || file.size === 0) {
+      return { ok: false, message: "请选择要导入的 .md 技能文件。" };
+    }
+    if (file.size > 64 * 1024) {
+      return { ok: false, message: "技能文件不能超过 64 KB。" };
+    }
+    const content = await file.text();
+    const skill = importSkillMarkdown(db, { fileName: file.name, content });
+    revalidatePath("/settings/skills");
+    return {
+      ok: true,
+      message: `已导入技能「${skill.name}」（${skill.slug} v${skill.version}）。`,
+    };
+  } catch (error) {
+    if (error instanceof SkillError) {
+      return { ok: false, message: error.message };
+    }
+    return { ok: false, message: "技能导入失败，请检查文件格式后重试。" };
+  }
 }

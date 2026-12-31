@@ -1,5 +1,6 @@
 import { asc, desc, eq, isNull } from "drizzle-orm";
-import { getPublicModelConfig, type ModelEnv } from "@/lib/ai";
+import { type ModelEnv } from "@/lib/ai";
+import { getEffectivePublicModelConfigFromDb } from "@/lib/settings/model-settings";
 import { getDb } from "@/lib/db";
 import { agentRunEvents, agentRuns, contentProjects } from "@/lib/db/schema";
 import { listDataSources } from "@/lib/mcp";
@@ -99,7 +100,7 @@ async function buildChatState(
     };
   });
 
-  const publicModel = getPublicModelConfig(options.env ?? process.env);
+  const publicModel = await getEffectivePublicModelConfigFromDb(options.env ?? process.env);
   const workerAvailability = getWorkerAvailability(db, { now });
   const memories =
     projectId === null

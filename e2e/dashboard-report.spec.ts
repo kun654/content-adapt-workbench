@@ -49,7 +49,7 @@ test("假连接器同步到数据页与首页，失败保留旧数据，生成�
   await useRealSpace(page);
   await pairFakeConnector(page, request);
   await page.goto("/settings/connections");
-  await expect(page.getByRole("heading", { name: "平台账号", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "平台与同步", level: 2 })).toBeVisible();
 
   const xhsCard = page.getByTestId("platform-card-xiaohongshu");
   await xhsCard.getByRole("button", { name: "立即同步" }).click();
@@ -232,7 +232,7 @@ test.describe("手机视口", () => {
     await assertNoHorizontalOverflow(page);
 
     await page.goto("/settings/data");
-    await expect(page.getByRole("heading", { name: "数据导入导出" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "数据与导入", level: 2 })).toBeVisible();
     await assertNoHorizontalOverflow(page);
     await expect(page.getByTestId("csv-file-input")).toBeVisible();
     await assertNoHorizontalOverflow(page);

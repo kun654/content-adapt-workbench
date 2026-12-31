@@ -18,6 +18,7 @@ export type Skill = {
   body: string;
   appliesTo: string[];
   tools: string[] | null;
+  triggerText: string;
   enabled: boolean;
   version: number;
   builtin: boolean;

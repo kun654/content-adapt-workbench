@@ -134,6 +134,13 @@
       "when": 1798704906152,
       "tag": "0018_stage1_automation_media",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798724287463,
+      "tag": "0019_stage4_settings",
+      "breakpoints": true
     }
   ]
 }

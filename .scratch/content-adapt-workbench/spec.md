@@ -310,6 +310,17 @@ Status: 可交给AI
   - 收藏与重点仅保存在浏览器 `localStorage`（不伪造服务端持久化），热榜默认收藏 2 条、新闻默认重点 1 条用于对齐原型；做成选题复用现有 `createProjectAction` 创建本地内容项目并跳转项目页，正文注明演示来源/选题角度，不调用外部平台。
   - **边界**：不改数据库 schema/API 契约/研究领域服务与发布安全边界；不新增依赖；演示热榜/新闻/选题角度仅在开发模式演示空间展示，生产构建与真实空间不渲染模拟条目或演示收藏；不复制第三方素材，平台视觉沿用自有 token/简单字形标记。
 
+- **阶段 4（票 38，2026-12-31 开发前确定）**：按原型 A `#settings` 与 `shots/full-settings-*.png` 完整实现设置中心六分区，并把同步时间、MCP、技能、模型配置做成真实持久化与后端服务（不是静态演示）：
+  - **设置外壳**：`/settings` 重定向 `/settings/model`；设置布局统一为页头 `h1 设置` + 左侧六项导航（AI 助手 `/settings/model`、平台与同步 `/settings/connections`、MCP 服务 `/settings/data-sources`、技能 `/settings/skills`、数据与导入 `/settings/data`、开发者选项 `/settings/developer`）+ 右侧原型卡片；移动端导航横向滚动且无横向溢出。既有记忆管理页 `/settings/memory` 保留并从开发者选项链接进入。
+  - **持久化迁移（增量，不改既有表语义）**：新增 `workbench_settings` 单行表（`id='default'`：助手偏好 showPoints/attachProject/confirmPublish、同步 mode/times/intervalHours/scope、导出范围 exportScope、autoBackup、updatedAt）与 `model_settings` 单行表（provider/modelName/baseUrl/apiKey/updatedAt）；`data_sources` 增 `description` 列；`skills` 增 `trigger_text` 列。`clearAllData` 清空列表与新表同步（清空全部数据后设置与模型配置恢复默认）；本地 JSON 导出包含工作台非敏感设置与同步偏好，**绝不包含模型 API Key**，导出 `format`/`version` 契约不变。
+  - **模型配置真实生效**：保存到数据库（提供方：演示模型（本地 fake）、OpenAI 兼容接口、DeepSeek、Anthropic），API Key 只写不读、不回显到页面/HTML/错误/导出，编辑时留空保持原值；页面与 SSE 会话模型摘要、Worker 与 `generateObject` 运行都优先读取数据库配置（无数据库记录时回退既有环境变量行为，保证既有测试与部署兼容）；保存与测试连接走服务端校验，连接测试仍使用真实提供方/演示模型并脱敏错误。Anthropic 作为独立提供方接入（默认 `https://api.anthropic.com`），不改变环境变量 `MODEL_PROVIDER` 仅支持 `fake/openai-compatible` 的契约。助手偏好「发布前始终让我确认」强制为开启（保存时忽略关闭），不削弱发布安全边界。
+  - **同步时间真实持久化**：`get/updateSyncSettings` 校验 mode（daily/interval/manual）、时间点去重排序 `HH:MM` 至少保留 1 个、间隔 1–24 小时、同步内容至少 1 项；按 Asia/Shanghai 计算下一次同步展示；连接器调度器读取数据库同步设置（daily 按时间点、interval 按小时、manual 关闭自动调度，`CONNECTOR_SCHEDULED_SYNC` 仍可整体关闭）；后端接口 `GET /api/settings` 返回安全设置与模型公开摘要（无 Key），`PUT /api/settings` 同源校验后更新同步/偏好/导出/备份设置并返回安全结果。
+  - **MCP 服务**：卡片视图 + 添加/编辑弹窗 + 删除（`deleteDataSource` 级联清理授权/调用记录/待执行任务）+ 启用开关 + 测试连接 + 描述；仍只允许本机 stdio 传输（HTTP/SSE 不启用、不伪造），env 值永不回显；保留工具授权、待执行任务人工确认/拒绝等既有安全能力（可折叠在卡片高级区）。
+  - **技能**：卡片视图 + 全部/内置/自定义筛选计数 + 新建/查看/编辑/复制为自定义/删除弹窗 + 导入 `.md` 技能文件（解析 frontmatter 并真实落库；不支持的格式明确报错）+ 触发条件字段；内置技能只读可停用可复制；保留版本历史、CAS 版本冲突、PromptPlan 注入与既有技能测试。
+  - **数据与导入**：导出范围 chips 持久化（导出默认保持既有全部数据以兼容契约，可按范围过滤：内容与素材/排期与发布结果/流量数据/设置与偏好；导出不含模型 API Key/MCP env/令牌）；CSV 导入保留既有预览/映射/批次/演示数据功能并重排为原型分区；自动备份开关真实持久化（不虚构未实现的定时备份，文案按实际能力说明）；清空全部数据沿用同源校验、确认文本 + 模态二次确认（`secondConfirm=true`）且不可 GET 触发。
+  - **开发者选项**：展示本机数据目录逻辑说明（不泄露绝对敏感路径）、连接器状态（真实探测）、助手后台状态（Worker 心跳）、真实应用版本（package.json）；「打开日志」给出本机日志入口说明、「复制诊断信息」只复制脱敏状态且不含密钥/路径敏感信息、「重置演示数据」仅在开发模式演示空间重新加载演示流量并清除演示本地收藏。
+  - **边界**：不引入新依赖；不改变发布安全边界（不自动点击发布、连接器只预填、写入类 MCP 只创建待确认任务）；API Key/MCP env/连接器令牌/配对码哈希永不出现在 GET 接口、页面或导出；清空不可 GET；既有非设置功能不受影响；移动端 390px 各设置页无横向溢出。
+
 ### 非功能要求
 - 响应式 Web：桌面为主，手机可用核心操作（查看、复制、审批、改状态、看仪表盘）。
 - 错误可恢复：模型/工具/网络错误有明确中文提示与重试入口；运行状态在刷新后可恢复。

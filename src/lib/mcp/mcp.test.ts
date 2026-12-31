@@ -17,6 +17,7 @@ import {
   callMcpReadTool,
   confirmExternalAction,
   createDataSource,
+  deleteDataSource,
   listActiveMcpTools,
   listDataSources,
   listExternalActions,
@@ -167,6 +168,53 @@ describe("MCP 配置与公开视图", () => {
         env: {},
       }),
     ).toThrow(/已存在/);
+  });
+
+  it("用途说明与启用状态持久化，删除数据源会清理授权与调用记录", () => {
+    const config = fixtureConfig();
+    const created = createDataSource(testDb.db, {
+      name: "desc-source",
+      description: "读取本地笔记",
+      command: config.command,
+      args: config.args,
+      env: config.env,
+    });
+    expect(created.description).toBe("读取本地笔记");
+    expect(created.enabled).toBe(true);
+    expect(() =>
+      updateDataSource(testDb.db, { id: created.id, description: "长".repeat(301) }),
+    ).toThrow(/用途说明/);
+
+    const updated = updateDataSource(testDb.db, {
+      id: created.id,
+      description: "更新后的说明",
+      enabled: false,
+    });
+    expect(updated.description).toBe("更新后的说明");
+    expect(updated.enabled).toBe(false);
+    expect(updated.status).toBe("disabled");
+
+    testDb.db.insert(mcpToolGrants).values({
+      id: randomUUID(),
+      sourceId: created.id,
+      toolName: "search_public_notes",
+      capability: "public_read",
+      enabled: true,
+    }).run();
+    testDb.db.insert(mcpCallRecords).values({
+      id: randomUUID(),
+      sourceId: created.id,
+      toolName: "search_public_notes",
+      capability: "public_read",
+      status: "ok",
+    }).run();
+
+    const removed = deleteDataSource(testDb.db, { id: created.id });
+    expect(removed.name).toBe("desc-source");
+    expect(testDb.db.select().from(dataSources).where(eq(dataSources.id, created.id)).get()).toBeUndefined();
+    expect(testDb.db.select().from(mcpToolGrants).all()).toHaveLength(0);
+    expect(testDb.db.select().from(mcpCallRecords).all()).toHaveLength(0);
+    expect(() => deleteDataSource(testDb.db, { id: created.id })).toThrow(McpServiceError);
   });
 
   it("错误消息脱敏并截断", () => {

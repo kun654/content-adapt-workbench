@@ -87,6 +87,7 @@ function toDataSource(row: DataSourceRow): McpDataSource {
     id: row.id,
     name: row.name,
     kind: row.kind,
+    description: row.description,
     config: parseStoredConfig(row.configJson),
     enabled: row.enabled,
     status: row.status,
@@ -104,6 +105,7 @@ function toPublicSource(row: DataSourceRow, grants: GrantRow[]): McpDataSourcePu
     id: row.id,
     name: row.name,
     kind: row.kind,
+    description: row.description,
     transport: config.transport,
     command: config.command,
     args: config.args,
@@ -120,6 +122,19 @@ function toPublicSource(row: DataSourceRow, grants: GrantRow[]): McpDataSourcePu
 }
 
 const NAME_MAX = 60;
+const DESCRIPTION_MAX = 300;
+
+function validateDescription(raw: unknown): string {
+  if (raw === undefined) return "";
+  if (typeof raw !== "string") {
+    throw new McpServiceError("validation_error", "用途说明必须是文本。");
+  }
+  const text = raw.trim();
+  if (text.length > DESCRIPTION_MAX) {
+    throw new McpServiceError("validation_error", `用途说明不能超过 ${DESCRIPTION_MAX} 字。`);
+  }
+  return text;
+}
 
 function validateName(raw: unknown): string {
   if (typeof raw !== "string" || raw.trim().length === 0) {
@@ -194,6 +209,8 @@ export function createDataSource(
     args: validateArgs(input.args),
     env: validateEnvMap(input.env ?? {}),
   });
+  const description = validateDescription(input.description);
+  const enabled = typeof input.enabled === "boolean" ? input.enabled : true;
   const now = options.now ?? new Date();
   const existing = db.select().from(dataSources).where(eq(dataSources.name, name)).get();
   if (existing) {
@@ -206,9 +223,10 @@ export function createDataSource(
         id,
         name,
         kind: "mcp",
+        description,
         configJson: config,
-        enabled: true,
-        status: "untested",
+        enabled,
+        status: enabled ? "untested" : "disabled",
         lastError: null,
         lastTestedAt: null,
         toolsJson: null,
@@ -225,6 +243,26 @@ export function createDataSource(
   const row = db.select().from(dataSources).where(eq(dataSources.id, id)).get();
   if (!row) throw new McpServiceError("not_found", "数据源创建失败。");
   return toPublicSource(row, []);
+}
+
+export function deleteDataSource(
+  db: Database,
+  input: { id: string },
+): { id: string; name: string } {
+  const id = typeof input?.id === "string" ? input.id : "";
+  const row = db.select().from(dataSources).where(eq(dataSources.id, id)).get();
+  if (!row) throw new McpServiceError("not_found", "数据源不存在。");
+  db.transaction(
+    (tx) => {
+      // 显式清理关联数据，避免残留待确认任务或审计记录指向已删除的数据源。
+      tx.delete(externalActions).where(eq(externalActions.sourceId, row.id)).run();
+      tx.delete(mcpCallRecords).where(eq(mcpCallRecords.sourceId, row.id)).run();
+      tx.delete(mcpToolGrants).where(eq(mcpToolGrants.sourceId, row.id)).run();
+      tx.delete(dataSources).where(eq(dataSources.id, row.id)).run();
+    },
+    { behavior: "immediate" },
+  );
+  return { id: row.id, name: row.name };
 }
 
 export function parseEnvInputText(text: string): Record<string, string> {
@@ -268,12 +306,15 @@ export function updateDataSource(
   }
   const configChanged = JSON.stringify(nextConfig) !== JSON.stringify(current.config);
   const enabled = typeof input.enabled === "boolean" ? input.enabled : row.enabled;
+  const description =
+    input.description === undefined ? row.description : validateDescription(input.description);
   const now = options.now ?? new Date();
   db.transaction(
     (tx) => {
       tx.update(dataSources)
         .set({
           name,
+          description,
           enabled,
           ...(configChanged
             ? {

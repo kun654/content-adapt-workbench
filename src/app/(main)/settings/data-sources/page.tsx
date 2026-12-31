@@ -2,15 +2,12 @@ import type { Metadata } from "next";
 import {
   confirmExternalActionAction,
   rejectExternalActionAction,
-  testDataSourceAction,
-  toggleDataSourceAction,
 } from "@/app/actions/data-sources";
+import type { GrantToolOption } from "@/components/data-sources/data-source-forms";
 import {
-  DataSourceCreateForm,
-  DataSourceEditForm,
-  DataSourceGrantsForm,
-  type GrantToolOption,
-} from "@/components/data-sources/data-source-forms";
+  McpSourcesPanel,
+  type McpSourceCard,
+} from "@/components/data-sources/mcp-sources-panel";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SettingsHeader, SettingsSection } from "@/components/settings/settings-section";
@@ -31,7 +28,7 @@ import { formatDateTime } from "@/lib/shared/format";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "外部数据源 · 创作工作台",
+  title: "MCP 服务 · 创作工作台",
 };
 
 function actionStatusClass(status: string): string {
@@ -63,171 +60,46 @@ export default async function DataSourcesSettingsPage() {
   const db = await getDb();
   const sources = listDataSources(db);
   const actions = listExternalActions(db, { limit: 100 });
+  const sourceCards: McpSourceCard[] = sources.map((source) => {
+    const grantByTool = new Map(source.grants.map((grant) => [grant.toolName, grant]));
+    const toolOptions: GrantToolOption[] = source.tools.map((tool) => {
+      const suggestion = suggestCapability(tool);
+      const existing = grantByTool.get(tool.name);
+      return {
+        name: tool.name,
+        description: tool.description,
+        suggestedCapability: suggestion,
+        defaultEnabled: defaultEnabledForSuggestion(suggestion),
+        currentCapability: existing?.capability ?? null,
+        currentEnabled: existing ? existing.enabled : null,
+      };
+    });
+    return {
+      id: source.id,
+      name: source.name,
+      description: source.description,
+      transport: source.transport,
+      command: source.command,
+      args: source.args,
+      envKeys: source.envKeys,
+      enabled: source.enabled,
+      status: source.status,
+      statusLabel: MCP_SOURCE_STATUS_LABELS[source.status],
+      lastError: source.lastError,
+      lastTestedAtLabel: source.lastTestedAt ? formatDateTime(source.lastTestedAt) : null,
+      toolsCount: source.tools.length,
+      tools: toolOptions,
+    };
+  });
 
   return (
     <div className="motion-rise-in flex flex-col gap-6">
       <SettingsHeader
-        title="MCP 数据源"
-        description="连接本机运行的外部数据服务（MCP）。公开只读工具在确认分类并保存授权后可直接调用；账号只读需手动开启并有频率限制；写入与发布类工具不会自动执行，AI 助手只能创建待办，必须由你逐条确认后才会执行一次。"
+        title="MCP 服务"
+        description="连接本机外部工具（MCP），让助手在对话中直接调用。公开只读工具保存授权后可直接调用；账号只读需手动开启；写入与发布类工具不会自动执行，只会生成待办，由你逐条确认后执行一次。"
       />
 
-      <SettingsSection
-        title="添加 MCP 数据源"
-        description="目前只支持在本机启动的标准输入输出方式（stdio）。环境变量只保存在服务端，不会在页面、错误或日志中显示；保存后请先测试连接。"
-      >
-        <DataSourceCreateForm />
-      </SettingsSection>
-
-      <SettingsSection
-        title="已配置的数据源"
-        description={`共 ${sources.length} 个数据源。每 60 秒限流按数据源 + 工具持久化计数（默认公开只读 60 次、账号只读 20 次）。`}
-      >
-            {sources.length === 0 ? (
-              <Alert>
-                <AlertDescription>尚未添加 MCP 数据源。</AlertDescription>
-              </Alert>
-            ) : (
-              <ul className="flex flex-col divide-y divide-border/50" aria-label="数据源列表">
-                {sources.map((source) => {
-                  const grantByTool = new Map(
-                    source.grants.map((grant) => [grant.toolName, grant]),
-                  );
-                  const toolOptions: GrantToolOption[] = source.tools.map((tool) => {
-                    const suggestion = suggestCapability(tool);
-                    const existing = grantByTool.get(tool.name);
-                    return {
-                      name: tool.name,
-                      description: tool.description,
-                      suggestedCapability: suggestion,
-                      defaultEnabled: defaultEnabledForSuggestion(suggestion),
-                      currentCapability: existing?.capability ?? null,
-                      currentEnabled: existing ? existing.enabled : null,
-                    };
-                  });
-                  return (
-                    <li
-                      key={source.id}
-                      data-testid="data-source-item"
-                      data-source-name={source.name}
-                      className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0"
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-semibold">{source.name}</span>
-                        <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
-                          {source.transport}
-                        </span>
-                        <span
-                          className={
-                            source.enabled
-                              ? "rounded-[3px] bg-[var(--color-success-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-success)]"
-                              : "rounded-[3px] bg-[var(--color-danger-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-danger)]"
-                          }
-                        >
-                          {source.enabled ? "已启用" : "已停用"}
-                        </span>
-                        <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
-                          状态：{MCP_SOURCE_STATUS_LABELS[source.status]}
-                        </span>
-                        <form action={toggleDataSourceAction} className="ml-auto">
-                          <input type="hidden" name="id" value={source.id} />
-                          <input
-                            type="hidden"
-                            name="enabled"
-                            value={source.enabled ? "false" : "true"}
-                          />
-                          <Button type="submit" variant="outline" size="xs">
-                            {source.enabled ? "停用数据源" : "启用数据源"}
-                          </Button>
-                        </form>
-                      </div>
-
-                      <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-                        <div className="min-w-0">
-                          <dt className="text-muted-foreground">启动命令</dt>
-                          <dd className="break-all font-mono">{source.command}</dd>
-                        </div>
-                        <div className="min-w-0">
-                          <dt className="text-muted-foreground">启动参数</dt>
-                          <dd className="break-all font-mono">
-                            {source.args.length > 0 ? source.args.join(" ") : "（无）"}
-                          </dd>
-                        </div>
-                        <div className="min-w-0 sm:col-span-2">
-                          <dt className="text-muted-foreground">环境变量（仅键名）</dt>
-                          <dd className="mt-1 break-all">
-                            {source.envKeys.length > 0
-                              ? source.envKeys.map((key) => (
-                                  <code
-                                    key={key}
-                                    className="mr-1.5 rounded-[4px] border border-border bg-card px-1.5 py-0.5 font-mono"
-                                  >
-                                    {key}
-                                  </code>
-                                ))
-                              : "（未配置）"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground">最近测试</dt>
-                          <dd>{source.lastTestedAt ? formatDateTime(source.lastTestedAt) : "尚未测试"}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground">已发现工具</dt>
-                          <dd>{source.tools.length} 个</dd>
-                        </div>
-                      </dl>
-
-                      {source.lastError ? (
-                        <Alert variant="destructive" className="mt-3">
-                          <AlertDescription>最近测试/调用错误：{source.lastError}</AlertDescription>
-                        </Alert>
-                      ) : null}
-
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <form action={testDataSourceAction}>
-                          <input type="hidden" name="id" value={source.id} />
-                          <Button type="submit" variant="outline" size="sm">
-                            测试连接
-                          </Button>
-                        </form>
-                        <span className="text-xs text-muted-foreground">
-                          测试连接只列出工具并刷新缓存，不会调用工具；保存授权后仅对新运行生效。
-                        </span>
-                      </div>
-
-                      <details className="mt-3 rounded-[4px] border border-border bg-card/70 p-3">
-                        <summary className="cursor-pointer text-sm font-medium">编辑配置</summary>
-                        <div className="mt-3">
-                          <DataSourceEditForm
-                            source={{
-                              id: source.id,
-                              name: source.name,
-                              command: source.command,
-                              args: source.args,
-                              envKeys: source.envKeys,
-                            }}
-                          />
-                        </div>
-                      </details>
-
-                      <div className="mt-1 border-t border-border/50 pt-3">
-                        <h3 className="text-sm font-medium">工具授权</h3>
-                        {source.tools.length === 0 ? (
-                          <p className="mt-1.5 text-xs text-muted-foreground">
-                            先点击「测试连接」发现工具，再保存分类与授权。
-                          </p>
-                        ) : (
-                          <div className="mt-3">
-                            <DataSourceGrantsForm sourceId={source.id} tools={toolOptions} />
-                          </div>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-      </SettingsSection>
+      <McpSourcesPanel sources={sourceCards} />
 
       <SettingsSection
         title="待执行任务"

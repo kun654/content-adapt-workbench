@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import {
   confirmExternalAction,
   createDataSource,
+  deleteDataSource,
   McpServiceError,
   parseEnvInputText,
   rejectExternalAction,
@@ -47,9 +48,13 @@ export async function createDataSourceAction(
     const env = envText.trim() ? parseEnvInputText(envText) : {};
     const source = createDataSource(db, {
       name: fieldText(formData, "name"),
+      description: fieldText(formData, "description"),
       command: fieldText(formData, "command"),
       args: parseArgsText(fieldText(formData, "args")),
       env,
+      ...(formData.get("enabled") === null
+        ? {}
+        : { enabled: fieldText(formData, "enabled") !== "false" }),
     });
     revalidatePath("/settings/data-sources");
     return { ok: true, message: `数据源「${source.name}」已添加，请点击「测试连接」发现工具。` };
@@ -70,9 +75,15 @@ export async function updateDataSourceAction(
     const source = updateDataSource(db, {
       id: fieldText(formData, "id"),
       name: fieldText(formData, "name"),
+      ...(formData.get("description") === null
+        ? {}
+        : { description: fieldText(formData, "description") }),
       command: fieldText(formData, "command"),
       args: parseArgsText(fieldText(formData, "args")),
       ...(env === undefined ? {} : { env }),
+      ...(formData.get("enabled") === null
+        ? {}
+        : { enabled: fieldText(formData, "enabled") !== "false" }),
     });
     revalidatePath("/settings/data-sources");
     return {
@@ -151,6 +162,18 @@ export async function rejectExternalActionAction(formData: FormData): Promise<vo
   const db = await getDb();
   try {
     rejectExternalAction(db, { actionId: fieldText(formData, "actionId") });
+  } catch (error) {
+    if (!(error instanceof McpServiceError)) {
+      throw error;
+    }
+  }
+  revalidatePath("/settings/data-sources");
+}
+
+export async function deleteDataSourceAction(formData: FormData): Promise<void> {
+  const db = await getDb();
+  try {
+    deleteDataSource(db, { id: fieldText(formData, "id") });
   } catch (error) {
     if (!(error instanceof McpServiceError)) {
       throw error;

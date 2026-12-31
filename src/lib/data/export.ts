@@ -35,6 +35,8 @@ import {
   weeklyReports,
 } from "@/lib/db/schema";
 import { parseStoredConfig, redactMcpMessage } from "@/lib/mcp/config";
+import { getPublicModelSettings } from "@/lib/settings/model-settings";
+import { getWorkbenchSettings } from "@/lib/settings/workbench-settings";
 
 export const DATA_EXPORT_FORMAT = "content-adapt-workbench-export";
 export const DATA_EXPORT_VERSION = 1;
@@ -67,6 +69,9 @@ function sanitizeDataSource(row: typeof dataSources.$inferSelect) {
 
 export async function exportLocalData(now: Date = new Date()) {
   const db = await getDb();
+  const settings = getWorkbenchSettings(db);
+  const modelSettingsPublic = getPublicModelSettings(db);
+  const scope = settings.exportScope;
   const [
     projects,
     variants,
@@ -137,26 +142,44 @@ export async function exportLocalData(now: Date = new Date()) {
     db.select().from(inspirationItems),
   ]);
 
+  const settingsExport = scope.prefs
+    ? {
+        // 仅导出非敏感工作台设置；模型 API Key 永不进入导出。
+        assistant: settings.assistant,
+        sync: settings.sync,
+        exportScope: settings.exportScope,
+        autoBackup: settings.autoBackup,
+        model: {
+          provider: modelSettingsPublic.provider,
+          providerLabel: modelSettingsPublic.providerLabel,
+          modelName: modelSettingsPublic.modelName,
+          baseUrl: modelSettingsPublic.baseUrl,
+          apiKeyConfigured: modelSettingsPublic.apiKeyConfigured,
+          valid: modelSettingsPublic.valid,
+        },
+      }
+    : undefined;
+
   return {
     format: DATA_EXPORT_FORMAT,
     version: DATA_EXPORT_VERSION,
     exportedAt: now.toISOString(),
     data: {
-      projects,
-      platformVariants: variants,
-      assets: assetRows,
-      publishPacks: packs,
-      publishChecklists: checklists,
+      projects: scope.content ? projects : [],
+      platformVariants: scope.content ? variants : [],
+      assets: scope.content ? assetRows : [],
+      publishPacks: scope.content ? packs : [],
+      publishChecklists: scope.content ? checklists : [],
       platformRuleProfiles: ruleProfiles,
       complianceRules: compliance,
-      calendarEntries: calendar,
-      publishReceipts: receipts,
-      connectorSyncBatches: syncBatches,
-      connectorCommentBatches: commentBatches,
-      connectorComments: comments,
-      commentInsights: insights,
-      projectReviewAdvice: reviewAdvice,
-      weeklyReports: reports,
+      calendarEntries: scope.schedule ? calendar : [],
+      publishReceipts: scope.schedule ? receipts : [],
+      connectorSyncBatches: scope.data ? syncBatches : [],
+      connectorCommentBatches: scope.data ? commentBatches : [],
+      connectorComments: scope.data ? comments : [],
+      commentInsights: scope.data ? insights : [],
+      projectReviewAdvice: scope.data ? reviewAdvice : [],
+      weeklyReports: scope.data ? reports : [],
       agentRuns: runs,
       agentJobs: jobs,
       agentRunEvents: events,
@@ -166,7 +189,7 @@ export async function exportLocalData(now: Date = new Date()) {
       stylePreferences: preferences,
       memoryEntries: memories,
       memoryVersions: memoryHistory,
-      trafficRecords: traffic,
+      trafficRecords: scope.data ? traffic : [],
       skills: skillRows,
       skillVersions: skillHistory,
       dataSources: sourceRows.map(sanitizeDataSource),
@@ -175,6 +198,7 @@ export async function exportLocalData(now: Date = new Date()) {
       externalActions: actions,
       researchTracks: tracks,
       inspirationItems: inspirations,
+      ...(settingsExport ? { settings: settingsExport } : {}),
     },
   };
 }

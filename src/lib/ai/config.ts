@@ -2,7 +2,7 @@ import { isHttpUrl } from "@/lib/shared/links";
 
 export const MODEL_PROVIDERS = ["fake", "openai-compatible"] as const;
 
-export type ModelProvider = (typeof MODEL_PROVIDERS)[number];
+export type ModelProvider = (typeof MODEL_PROVIDERS)[number] | "anthropic";
 
 export type ModelEnv = Record<string, string | undefined>;
 
@@ -12,6 +12,7 @@ export const FAKE_MODEL_NAME = "fake-model";
 export const MODEL_PROVIDER_LABELS: Record<ModelProvider, string> = {
   fake: "演示模型（不用于真实生成）",
   "openai-compatible": "OpenAI 兼容端点（openai-compatible）",
+  anthropic: "Anthropic",
 };
 
 export class ModelConfigError extends Error {
@@ -69,7 +70,7 @@ export function loadModelConfig(env: ModelEnv = process.env): ModelConfigState {
   const rawProvider = readValue(env, "MODEL_PROVIDER");
   const providerName = rawProvider ?? DEFAULT_MODEL_PROVIDER;
 
-  if (!MODEL_PROVIDERS.includes(providerName as ModelProvider)) {
+  if (!(MODEL_PROVIDERS as readonly string[]).includes(providerName)) {
     const error = `MODEL_PROVIDER 配置非法：仅支持 ${MODEL_PROVIDERS.join("、")}。`;
     return {
       config: null,

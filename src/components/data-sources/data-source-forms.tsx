@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId, useRef } from "react";
 import {
   createDataSourceAction,
   saveGrantsAction,
@@ -15,6 +15,19 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MCP_CAPABILITY_HINTS, MCP_CAPABILITY_LABELS } from "@/lib/mcp/labels";
 import { MCP_CAPABILITIES, type McpCapability } from "@/lib/mcp/types";
+
+function useSuccessMessage(
+  state: { ok?: boolean; message?: string } | undefined,
+  onSuccess: ((message: string) => void) | undefined,
+) {
+  const lastMessage = useRef<string | null>(null);
+  useEffect(() => {
+    if (!state?.ok || !state.message) return;
+    if (lastMessage.current === state.message) return;
+    lastMessage.current = state.message;
+    onSuccess?.(state.message);
+  }, [state, onSuccess]);
+}
 
 function EnvHint({ envKeys }: { envKeys: string[] }) {
   if (envKeys.length === 0) {
@@ -35,12 +48,17 @@ function EnvHint({ envKeys }: { envKeys: string[] }) {
   );
 }
 
-export function DataSourceCreateForm() {
+export function DataSourceCreateForm({
+  onSuccess,
+}: {
+  onSuccess?: (message: string) => void;
+} = {}) {
   const [state, action, pending] = useActionState<
     DataSourceFormActionState | undefined,
     FormData
   >(createDataSourceAction, undefined);
   const idPrefix = useId();
+  useSuccessMessage(state, onSuccess);
 
   return (
     <form data-testid="data-source-create-form" action={action} noValidate className="flex flex-col gap-4">
@@ -52,6 +70,15 @@ export function DataSourceCreateForm() {
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${idPrefix}-name`}>数据源名称</Label>
         <Input id={`${idPrefix}-name`} name="name" maxLength={60} placeholder="例如：本地笔记 MCP" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${idPrefix}-description`}>用途说明（可选）</Label>
+        <Input
+          id={`${idPrefix}-description`}
+          name="description"
+          maxLength={300}
+          placeholder="这个 MCP 帮助手做什么，例如：读取本地笔记"
+        />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${idPrefix}-command`}>启动命令</Label>
@@ -82,6 +109,17 @@ export function DataSourceCreateForm() {
           env 值仅保存在服务端并只传给该 MCP 子进程；页面与错误消息只显示键名或脱敏内容。子进程只继承安全默认环境变量与这里配置的 env，不会继承工作台模型 Key。
         </p>
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="enabled"
+          value="true"
+          defaultChecked
+          className="size-4 accent-[var(--color-brand-ink)]"
+        />
+        启用这个 MCP 服务
+      </label>
+      <input type="hidden" name="enabled" value="false" />
       <div>
         <Button type="submit" disabled={pending}>
           {pending ? "添加中…" : "添加数据源"}
@@ -93,20 +131,25 @@ export function DataSourceCreateForm() {
 
 export function DataSourceEditForm({
   source,
+  onSuccess,
 }: {
   source: {
     id: string;
     name: string;
+    description: string;
     command: string;
     args: string[];
     envKeys: string[];
+    enabled: boolean;
   };
+  onSuccess?: (message: string) => void;
 }) {
   const [state, action, pending] = useActionState<
     DataSourceFormActionState | undefined,
     FormData
   >(updateDataSourceAction, undefined);
   const idPrefix = useId();
+  useSuccessMessage(state, onSuccess);
 
   return (
     <form data-testid="data-source-edit-form" action={action} noValidate className="flex flex-col gap-4">
@@ -119,6 +162,15 @@ export function DataSourceEditForm({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${idPrefix}-name`}>数据源名称</Label>
         <Input id={`${idPrefix}-name`} name="name" defaultValue={source.name} maxLength={60} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${idPrefix}-description`}>用途说明（可选）</Label>
+        <Input
+          id={`${idPrefix}-description`}
+          name="description"
+          maxLength={300}
+          defaultValue={source.description}
+        />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${idPrefix}-command`}>启动命令</Label>
@@ -142,6 +194,17 @@ export function DataSourceEditForm({
           修改命令、参数或环境变量会使已发现的工具缓存与授权失效，需要重新测试连接并重新保存授权。
         </p>
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="enabled"
+          value="true"
+          defaultChecked={source.enabled}
+          className="size-4 accent-[var(--color-brand-ink)]"
+        />
+        启用这个 MCP 服务
+      </label>
+      <input type="hidden" name="enabled" value="false" />
       <div>
         <Button type="submit" disabled={pending}>
           {pending ? "保存中…" : "保存数据源"}

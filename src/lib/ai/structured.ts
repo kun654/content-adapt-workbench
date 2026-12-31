@@ -71,7 +71,13 @@ export function parseModelJson(text: string): unknown {
 export async function generateObject<S extends z.ZodType>(
   options: GenerateObjectOptions<S>,
 ): Promise<GenerateObjectResult<z.infer<S>>> {
-  const runtime = options.runtime ?? getModelRuntime(options.env ?? process.env);
+  const runtime =
+    options.runtime ??
+    (options.env
+      ? getModelRuntime(options.env)
+      : await (await import("@/lib/settings/model-settings")).getEffectiveModelRuntimeFromDb(
+          process.env,
+        ));
 
   const system = options.system
     ? `${options.system}\n\n${buildJsonInstruction(options.schema)}`

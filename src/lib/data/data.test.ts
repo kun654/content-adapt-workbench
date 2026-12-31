@@ -47,6 +47,8 @@ import {
   clearAllData,
 } from "@/lib/data/clear";
 import { exportLocalData } from "@/lib/data/export";
+import { saveModelSettings } from "@/lib/settings/model-settings";
+import { updateExportScope } from "@/lib/settings/workbench-settings";
 import { deleteProjectData } from "@/lib/data/projects";
 import { isSameOriginRequest } from "@/lib/data/request";
 import {
@@ -471,6 +473,31 @@ describe("本地数据导出", () => {
     expect(text).not.toContain("codeHash");
     expect("connectorTokens" in exported.data).toBe(false);
     expect("connectorPairingCodes" in exported.data).toBe(false);
+  });
+
+  it("导出按范围过滤内容，并在设置范围包含脱敏模型配置与同步偏好", async () => {
+    await createProject({ title: "范围过滤项目", body: "正文" });
+    const db = await getDb();
+    updateExportScope(db, { content: false, schedule: false, data: false, prefs: true });
+    saveModelSettings(db, {
+      provider: "openai",
+      modelName: "gpt-4.1-mini",
+      baseUrl: "https://api.example.com/v1",
+      apiKey: "sk-export-settings-secret-999",
+    });
+
+    const exported = await exportLocalData(new Date("2026-12-30T03:00:00.000Z"));
+    expect(exported.data.projects).toHaveLength(0);
+    expect(exported.data.trafficRecords).toHaveLength(0);
+    expect(exported.data.calendarEntries).toHaveLength(0);
+    expect(exported.data.settings).toMatchObject({
+      assistant: { confirmPublish: true },
+      exportScope: { content: false, schedule: false, data: false, prefs: true },
+      model: { provider: "openai", modelName: "gpt-4.1-mini", apiKeyConfigured: true },
+    });
+    const text = JSON.stringify(exported);
+    expect(text).not.toContain("sk-export-settings-secret-999");
+    expect(text).not.toContain("apiKey\"");
   });
 
   it("导出路由校验来源并返回下载响应", async () => {

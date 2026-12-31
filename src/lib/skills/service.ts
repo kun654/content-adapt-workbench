@@ -10,7 +10,12 @@ import {
   skillVersions,
   skills,
 } from "@/lib/db/schema";
-import { parseSkillMarkdown, SkillValidationError, validateSkillSnapshot } from "./parse";
+import {
+  parseSkillImport,
+  parseSkillMarkdown,
+  SkillValidationError,
+  validateSkillSnapshot,
+} from "./parse";
 import {
   SKILL_APPLIES_TO_VALUES,
   SKILL_PLATFORMS,
@@ -43,6 +48,7 @@ function toSkill(row: SkillRow): Skill {
     body: row.body,
     appliesTo: row.appliesToJson,
     tools: row.toolsJson ?? null,
+    triggerText: row.triggerText,
     enabled: row.enabled,
     version: row.version,
     builtin: row.builtin,
@@ -184,11 +190,15 @@ const customSkillSchema = z.object({
     .max(20, { error: "工具提示不能超过 20 个" })
     .nullable()
     .optional(),
+  triggerText: z.string().trim().max(120, { error: "触发条件不能超过 120 字" }).optional(),
 });
 
 export type CustomSkillInput = z.input<typeof customSkillSchema>;
 
-function normalizeCustomSkill(raw: unknown): SkillSnapshot {
+function normalizeCustomSkillWithTrigger(raw: unknown): {
+  snapshot: SkillSnapshot;
+  triggerText: string;
+} {
   const parsed = customSkillSchema.safeParse(raw);
   if (!parsed.success) {
     throw new SkillError(
@@ -201,7 +211,7 @@ function normalizeCustomSkill(raw: unknown): SkillSnapshot {
       ? parsed.data.slug
       : `custom-${randomUUID().slice(0, 8)}`;
   try {
-    return validateSkillSnapshot({
+    const snapshot = validateSkillSnapshot({
       slug,
       name: parsed.data.name,
       description: parsed.data.description,
@@ -209,6 +219,7 @@ function normalizeCustomSkill(raw: unknown): SkillSnapshot {
       appliesTo: parsed.data.appliesTo,
       tools: parsed.data.tools ?? null,
     });
+    return { snapshot, triggerText: parsed.data.triggerText ?? "" };
   } catch (error) {
     if (error instanceof SkillValidationError) {
       throw new SkillError("validation_error", error.message);
@@ -222,7 +233,12 @@ export function createCustomSkill(
   rawInput: unknown,
   options: { now?: Date } = {},
 ): Skill {
-  const snapshot = normalizeCustomSkill(rawInput);
+  const { snapshot, triggerText } = normalizeCustomSkillWithTrigger(rawInput);
+  const rawEnabled =
+    rawInput && typeof rawInput === "object"
+      ? (rawInput as Record<string, unknown>).enabled
+      : undefined;
+  const enabled = rawEnabled !== false;
   const now = options.now ?? new Date();
   const existing = db.select().from(skills).where(eq(skills.slug, snapshot.slug)).get();
   if (existing) {
@@ -241,7 +257,8 @@ export function createCustomSkill(
             body: snapshot.body,
             appliesToJson: snapshot.appliesTo,
             toolsJson: snapshot.tools,
-            enabled: true,
+            triggerText,
+            enabled,
             version: 1,
             builtin: false,
             createdAt: now,
@@ -281,6 +298,8 @@ export function updateCustomSkill(
     body?: string;
     appliesTo?: string[];
     tools?: string[] | null;
+    triggerText?: string;
+    enabled?: boolean;
   },
   options: { now?: Date } = {},
 ): { skill: Skill; version: SkillVersion } {
@@ -291,14 +310,18 @@ export function updateCustomSkill(
     throw new SkillError("validation_error", "技能版本无效，请刷新页面后重试。");
   }
   const current = snapshotOf(row);
-  const next = normalizeCustomSkill({
+  const normalized = normalizeCustomSkillWithTrigger({
     slug: current.slug,
     name: input.name ?? current.name,
     description: input.description ?? current.description,
     body: input.body ?? current.body,
     appliesTo: input.appliesTo ?? current.appliesTo,
     tools: input.tools === undefined ? current.tools : input.tools,
+    triggerText: input.triggerText === undefined ? row.triggerText : input.triggerText,
   });
+  const next = normalized.snapshot;
+  const nextTriggerText = normalized.triggerText;
+  const nextEnabled = input.enabled === undefined ? row.enabled : input.enabled;
   const now = options.now ?? new Date();
   const nextVersion = row.version + 1;
   const result = db.transaction(
@@ -311,6 +334,8 @@ export function updateCustomSkill(
           body: next.body,
           appliesToJson: next.appliesTo,
           toolsJson: next.tools,
+          triggerText: nextTriggerText,
+          enabled: nextEnabled,
           version: nextVersion,
           updatedAt: now,
         })
@@ -358,6 +383,124 @@ export function setSkillEnabled(
   const updated = db.select().from(skills).where(eq(skills.id, row.id)).get();
   if (!updated) throw new SkillError("not_found", "技能不存在。");
   return toSkill(updated);
+}
+
+export function duplicateSkill(
+  db: Database,
+  input: { skillId: string; name?: string },
+  options: { now?: Date } = {},
+): Skill {
+  const row = db.select().from(skills).where(eq(skills.id, input.skillId)).get();
+  if (!row) throw new SkillError("not_found", "技能不存在。");
+  const baseName = (input.name ?? `${row.name} 副本`).trim();
+  const name = (baseName || `${row.name} 副本`).slice(0, 80);
+  const baseSlug = `${row.slug}-copy`.slice(0, 52);
+  let slug = `${baseSlug}-${randomUUID().slice(0, 4)}`;
+  while (db.select().from(skills).where(eq(skills.slug, slug)).get()) {
+    slug = `${baseSlug}-${randomUUID().slice(0, 4)}`;
+  }
+  const snapshot: SkillSnapshot = {
+    slug,
+    name,
+    description: row.description,
+    body: row.body,
+    appliesTo: [...row.appliesToJson],
+    tools: row.toolsJson ? [...row.toolsJson] : null,
+  };
+  const now = options.now ?? new Date();
+  const id = randomUUID();
+  db.transaction(
+    (tx) => {
+      tx.insert(skills)
+        .values({
+          id,
+          slug,
+          name,
+          description: row.description,
+          body: row.body,
+          appliesToJson: snapshot.appliesTo,
+          toolsJson: snapshot.tools,
+          triggerText: row.triggerText,
+          enabled: true,
+          version: 1,
+          builtin: false,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .run();
+      tx.insert(skillVersions)
+        .values({
+          id: randomUUID(),
+          skillId: id,
+          version: 1,
+          snapshotJson: snapshot,
+          createdAt: now,
+        })
+        .run();
+    },
+    { behavior: "immediate" },
+  );
+  const created = db.select().from(skills).where(eq(skills.id, id)).get();
+  if (!created) throw new SkillError("not_found", "技能复制失败。");
+  return toSkill(created);
+}
+
+export function deleteCustomSkill(db: Database, input: { skillId: string }): { id: string; name: string } {
+  const row = db.select().from(skills).where(eq(skills.id, input.skillId)).get();
+  if (!row) throw new SkillError("not_found", "技能不存在。");
+  if (row.builtin) {
+    throw new SkillError("forbidden", "内置技能不可删除，只能停用或复制为自定义技能。");
+  }
+  db.transaction(
+    (tx) => {
+      tx.delete(skillVersions).where(eq(skillVersions.skillId, row.id)).run();
+      tx.delete(skills).where(eq(skills.id, row.id)).run();
+    },
+    { behavior: "immediate" },
+  );
+  return { id: row.id, name: row.name };
+}
+
+export const SKILL_IMPORT_MAX_BYTES = 64 * 1024;
+
+export function importSkillMarkdown(
+  db: Database,
+  input: { fileName: string; content: string },
+  options: { now?: Date } = {},
+): Skill {
+  const fileName = (input.fileName ?? "").trim();
+  if (!/\.md$/i.test(fileName)) {
+    throw new SkillError("validation_error", "仅支持导入 .md 格式的技能文件（内含 frontmatter）。");
+  }
+  const content = input.content ?? "";
+  if (Buffer.byteLength(content, "utf8") > SKILL_IMPORT_MAX_BYTES) {
+    throw new SkillError("validation_error", "技能文件不能超过 64 KB。");
+  }
+  const baseName = fileName.replace(/\.md$/i, "").trim() || "导入的技能";
+  const slugCandidate = baseName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  const fallbackSlug = /^[a-z0-9][a-z0-9-]{1,63}$/.test(slugCandidate)
+    ? slugCandidate
+    : `imported-${randomUUID().slice(0, 6)}`;
+  try {
+    const imported = parseSkillImport(content, { slug: fallbackSlug, name: baseName.slice(0, 80) });
+    return createCustomSkill(
+      db,
+      {
+        ...imported.snapshot,
+        triggerText: imported.triggerText,
+        enabled: true,
+      },
+      options,
+    );
+  } catch (error) {
+    if (error instanceof SkillValidationError) {
+      throw new SkillError("validation_error", error.message);
+    }
+    throw error;
+  }
 }
 
 export function detectRunScenarios(input: string): string[] {

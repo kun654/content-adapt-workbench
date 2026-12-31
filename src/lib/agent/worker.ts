@@ -5,13 +5,13 @@ import { count, eq } from "drizzle-orm";
 import {
   AI_ERROR_LABELS,
   detectAiErrorKind,
-  getModelRuntime,
   type AssistantMessage,
   type Message,
   type ModelRuntime,
   type RuntimeStreamFn,
 } from "@/lib/ai";
 import { getDb } from "@/lib/db";
+import { getEffectiveModelRuntime } from "@/lib/settings/model-settings";
 import { agentJobs, toolCalls } from "@/lib/db/schema";
 import { budgetViolationMessage, evaluateBudgets } from "@/lib/observability/budget";
 import { createJsonLogger, type JsonLogger } from "@/lib/observability/logger";
@@ -89,7 +89,7 @@ export async function runWorkerOnce(options: RunWorkerOnceOptions = {}): Promise
   const clock = options.clock ?? (() => new Date());
   const owner = options.owner ?? createWorkerOwner();
   const db = options.db ?? (await getDb());
-  const runtime = options.runtime ?? getModelRuntime(env);
+  const runtime = options.runtime ?? getEffectiveModelRuntime(db, env);
   const logger = options.logger ?? createJsonLogger();
   const trace =
     options.trace ??

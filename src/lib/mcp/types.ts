@@ -31,6 +31,7 @@ export type McpDataSource = {
   id: string;
   name: string;
   kind: "mcp";
+  description: string;
   config: McpServerConfig;
   enabled: boolean;
   status: McpSourceStatus;
@@ -56,6 +57,7 @@ export type McpDataSourcePublic = {
   id: string;
   name: string;
   kind: "mcp";
+  description: string;
   transport: "stdio";
   command: string;
   args: string[];

@@ -1,4 +1,9 @@
-export { parseSkillMarkdown, validateSkillSnapshot, SkillValidationError } from "./parse";
+export {
+  parseSkillMarkdown,
+  parseSkillImport,
+  validateSkillSnapshot,
+  SkillValidationError,
+} from "./parse";
 export {
   SkillError,
   ensureBuiltinSkills,
@@ -7,6 +12,10 @@ export {
   listSkillVersions,
   createCustomSkill,
   updateCustomSkill,
+  duplicateSkill,
+  deleteCustomSkill,
+  importSkillMarkdown,
+  SKILL_IMPORT_MAX_BYTES,
   setSkillEnabled,
   detectRunScenarios,
   detectPlatformsInInput,

@@ -46,7 +46,7 @@ describe("isTabActive", () => {
   it("uses exact matching for overview tabs", () => {
     expect(isTabActive("/data", DATA_TABS[0])).toBe(true);
     expect(isTabActive("/data/trend", DATA_TABS[0])).toBe(false);
-    expect(isTabActive("/settings/connections", SETTINGS_TABS[0])).toBe(true);
+    expect(isTabActive("/settings/model", SETTINGS_TABS[0])).toBe(true);
     expect(isTabActive("/settings/skills", SETTINGS_TABS[0])).toBe(false);
   });
 

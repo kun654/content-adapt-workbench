@@ -90,7 +90,8 @@ test("运营技能：内置列表、自定义技能版本、启用注入 PromptP
   page,
 }) => {
   await page.goto("/settings/skills");
-  await expect(page.getByRole("heading", { name: "技能提示词", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "设置", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "技能", level: 2 })).toBeVisible();
   for (const name of ["小红书运营", "公众号长文", "多平台改写", "运营周报", "发布前合规检查"]) {
     await expect(
       page.getByTestId("skill-item").filter({ hasText: name }),
@@ -98,7 +99,9 @@ test("运营技能：内置列表、自定义技能版本、启用注入 PromptP
   }
   await assertNoHorizontalOverflow(page);
 
-  const createForm = page.getByTestId("skill-create-form");
+  await page.getByRole("button", { name: "新建技能" }).click();
+  const createModal = page.getByTestId("skill-create-modal");
+  const createForm = createModal.getByTestId("skill-create-form");
   await createForm.getByLabel("技能名称").fill("E2E 标记技能");
   await createForm.getByLabel("唯一标识（slug，用于内部识别，可选）").fill("e2e-marker-skill");
   await createForm.getByLabel("描述").fill("E2E 注入测试");
@@ -106,7 +109,8 @@ test("运营技能：内置列表、自定义技能版本、启用注入 PromptP
     .getByLabel("技能正文（Markdown 提示词）")
     .fill("请始终用一句话回答。E2E_SKILL_MARKER_SKILL_123");
   await createForm.getByRole("button", { name: "保存技能" }).click();
-  await expect(createForm.getByText(/已创建/)).toBeVisible();
+  await expect(createModal).toHaveCount(0);
+  await expect(page.getByTestId("skills-notice")).toContainText("已创建");
 
   const item = page.getByTestId("skill-item").filter({ hasText: "e2e-marker-skill" });
   await expect(item).toContainText("E2E 标记技能");
@@ -114,20 +118,24 @@ test("运营技能：内置列表、自定义技能版本、启用注入 PromptP
   await expect(item).toContainText("已启用");
 
   // 编辑自定义技能递增版本并保留版本历史
-  const editForm = item.getByTestId("skill-edit-form");
-  await item.locator("summary", { hasText: "编辑技能" }).click();
+  await item.getByRole("button", { name: "编辑", exact: true }).click();
+  const editModal = page.getByTestId("skill-edit-modal");
+  const editForm = editModal.getByTestId("skill-edit-form");
   await editForm.getByLabel("技能名称").fill("E2E 标记技能 v2");
   await editForm.getByLabel("技能正文（Markdown 提示词）").fill(
     "请始终用一句话回答。E2E_SKILL_MARKER_SKILL_123 v2",
   );
   await editForm.getByRole("button", { name: "保存修改" }).click();
-  await expect(editForm.getByText(/已保存为 v2/)).toBeVisible();
+  await expect(editModal).toHaveCount(0);
+  await expect(page.getByTestId("skills-notice")).toContainText("已保存为 v2");
   await expect(item).toContainText("v2");
-  await item.locator("summary", { hasText: "版本历史" }).click();
-  const history = item.getByLabel("技能版本历史");
+  await item.getByRole("button", { name: "编辑", exact: true }).click();
+  await editModal.locator("summary", { hasText: "版本历史" }).click();
+  const history = editModal.getByLabel("技能版本历史");
   await expect(history).toContainText("v2");
   await expect(history).toContainText("v1");
   await expect(history).toContainText("E2E 注入测试");
+  await editModal.getByRole("button", { name: "关闭" }).click();
 
   // 新建项目运行：PromptPlan 注入技能正文，假模型回显标记
   await createProject(page, "技能注入项目", "母稿正文。");
@@ -145,7 +153,7 @@ test("运营技能：内置列表、自定义技能版本、启用注入 PromptP
   // 停用技能后新运行不再注入
   await page.goto("/settings/skills");
   const disableItem = page.getByTestId("skill-item").filter({ hasText: "e2e-marker-skill" });
-  await disableItem.getByRole("button", { name: "停用", exact: true }).click();
+  await disableItem.getByRole("switch", { name: "启用 E2E 标记技能 v2" }).click();
   await expect(disableItem).toContainText("已停用");
 
   await createProject(page, "技能停用项目", "另一篇母稿。");
@@ -165,8 +173,11 @@ test("MCP 数据源：添加不回显 env、测试连接、保存授权、写入
   const fixturePath = path.resolve(process.cwd(), "scripts/mcp-fixture-server.mjs");
 
   await page.goto("/settings/data-sources");
-  await expect(page.getByRole("heading", { name: "MCP 数据源", level: 1 })).toBeVisible();
-  const createForm = page.getByTestId("data-source-create-form");
+  await expect(page.getByRole("heading", { name: "设置", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "MCP 服务", level: 2 })).toBeVisible();
+  await page.getByRole("button", { name: "添加 MCP", exact: true }).click();
+  const createModal = page.getByTestId("mcp-create-modal");
+  const createForm = createModal.getByTestId("data-source-create-form");
   await createForm.getByLabel("数据源名称").fill("E2E 夹具数据源");
   await createForm.getByLabel("启动命令").fill(process.execPath);
   await createForm.getByLabel("启动参数（每行一个）").fill(fixturePath);
@@ -174,7 +185,8 @@ test("MCP 数据源：添加不回显 env、测试连接、保存授权、写入
     .getByLabel("环境变量（每行 KEY=VALUE，可选）")
     .fill(`FIXTURE_LOG_PATH=${logPath}\nFIXTURE_ACCOUNT_NOTE=${secret}\nFIXTURE_SLOW_MS=700`);
   await createForm.getByRole("button", { name: "添加数据源" }).click();
-  await expect(createForm.getByText(/已添加/)).toBeVisible();
+  await expect(createModal).toHaveCount(0);
+  await expect(page.getByTestId("mcp-notice")).toContainText("已添加");
 
   const item = page.getByTestId("data-source-item").filter({ hasText: "E2E 夹具数据源" });
   await expect(item).toContainText("FIXTURE_ACCOUNT_NOTE");
@@ -187,6 +199,7 @@ test("MCP 数据源：添加不回显 env、测试连接、保存授权、写入
 
   await item.getByRole("button", { name: "测试连接" }).click();
   await expect(item).toContainText("状态：已连接");
+  await item.locator("summary", { hasText: "工具授权与高级信息" }).click();
   const grantsForm = item.getByTestId("data-source-grants-form");
   await expect(grantsForm.getByTestId("grant-tool-item")).toHaveCount(4);
   await expect(grantsForm.getByLabel("启用 search_public_notes")).toBeChecked();

@@ -1,5 +1,6 @@
 import { getWorkerAvailability } from "@/lib/agent/worker-heartbeat";
-import { getPublicModelConfig, type ModelEnv } from "@/lib/ai/config";
+import type { ModelEnv } from "@/lib/ai/config";
+import { getEffectivePublicModelConfigFromDb } from "@/lib/settings/model-settings";
 import { getDb } from "@/lib/db";
 
 export type WorkbenchAiAvailability = {
@@ -13,7 +14,7 @@ export type WorkbenchAiAvailability = {
 export async function getWorkbenchAiAvailability(
   env: ModelEnv = process.env,
 ): Promise<WorkbenchAiAvailability> {
-  const model = getPublicModelConfig(env);
+  const model = await getEffectivePublicModelConfigFromDb(env);
   let workerAvailable = false;
   try {
     const db = await getDb();

@@ -110,3 +110,32 @@ export function parseSkillMarkdown(source: string): SkillSnapshot {
     tools: toolsRaw === undefined ? null : parseListValue(toolsRaw),
   });
 }
+
+export type ImportedSkill = {
+  snapshot: SkillSnapshot;
+  triggerText: string;
+};
+
+/** 解析导入的 .md 技能文件：frontmatter 至少含 name，其余给出安全默认值。 */
+export function parseSkillImport(
+  source: string,
+  fallback: { slug: string; name: string },
+): ImportedSkill {
+  const normalized = source.replace(/^﻿/, "");
+  const match = normalized.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!match) {
+    throw new SkillValidationError("技能文件缺少 frontmatter（--- ... ---）。");
+  }
+  const fields = parseFrontmatter(match[1]);
+  const toolsRaw = fields.tools;
+  const snapshot = validateSkillSnapshot({
+    slug: fields.slug || fallback.slug,
+    name: fields.name || fallback.name,
+    description: fields.description ?? "",
+    body: match[2],
+    appliesTo: fields.applies_to ? parseListValue(fields.applies_to) : ["chat"],
+    tools: toolsRaw === undefined ? null : parseListValue(toolsRaw),
+  });
+  const triggerText = (fields.trigger ?? fields.trigger_text ?? "").trim().slice(0, 120);
+  return { snapshot, triggerText };
+}

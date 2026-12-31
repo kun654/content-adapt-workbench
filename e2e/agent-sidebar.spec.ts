@@ -241,8 +241,11 @@ test("全局助手侧栏：默认新会话、记忆置顶撤销、会话切换�
 
   // 执行模式默认值移到设置页并保存在浏览器，侧栏只读展示
   await page.goto("/settings/model");
-  await expect(page.getByRole("heading", { name: "AI 助手", level: 1 })).toBeVisible();
-  await page.getByLabel("默认执行模式").selectOption("explore");
+  await expect(page.getByRole("heading", { name: "AI 助手", level: 2 })).toBeVisible();
+  await page
+    .getByRole("group", { name: "默认执行模式" })
+    .getByRole("button", { name: "只读", exact: true })
+    .click();
   expect(
     await page.evaluate(() =>
       window.localStorage.getItem("workbench:agent-execution-mode"),

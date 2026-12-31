@@ -19,9 +19,11 @@ import {
   type Usage,
 } from "@earendil-works/pi-ai";
 import { openAICompletionsApi } from "@earendil-works/pi-ai/api/openai-completions.lazy";
+import { anthropicMessagesApi } from "@earendil-works/pi-ai/api/anthropic-messages.lazy";
 import {
   loadModelConfig,
   ModelConfigError,
+  type ModelConfigState,
   type ModelEnv,
   type ModelProvider,
   type PublicModelConfig,
@@ -564,8 +566,62 @@ function createFakeRuntime(
   return handle;
 }
 
-export function getModelRuntime(env: ModelEnv = process.env): ModelRuntime {
-  const state = loadModelConfig(env);
+
+function createAnthropicRuntime(
+  config: ResolvedModelConfig,
+  publicConfig: PublicModelConfig,
+): ModelRuntime {
+  if (!config.baseUrl || !config.apiKey) {
+    throw new ModelConfigError("Anthropic 配置不完整。");
+  }
+  const model: Model<"anthropic-messages"> = {
+    id: config.modelName,
+    name: config.modelName,
+    api: "anthropic-messages",
+    provider: "anthropic",
+    baseUrl: config.baseUrl,
+    reasoning: false,
+    input: ["text"],
+    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    contextWindow: 200000,
+    maxTokens: 4096,
+  };
+  const apiKey = config.apiKey;
+  const provider = createProvider({
+    id: "anthropic",
+    name: "Anthropic",
+    baseUrl: config.baseUrl,
+    auth: {
+      apiKey: {
+        name: "Anthropic API Key",
+        resolve: async () => ({ auth: { apiKey }, source: "ANTHROPIC_API_KEY" }),
+      },
+    },
+    models: [model],
+    api: anthropicMessagesApi(),
+  });
+  const models = createModels();
+  models.setProvider(provider);
+  const rawStream = (
+    requestModel: Model<Api>,
+    context: Context,
+    options?: SimpleStreamOptions,
+  ) => models.streamSimple(requestModel, context, options);
+  return buildRuntime({
+    provider: "anthropic",
+    modelName: config.modelName,
+    publicConfig,
+    model,
+    secretApiKey: config.apiKey,
+    rawStream,
+  });
+}
+
+export function getModelRuntimeForState(
+  state: ModelConfigState,
+  options: { env?: ModelEnv } = {},
+): ModelRuntime {
+  const env = options.env ?? process.env;
   if (!state.config) {
     throw new ModelConfigError(state.publicConfig.error ?? "模型配置无效。");
   }
@@ -586,7 +642,14 @@ export function getModelRuntime(env: ModelEnv = process.env): ModelRuntime {
     }
     return createFakeRuntime(state.config, state.publicConfig);
   }
+  if (state.config.provider === "anthropic") {
+    return createAnthropicRuntime(state.config, state.publicConfig);
+  }
   return createOpenAICompatibleRuntime(state.config, state.publicConfig);
+}
+
+export function getModelRuntime(env: ModelEnv = process.env): ModelRuntime {
+  return getModelRuntimeForState(loadModelConfig(env), { env });
 }
 
 export function createFakeModelRuntime(options: FakeModelOptions = {}): FakeModelRuntime {

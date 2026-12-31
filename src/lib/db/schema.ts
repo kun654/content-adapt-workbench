@@ -38,6 +38,7 @@ import type {
   McpSourceStatus,
 } from "../mcp/types";
 import type { SkillSnapshot } from "../skills/types";
+import type { ModelSettingProvider, SyncMode } from "../settings/types";
 import type {
   InspirationKind,
   InspirationSourceType,
@@ -709,6 +710,7 @@ export const skills = sqliteTable(
     body: text("body").notNull(),
     appliesToJson: text("applies_to_json", { mode: "json" }).$type<string[]>().notNull(),
     toolsJson: text("tools_json", { mode: "json" }).$type<string[] | null>(),
+    triggerText: text("trigger_text").notNull().default(""),
     enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
     version: integer("version").notNull().default(1),
     builtin: integer("builtin", { mode: "boolean" }).notNull().default(false),
@@ -742,6 +744,7 @@ export const dataSources = sqliteTable(
     name: text("name").notNull(),
     kind: text("kind").$type<"mcp">().notNull().default("mcp"),
     configJson: text("config_json", { mode: "json" }).$type<McpServerConfig>().notNull(),
+    description: text("description").notNull().default(""),
     enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
     status: text("status").$type<McpSourceStatus>().notNull().default("untested"),
     lastError: text("last_error"),
@@ -870,3 +873,35 @@ export const inspirationItems = sqliteTable(
     index("inspiration_items_created_at_idx").on(table.createdAt),
   ],
 );
+
+export const workbenchSettings = sqliteTable("workbench_settings", {
+  id: text("id").primaryKey(),
+  assistantShowPoints: integer("assistant_show_points", { mode: "boolean" }).notNull().default(true),
+  assistantAttachProject: integer("assistant_attach_project", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  assistantConfirmPublish: integer("assistant_confirm_publish", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  syncMode: text("sync_mode").$type<SyncMode>().notNull().default("daily"),
+  syncTimesJson: text("sync_times_json", { mode: "json" }).$type<string[]>().notNull(),
+  syncIntervalHours: integer("sync_interval_hours").notNull().default(4),
+  syncScopeContent: integer("sync_scope_content", { mode: "boolean" }).notNull().default(true),
+  syncScopeFollowers: integer("sync_scope_followers", { mode: "boolean" }).notNull().default(true),
+  syncScopeComments: integer("sync_scope_comments", { mode: "boolean" }).notNull().default(false),
+  exportContent: integer("export_content", { mode: "boolean" }).notNull().default(true),
+  exportSchedule: integer("export_schedule", { mode: "boolean" }).notNull().default(true),
+  exportData: integer("export_data", { mode: "boolean" }).notNull().default(true),
+  exportPrefs: integer("export_prefs", { mode: "boolean" }).notNull().default(false),
+  autoBackup: integer("auto_backup", { mode: "boolean" }).notNull().default(true),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+});
+
+export const modelSettings = sqliteTable("model_settings", {
+  id: text("id").primaryKey(),
+  provider: text("provider").$type<ModelSettingProvider>().notNull().default("demo"),
+  modelName: text("model_name").notNull().default("workbench-preview"),
+  baseUrl: text("base_url").notNull().default(""),
+  apiKey: text("api_key").notNull().default(""),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+});
