@@ -44,7 +44,7 @@ export function MemoryCreateForm({
   const [content, setContent] = useState("");
   const [confidence, setConfidence] = useState("0.5");
   const [importance, setImportance] = useState("3");
-  const [expiresAt, setExpiresAt] = useState("");
+  const [expiresAt] = useState("");
 
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
@@ -186,7 +186,7 @@ export function MemoryEditForm({
   const [content, setContent] = useState(entry.content);
   const [confidence, setConfidence] = useState(String(entry.confidence));
   const [importance, setImportance] = useState(String(entry.importance));
-  const [expiresAt, setExpiresAt] = useState(
+  const [expiresAt] = useState(
     entry.expiresAt ? toDateTimeLocalValue(entry.expiresAt) : "",
   );
 

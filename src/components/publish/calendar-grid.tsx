@@ -1,9 +1,12 @@
 "use client";
 
+import { PlatformDot, StatusDot } from "@/components/shared/platform-badge";
+import { ProjectThumbnail } from "@/components/shared/project-thumbnail";
 import {
   CALENDAR_WEEKDAYS,
   formatDayNumber,
 } from "@/lib/shared/format";
+import type { UnifiedStatus } from "@/lib/shared/platform-theme";
 
 export type CalendarEntryView = {
   id: string;
@@ -16,13 +19,9 @@ export type CalendarEntryView = {
   dateKey: string;
   receiptStatus: "pending" | "published" | "partial";
   receiptStatusLabel: string;
+  unifiedStatus: UnifiedStatus;
+  coverUrl?: string | null;
 };
-
-function dotClass(status: CalendarEntryView["receiptStatus"]): string {
-  if (status === "published") return "bg-[var(--color-success)]";
-  if (status === "partial") return "bg-[var(--color-warning)]";
-  return "bg-[var(--color-brand)]";
-}
 
 export function CalendarGrid({
   weeks,
@@ -102,17 +101,27 @@ export function CalendarGrid({
                         className="block min-w-0 rounded-[10px] border border-border/60 bg-card px-1 py-1 text-[12px] leading-tight"
                       >
                         <span className="flex min-w-0 items-center gap-1">
-                          <span
-                            aria-hidden="true"
-                            className={`size-1.5 shrink-0 rounded-full ${dotClass(entry.receiptStatus)}`}
+                          <ProjectThumbnail
+                            title={entry.projectTitle}
+                            coverUrl={entry.coverUrl}
+                            platform={entry.platform}
+                            size="xs"
+                            className="shrink-0"
                           />
+                          <PlatformDot platform={entry.platform} size="sm" />
                           <span className="truncate font-medium">{entry.projectTitle}</span>
                         </span>
                         <span className="mt-0.5 flex min-w-0 items-center justify-between gap-1 text-[12px] text-muted-foreground">
                           <span className="truncate">{entry.platformName}</span>
-                          <span className="shrink-0 tabular-nums">{entry.timeLabel}</span>
+                          <span className="inline-flex shrink-0 items-center gap-1">
+                            <StatusDot
+                              status={entry.unifiedStatus}
+                              showLabel={false}
+                              className="text-[12px]"
+                            />
+                            <span className="tabular-nums">{entry.timeLabel}</span>
+                          </span>
                         </span>
-                        <span className="sr-only">{entry.receiptStatusLabel}</span>
                       </span>
                     ))}
                   </span>

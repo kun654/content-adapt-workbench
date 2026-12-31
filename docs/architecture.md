@@ -59,15 +59,16 @@ src/
 │   └── xray/                  #   运行可观测页 `/xray`、`/xray/[runId]`（票 17 已落地）
 ├── components/                # 表现层：只接收 props、不直接查库
 │   ├── ui/                    #   shadcn 基础组件
-│   ├── layout/                #   AppShell（票 31 全局助手开关/宽度/悬浮按钮）、SectionTabs、PageHeader、DemoBadge、PendingPanel/PendingBadge、NAV_ITEMS 与 resolveActiveNav 纯函数
-│   ├── dashboard/             #   真实流量汇总 + 确定性演示数据（demo-data/demo-overview/demo-trend-chart/demo-platform-cards/sparkline）
+│   ├── layout/                #   AppShell（票 31/33 全局助手浮层、移动底栏、空间切换）、SectionTabs、PageHeader、DemoBadge、PendingPanel/PendingBadge、NAV_ITEMS 与 resolveActiveNav 纯函数
+│   ├── shared/                #   票 34 全站复用：platform-badge.tsx（PlatformDot/PlatformBadge/StatusDot）、project-thumbnail.tsx（ProjectThumbnail）
+│   ├── dashboard/             #   票 34 数据页：data-dashboard.tsx、kpi-row、platform-share-bar、stacked-trend-chart、data-conclusions、platform-compare-table、content-matrix、sparkline、count-up-*、demo-data/demo-model/real-model、platform-accent
 │   ├── hot/                   #   热榜聚合与行业新闻演示数据及筛选组件
 │   └── projects/  content/  publish/  review/  agent/（全局 AssistantSidebar）  settings/（SettingsNav/SettingsSection/ExecutionModeSetting）  research/  comments/  xray/
 ├── test/                      # 测试公共设施（database.ts：临时 SQLite 测试库）
 ├── worker.ts                  # Worker 进程入口（npm run worker，可选）
 └── lib/                       # 核心代码，按领域纵向切分
     ├── db/                    # 基础设施：schema、连接、迁移、备份、SQLite 错误判断（errors.ts）
-    ├── shared/                # 跨领域无依赖工具（format、forms、links、time）
+    ├── shared/                # 跨领域无依赖工具（format、forms、links、time、票 34 platform-theme.ts 平台视觉/状态 token）
     ├── projects/              # 领域：内容项目基础 CRUD
     ├── content/               # 领域：平台版本、规则检查、发布包（无 Agent）
     ├── assets/                # 基础设施：素材存储接口 + 本地实现
@@ -184,13 +185,14 @@ src/
 | `src/app/globals.css`、`components/ui/*`、`components/layout/*` 与全站类名归一化 | 28 按 Apple Design Skill 统一全站视觉样式（已完成） |
 | `components/dashboard/{count-up-format.ts,count-up-number.tsx,platform-accent.ts}`、`globals.css`、`components/dashboard/{demo-overview,dashboard-traffic,dashboard-platforms,dashboard-queue}.tsx` | 29 数据大屏数字滚动与卡片动效优化（已完成） |
 | `components/dashboard/{demo-data.ts,demo-overview.tsx,demo-trend-chart.tsx,demo-platform-cards.tsx}`、`globals.css`、`app/(main)/data/page.tsx` | 30 数据大屏双趋势大组件与平台 3D 翻转卡片（已完成） |
+| `lib/shared/platform-theme.ts`、`components/shared/{platform-badge,project-thumbnail}.tsx`、`components/layout/*`、`app/(main)/{workspace,calendar,data,hot,settings}`、`components/dashboard/*`、`components/agent/agent-sidebar.tsx` | 33 创作者体验 UI 重构（已完成）；34 创作工作台视觉升级（已完成） |
 | `lib/observability` + `app/xray` + `components/xray` + `lib/agent/approval-trace.ts` | 17 可观测与成本（已完成） |
 | `lib/eval` + `evals/cases/` + `scripts/run-eval.ts` | 18 评测框架与 Golden Cases（已完成） |
 | `lib/data` | 19 本地数据导出与清空（已完成） |
 | `Dockerfile`、`compose.yaml`、`.dockerignore`、`docker/entrypoint.sh`、`src/lib/db/migrations.ts`、`src/app/api/health`、`.github/workflows/ci.yml` | 20 开源部署与 CI（已完成） |
 | `docs/career/` | 21 求职材料（架构讲解、Claim–Evidence、面试问答、演示脚本、简历三版） |
 
-## 6. 当前已落地（票 01–32）
+## 6. 当前已落地（票 01–34）
 
 - `src/app`（主页面在 `(main)/` 路由组：`/` 重定向到数据大屏 `/data`、workspace、calendar、comments、agent、hot、hot/news、reports、research、settings 总览与 6 个设置子页，共享 `(main)/layout.tsx` 的 `AppShell`；`projects/*` 共用 `projects/layout.tsx` 的 `AppShell`；单用户免登录）、`src/components`（layout、projects、content、publish、connector、dashboard、hot、data、reports、settings、agent、memory、skills、data-sources、research、comments、ui）、`src/test/database.ts`。
 - `src/lib/db`（SQLite + Drizzle + 迁移 + 备份脚本）、`src/lib/projects`、`src/lib/shared`（含 `time.ts` 本地时区解析/UTC 转换）。
@@ -224,4 +226,5 @@ src/
 - 求职材料（票 21）：`docs/career/`（`README.md` 索引、`architecture.md` 面试讲解版、`claims-evidence.md` 声明–代码–测试–边界账本、`interview-qa.md` 业务五问与技术追问、`demo-script.md` 5–10 分钟演示脚本、`resume.md` 三版简历描述）；仅文档，不改业务代码。
 - 全局助手侧边栏与设置中心左右布局（票 31）：`src/components/layout/app-shell.tsx` 持有助手打开状态与宽度（`useSyncExternalStore` 订阅 `localStorage` 键 `workbench:assistant-width`），条件渲染全局 `AssistantSidebar`（`src/components/agent/agent-sidebar.tsx` 重写；顶部「已记住」自动记忆与撤销、项目/会话选择默认新会话、新会话按钮、技能/MCP 手动选择、只读执行模式、进行中会话提示、底部仅输入框与发送；桌面左缘 `role="separator"` 拖拽/键盘 360–760px、打开时 `.app-content` 预留 `--assistant-width`，手机全屏；关闭卸载重置并断开 SSE）；`/agent` 重定向 `/data`，主导航收敛为发布/数据/热点三项，项目页移除内嵌侧栏与「已记住」卡片；`src/lib/agent/execution-mode.ts` 浏览器偏好读写与宽度 clamp；`GET /api/projects`、`POST /api/projects/[projectId]/memories/forget`；`getProjectChatState` 扩展 `memories`/`availableSkills`/`availableDataSources`；`createAgentRun` 支持 `skillIds`/`dataSourceIds`（`resolveSkillsForRun` 按已启用技能过滤，MCP 仅注册所选已启用数据源的有效授权工具）；设置中心 `src/app/(main)/settings/layout.tsx` + `SettingsNav` 左侧菜单（模型设置/平台/MCP 数据源/技能/记忆/数据与导入）+ 平面 `SettingsSection`，`/settings` 重定向 `/settings/model`，模型设置新增本机执行模式选择（仅影响新运行）；连接器 `connector/state.ts` 增加 `disabledPlatforms`（4 平台 id 白名单）与 `ConnectorRuntime.setPlatformDisabled`，`openLogin`/`sync`/`syncComments` 拒绝禁用平台并返回中文原因，`createSyncScheduler` 通过 `isDisabled` 跳过定时同步，`/status` 返回 `disabledPlatforms`、新增 `POST /platform-state`，工作台 `setPlatformDisabledAction` 与 `PlatformCard` 禁用/启用；`next.config.ts` 关闭 `devIndicators`。
 - 默认会话（票 32）：迁移 `drizzle/0017_default_session_runs.sql` 重建 `agent_runs` 使 `project_id` 可空（保留外键 `ON DELETE cascade` 与 3 个索引）；`createAgentRun` 支持 `projectId` 缺省/`null`，默认会话注册表 `createConversationToolRegistry`/`createConversationRuntimeToolRegistry` 仅包含记忆/风格偏好工具与已授权 MCP 工具，Worker 对无项目运行按 PromptPlan 快照重建该注册表，工具上下文以空字符串作为项目哨兵；记忆工具在无项目上下文拒绝项目级保存/检索并拒绝跨项目更新/删除，`search_memories` 默认仅 `scope=global`，`buildMemoryPromptContext` 对默认会话仅检索全局记忆；`resolveSkillsForRun` 项目可选，`buildPromptPlan` 生成默认会话摘要与系统规则；`proposeExternalAction.projectId` 可为 `null`；自动抽取跳过默认会话的项目级候选；`GET /api/chat` 与 `getDefaultChatState` 返回 `projectId: null` 的默认会话状态（仅 `project_id IS NULL` 运行、`memories: []`），`ProjectChatState`/`RunStatusView`/xray 摘要接受空项目且 `/xray` 默认会话不渲染 `/projects/null` 链接；助手侧栏项目面板新增「默认会话（不绑定任何项目）」选项，「新会话」可选择项目或默认，默认会话可发送、审批、停止并按日期分组查看历史；`src/lib/ai/fake-scripts.ts` 的 `e2e-writing` 在无项目 ID 时返回文本回复或在「请记住」时调用全局 `save_memory`。测试：`src/lib/agent/default-session.test.ts`、`src/lib/mcp/mcp.test.ts`、`src/lib/ai/runtime.test.ts`、`e2e/agent-sidebar.spec.ts`。
-- 下一步：票 01–32 与票 21 求职材料（`docs/career/`）均已完成；票 29/30/31/32 改动保留在工作区待用户确认后提交；票 07/09/23 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0，评论页配置同为待核对初始配置）；对外投递前待用户确认简历措辞与仓库是否公开。
+- 创作者体验 UI 重构与视觉升级（票 33/34，仅 UI/文案/交互层，无 schema/迁移/API 契约/业务领域变更）：票 33 将主导航收敛为 内容 `/workspace` / 日历 `/calendar` / 数据 `/data` / 热点 `/hot` + 设置，新增「演示空间 / 我的数据」cookie 空间模式（`lib/shared/space-mode`，开发默认演示、生产默认真实）、全局助手固定浮层（桌面 440px，无拖拽/主内容挤压）、日历月/周主视图 + 日期抽屉 + 只读排期、项目详情四步导航（主稿 / 平台版本 / 排期 / 发布结果）与折叠 AI 检查、数据页删发布队列/提醒并移除演示运营提示、全站创作者术语。票 34 新增唯一平台视觉源 `src/lib/shared/platform-theme.ts`（8 平台颜色/图标/简称 + 状态映射 `published/pending/scheduled/error`），`globals.css` 补齐 `--platform-bilibili/youtube/x/course`；`components/shared/{platform-badge,project-thumbnail}.tsx` 全站复用（内容主卡/列表、日历格子与抽屉、数据页徽标/图表/表格、平台版本、排期、发布结果）；`lib/assets/service.ts` 提供 `listProjectCoverAssets`/`assetFileUrl` 只读封面；内容页「当前项目」主卡 + 3 个关键数字 + 紧凑列表；数据页由 `lib/dashboard/{analytics,real-model}.ts` 与 `components/dashboard/{data-dashboard,kpi-row,platform-share-bar,stacked-trend-chart,data-conclusions,platform-compare-table,content-matrix,demo-data,demo-model,sparkline}.tsx` 组成（纯函数结论、手写 SVG 堆叠趋势、sparkline 平台表、每期 × 平台矩阵/列表切换），演示/真实只切换数据源，真实无画像/无粉丝总量时如实空态与「粉丝净增」标签；删除翻转卡片 E2E 并新增 `e2e/visual-upgrade.spec.ts`（含 1440/1280/390 截图与无横向滚动/无竖排检查）与 `src/lib/shared/platform-theme.test.ts`、`src/lib/dashboard/analytics.test.ts`；详见 `docs/design-system.md`。
+- 下一步：票 01–34 与票 21 求职材料（`docs/career/`）均已完成；票 33/34 及此前票 29–32 改动保留在工作区待用户确认后提交（最近提交 `d5d2aa7`）；票 07/09/23 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0，评论页配置同为待核对初始配置）；对外投递前待用户确认简历措辞与仓库是否公开。

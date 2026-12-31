@@ -10,6 +10,7 @@ import {
   type PublishAssistActionState,
 } from "@/app/actions/publish";
 import { CopyButton } from "@/components/publish/copy-button";
+import { PlatformBadge } from "@/components/shared/platform-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   PREFILL_FIELD_STATUS_LABELS,
@@ -296,7 +297,7 @@ export function PublishAssistSection({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 className="text-base font-semibold tracking-tight">
-                  {config.displayName}
+                  <PlatformBadge platform={config.platform} />
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   可自动预填：{config.prefillableFields.map((key) => FIELD_LABELS[key] ?? key).join("、")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FlaskConical, UserRound } from "lucide-react";
 import { cn } from "cn";
@@ -22,17 +22,16 @@ export function SpaceModeSwitch({
   className?: string;
 }) {
   const router = useRouter();
-  const [current, setCurrent] = useState(mode);
-
-  useEffect(() => {
-    setCurrent(mode);
-  }, [mode]);
+  const [override, setOverride] = useState<{ from: SpaceMode; value: SpaceMode } | null>(
+    null,
+  );
+  const current = override && override.from === mode ? override.value : mode;
 
   if (!demoEnabled) return null;
 
   const select = (next: SpaceMode) => {
     if (next === current) return;
-    setCurrent(next);
+    setOverride({ from: mode, value: next });
     writeSpaceMode(next);
     router.refresh();
   };

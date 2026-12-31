@@ -1,19 +1,22 @@
 export function Sparkline({
   values,
   label,
+  color = "var(--color-brand)",
   className,
 }: {
   values: number[];
   label: string;
+  color?: string;
   className?: string;
 }) {
   const width = 120;
   const height = 34;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+  const safeValues = values.length > 0 ? values : [0, 0];
+  const min = Math.min(...safeValues);
+  const max = Math.max(...safeValues);
   const span = max - min || 1;
-  const coords = values.map((value, index) => ({
-    x: values.length <= 1 ? width / 2 : (index / (values.length - 1)) * width,
+  const coords = safeValues.map((value, index) => ({
+    x: safeValues.length <= 1 ? width / 2 : (index / (safeValues.length - 1)) * width,
     y: height - 3 - ((value - min) / span) * (height - 6),
   }));
   const line = coords
@@ -30,16 +33,16 @@ export function Sparkline({
       preserveAspectRatio="none"
       role="img"
       aria-label={label}
-      className={className ?? "h-8 w-24"}
+      className={className ?? "h-8 w-20"}
     >
       <title>{label}</title>
-      {coords.length > 0 ? (
+      {values.length > 0 ? (
         <>
-          <path d={area} fill="var(--color-brand-soft)" />
+          <path d={area} fill={color} fillOpacity="0.12" />
           <path
             d={line}
             fill="none"
-            stroke="var(--color-brand)"
+            stroke={color}
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"

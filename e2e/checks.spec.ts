@@ -4,13 +4,13 @@ import { assertNoHorizontalOverflow, createProject, uniqueTitle } from "./helper
 test("检查面板展示硬上限拦截、规格软建议与合规风险，编辑保存后重新检查结果更新", async ({ page }) => {
   const title = uniqueTitle("早起检查");
   await createProject(page, title, "第一，早睡。第二，少看手机。");
-  await page.getByRole("link", { name: "平台版本与素材" }).click();
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "平台版本" }).click();
   await expect(page.getByRole("heading", { name: "小红书版本" })).toBeVisible();
   await expect(
     page.getByText("初始化并保存该平台版本后，这里会显示规格与合规检查结果。"),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "从母稿初始化" }).click();
+  await page.getByRole("button", { name: "从主稿初始化" }).click();
   await page.getByLabel("标题候选 1").fill("早起一");
   await page.getByLabel("标题候选 2").fill("早起二");
   await page.getByLabel("标题候选 3").fill("早起三");

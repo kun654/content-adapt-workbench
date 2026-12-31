@@ -16,7 +16,8 @@ test("删除单个内容项目后详情 404 且上传素材文件被清理", asy
   const projectId = new URL(projectUrl).pathname.split("/").pop();
   expect(projectId).toBeTruthy();
 
-  await page.getByRole("link", { name: "平台版本与素材" }).click();
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "平台版本" }).click();
+  await expect(page).toHaveURL(/\/variants$/);
   await page.getByLabel("上传图片素材").setInputFiles({
     name: "delete-me.png",
     mimeType: "image/png",
@@ -46,7 +47,8 @@ test("设置页导出下载包含当前项目，输入确认并二次确认清�
   const title = uniqueTitle("导出清空项目");
   await createProject(page, title, "导出与清空测试正文。");
   await page.goto("/settings/data");
-  await expect(page.getByRole("heading", { name: "本地数据导出与清空" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "数据导入导出", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "导出本地数据" })).toBeVisible();
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -74,7 +76,10 @@ test("设置页导出下载包含当前项目，输入确认并二次确认清�
   await expect(page.getByTestId("clear-all-start")).toBeDisabled();
   await clearInput.fill("清空全部数据");
   await page.getByTestId("clear-all-start").click();
-  await expect(page.getByText("确认清空全部数据？此操作不可恢复", { exact: false })).toBeVisible();
+  await expect(page.getByTestId("clear-all-modal")).toContainText("再次确认：清空全部数据？");
+  await page
+    .getByRole("checkbox", { name: "我确认已备份，并了解清空后无法恢复" })
+    .check();
   await page.getByTestId("clear-all-confirm").click();
   await expect(page.getByTestId("clear-all-message")).toContainText("已清空全部本地数据");
 
@@ -93,7 +98,8 @@ test.describe("手机视口", () => {
 
   test("设置页数据导出与清空区块在手机宽度下无横向滚动", async ({ page }) => {
     await page.goto("/settings/data");
-    await expect(page.getByRole("heading", { name: "本地数据导出与清空" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "数据导入导出", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "导出本地数据" })).toBeVisible();
     await assertNoHorizontalOverflow(page);
   });
 });

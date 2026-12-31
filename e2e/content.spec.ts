@@ -21,17 +21,17 @@ test("手动维护 4 平台版本、上传并排序素材、复制字段与导�
   const masterBody = "第一，早睡。\n第二，少看手机。";
   await createProject(page, title, masterBody);
 
-  await page.getByRole("link", { name: "平台版本与素材" }).click();
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "平台版本" }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}\/variants$/);
-  await expect(page.getByRole("heading", { name: `${title} · 平台版本与素材` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
 
   const platformNav = page.getByRole("navigation", { name: "平台" });
   for (const platform of PLATFORMS) {
-    await platformNav.getByRole("link", { name: platform.name, exact: true }).click();
+    await platformNav.getByRole("link", { name: platform.name }).click();
     await expect(page).toHaveURL(new RegExp(`/variants\\?platform=${platform.id}$`));
     await expect(page.getByRole("heading", { name: `${platform.name}版本` })).toBeVisible();
 
-    await page.getByRole("button", { name: "从母稿初始化" }).click();
+    await page.getByRole("button", { name: "从主稿初始化" }).click();
     await expect(page.getByLabel("标题候选 1")).toHaveValue(title);
     await expect(page.getByLabel("正文/口播稿")).toHaveValue(masterBody);
 
@@ -165,7 +165,7 @@ test("手动维护 4 平台版本、上传并排序素材、复制字段与导�
   await expect(reloadedAssets.getByRole("listitem").nth(0)).toContainText("detail-b.png");
   await expect(reloadedAssets.getByRole("listitem").nth(1)).toContainText("cover-a.png");
 
-  await platformNav.getByRole("link", { name: "公众号", exact: true }).click();
+  await platformNav.getByRole("link", { name: "公众号" }).click();
   await expect(page.getByRole("heading", { name: "公众号版本" })).toBeVisible();
   await expect(page.getByLabel("标题候选 3")).toHaveValue("公众号标题三");
   await expect(page.getByRole("radio", { name: "选定标题 3" })).toBeChecked();
@@ -175,7 +175,7 @@ test("平台版本表单校验、拒绝伪造图片，并在手机宽度下无�
   await page.setViewportSize({ width: 390, height: 844 });
   const title = uniqueTitle("手机端平台版本");
   await createProject(page, title, "手机端母稿正文。");
-  await page.getByRole("link", { name: "平台版本与素材" }).click();
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "平台版本" }).click();
   await expect(page.getByRole("heading", { name: "小红书版本" })).toBeVisible();
   await assertNoHorizontalOverflow(page);
 

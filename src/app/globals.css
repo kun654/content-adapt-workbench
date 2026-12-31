@@ -109,6 +109,10 @@
   --platform-wechat: #07c160;
   --platform-douyin: #1d1d1f;
   --platform-shipinhao: #fa9d3b;
+  --platform-bilibili: #00aeec;
+  --platform-youtube: #ff0000;
+  --platform-x: #111111;
+  --platform-course: #7c5cff;
 
   /* 间距与布局 */
   --space-1: 4px;
@@ -230,6 +234,7 @@
     --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.55);
 
     --platform-douyin: #f5f5f7;
+    --platform-x: #f5f5f7;
   }
 }
 

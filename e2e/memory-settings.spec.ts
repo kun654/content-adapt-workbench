@@ -4,7 +4,7 @@ import { assertNoHorizontalOverflow } from "./helpers";
 test("风格偏好与记忆管理页可保存偏好、新建编辑软删除并查看版本历史", async ({ page }) => {
   await page.goto("/settings/memory");
 
-  await expect(page.getByRole("link", { name: "记忆" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "记忆管理" })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -45,7 +45,7 @@ test("风格偏好与记忆管理页可保存偏好、新建编辑软删除并�
   await expect(entry.getByLabel("版本历史")).toContainText("v2 · 更新");
   await expect(entry.getByLabel("版本历史")).toContainText("v1 · 创建");
 
-  await entry.getByRole("button", { name: "软删除" }).click();
+  await entry.getByRole("button", { name: "删除", exact: true }).click();
   await expect(
     page.getByTestId("memory-entry").filter({ hasText: editedContent }),
   ).toHaveCount(0);

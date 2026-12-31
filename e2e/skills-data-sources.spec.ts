@@ -81,8 +81,8 @@ async function sendChat(page: import("@playwright/test").Page, message: string) 
   if (await openButton.isVisible()) {
     await openButton.click();
   }
-  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
-  await page.getByLabel("给 Agent 的消息").fill(message);
+  await expect(page.getByRole("heading", { name: "AI 助手" })).toBeVisible();
+  await page.getByLabel("给 AI 助手的消息").fill(message);
   await page.getByRole("button", { name: "发送", exact: true }).click();
 }
 
@@ -90,8 +90,8 @@ test("运营技能：内置列表、自定义技能版本、启用注入 PromptP
   page,
 }) => {
   await page.goto("/settings/skills");
-  await expect(page.getByRole("heading", { name: "运营技能", level: 1 })).toBeVisible();
-  for (const name of ["小红书运营", "公众号长文", "多平台适配", "运营周报", "发布前合规检查"]) {
+  await expect(page.getByRole("heading", { name: "技能提示词", level: 1 })).toBeVisible();
+  for (const name of ["小红书运营", "公众号长文", "多平台改写", "运营周报", "发布前合规检查"]) {
     await expect(
       page.getByTestId("skill-item").filter({ hasText: name }),
    ).toBeVisible();
@@ -100,7 +100,7 @@ test("运营技能：内置列表、自定义技能版本、启用注入 PromptP
 
   const createForm = page.getByTestId("skill-create-form");
   await createForm.getByLabel("技能名称").fill("E2E 标记技能");
-  await createForm.getByLabel("技能标识（slug，可选）").fill("e2e-marker-skill");
+  await createForm.getByLabel("唯一标识（slug，用于内部识别，可选）").fill("e2e-marker-skill");
   await createForm.getByLabel("描述").fill("E2E 注入测试");
   await createForm
     .getByLabel("技能正文（Markdown 提示词）")
@@ -132,7 +132,7 @@ test("运营技能：内置列表、自定义技能版本、启用注入 PromptP
   // 新建项目运行：PromptPlan 注入技能正文，假模型回显标记
   await createProject(page, "技能注入项目", "母稿正文。");
   await page.getByRole("button", { name: "打开助手" }).click();
-  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI 助手" })).toBeVisible();
   await page.getByTestId("assistant-composer-plus").click();
   const skillPicker = page.getByTestId("assistant-skill-picker");
   await expect(skillPicker).toContainText("技能：自动");
@@ -165,7 +165,7 @@ test("MCP 数据源：添加不回显 env、测试连接、保存授权、写入
   const fixturePath = path.resolve(process.cwd(), "scripts/mcp-fixture-server.mjs");
 
   await page.goto("/settings/data-sources");
-  await expect(page.getByRole("heading", { name: "外部数据源（MCP）", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "MCP 数据源", level: 1 })).toBeVisible();
   const createForm = page.getByTestId("data-source-create-form");
   await createForm.getByLabel("数据源名称").fill("E2E 夹具数据源");
   await createForm.getByLabel("启动命令").fill(process.execPath);
@@ -205,7 +205,7 @@ test("MCP 数据源：添加不回显 env、测试连接、保存授权、写入
   // 对话触发写入提议：只创建待执行任务，不调用 MCP
   await createProject(page, "MCP 任务项目", "母稿正文。");
   await page.getByRole("button", { name: "打开助手" }).click();
-  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI 助手" })).toBeVisible();
   await page.getByTestId("assistant-composer-plus").click();
   const mcpPicker = page.getByTestId("assistant-mcp-picker");
   await expect(mcpPicker).toContainText("MCP：自动");

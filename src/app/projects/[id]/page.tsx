@@ -6,6 +6,7 @@ import { DeleteProjectButton } from "@/components/projects/delete-project-button
 import { ProjectStepNav, type ProjectStepKey } from "@/components/projects/project-step-nav";
 import { AddScheduleForm } from "@/components/publish/add-schedule-form";
 import { ProjectStatusPill } from "@/components/publish/project-status-pill";
+import { PlatformBadge, StatusDot } from "@/components/shared/platform-badge";
 import { PublishAssistSection } from "@/components/publish/publish-assist-section";
 import { ReceiptForm } from "@/components/publish/receipt-form";
 import { ScheduleEntryList } from "@/components/publish/schedule-entry-list";
@@ -24,11 +25,10 @@ import { listProjectReceipts } from "@/lib/publish/receipts";
 import { listProjectCalendarEntries } from "@/lib/publish/schedule";
 import {
   receiptSourceLabel,
-  receiptStatusLabel,
   type ProjectReceipt,
-  type ReceiptStatus,
 } from "@/lib/publish/types";
 import { formatDateTime } from "@/lib/shared/format";
+import { receiptStatusToUnified } from "@/lib/shared/platform-theme";
 import { toDateTimeLocalValue } from "@/lib/shared/time";
 import { getWorkbenchAiAvailability } from "@/lib/workbench-ai/availability";
 
@@ -37,16 +37,6 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-
-function receiptBadgeClass(status: ReceiptStatus): string {
-  if (status === "published") {
-    return "border-[color-mix(in_oklab,var(--color-success)_30%,transparent)] bg-[var(--color-success-soft)] text-[var(--color-success)]";
-  }
-  if (status === "partial") {
-    return "border-[color-mix(in_oklab,var(--color-warning)_30%,transparent)] bg-[var(--color-warning-soft)] text-[var(--color-warning)]";
-  }
-  return "border-border/70 bg-[var(--color-surface-muted)]/70 text-muted-foreground";
-}
 
 export default async function ProjectDetailPage({
   params,
@@ -261,15 +251,16 @@ export default async function ProjectDetailPage({
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <h3 className="text-base font-semibold tracking-tight">
-                                {platformName}
+                                <PlatformBadge platform={receipt.platform} />
                               </h3>
                               <div className="flex flex-wrap items-center gap-2">
-                                <span
-                                  className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${receiptBadgeClass(receipt.status)}`}
-                                >
-                                  {receiptStatusLabel(receipt.status)}
-                                </span>
-                                <span className="text-xs text-muted-foreground">
+                                <StatusDot
+                                  status={receiptStatusToUnified(
+                                    receipt.status,
+                                    receipt.publishedAt,
+                                  )}
+                                />
+                                <span className="text-[13px] text-muted-foreground">
                                   来源：{receiptSourceLabel(receipt.source)}
                                 </span>
                               </div>

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { CopyButton } from "@/components/publish/copy-button";
+import { PlatformBadge } from "@/components/shared/platform-badge";
 import { buttonVariants } from "@/components/ui/button";
 import type { PublishPackPlatform } from "@/lib/content/types";
 
@@ -57,13 +58,11 @@ export function PublishPlatformCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 pb-4">
         <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="size-2.5 rounded-full bg-primary shadow-[0_0_0_4px_var(--color-brand-soft)]"
-          />
           <div>
-            <h2 className="text-xl font-bold tracking-tight">{platform.platformName}</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">{platform.platform}</p>
+            <h2 className="text-xl font-bold tracking-tight">
+              <PlatformBadge platform={platform.platform} />
+            </h2>
+            <p className="mt-1 text-xs text-muted-foreground">{platform.platformName}</p>
           </div>
         </div>
         <CopyButton label="复制整版本" text={formatWholePlatform(platform)} />

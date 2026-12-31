@@ -94,7 +94,7 @@ async function openAssistant(page: import("@playwright/test").Page) {
   if (await openButton.isVisible()) {
     await openButton.click();
   }
-  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI 助手" })).toBeVisible();
 }
 
 test.beforeAll(async () => {
@@ -115,7 +115,7 @@ test("全局助手侧栏：默认新会话、记忆置顶撤销、会话切换�
   seedAutoMemory(projectId, seedMemory);
 
   const sidebar = page.getByTestId("assistant-sidebar");
-  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "AI 助手" })).toBeHidden();
   await openAssistant(page);
   await expect(sidebar).toBeVisible();
   await expect(page.getByRole("button", { name: "打开助手" })).toHaveCount(0);
@@ -132,8 +132,8 @@ test("全局助手侧栏：默认新会话、记忆置顶撤销、会话切换�
   await expect(rememberedSection).toContainText("暂无自动记忆");
 
   // 默认每次打开都是新会话；顶部项目/会话按钮先选项目再选该项目的对话
-  await expect(page.getByText("新会话还没有对话", { exact: false })).toBeVisible();
-  const composer = sidebar.locator("form").filter({ has: page.getByLabel("给 Agent 的消息") });
+  await expect(page.getByText("有什么可以帮你？直接输入消息，或试试下面的快捷指令。")).toBeVisible();
+  const composer = sidebar.locator("form").filter({ has: page.getByLabel("给 AI 助手的消息") });
   await expect(composer.getByRole("button")).toHaveCount(2);
   const plusButton = page.getByTestId("assistant-composer-plus");
   await expect(plusButton).toBeVisible();
@@ -151,7 +151,7 @@ test("全局助手侧栏：默认新会话、记忆置顶撤销、会话切换�
   await expect(page.getByText("模型未配置或配置无效", { exact: false })).toHaveCount(0);
   await expect(page.getByText("Worker 未启动或暂不可用", { exact: false })).toHaveCount(0);
 
-  const messageInput = page.getByLabel("给 Agent 的消息");
+  const messageInput = page.getByLabel("给 AI 助手的消息");
   const sendButton = page.getByRole("button", { name: "发送", exact: true });
   const approvals = page.locator('section[aria-label="审批：save_master_draft"]');
 
@@ -222,7 +222,7 @@ test("全局助手侧栏：默认新会话、记忆置顶撤销、会话切换�
 
   await page.reload();
   await openAssistant(page);
-  await expect(page.getByText("新会话还没有对话", { exact: false })).toBeVisible();
+  await expect(page.getByText("有什么可以帮你？直接输入消息，或试试下面的快捷指令。")).toBeVisible();
   await expect(
     page.getByRole("status").filter({ hasText: "当前项目有一个进行中的会话" }),
   ).toBeVisible();
@@ -241,7 +241,7 @@ test("全局助手侧栏：默认新会话、记忆置顶撤销、会话切换�
 
   // 执行模式默认值移到设置页并保存在浏览器，侧栏只读展示
   await page.goto("/settings/model");
-  await expect(page.getByRole("heading", { name: "模型设置", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI 助手", level: 1 })).toBeVisible();
   await page.getByLabel("默认执行模式").selectOption("explore");
   expect(
     await page.evaluate(() =>
@@ -278,7 +278,7 @@ test("默认会话（不绑定任何项目）：可选默认、发送消息、�
   const sidebar = page.getByTestId("assistant-sidebar");
   const sessionsPanel = page.getByTestId("assistant-sessions-panel");
   const projectSessionButton = page.getByTestId("assistant-project-session-button");
-  const messageInput = page.getByLabel("给 Agent 的消息");
+  const messageInput = page.getByLabel("给 AI 助手的消息");
   const sendButton = page.getByRole("button", { name: "发送", exact: true });
 
   // 面板顶部列出「默认会话（不绑定任何项目）」，选中后进入默认会话
@@ -290,7 +290,7 @@ test("默认会话（不绑定任何项目）：可选默认、发送消息、�
   await projectSessionButton.click();
   await expect(sessionsPanel).toHaveCount(0);
   await expect(projectSessionButton).toContainText("默认会话");
-  await expect(page.getByText("新会话还没有对话，直接输入消息开始。")).toBeVisible();
+  await expect(page.getByText("有什么可以帮你？直接输入消息，或试试下面的快捷指令。")).toBeVisible();
 
   // 默认会话可发送消息并得到回复，运行归入默认会话
   await messageInput.fill("先聊聊选题");
@@ -305,7 +305,7 @@ test("默认会话（不绑定任何项目）：可选默认、发送消息、�
   await expect(page.getByTestId("assistant-sessions-title")).toHaveText("项目");
   await page.getByRole("button", { name: "选择默认会话", exact: true }).click();
   await expect(sessionsPanel).toHaveCount(0);
-  await expect(page.getByText("新会话还没有对话", { exact: false })).toBeVisible();
+  await expect(page.getByText("有什么可以帮你？直接输入消息，或试试下面的快捷指令。")).toBeVisible();
 
   await messageInput.fill("请记住我喜欢口语化表达");
   await sendButton.click();
@@ -332,58 +332,29 @@ test("默认会话（不绑定任何项目）：可选默认、发送消息、�
   await assertNoHorizontalOverflow(page);
 });
 
-test("助手侧栏可拖拽与键盘调节宽度、持久化并为主内容预留空间", async ({ page }) => {
-  await createProject(page, "缩放测试项目", "缩放测试母稿正文。");
+test("助手侧栏以遮罩弹层打开：桌面宽度 440，点击遮罩与 Escape 均可关闭且无横向溢出", async ({
+  page,
+}) => {
+  await createProject(page, "弹层测试项目", "弹层测试母稿正文。");
   await openAssistant(page);
   const sidebar = page.getByTestId("assistant-sidebar");
-  const handle = page.getByRole("separator", { name: "调整助手侧栏宽度" });
+  const backdrop = page.getByTestId("assistant-backdrop");
 
-  await expect(handle).toBeVisible();
-  await expect(handle).toHaveAttribute("aria-orientation", "vertical");
-  await expect(handle).toHaveAttribute("aria-valuemin", "360");
-  await expect(handle).toHaveAttribute("aria-valuemax", "760");
-
+  await expect(backdrop).toBeVisible();
+  await expect(sidebar).toHaveAttribute("role", "dialog");
   const initialBox = await sidebar.boundingBox();
   expect(initialBox?.width ?? 0).toBeCloseTo(440, 0);
-  await expect
-    .poll(async () => {
-      const padding = await page
-        .locator(".app-content")
-        .evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingRight));
-      return Math.round(padding);
-    })
-    .toBeGreaterThanOrEqual(452);
+  await assertNoHorizontalOverflow(page);
 
-  const box = await handle.boundingBox();
-  expect(box).not.toBeNull();
-  const startX = box!.x + box!.width / 2;
-  const startY = box!.y + box!.height / 2;
-  await page.mouse.move(startX, startY);
-  await page.mouse.down();
-  await page.mouse.move(startX - 160, startY, { steps: 8 });
-  await page.mouse.up();
-  await expect.poll(async () => Math.round((await sidebar.boundingBox())?.width ?? 0)).toBe(600);
-  await expect(handle).toHaveAttribute("aria-valuenow", "600");
-  expect(
-    Number(await page.evaluate(() => window.localStorage.getItem("workbench:assistant-width"))),
-  ).toBe(600);
+  await backdrop.click({ position: { x: 20, y: 20 } });
+  await expect(sidebar).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "打开助手" })).toBeVisible();
 
-  await page.reload();
   await openAssistant(page);
-  await expect.poll(async () => Math.round((await sidebar.boundingBox())?.width ?? 0)).toBe(600);
-
-  await handle.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect.poll(async () => Math.round((await sidebar.boundingBox())?.width ?? 0)).toBe(560);
-  await page.keyboard.press("Home");
-  await expect.poll(async () => Math.round((await sidebar.boundingBox())?.width ?? 0)).toBe(360);
-  await page.keyboard.press("End");
-  await expect.poll(async () => Math.round((await sidebar.boundingBox())?.width ?? 0)).toBe(760);
-  await expect(handle).toHaveAttribute("aria-valuenow", "760");
-  expect(
-    Number(await page.evaluate(() => window.localStorage.getItem("workbench:assistant-width"))),
-  ).toBe(760);
-
+  await expect(sidebar).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sidebar).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "打开助手" })).toBeVisible();
   await assertNoHorizontalOverflow(page);
 });
 
@@ -393,7 +364,7 @@ test.describe("手机视口", () => {
   test("助手按钮唤出全屏侧栏，默认新会话，可收起且无横向滚动", async ({ page }) => {
     await createProject(page, "手机端 Agent 项目", "手机端的母稿正文。");
     const openButton = page.getByRole("button", { name: "打开助手" });
-    const heading = page.getByRole("heading", { name: "Agent 助手" });
+    const heading = page.getByRole("heading", { name: "AI 助手" });
 
     await expect(openButton).toBeVisible();
     await expect(openButton).toHaveAttribute("aria-expanded", "false");
@@ -407,7 +378,6 @@ test.describe("手机视口", () => {
     const box = await sidebar.boundingBox();
     expect(box?.x ?? -1).toBeCloseTo(0, 0);
     expect(box?.width ?? 0).toBeCloseTo(390, 0);
-    await expect(page.getByRole("separator", { name: "调整助手侧栏宽度" })).toBeHidden();
     await expect(page.getByTestId("assistant-project-session-button")).toContainText(
       "手机端 Agent 项目",
     );
@@ -415,8 +385,8 @@ test.describe("手机视口", () => {
     await expect(page.getByTestId("assistant-sessions-title")).toHaveText("项目");
     await expect(page.getByTestId("assistant-sessions-panel")).toContainText("默认会话");
     await page.getByTestId("assistant-project-session-button").click();
-    await expect(page.getByText("新会话还没有对话", { exact: false })).toBeVisible();
-    await expect(page.getByLabel("给 Agent 的消息")).toBeVisible();
+    await expect(page.getByText("有什么可以帮你？直接输入消息，或试试下面的快捷指令。")).toBeVisible();
+    await expect(page.getByLabel("给 AI 助手的消息")).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
     await page.getByRole("button", { name: "收起助手" }).click();

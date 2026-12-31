@@ -57,7 +57,6 @@ export default async function ConnectionsSettingsPage() {
   }));
 
   const rows: PlatformTableRow[] = PLATFORMS.map((platform) => {
-    const adapter = status?.adapters.find((item) => item.platform === platform.id);
     const latest = overview.latestByPlatform[platform.id] ?? null;
     const state = deriveConnectionState({
       connectorReachable,

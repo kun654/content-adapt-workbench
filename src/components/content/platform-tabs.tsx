@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PlatformDot } from "@/components/shared/platform-badge";
 import { PLATFORMS } from "@/lib/content/platforms";
 
 export function PlatformTabs({
@@ -43,7 +44,8 @@ export function PlatformTabs({
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {platform.name}
+            <PlatformDot platform={platform.id} size="sm" />
+            {platform.name.replace("哔哩哔哩", "B站")}
             {variantPlatforms.includes(platform.id) ? (
               <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
             ) : null}

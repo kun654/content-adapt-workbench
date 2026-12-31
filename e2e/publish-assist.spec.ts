@@ -39,6 +39,7 @@ async function fakeControl(request: APIRequestContext) {
 
 async function pairFakeConnector(page: Page, request: APIRequestContext) {
   await page.goto("/settings/connections");
+  await page.getByTestId("connector-advanced").locator("summary").click();
   await page.getByRole("button", { name: "生成配对码" }).click();
   const pairingCode = (await page.getByTestId("pairing-code").textContent())?.trim() ?? "";
   expect(pairingCode).toMatch(/^[0-9A-F]{8}$/);
@@ -73,12 +74,13 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
   const masterBody = "第一，早睡。\n第二，少看手机。";
   await createProject(page, title, masterBody);
 
-  await page.getByRole("link", { name: "平台版本与素材" }).first().click();
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "平台版本" }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}\/variants$/);
+  await expect(page.getByRole("heading", { name: "小红书版本" })).toBeVisible();
   const projectId = page.url().match(/projects\/([0-9a-f-]{36})\/variants/)![1];
   const projectUrl = `/projects/${projectId}`;
 
-  await page.getByRole("button", { name: "从母稿初始化" }).click();
+  await page.getByRole("button", { name: "从主稿初始化" }).click();
   await page.getByLabel("标题候选 1").fill("发布辅助标题一");
   await page.getByLabel("标题候选 2").fill("发布辅助标题二");
   await page.getByLabel("标题候选 3").fill("发布辅助标题三");
@@ -96,7 +98,7 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
   await page.getByRole("button", { name: "上传素材" }).click();
   await expect(page.getByText("已上传 cover-a.png")).toBeVisible();
 
-  await page.goto(projectUrl);
+  await page.goto(`${projectUrl}?step=result`);
   const xhs = page.getByTestId("publish-assist-xiaohongshu");
   await expect(xhs).toBeVisible();
   await expect(xhs.getByTestId("go-publish-xiaohongshu")).toHaveAttribute(
@@ -147,11 +149,13 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
   await xhs.getByRole("button", { name: "打开发布页并预填" }).click();
   await expect(xhs.getByTestId("prefill-result-xiaohongshu")).toContainText("预填未完成");
   await expect(xhs.getByTestId("prefill-result-xiaohongshu")).toContainText("尚未配对");
-  await expect(xhs.getByTestId("prefill-result-xiaohongshu")).toContainText("已回退发布辅助 A");
+  await expect(xhs.getByTestId("prefill-result-xiaohongshu")).toContainText(
+    "已回退到逐字段复制方式",
+  );
   await expect(xhs.getByTestId("go-publish-xiaohongshu")).toBeVisible();
 
   await pairFakeConnector(page, request);
-  await page.goto(projectUrl);
+  await page.goto(`${projectUrl}?step=result`);
 
   // 预填成功：请求中提示、逐字段结果、需手动项、适配器版本与未实测核对说明。
   await setFakeControl(request, { platform: "xiaohongshu", prefillDelayMs: 800 });
@@ -199,7 +203,9 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
   await xhs.getByRole("button", { name: "打开发布页并预填" }).click();
   await expect(xhs.getByTestId("prefill-result-xiaohongshu")).toContainText("预填未完成");
   await expect(xhs.getByTestId("prefill-result-xiaohongshu")).toContainText("登录已过期");
-  await expect(xhs.getByTestId("prefill-result-xiaohongshu")).toContainText("已回退发布辅助 A");
+  await expect(xhs.getByTestId("prefill-result-xiaohongshu")).toContainText(
+    "已回退到逐字段复制方式",
+  );
   await expect(xhs.getByTestId("copy-item-xiaohongshu-body")).toContainText("小红书正文：先早睡。");
 
   // 发布后检测：未命中与歧义不写入回执。
@@ -210,9 +216,9 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
   });
   await xhs.getByRole("button", { name: "检测发布结果" }).click();
   await expect(xhs.getByTestId("detect-result-xiaohongshu")).toContainText("未找到匹配作品");
-  const receipt = page.getByRole("region", { name: "小红书 回执" });
+  const receipt = page.getByRole("region", { name: "小红书 发布结果" });
   await expect(receipt).toContainText("待发布");
-  await expect(receipt).toContainText("尚未记录回执");
+  await expect(receipt).toContainText("尚未记录发布结果");
   await expect(receipt).not.toContainText("fake-published");
 
   await setFakeControl(request, { platform: "xiaohongshu", receiptMode: "ambiguous" });
@@ -225,7 +231,7 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
   // 唯一命中：写回回执与链接（来源连接器），重复检测不产生重复回执。
   await setFakeControl(request, { platform: "xiaohongshu", receiptMode: "matched" });
   await xhs.getByRole("button", { name: "检测发布结果" }).click();
-  await expect(xhs.getByTestId("detect-result-xiaohongshu")).toContainText("已自动写回发布回执");
+  await expect(xhs.getByTestId("detect-result-xiaohongshu")).toContainText("已自动写回发布结果");
   await expect(xhs.getByTestId("detect-result-xiaohongshu")).toContainText(
     "https://example.invalid/xiaohongshu/work/fake-published",
   );
@@ -240,7 +246,7 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
   );
   await xhs.getByRole("button", { name: "检测发布结果" }).click();
   await secondDetectResponse;
-  await expect(xhs.getByTestId("detect-result-xiaohongshu")).toContainText("已自动写回发布回执");
+  await expect(xhs.getByTestId("detect-result-xiaohongshu")).toContainText("已自动写回发布结果");
   await expect(receipt).toHaveCount(1);
 
   // 第二次检测复用了回执里的链接，说明首次写入已持久化。
@@ -256,20 +262,29 @@ test("发布辅助 A 可复制字段并持久化核对清单，连接器预填�
 
   // 刷新后回执与核对清单状态仍在；手机宽度无横向滚动。
   await page.reload();
-  await expect(page.getByRole("region", { name: "小红书 回执" })).toContainText("来源：连接器");
+  await expect(page.getByRole("region", { name: "小红书 发布结果" })).toContainText("来源：连接器");
   await page.setViewportSize({ width: 390, height: 844 });
   await assertNoHorizontalOverflow(page);
   await page.setViewportSize({ width: 1280, height: 800 });
 
-  // 手动保存回执照旧可用，可把来源改回手动并回退状态。
-  await receipt.getByLabel("回执状态").selectOption("pending");
-  await receipt.getByRole("button", { name: "保存回执" }).click();
-  await expect(receipt.getByRole("status").filter({ hasText: "回执已保存。" })).toBeVisible();
+  // 手动保存发布结果依旧可用，可把来源改回手动并回退状态。
+  await receipt.getByLabel("发布状态").selectOption("pending");
+  await receipt.getByRole("button", { name: "保存发布结果" }).click();
+  await expect(
+    receipt.getByRole("status").filter({ hasText: "发布结果已保存。" }),
+  ).toBeVisible();
   await expect(receipt).toContainText("待发布");
   await expect(receipt).toContainText("来源：手动");
 });
 
 test("没有平台版本时发布辅助提示先去初始化平台版本", async ({ page }) => {
   await createProject(page, uniqueTitle("无平台版本"), "尚未生成平台版本的母稿。");
-  await expect(page.getByText("还没有平台版本，请先点击上方")).toBeVisible();
+  await expect(page.getByTestId("project-ai-entry")).toContainText("用 AI 生成各平台版本");
+  await expect(page.getByRole("link", { name: "打开平台版本" })).toBeVisible();
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "发布结果" }).click();
+  await expect(page.getByTestId("result-empty")).toContainText("还没有平台版本");
+  await expect(
+    page.getByText("还没有平台版本，先生成平台版本后再打开发布页。"),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "生成平台版本" })).toBeVisible();
 });

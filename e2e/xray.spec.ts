@@ -82,9 +82,9 @@ test("运行带工具调用与审批后，可在 /xray 查看时间线、PromptP
   const longBody = `${"这是一段用于验证截断展开的长正文。".repeat(24)}${longTail}`;
   await createProject(page, title, "观测用母稿正文。");
   await page.getByRole("button", { name: "打开助手" }).click();
-  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI 助手" })).toBeVisible();
 
-  await page.getByLabel("给 Agent 的消息").fill(`请写一篇母稿\n标题：${title}\n正文：${longBody}`);
+  await page.getByLabel("给 AI 助手的消息").fill(`请写一篇母稿\n标题：${title}\n正文：${longBody}`);
   await page.getByRole("button", { name: "发送", exact: true }).click();
   const approvalSection = page.locator('section[aria-label="审批：save_master_draft"]');
   await expect(approvalSection).toHaveCount(1);
@@ -205,7 +205,7 @@ test.describe("手机视口", () => {
     const title = uniqueTitle("手机观测项目");
     await createProject(page, title, "手机端观测母稿。");
     await page.getByRole("button", { name: "打开助手" }).click();
-    await page.getByLabel("给 Agent 的消息").fill(`请写一篇母稿\n标题：${title}`);
+    await page.getByLabel("给 AI 助手的消息").fill(`请写一篇母稿\n标题：${title}`);
     await page.getByRole("button", { name: "发送", exact: true }).click();
     const approvalSection = page.locator('section[aria-label="审批：save_master_draft"]');
     await expect(approvalSection).toHaveCount(1);

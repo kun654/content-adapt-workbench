@@ -346,3 +346,162 @@ export function getDemoDashboardData(days: DemoRangeDays): DemoDashboardData {
     topContent: TOP_CONTENT,
   };
 }
+
+/* ---------- 数据页视觉升级（票 34）：统一演示日序列与每期 × 平台矩阵 ---------- */
+
+import type { PlatformId } from "@/lib/content/platforms";
+import type {
+  DashboardDailyPoint,
+  DashboardDailySeries,
+  DashboardMatrixCell,
+} from "@/lib/dashboard/analytics";
+
+const DEMO_DAY_PLATFORM_WEIGHTS: Record<PlatformId, number> = {
+  xiaohongshu: 0.39,
+  wechat: 0.23,
+  douyin: 0.28,
+  shipinhao: 0.1,
+};
+
+const DEMO_PLATFORM_INTERACTION_RATES: Record<PlatformId, number> = {
+  xiaohongshu: 11.8,
+  wechat: 5.2,
+  douyin: 4.4,
+  shipinhao: 6.0,
+};
+
+function allocateDay(
+  total: number,
+  weights: Record<PlatformId, number>,
+  primary: PlatformId,
+): Record<PlatformId, number> {
+  const result: Record<PlatformId, number> = {
+    xiaohongshu: 0,
+    wechat: 0,
+    douyin: 0,
+    shipinhao: 0,
+  };
+  let allocated = 0;
+  for (const platform of ["wechat", "douyin", "shipinhao"] as const) {
+    const value = Math.floor(total * weights[platform]);
+    result[platform] = value;
+    allocated += value;
+  }
+  result[primary] = Math.max(0, total - allocated);
+  return result;
+}
+
+const DEMO_POSTS_PER_DAY = (() => {
+  const flags = new Array<boolean>(60).fill(false);
+  for (let index = 0; index <= 28; index += 2) flags[index] = true;
+  for (const index of [30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 51, 52]) {
+    flags[index] = true;
+  }
+  for (const index of [53, 54, 55, 57, 59]) flags[index] = true;
+  return flags;
+})();
+
+const DEMO_DAILY_SERIES: DashboardDailySeries = (() => {
+  const series: DashboardDailySeries = {
+    xiaohongshu: [],
+    wechat: [],
+    douyin: [],
+    shipinhao: [],
+  };
+  // 取最近 60 天（DAILY_VIEWS 与 FAN_SERIES 的索引 1..60），支持 30 天 / 前 30 天对比。
+  for (let index = 1; index <= 60; index += 1) {
+    const viewsTotal = DAILY_VIEWS[index];
+    const gainsTotal = FAN_SERIES[index].gained;
+    const viewsByPlatform = allocateDay(viewsTotal, PLATFORM_VIEW_WEIGHTS, "xiaohongshu");
+    const gainsByPlatform = allocateDay(
+      gainsTotal,
+      DEMO_DAY_PLATFORM_WEIGHTS,
+      "xiaohongshu",
+    );
+    const postPlatform: PlatformId = (["xiaohongshu", "wechat", "douyin", "shipinhao"] as const)[
+      (index - 1) % 4
+    ];
+    const { dateKey, label } = dateParts(index - TOTAL_POINTS + 1);
+    for (const platform of ["xiaohongshu", "wechat", "douyin", "shipinhao"] as const) {
+      const point: DashboardDailyPoint = {
+        dateKey,
+        label,
+        views: viewsByPlatform[platform],
+        interactions: Math.round(
+          (viewsByPlatform[platform] * DEMO_PLATFORM_INTERACTION_RATES[platform]) / 100,
+        ),
+        followerDelta: gainsByPlatform[platform],
+        posts: DEMO_POSTS_PER_DAY[index - 1] && postPlatform === platform ? 1 : 0,
+      };
+      series[platform].push(point);
+    }
+  }
+  return series;
+})();
+
+export function getDemoDailySeries(): DashboardDailySeries {
+  return DEMO_DAILY_SERIES;
+}
+
+export type DemoEpisode = {
+  id: string;
+  title: string;
+  cells: Partial<Record<PlatformId, DashboardMatrixCell>>;
+};
+
+const DEMO_EPISODES: DemoEpisode[] = [
+  {
+    id: "demo-ep-1",
+    title: "下班后 2 小时，我如何把副业做成第二收入",
+    cells: {
+      xiaohongshu: { views: 428_000, interactions: 50_504 },
+      wechat: { views: 64_200, interactions: 3_338 },
+      douyin: { views: 186_000, interactions: 8_184 },
+      shipinhao: { views: 52_000, interactions: 3_120 },
+    },
+  },
+  {
+    id: "demo-ep-2",
+    title: "2026 年终总结模板：把一年讲成一个故事",
+    cells: {
+      xiaohongshu: { views: 156_000, interactions: 18_408 },
+      wechat: { views: 186_000, interactions: 9_672 },
+      douyin: { views: 98_000, interactions: 4_312 },
+      shipinhao: { views: 41_000, interactions: 2_460 },
+    },
+  },
+  {
+    id: "demo-ep-3",
+    title: "为什么你的口播留不住人？前 3 秒拆解",
+    cells: {
+      xiaohongshu: { views: 132_000, interactions: 15_576 },
+      wechat: { views: 48_000, interactions: 2_496 },
+      douyin: { views: 512_000, interactions: 22_528 },
+      shipinhao: { views: 76_000, interactions: 4_560 },
+    },
+  },
+  {
+    id: "demo-ep-4",
+    title: "县城咖啡店观察：年轻人为什么愿意为情绪买单",
+    cells: {
+      xiaohongshu: { views: 88_000, interactions: 10_384 },
+      wechat: { views: 52_000, interactions: 2_704 },
+      douyin: { views: 72_000, interactions: 3_168 },
+      shipinhao: { views: 214_000, interactions: 12_840 },
+    },
+  },
+  {
+    id: "demo-ep-5",
+    title: "AI 工具做内容，哪些环节真的能省时间",
+    cells: {
+      xiaohongshu: { views: 298_000, interactions: 35_164 },
+      wechat: { views: 94_000, interactions: 4_888 },
+      douyin: { views: 128_000, interactions: 5_632 },
+      shipinhao: { views: 39_000, interactions: 2_340 },
+    },
+  },
+];
+
+export function getDemoEpisodes(): DemoEpisode[] {
+  return DEMO_EPISODES;
+}

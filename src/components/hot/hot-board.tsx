@@ -55,17 +55,20 @@ export function HotBoard({ items }: { items: DemoHotItem[] }) {
   const [, startTransition] = useTransition();
 
   useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(FAVORITES_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          setFavorites(parsed.filter((value): value is string => typeof value === "string"));
+    const timer = window.setTimeout(() => {
+      try {
+        const stored = window.localStorage.getItem(FAVORITES_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            setFavorites(parsed.filter((value): value is string => typeof value === "string"));
+          }
         }
+      } catch {
+        // 忽略本地存储不可用。
       }
-    } catch {
-      // 忽略本地存储不可用。
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const platformNames = useMemo(

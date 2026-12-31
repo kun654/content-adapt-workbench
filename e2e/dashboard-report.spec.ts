@@ -1,7 +1,13 @@
 import fs from "node:fs";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { E2E_FAKE_CONNECTOR_URL } from "./config";
-import { assertNoHorizontalOverflow, createProject, uniqueTitle } from "./helpers";
+import {
+  assertNoHorizontalOverflow,
+  createProject,
+  fillDateTime,
+  uniqueTitle,
+  useRealSpace,
+} from "./helpers";
 
 const SHANGHAI_TZ = "Asia/Shanghai";
 
@@ -26,6 +32,7 @@ async function setFakeControl(request: APIRequestContext, data: Record<string, u
 async function pairFakeConnector(page: Page, request: APIRequestContext) {
   await setFakeControl(request, { reset: true });
   await page.goto("/settings/connections");
+  await page.getByTestId("connector-advanced").locator("summary").click();
   await page.getByRole("button", { name: "生成配对码" }).click();
   const pairingCode = (await page.getByTestId("pairing-code").textContent())?.trim() ?? "";
   expect(pairingCode).toMatch(/^[0-9A-F]{8}$/);
@@ -39,84 +46,73 @@ test("假连接器同步到数据页与首页，失败保留旧数据，生成�
   page,
   request,
 }) => {
+  await useRealSpace(page);
   await pairFakeConnector(page, request);
-  await page.goto("/settings/data");
-  await expect(page.getByRole("heading", { name: "数据源与导入" })).toBeVisible();
+  await page.goto("/settings/connections");
+  await expect(page.getByRole("heading", { name: "平台账号", level: 1 })).toBeVisible();
 
-  const xhsCard = page.getByTestId("data-platform-card-xiaohongshu");
+  const xhsCard = page.getByTestId("platform-card-xiaohongshu");
   await xhsCard.getByRole("button", { name: "立即同步" }).click();
-  await expect(page.getByTestId("data-sync-message-xiaohongshu")).toContainText(
-    "同步完成：写入 2 条流量记录。",
-  );
-  await expect(page.getByTestId("data-connection-state-xiaohongshu")).toHaveText("已连接");
-  await expect(page.getByTestId("data-sources-xiaohongshu")).toContainText(
-    "连接器 · 2 条记录",
-  );
-  await expect(page.getByTestId("data-last-success-xiaohongshu")).not.toHaveText(
-    "尚无成功同步记录",
-  );
-  await expect(page.getByTestId("data-latest-batch-xiaohongshu")).toContainText("成功写入 2 条");
+  await expect(
+    xhsCard.getByRole("status").filter({ hasText: "同步完成：写入 2 条流量记录。" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("platform-state-xiaohongshu")).toHaveText("已连接");
+  await expect(xhsCard).not.toContainText("尚无成功同步记录");
 
   // 先成功同步视频号，再验证失败与需重新登录时旧数据保留
-  const shipinhaoCard = page.getByTestId("data-platform-card-shipinhao");
+  const shipinhaoCard = page.getByTestId("platform-card-shipinhao");
   await shipinhaoCard.getByRole("button", { name: "立即同步" }).click();
-  await expect(page.getByTestId("data-sync-message-shipinhao")).toContainText(
-    "同步完成：写入 2 条流量记录。",
-  );
-  await expect(page.getByTestId("data-sources-shipinhao")).toContainText("连接器 · 2 条记录");
-  const timeBefore = (await page.getByTestId("data-latest-time-shipinhao").textContent()) ?? "";
-  expect(timeBefore).toContain("统计日期");
+  await expect(
+    shipinhaoCard.getByRole("status").filter({ hasText: "同步完成：写入 2 条流量记录。" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("platform-state-shipinhao")).toHaveText("已连接");
 
   await setFakeControl(request, { platform: "shipinhao", mode: "failed" });
   await shipinhaoCard.getByRole("button", { name: "立即同步" }).click();
-  await expect(page.getByTestId("data-sync-message-shipinhao")).toContainText("同步失败");
-  await expect(page.getByTestId("data-latest-batch-error-shipinhao")).toContainText("失败原因");
-  await expect(page.getByTestId("data-latest-batch-error-shipinhao")).toContainText(
-    "已保留上次成功同步的数据",
-  );
-  await expect(page.getByTestId("data-sources-shipinhao")).toContainText("连接器 · 2 条记录");
-  await expect(page.getByTestId("data-latest-time-shipinhao")).toHaveText(timeBefore);
+  await expect(
+    shipinhaoCard.getByRole("alert").filter({ hasText: "同步失败" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("platform-state-shipinhao")).toHaveText("已连接");
 
   await setFakeControl(request, { platform: "shipinhao", mode: "login_required" });
   await shipinhaoCard.getByRole("button", { name: "立即同步" }).click();
-  await expect(page.getByTestId("data-sync-message-shipinhao")).toContainText("需重新登录");
-  await expect(page.getByTestId("data-latest-batch-error-shipinhao")).toContainText(
-    "需重新登录",
-  );
-  await expect(page.getByTestId("data-connection-state-shipinhao")).toHaveText("需重新登录");
-  await expect(page.getByTestId("data-sources-shipinhao")).toContainText("连接器 · 2 条记录");
-  await expect(page.getByTestId("data-latest-time-shipinhao")).toHaveText(timeBefore);
+  await expect(
+    shipinhaoCard.getByRole("alert").filter({ hasText: "需重新登录" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("platform-state-shipinhao")).toHaveText("需重新登录");
+  await expect(page.getByTestId("failure-reason-shipinhao")).toContainText("登录过期");
 
-  // 数据大屏展示同步数据、来源与数据时间
+  // 数据页展示同步数据、来源与数据时间（失败的同步不会覆盖已有数据）
   await page.goto("/data");
-  await expect(page.getByRole("heading", { name: "数据大屏", level: 1 })).toBeVisible();
-  await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1840");
+  await expect(page.getByRole("heading", { name: "数据", level: 1 })).toBeVisible();
+  await expect(page.getByTestId("real-data-overview")).toBeVisible();
+  await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1,840");
   await expect(page.getByTestId("traffic-source-xiaohongshu")).toContainText("连接器");
   await expect(page.getByTestId("traffic-time-xiaohongshu")).toContainText("统计日期");
   await expect(page.getByTestId("traffic-time-xiaohongshu")).toContainText("同步于");
-  await expect(page.getByTestId("traffic-views-shipinhao")).toHaveText("1840");
-  await expect(page.getByTestId("dashboard-total-views")).not.toHaveText("—");
+  await expect(page.getByTestId("traffic-views-shipinhao")).toHaveText("1,840");
   await expect(
-    page.getByRole("img", { name: /小红书近 7 天播放\/阅读趋势/ }),
-  ).toBeVisible();
+    page.getByTestId("dashboard-total-views").locator(".."),
+  ).toHaveAttribute("data-target", /\d/);
+  await expect(page.getByTestId("platform-trend-chart")).toBeVisible();
+  await expect(page.getByTestId("data-conclusions")).toBeVisible();
   await page.getByRole("link", { name: "近 30 天" }).click();
   await expect(page).toHaveURL(/range=30/);
-  await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1840");
+  await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1,840");
 
-  // 本周排期出现在数据大屏发布队列
+  // 新建项目并加入日历
   const projectTitle = uniqueTitle("周报排期项目");
   await createProject(page, projectTitle, "用于验证首页发布队列与周报发布排期。");
   const todayKey = shanghaiDateKey(new Date());
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "排期" }).click();
   await page.getByLabel("发布平台").selectOption("xiaohongshu");
-  await page.getByLabel("计划发布时间").fill(`${todayKey}T10:00`);
+  await fillDateTime(page, "计划发布时间", `${todayKey}T10:00`);
   await page.getByRole("button", { name: "加入发布日历" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "已加入发布日历。" }),
   ).toBeVisible();
-  await page.goto("/data");
-  await expect(page.getByTestId("dashboard-queue")).toContainText(projectTitle);
-  await expect(page.getByTestId("dashboard-platform-xiaohongshu")).toBeVisible();
-  await expect(page.getByTestId("platform-queue-count-xiaohongshu")).toContainText("条");
+  await page.goto(`/calendar?date=${todayKey}`);
+  await expect(page.getByTestId("calendar-drawer")).toContainText(projectTitle);
 
   // 生成周报、导出 Markdown、刷新后仍在
   await page.goto("/reports");
@@ -126,7 +122,7 @@ test("假连接器同步到数据页与首页，失败保留旧数据，生成�
   await expect(page.getByTestId("report-card")).toBeVisible();
   const markdown = page.getByTestId("report-markdown");
   await expect(markdown).toContainText(projectTitle);
-  await expect(markdown).toContainText("确定性汇总（manual），不调用模型");
+  await expect(markdown).toContainText("规则汇总（manual），不调用模型");
   await expect(markdown).toContainText("小红书同步样例作品一");
   await expect(markdown).toContainText("数据来源：连接器");
 
@@ -149,11 +145,11 @@ test("假连接器同步到数据页与首页，失败保留旧数据，生成�
   await expect(page.locator('[data-testid^="report-history-item-"]')).not.toHaveCount(0);
 });
 
-test("CSV 兜底导入预览错误行并写入批次，演示数据混合来源，清除批次后首页正确", async ({
+test("CSV 兜底导入预览错误行并写入批次，真实空间不混入演示数据，清除批次后首页正确", async ({
   page,
 }) => {
+  await useRealSpace(page);
   await page.goto("/settings/data");
-  await page.getByTestId("advanced-import-toggle").click();
   await expect(page.getByTestId("csv-file-input")).toBeVisible();
 
   const csvTitle = uniqueTitle("CSV导入作品");
@@ -194,26 +190,23 @@ test("CSV 兜底导入预览错误行并写入批次，演示数据混合来源�
   await expect(page.getByTestId("traffic-time-douyin")).toContainText(todayKey);
 
   await page.goto("/settings/data");
-  await page.getByTestId("advanced-import-toggle").click();
   await page.getByRole("button", { name: "加载演示数据" }).click();
   await expect(page.getByTestId("demo-data-message")).toContainText(
-    "4 个平台 × 7 天，共 28 条确定性记录",
+    "4 个平台 × 7 天，共 28 条示例记录",
   );
-  await expect(page.getByTestId("data-sources-douyin")).toContainText("CSV、演示数据");
 
   // 重复加载演示数据：确定性替换，不累加
   await page.getByRole("button", { name: "加载演示数据" }).click();
-  await expect(page.getByTestId("demo-data-message")).toContainText("共 28 条确定性记录");
+  await expect(page.getByTestId("demo-data-message")).toContainText("共 28 条示例记录");
 
+  // 真实空间只统计真实来源，不混入演示记录
   await page.goto("/data");
-  await expect(page.getByTestId("traffic-views-douyin")).toHaveText("4277");
-  await expect(page.getByTestId("traffic-source-douyin")).toContainText("CSV、演示数据");
-  await expect(page.getByTestId("traffic-source-wechat")).toContainText("演示数据");
-  await expect(page.getByTestId("traffic-views-xiaohongshu")).not.toHaveText("—");
+  await expect(page.getByTestId("traffic-views-douyin")).toHaveText("777");
+  await expect(page.getByTestId("traffic-source-douyin")).toContainText("CSV");
+  await expect(page.getByTestId("traffic-views-douyin")).not.toHaveText("4,277");
 
-  // 清除 CSV 批次后，仅移除该批次 CSV 记录，演示数据保留
+  // 清除 CSV 批次后，仅移除该批次 CSV 记录，演示数据保留在导入列表
   await page.goto("/settings/data");
-  await page.getByTestId("advanced-import-toggle").click();
   const batchRowToDelete = page
     .locator('[data-testid^="csv-batch-"]')
     .filter({ hasText: "抖音 · 1 条记录" });
@@ -224,16 +217,16 @@ test("CSV 兜底导入预览错误行并写入批次，演示数据混合来源�
   await expect(batchRowToDelete).toHaveCount(0);
 
   await page.goto("/data");
-  await expect(page.getByTestId("traffic-views-douyin")).toHaveText("3500");
-  await expect(page.getByTestId("traffic-source-douyin")).toHaveText("来源：演示数据");
+  await expect(page.getByTestId("traffic-views-douyin")).toHaveText("—");
+  await expect(page.getByTestId("traffic-views-xiaohongshu")).toHaveText("1,840");
 });
 
 test.describe("手机视口", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("数据大屏、周报与数据页在手机宽度下无横向溢出", async ({ page }) => {
+  test("数据页、周报与数据导入设置在手机宽度下无横向溢出", async ({ page }) => {
     await page.goto("/data");
-    await expect(page.getByRole("heading", { name: "数据大屏" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "数据", exact: true })).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
     await page.goto("/reports");
@@ -241,9 +234,8 @@ test.describe("手机视口", () => {
     await assertNoHorizontalOverflow(page);
 
     await page.goto("/settings/data");
-    await expect(page.getByRole("heading", { name: "数据源与导入" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "数据导入导出" })).toBeVisible();
     await assertNoHorizontalOverflow(page);
-    await page.getByTestId("advanced-import-toggle").click();
     await expect(page.getByTestId("csv-file-input")).toBeVisible();
     await assertNoHorizontalOverflow(page);
   });

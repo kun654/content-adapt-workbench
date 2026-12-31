@@ -63,6 +63,26 @@ export async function listAssets(projectId: string): Promise<AssetRecord[]> {
     .orderBy(asc(assets.sortOrder), asc(assets.createdAt));
 }
 
+/** 每个项目按素材顺序取第一张图片作为封面缩略图（只读，不改素材顺序）。 */
+export async function listProjectCoverAssets(): Promise<Map<string, AssetRecord>> {
+  const db = await getDb();
+  const rows = await db
+    .select(assetColumns)
+    .from(assets)
+    .orderBy(asc(assets.sortOrder), asc(assets.createdAt));
+  const covers = new Map<string, AssetRecord>();
+  for (const row of rows) {
+    if (covers.has(row.projectId)) continue;
+    if (!row.mimeType.startsWith("image/")) continue;
+    covers.set(row.projectId, row);
+  }
+  return covers;
+}
+
+export function assetFileUrl(projectId: string, assetId: string): string {
+  return `/api/projects/${projectId}/assets/${assetId}/file?download=0`;
+}
+
 export async function uploadAsset(
   projectId: string,
   input: { filename: string; mimeType: string; bytes: Uint8Array },

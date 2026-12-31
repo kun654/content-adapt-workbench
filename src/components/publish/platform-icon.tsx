@@ -1,18 +1,15 @@
-import { BookOpen, MessageCircle, Music2, Video } from "lucide-react";
-import { getPlatformConfig } from "@/lib/content/platforms";
+import { AtSign, BookOpen, GraduationCap, MessageCircle, Music2, Play, Tv, Video, type LucideIcon } from "lucide-react";
+import { getPlatformTheme, type PlatformThemeIcon } from "@/lib/shared/platform-theme";
 
-const PLATFORM_ICONS = {
-  xiaohongshu: BookOpen,
-  wechat: MessageCircle,
-  douyin: Music2,
-  shipinhao: Video,
-} as const;
-
-const PLATFORM_COLORS: Record<string, string> = {
-  xiaohongshu: "var(--platform-xiaohongshu)",
-  wechat: "var(--platform-wechat)",
-  douyin: "var(--platform-douyin)",
-  shipinhao: "var(--platform-shipinhao)",
+const PLATFORM_ICONS: Record<PlatformThemeIcon, LucideIcon> = {
+  notebook: BookOpen,
+  music: Music2,
+  tv: Tv,
+  video: Video,
+  message: MessageCircle,
+  play: Play,
+  at: AtSign,
+  graduation: GraduationCap,
 };
 
 export function PlatformIcon({
@@ -22,13 +19,12 @@ export function PlatformIcon({
   platform: string;
   size?: "sm" | "md";
 }) {
-  const name = getPlatformConfig(platform)?.name ?? platform;
-  const Icon = PLATFORM_ICONS[platform as keyof typeof PLATFORM_ICONS] ?? BookOpen;
-  const color = PLATFORM_COLORS[platform] ?? "var(--color-brand)";
+  const theme = getPlatformTheme(platform);
+  const Icon = PLATFORM_ICONS[theme.icon];
   return (
     <span
-      title={name}
-      aria-label={name}
+      title={theme.name}
+      aria-label={theme.name}
       role="img"
       className={`inline-flex shrink-0 items-center justify-center rounded-[10px] border border-border/60 bg-card text-foreground ${
         size === "sm" ? "size-6" : "size-7"
@@ -36,7 +32,7 @@ export function PlatformIcon({
     >
       <Icon
         className={size === "sm" ? "size-3.5" : "size-4"}
-        style={{ color }}
+        style={{ color: theme.color }}
         aria-hidden="true"
       />
     </span>

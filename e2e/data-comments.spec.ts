@@ -20,7 +20,7 @@ test("评论洞察：配对后只读同步评论、规则洞察、转灵感、�
   await page.goto("/comments");
   await expect(page.getByRole("heading", { name: "评论洞察", level: 1 })).toBeVisible();
   await expect(page.getByTestId("sync-comments-xiaohongshu")).toBeDisabled();
-  await expect(page.getByText(/尚未配对/)).toBeVisible();
+  await expect(page.getByText(/尚未完成配对/)).toBeVisible();
   await expect(page.getByTestId("comment-item")).toHaveCount(0);
   await expect(page.getByTestId("regenerate-insights")).toBeDisabled();
   await expect(page.getByTestId("clear-comments")).toBeDisabled();
@@ -33,6 +33,7 @@ test("评论洞察：配对后只读同步评论、规则洞察、转灵感、�
   // 生成配对码并由假连接器完成配对
   await page.goto("/settings/connections");
   await expect(page.getByTestId("connector-status")).toHaveText("连接器运行中");
+  await page.getByTestId("connector-advanced").locator("summary").click();
   await page.getByRole("button", { name: "生成配对码" }).click();
   const pairingCode = (await page.getByTestId("pairing-code").textContent())?.trim() ?? "";
   expect(pairingCode).toMatch(/^[0-9A-F]{8}$/);

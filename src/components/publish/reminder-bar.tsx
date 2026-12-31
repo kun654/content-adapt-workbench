@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Bell, X } from "lucide-react";
+import { PlatformDot } from "@/components/shared/platform-badge";
 import { MarkPublishedForm } from "./mark-published-form";
 
 export type ReminderBarItem = {
@@ -46,7 +47,10 @@ export function ReminderBar({ reminders }: { reminders: ReminderBarItem[] }) {
             >
               {reminder.reminderKind === "overdue" ? "已逾期" : "24 小时内"}
             </span>
-            <span className="text-muted-foreground">{reminder.platformName}</span>
+            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+              <PlatformDot platform={reminder.platform} size="sm" />
+              {reminder.platformName}
+            </span>
             <Link
               href={`/projects/${reminder.projectId}`}
               className="max-w-[16rem] truncate font-medium text-foreground hover:underline"

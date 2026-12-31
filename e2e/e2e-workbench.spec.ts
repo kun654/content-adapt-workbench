@@ -2,7 +2,12 @@ import { spawn, execFileSync, type ChildProcess } from "node:child_process";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { E2E_DB_PATH } from "./config";
-import { assertNoHorizontalOverflow, createProject, uniqueTitle } from "./helpers";
+import {
+  assertNoHorizontalOverflow,
+  createProject,
+  fillDateTime,
+  uniqueTitle,
+} from "./helpers";
 
 const SHANGHAI_TZ = "Asia/Shanghai";
 
@@ -100,8 +105,8 @@ test("业务工具与 AI 增强：侧边栏审批适配 4 平台→编辑与重�
 
   await expect(page.getByTestId("project-ai-entry")).toBeVisible();
   await page.getByRole("button", { name: "打开助手" }).click();
-  await expect(page.getByRole("heading", { name: "Agent 助手" })).toBeVisible();
-  const messageInput = page.getByLabel("给 Agent 的消息");
+  await expect(page.getByRole("heading", { name: "AI 助手" })).toBeVisible();
+  const messageInput = page.getByLabel("给 AI 助手的消息");
   await messageInput.fill("请把母稿适配到 4 个平台");
   await page.getByRole("button", { name: "发送", exact: true }).click();
 
@@ -117,8 +122,9 @@ test("业务工具与 AI 增强：侧边栏审批适配 4 平台→编辑与重�
   ).toBeVisible();
   await page.getByRole("button", { name: "收起助手" }).click();
 
-  await page.getByRole("link", { name: "平台版本与素材" }).click();
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "平台版本" }).click();
   await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}\/variants$/);
+  await expect(page.getByRole("heading", { name: "小红书版本" })).toBeVisible();
   await expect(page.getByTestId("ai-unavailable-hint")).toHaveCount(0);
   await expect(page.getByLabel("标题候选 1")).toHaveValue("小红书标题一");
 
@@ -149,23 +155,26 @@ test("业务工具与 AI 增强：侧边栏审批适配 4 平台→编辑与重�
   await expect(aiResult).toContainText("不是法律意见，也不承诺内容不会被处置");
 
   // 加入日历并更新回执
-  await page.goto(projectUrl);
+  await page.goto(`${projectUrl}?step=schedule`);
   const todayKey = shanghaiDateKey(new Date());
   await page.getByLabel("发布平台").selectOption("xiaohongshu");
-  await page.getByLabel("计划发布时间").fill(`${todayKey}T10:00`);
+  await fillDateTime(page, "计划发布时间", `${todayKey}T10:00`);
   await page.getByRole("button", { name: "加入发布日历" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "已加入发布日历。" }),
   ).toBeVisible();
 
-  const receipt = page.getByRole("region", { name: "小红书 回执" });
-  await receipt.getByLabel("回执状态").selectOption("published");
-  await receipt.getByLabel("发布时间（可选）").fill(`${todayKey}T11:00`);
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "发布结果" }).click();
+  const receipt = page.getByRole("region", { name: "小红书 发布结果" });
+  await receipt.getByLabel("发布状态").selectOption("published");
+  await fillDateTime(receipt, "发布时间（可选）", `${todayKey}T11:00`);
   await receipt
     .getByLabel("发布链接（可选）")
     .fill("https://www.xiaohongshu.com/explore/e2e-workbench");
-  await receipt.getByRole("button", { name: "保存回执" }).click();
-  await expect(receipt.getByRole("status").filter({ hasText: "回执已保存。" })).toBeVisible();
+  await receipt.getByRole("button", { name: "保存发布结果" }).click();
+  await expect(
+    receipt.getByRole("status").filter({ hasText: "发布结果已保存。" }),
+  ).toBeVisible();
   await expect(receipt.getByText("来源：手动")).toBeVisible();
 
   // AI 增强周报并导出，刷新后仍在
@@ -175,14 +184,14 @@ test("业务工具与 AI 增强：侧边栏审批适配 4 平台→编辑与重�
   await expect(page.getByTestId("ai-report-message")).toContainText("已生成 Agent 增强周报");
   const card = page.getByTestId("report-card");
   await expect(card).toContainText("Agent 生成");
-  await expect(page.getByTestId("report-markdown")).toContainText("Agent 增强（agent）");
+  await expect(page.getByTestId("report-markdown")).toContainText("AI 增强（agent）");
   await expect(page.getByTestId("report-markdown")).toContainText("## 六、AI 叙述与下周建议");
   await expect(page.getByTestId("report-markdown")).toContainText(title);
   await expect(page.getByTestId("report-export-link")).toBeVisible();
 
   await page.reload();
   await expect(page.getByTestId("report-card")).toContainText("Agent 生成");
-  await expect(page.getByTestId("report-markdown")).toContainText("Agent 增强（agent）");
+  await expect(page.getByTestId("report-markdown")).toContainText("AI 增强（agent）");
   await expect(page.getByTestId("report-markdown")).toContainText(title);
   await assertNoHorizontalOverflow(page);
 });

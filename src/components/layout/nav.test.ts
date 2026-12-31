@@ -15,11 +15,11 @@ describe("resolveActiveNav", () => {
     ["/data/", "data"],
     ["/reports", "data"],
     ["/reports/123", "data"],
-    ["/workspace", "publish"],
-    ["/workspace/import/", "publish"],
-    ["/calendar", "publish"],
-    ["/projects/123", "publish"],
-    ["/projects/new", "publish"],
+    ["/workspace", "content"],
+    ["/workspace/import/", "content"],
+    ["/calendar", "calendar"],
+    ["/projects/123", "content"],
+    ["/projects/new", "content"],
     ["/agent", undefined],
     ["/hot", "hot"],
     ["/hot/news", "hot"],
@@ -46,7 +46,7 @@ describe("isTabActive", () => {
   it("uses exact matching for overview tabs", () => {
     expect(isTabActive("/data", DATA_TABS[0])).toBe(true);
     expect(isTabActive("/data/trend", DATA_TABS[0])).toBe(false);
-    expect(isTabActive("/settings/model", SETTINGS_TABS[0])).toBe(true);
+    expect(isTabActive("/settings/connections", SETTINGS_TABS[0])).toBe(true);
     expect(isTabActive("/settings/skills", SETTINGS_TABS[0])).toBe(false);
   });
 

@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Plus, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "cn";
+import { PlatformBadge, StatusDot } from "@/components/shared/platform-badge";
+import { ProjectThumbnail } from "@/components/shared/project-thumbnail";
 import {
   getMonthCalendar,
   getTodayDateKey,
@@ -15,23 +16,12 @@ import {
 import {
   formatDateKeyWithWeekday,
   formatMonthLabel,
-  formatTime,
   formatWeekRangeLabel,
 } from "@/lib/shared/format";
 import { AddScheduleForm, type ScheduleProjectOption } from "./add-schedule-form";
 import { CalendarGrid, type CalendarEntryView } from "./calendar-grid";
 
 type CalendarViewMode = "month" | "week";
-
-function statusChipClass(status: CalendarEntryView["receiptStatus"]): string {
-  if (status === "published") {
-    return "border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] text-[var(--color-success)]";
-  }
-  if (status === "partial") {
-    return "border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] text-[var(--color-warning)]";
-  }
-  return "border-border/70 bg-card text-muted-foreground";
-}
 
 export function CalendarWorkspace({
   view,
@@ -51,11 +41,6 @@ export function CalendarWorkspace({
   const [drawer, setDrawer] = useState<{ dateKey: string } | null>(
     initialDrawerOpen ? { dateKey: anchorDateKey } : null,
   );
-
-  useEffect(() => {
-    setSelectedDateKey(anchorDateKey);
-    setDrawer(null);
-  }, [anchorDateKey]);
 
   useEffect(() => {
     if (!drawer) return;
@@ -242,23 +227,20 @@ export function CalendarWorkspace({
                         className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3"
                       >
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full border border-border/70 bg-card px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                            {entry.platformName}
-                          </span>
+                          <PlatformBadge platform={entry.platform} size="sm" />
+                          <ProjectThumbnail
+                            title={entry.projectTitle}
+                            coverUrl={entry.coverUrl}
+                            platform={entry.platform}
+                            size="xs"
+                          />
                           <Link
                             href={`/projects/${entry.projectId}?step=schedule`}
                             className="min-w-0 flex-1 truncate text-sm font-medium outline-none hover:underline"
                           >
                             {entry.projectTitle}
                           </Link>
-                          <span
-                            className={cn(
-                              "rounded-full border px-2 py-0.5 text-xs font-medium",
-                              statusChipClass(entry.receiptStatus),
-                            )}
-                          >
-                            {entry.receiptStatusLabel}
-                          </span>
+                          <StatusDot status={entry.unifiedStatus} />
                         </div>
                         <p className="mt-1.5 text-[13px] text-muted-foreground">
                           计划时间：{entry.dateTimeLabel}

@@ -4,21 +4,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "cn";
 import { updateProjectStatusAction } from "@/app/actions/publish";
-import {
-  PROJECT_STATUSES,
-  PROJECT_STATUS_LABELS,
-  type ProjectStatus,
-} from "@/lib/publish/types";
-
-function pillClass(status: string): string {
-  if (status === "published") {
-    return "border-[color-mix(in_oklab,var(--color-success)_30%,transparent)] bg-[var(--color-success-soft)] text-[var(--color-success)]";
-  }
-  if (status === "pending") {
-    return "border-[color-mix(in_oklab,var(--color-warning)_30%,transparent)] bg-[var(--color-warning-soft)] text-[var(--color-warning)]";
-  }
-  return "border-border/70 bg-[var(--color-surface-muted)]/70 text-muted-foreground";
-}
+import { StatusDot } from "@/components/shared/platform-badge";
+import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/publish/types";
+import { STATUS_THEME, projectStatusToUnified } from "@/lib/shared/platform-theme";
 
 export function ProjectStatusPill({
   projectId,
@@ -29,16 +17,13 @@ export function ProjectStatusPill({
   status: string;
   testId?: string;
 }) {
-  const [current, setCurrent] = useState(status);
+  const [override, setOverride] = useState<{ base: string; value: string } | null>(null);
+  const current = override && override.base === status ? override.value : status;
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
   const rootRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    setCurrent(status);
-  }, [status]);
 
   useEffect(() => {
     if (!open) return;
@@ -63,7 +48,7 @@ export function ProjectStatusPill({
       return;
     }
     const previous = current;
-    setCurrent(next);
+    setOverride({ base: status, value: next });
     setOpen(false);
     setError(null);
     startTransition(async () => {
@@ -76,7 +61,7 @@ export function ProjectStatusPill({
           setSaved(true);
           return;
         }
-        setCurrent(previous);
+        setOverride({ base: status, value: previous });
         setError(
           result?.errors?.status ??
             result?.errors?.projectId ??
@@ -84,7 +69,7 @@ export function ProjectStatusPill({
             "项目状态更新失败，请稍后重试。",
         );
       } catch {
-        setCurrent(previous);
+        setOverride({ base: status, value: previous });
         setError("项目状态更新失败，请稍后重试。");
       }
     });
@@ -94,18 +79,17 @@ export function ProjectStatusPill({
     <div ref={rootRef} className="relative inline-flex shrink-0" data-testid={testId}>
       <button
         type="button"
-        aria-label={`项目状态：${PROJECT_STATUS_LABELS[current as ProjectStatus] ?? current}，点击修改`}
+        aria-label={`项目状态：${STATUS_THEME[projectStatusToUnified(current)].label}，点击修改`}
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={pending}
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-opacity outline-none disabled:opacity-70",
-          pillClass(current),
+          "inline-flex min-h-8 items-center gap-1 rounded-full border border-border/70 bg-card px-2.5 py-1 text-xs font-medium transition-opacity outline-none disabled:opacity-70",
         )}
       >
-        {PROJECT_STATUS_LABELS[current as ProjectStatus] ?? current}
-        <ChevronDown className="size-3" aria-hidden="true" />
+        <StatusDot status={projectStatusToUnified(current)} />
+        <ChevronDown className="size-3 text-muted-foreground" aria-hidden="true" />
       </button>
       {open ? (
         <div
@@ -125,7 +109,7 @@ export function ProjectStatusPill({
                 option === current ? "font-semibold" : "",
               )}
             >
-              {PROJECT_STATUS_LABELS[option]}
+              <StatusDot status={projectStatusToUnified(option)} />
               {option === current ? (
                 <Check className="size-3.5 text-[var(--color-brand-ink)]" aria-hidden="true" />
               ) : null}
