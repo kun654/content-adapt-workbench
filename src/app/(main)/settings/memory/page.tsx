@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 const selectClassName =
-  "h-10 w-full min-w-0 rounded-[14px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring";
+  "h-10 w-full min-w-0 rounded-[4px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -128,7 +128,7 @@ export default async function MemorySettingsPage({
         description={`共 ${activeEntries.length} 条有效记忆${deletedEntries.length > 0 ? `（另有 ${deletedEntries.length} 条已删除，可在下方查看）` : ""}；可按适用范围（scope）、类型（kind）与来源（source）筛选。删除采用软删除：条目会移入已删除列表并可查看历史，不会立即彻底清除。`}
       >
         <div className="flex flex-col gap-4">
-            <form method="get" className="grid gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3.5 sm:grid-cols-[1fr_1fr_1fr_auto]">
+            <form method="get" className="grid gap-3 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/40 p-3.5 sm:grid-cols-[1fr_1fr_1fr_auto]">
               <div className="flex min-w-0 flex-col gap-1.5">
                 <label htmlFor="filter-scope" className="text-xs font-medium text-muted-foreground">
                   适用范围
@@ -200,20 +200,20 @@ export default async function MemorySettingsPage({
                       className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0"
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
+                        <span className="rounded-[3px] bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
                           {formatMemoryKindLabel(entry.kind)}
                         </span>
-                        <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
+                        <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
                           {memoryScopeLabel(entry.scope)}
                           {entry.scope === "project"
                             ? ` · ${projectTitle ?? entry.projectId ?? "未知项目"}`
                             : ""}
                         </span>
-                        <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
+                        <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
                           来源：{formatMemorySourceLabel(entry.source)}
                         </span>
                         {expired ? (
-                          <span className="rounded-full bg-[var(--color-danger-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-danger)]">
+                          <span className="rounded-[3px] bg-[var(--color-danger-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-danger)]">
                             已过期
                           </span>
                         ) : null}
@@ -253,7 +253,7 @@ export default async function MemorySettingsPage({
                       </dl>
 
                       {structuredEntries(entry.structured).length > 0 ? (
-                        <div className="mt-3 rounded-[10px] border border-border/60 bg-card/80 p-3 text-xs">
+                        <div className="mt-3 rounded-[4px] border border-border bg-card p-3 text-xs">
                           <p className="font-medium text-muted-foreground">结构化字段</p>
                           <dl className="mt-1.5 flex flex-col gap-1">
                             {structuredEntries(entry.structured).map(([key, value]) => (
@@ -266,7 +266,7 @@ export default async function MemorySettingsPage({
                         </div>
                       ) : null}
 
-                      <details className="mt-3 rounded-[10px] border border-border/60 bg-card/70 p-3">
+                      <details className="mt-3 rounded-[4px] border border-border bg-card/70 p-3">
                         <summary className="cursor-pointer text-sm font-medium">
                           编辑记忆
                         </summary>
@@ -297,7 +297,7 @@ export default async function MemorySettingsPage({
                             {versions.map((version) => (
                               <li
                                 key={version.id}
-                                className="rounded-[10px] border border-border/60 bg-card/80 px-2.5 py-1.5"
+                                className="rounded-[4px] border border-border bg-card px-2.5 py-1.5"
                               >
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span className="font-medium">
@@ -328,7 +328,7 @@ export default async function MemorySettingsPage({
             )}
 
             {deletedEntries.length > 0 ? (
-              <details className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-3.5">
+              <details className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 p-3.5">
                 <summary className="cursor-pointer text-sm font-medium">
                   已删除记忆（{deletedEntries.length}）
                 </summary>
@@ -339,10 +339,10 @@ export default async function MemorySettingsPage({
                       <li
                         key={entry.id}
                         data-testid="deleted-memory-entry"
-                        className="rounded-[10px] border border-border/60 bg-card/80 p-3 text-sm"
+                        className="rounded-[4px] border border-border bg-card p-3 text-sm"
                       >
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                          <span className="rounded-full bg-[var(--color-danger-soft)] px-2.5 py-0.5 font-medium text-[var(--color-danger)]">
+                          <span className="rounded-[3px] bg-[var(--color-danger-soft)] px-2.5 py-0.5 font-medium text-[var(--color-danger)]">
                             已删除
                           </span>
                           <span>{formatMemoryKindLabel(entry.kind)}</span>

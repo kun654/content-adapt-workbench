@@ -14,7 +14,7 @@ export function DemoModeNotice({ className = "" }: { className?: string }) {
     <div
       role="note"
       data-testid="demo-mode-notice"
-      className={`flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)]/50 px-3.5 py-2.5 text-[13px] leading-5 text-foreground ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-2 rounded-none border border-[color-mix(in_oklab,var(--color-warning)_32%,transparent)] border-l-[3px] border-l-[var(--color-warning)] bg-[var(--color-warning-soft)]/60 px-3.5 py-2.5 text-[13px] leading-5 text-foreground ${className}`}
     >
       <span className="flex min-w-0 items-center gap-2">
         <FlaskConical className="size-4 shrink-0 text-[var(--color-warning)]" aria-hidden="true" />

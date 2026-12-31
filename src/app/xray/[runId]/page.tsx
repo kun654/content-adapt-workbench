@@ -40,7 +40,7 @@ function Stat({
   testId?: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-[12px] border border-border/60 bg-[var(--color-surface-muted)]/35 px-3 py-2">
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 px-3 py-2">
       <dt className="text-[11px] text-muted-foreground">{label}</dt>
       <dd className="text-sm font-semibold break-words tabular-nums" data-testid={testId}>
         {value}
@@ -89,7 +89,7 @@ export default async function XrayRunDetailPage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <PageHeader
           eyebrow="X-Ray Run"
           title="运行详情"
@@ -97,7 +97,7 @@ export default async function XrayRunDetailPage({
           badge={
             <span
               data-testid="xray-detail-status"
-              className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${runStatusBadgeClass(run.status)}`}
+              className={`rounded-[3px] border px-2.5 py-0.5 text-xs font-medium ${runStatusBadgeClass(run.status)}`}
             >
               {runStatusLabel(run.status)}
             </span>
@@ -125,7 +125,7 @@ export default async function XrayRunDetailPage({
           <section
             aria-label="预算提示"
             data-testid="xray-detail-budget"
-            className={`flex flex-col gap-1 rounded-[16px] border px-4 py-3 text-xs leading-relaxed ${
+            className={`flex flex-col gap-1 rounded-[4px] border px-4 py-3 text-xs leading-relaxed ${
               !budget.ok
                 ? "border-destructive/25 bg-[var(--color-danger-soft)]/70 text-destructive"
                 : "border-[color-mix(in_oklab,var(--color-warning)_30%,transparent)] bg-[var(--color-warning-soft)] text-[var(--color-warning)]"
@@ -141,7 +141,7 @@ export default async function XrayRunDetailPage({
           </section>
         ) : null}
 
-        <Card className="border-border/70 bg-card/95" data-testid="xray-run-summary">
+        <Card className="border-border bg-card" data-testid="xray-run-summary">
           <CardHeader>
             <CardTitle>
               <h2 className="break-words">运行概览</h2>
@@ -212,7 +212,7 @@ export default async function XrayRunDetailPage({
             {run.errorKind || run.errorMessage ? (
               <p
                 role="alert"
-                className="rounded-[12px] border border-destructive/25 bg-[var(--color-danger-soft)]/70 px-3 py-2 text-xs leading-relaxed break-words text-destructive"
+                className="rounded-[4px] border border-destructive/25 bg-[var(--color-danger-soft)]/70 px-3 py-2 text-xs leading-relaxed break-words text-destructive"
               >
                 {errorKindLabel(run.errorKind)}
                 {run.errorKind ? `（${run.errorKind}）` : ""}
@@ -222,7 +222,7 @@ export default async function XrayRunDetailPage({
           </CardContent>
         </Card>
 
-        <Card className="border-border/70 bg-card/95" data-testid="xray-timeline-card">
+        <Card className="border-border bg-card" data-testid="xray-timeline-card">
           <CardHeader>
             <CardTitle>
               <h2>时间线</h2>
@@ -237,7 +237,7 @@ export default async function XrayRunDetailPage({
           </CardContent>
         </Card>
 
-        <Card className="border-border/70 bg-card/95" data-testid="xray-approvals-card">
+        <Card className="border-border bg-card" data-testid="xray-approvals-card">
           <CardHeader>
             <CardTitle>
               <h2>审批记录</h2>
@@ -255,14 +255,14 @@ export default async function XrayRunDetailPage({
                   <li
                     key={approval.id}
                     data-testid="xray-approval-item"
-                    className="flex min-w-0 flex-col gap-2 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/25 p-3"
+                    className="flex min-w-0 flex-col gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/25 p-3"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-semibold break-words">
                         {approval.toolName}
                       </span>
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${approvalBadgeClass(approval.status)}`}
+                        className={`rounded-[3px] border px-2 py-0.5 text-[11px] font-medium ${approvalBadgeClass(approval.status)}`}
                       >
                         {approvalStatusLabel(approval.status)}
                       </span>
@@ -308,7 +308,7 @@ export default async function XrayRunDetailPage({
           </CardContent>
         </Card>
 
-        <Card className="border-border/70 bg-card/95" data-testid="xray-usage-card">
+        <Card className="border-border bg-card" data-testid="xray-usage-card">
           <CardHeader>
             <CardTitle>
               <h2>模型调用与用量</h2>
@@ -326,7 +326,7 @@ export default async function XrayRunDetailPage({
                   <li
                     key={row.id}
                     data-testid="xray-usage-row"
-                    className="flex min-w-0 flex-col gap-2 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/25 p-3"
+                    className="flex min-w-0 flex-col gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/25 p-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="min-w-0 font-semibold break-words">

@@ -113,19 +113,19 @@ export default async function DataSourcesSettingsPage() {
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-base font-semibold">{source.name}</span>
-                        <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
+                        <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
                           {source.transport}
                         </span>
                         <span
                           className={
                             source.enabled
-                              ? "rounded-full bg-[var(--color-success-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-success)]"
-                              : "rounded-full bg-[var(--color-danger-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-danger)]"
+                              ? "rounded-[3px] bg-[var(--color-success-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-success)]"
+                              : "rounded-[3px] bg-[var(--color-danger-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-danger)]"
                           }
                         >
                           {source.enabled ? "已启用" : "已停用"}
                         </span>
-                        <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
+                        <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
                           状态：{MCP_SOURCE_STATUS_LABELS[source.status]}
                         </span>
                         <form action={toggleDataSourceAction} className="ml-auto">
@@ -159,7 +159,7 @@ export default async function DataSourcesSettingsPage() {
                               ? source.envKeys.map((key) => (
                                   <code
                                     key={key}
-                                    className="mr-1.5 rounded-[10px] border border-border/60 bg-card px-1.5 py-0.5 font-mono"
+                                    className="mr-1.5 rounded-[4px] border border-border bg-card px-1.5 py-0.5 font-mono"
                                   >
                                     {key}
                                   </code>
@@ -195,7 +195,7 @@ export default async function DataSourcesSettingsPage() {
                         </span>
                       </div>
 
-                      <details className="mt-3 rounded-[10px] border border-border/60 bg-card/70 p-3">
+                      <details className="mt-3 rounded-[4px] border border-border bg-card/70 p-3">
                         <summary className="cursor-pointer text-sm font-medium">编辑配置</summary>
                         <div className="mt-3">
                           <DataSourceEditForm
@@ -250,14 +250,14 @@ export default async function DataSourcesSettingsPage() {
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${actionStatusClass(action.status)}`}
+                          className={`rounded-[3px] px-2.5 py-0.5 text-xs font-medium ${actionStatusClass(action.status)}`}
                         >
                           {EXTERNAL_ACTION_STATUS_LABELS[action.status]}
                         </span>
                         <span className="text-sm font-medium">
                           {action.sourceName} / {action.toolName}
                         </span>
-                        <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
+                        <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
                           {MCP_CAPABILITY_LABELS[action.capability]}
                         </span>
                         <span className="ml-auto text-xs text-muted-foreground">
@@ -269,7 +269,7 @@ export default async function DataSourcesSettingsPage() {
                       <div className="mt-2 grid gap-2 text-xs sm:grid-cols-2">
                         <div className="min-w-0">
                           <p className="text-muted-foreground">参数快照</p>
-                          <pre className="mt-1 max-h-40 overflow-auto break-all whitespace-pre-wrap rounded-[10px] border border-border/60 bg-card/80 p-2 font-mono">
+                          <pre className="mt-1 max-h-40 overflow-auto break-all whitespace-pre-wrap rounded-[4px] border border-border bg-card p-2 font-mono">
                             {JSON.stringify(action.arguments, null, 2)}
                           </pre>
                         </div>
@@ -295,7 +295,7 @@ export default async function DataSourcesSettingsPage() {
                         </Alert>
                       ) : null}
                       {output ? (
-                        <details className="mt-2 rounded-[10px] border border-border/60 bg-card/80 p-2 text-xs">
+                        <details className="mt-2 rounded-[4px] border border-border bg-card p-2 text-xs">
                           <summary className="cursor-pointer text-muted-foreground">
                             MCP 返回结果
                           </summary>

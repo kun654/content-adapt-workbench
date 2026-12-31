@@ -59,7 +59,7 @@ export default async function ResearchPage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <div className="flex flex-col gap-2">
           <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
             选题研究
@@ -77,7 +77,7 @@ export default async function ResearchPage({
           </Alert>
         ) : null}
 
-        <Card className="border-border/70 bg-card/95">
+        <Card className="border-border bg-card">
           <CardHeader>
             <CardTitle>
               <h2>公开搜索 Provider</h2>
@@ -96,7 +96,7 @@ export default async function ResearchPage({
           </CardContent>
         </Card>
 
-        <Card className="border-border/70 bg-card/95">
+        <Card className="border-border bg-card">
           <CardHeader>
             <CardTitle>
               <h2>发现同赛道线索</h2>
@@ -115,7 +115,7 @@ export default async function ResearchPage({
         </Card>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <Card className="border-border/70 bg-card/95">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle>
                 <h2>解析公开作品链接</h2>
@@ -131,7 +131,7 @@ export default async function ResearchPage({
             </CardContent>
           </Card>
 
-          <Card className="border-border/70 bg-card/95">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle>
                 <h2>手动添加灵感</h2>
@@ -146,7 +146,7 @@ export default async function ResearchPage({
           </Card>
         </div>
 
-        <Card className="border-border/70 bg-card/95">
+        <Card className="border-border bg-card">
           <CardHeader>
             <CardTitle>
               <h2>创作赛道</h2>
@@ -167,7 +167,7 @@ export default async function ResearchPage({
                   <li
                     key={track.id}
                     data-testid="research-track-item"
-                    className="flex flex-wrap items-start justify-between gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-3.5"
+                    className="flex flex-wrap items-start justify-between gap-3 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 p-3.5"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold">{track.name}</p>
@@ -178,7 +178,7 @@ export default async function ResearchPage({
                         {track.keywords.map((keyword) => (
                           <span
                             key={keyword}
-                            className="rounded-full border border-border/70 bg-card px-2 py-0.5 text-xs"
+                            className="rounded-[3px] border border-border bg-card px-2 py-0.5 text-xs"
                           >
                             {keyword}
                           </span>
@@ -204,7 +204,7 @@ export default async function ResearchPage({
           </CardContent>
         </Card>
 
-        <Card className="border-border/70 bg-card/95">
+        <Card className="border-border bg-card">
           <CardHeader>
             <CardTitle>
               <h2>灵感池</h2>
@@ -220,8 +220,8 @@ export default async function ResearchPage({
                 aria-current={status === undefined ? "page" : undefined}
                 className={
                   status === undefined
-                    ? "rounded-full bg-[var(--color-brand-soft)] px-3 py-1 text-sm font-medium text-[var(--color-brand-ink)]"
-                    : "rounded-full border border-border/70 bg-card px-3 py-1 text-sm text-muted-foreground hover:text-foreground"
+                    ? "rounded-[3px] bg-[var(--color-brand-soft)] px-3 py-1 text-sm font-medium text-[var(--color-brand-ink)]"
+                    : "rounded-[3px] border border-border bg-card px-3 py-1 text-sm text-muted-foreground hover:text-foreground"
                 }
               >
                 全部
@@ -233,8 +233,8 @@ export default async function ResearchPage({
                   aria-current={status === value ? "page" : undefined}
                   className={
                     status === value
-                      ? "rounded-full bg-[var(--color-brand-soft)] px-3 py-1 text-sm font-medium text-[var(--color-brand-ink)]"
-                      : "rounded-full border border-border/70 bg-card px-3 py-1 text-sm text-muted-foreground hover:text-foreground"
+                      ? "rounded-[3px] bg-[var(--color-brand-soft)] px-3 py-1 text-sm font-medium text-[var(--color-brand-ink)]"
+                      : "rounded-[3px] border border-border bg-card px-3 py-1 text-sm text-muted-foreground hover:text-foreground"
                   }
                 >
                   {INSPIRATION_STATUS_LABELS[value]}

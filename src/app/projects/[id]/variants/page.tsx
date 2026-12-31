@@ -67,11 +67,11 @@ export default async function ProjectVariantsPage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <div className="motion-rise-in flex flex-wrap items-center justify-between gap-2">
           <Link
             href={`/projects/${project.id}`}
-            className="rounded-full border border-border/70 bg-card/70 px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-card hover:text-foreground"
+            className="rounded-[3px] border border-border bg-card/70 px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-card hover:text-foreground"
           >
             ← 返回项目
           </Link>
@@ -104,7 +104,7 @@ export default async function ProjectVariantsPage({
           />
         </div>
 
-        <Card className="motion-rise-in border-border/70 bg-card/95">
+        <Card className="motion-rise-in border-border bg-card">
           <CardHeader className="gap-2">
             <CardTitle className="text-lg">
               <h2>AI 生成平台版本与合规建议</h2>
@@ -126,7 +126,7 @@ export default async function ProjectVariantsPage({
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
           <div key={activePlatform} className="motion-rise-in min-w-0">
-            <Card className="border-border/70 bg-card/95">
+            <Card className="border-border bg-card">
               <CardHeader className="gap-2">
                 <CardTitle className="text-xl">
                   <h2>{activeConfig.name}版本</h2>
@@ -162,13 +162,13 @@ export default async function ProjectVariantsPage({
               />
             </aside>
           ) : (
-            <aside className="rounded-xl border border-dashed border-border/70 bg-card/50 p-5 text-sm leading-relaxed text-muted-foreground lg:sticky lg:top-6">
+            <aside className="rounded-[4px] border border-dashed border-border bg-card/50 p-5 text-sm leading-relaxed text-muted-foreground lg:sticky lg:top-6">
               初始化并保存该平台版本后，这里会显示规格与合规检查结果。
             </aside>
           )}
         </div>
 
-        <Card className="motion-rise-in border-border/70 bg-card/95">
+        <Card className="motion-rise-in border-border bg-card">
           <CardHeader className="gap-2">
             <CardTitle className="text-xl">
               <h2>图片素材</h2>

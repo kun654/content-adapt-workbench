@@ -24,11 +24,11 @@ export function ReminderBar({ reminders }: { reminders: ReminderBarItem[] }) {
     <section
       aria-label="发布提醒"
       data-testid="reminder-bar"
-      className="flex flex-wrap items-start gap-3 rounded-[14px] border border-[color-mix(in_oklab,var(--color-warning)_30%,transparent)] bg-[var(--color-warning-soft)]/55 px-3.5 py-2.5"
+      className="flex flex-wrap items-start gap-3 rounded-none border border-[color-mix(in_oklab,var(--color-warning)_32%,transparent)] border-l-[3px] border-l-[var(--color-warning)] bg-[var(--color-warning-soft)]/60 px-3.5 py-2.5"
     >
       <span
         aria-hidden="true"
-        className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-card text-[var(--color-warning)]"
+        className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-[3px] bg-card text-[var(--color-warning)]"
       >
         <Bell className="size-3.5" />
       </span>
@@ -39,7 +39,7 @@ export function ReminderBar({ reminders }: { reminders: ReminderBarItem[] }) {
             className="flex min-w-0 flex-wrap items-center gap-2 text-[13px] leading-5"
           >
             <span
-              className={`rounded-full border border-current/20 bg-card px-2 py-0.5 text-xs font-medium ${
+              className={`rounded-[3px] border border-current/25 bg-card px-1.5 py-0.5 text-[11px] font-semibold ${
                 reminder.reminderKind === "overdue"
                   ? "text-destructive"
                   : "text-[var(--color-warning)]"
@@ -71,7 +71,7 @@ export function ReminderBar({ reminders }: { reminders: ReminderBarItem[] }) {
         type="button"
         aria-label="关闭发布提醒"
         onClick={() => setDismissed(true)}
-        className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+        className="flex size-8 shrink-0 items-center justify-center rounded-[3px] text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
       >
         <X className="size-4" aria-hidden="true" />
       </button>

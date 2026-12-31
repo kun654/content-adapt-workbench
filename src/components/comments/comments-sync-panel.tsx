@@ -34,7 +34,7 @@ function SyncPlatformRow({
   return (
     <li
       data-testid={`comment-platform-${info.platform}`}
-      className="flex flex-col gap-2 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-3.5"
+      className="flex flex-col gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 p-3.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -80,8 +80,8 @@ function SyncPlatformRow({
           data-testid={`comment-sync-message-${info.platform}`}
           className={
             state.ok
-              ? "rounded-[10px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]"
-              : "rounded-[10px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
+              ? "rounded-[4px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]"
+              : "rounded-[4px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
           }
         >
           {state.message}

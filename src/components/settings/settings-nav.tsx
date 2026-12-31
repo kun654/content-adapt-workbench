@@ -12,10 +12,10 @@ import {
 
 function tabClass(active: boolean): string {
   return cn(
-    "flex min-h-10 items-center rounded-[10px] px-3 text-sm font-medium transition-colors duration-[var(--motion-duration-fast)]",
+    "flex min-h-9 items-center rounded-[4px] px-3 py-1.5 text-[13.5px] font-medium transition-colors duration-[var(--motion-duration-fast)]",
     active
-      ? "bg-[var(--color-fill-2)] font-semibold text-[var(--color-brand-ink)]"
-      : "text-foreground hover:bg-[var(--color-fill-2)]",
+      ? "bg-[var(--color-surface-muted)] font-semibold text-foreground"
+      : "text-muted-foreground hover:bg-[var(--color-fill-2)] hover:text-foreground",
   );
 }
 
@@ -25,7 +25,7 @@ export function SettingsNav() {
   return (
     <nav
       aria-label="设置导航"
-      className="flex flex-wrap gap-1 rounded-[16px] border border-border/60 bg-card/60 p-2 lg:flex-col"
+      className="flex flex-wrap gap-0.5 lg:flex-col"
     >
       {SETTINGS_REGULAR_TABS.map((item) => {
         const active = isTabActive(pathname, item);
@@ -40,8 +40,8 @@ export function SettingsNav() {
           </Link>
         );
       })}
-      <details open={advancedActive} className="group mt-1 border-t border-border/60 pt-1">
-        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-[10px] px-3 text-sm font-medium text-muted-foreground outline-none hover:bg-[var(--color-fill-2)] [&::-webkit-details-marker]:hidden">
+      <details open={advancedActive} className="group mt-2 border-t border-border pt-2">
+        <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 rounded-[4px] px-3 py-1.5 text-[13.5px] font-medium text-muted-foreground outline-none hover:bg-[var(--color-fill-2)] hover:text-foreground [&::-webkit-details-marker]:hidden">
           高级设置
           <ChevronDown
             className="size-4 transition-transform group-open:rotate-180"

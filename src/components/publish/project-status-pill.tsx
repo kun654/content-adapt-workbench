@@ -85,7 +85,7 @@ export function ProjectStatusPill({
         disabled={pending}
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "inline-flex min-h-8 items-center gap-1 rounded-full border border-border/70 bg-card px-2.5 py-1 text-xs font-medium transition-opacity outline-none disabled:opacity-70",
+          "inline-flex min-h-7 items-center gap-1 rounded-[3px] border border-border bg-card px-2 py-1 text-xs font-medium transition-colors outline-none hover:border-[var(--color-separator-strong)] disabled:opacity-70",
         )}
       >
         <StatusDot status={projectStatusToUnified(current)} />
@@ -95,7 +95,7 @@ export function ProjectStatusPill({
         <div
           role="menu"
           aria-label="选择项目状态"
-          className="absolute right-0 top-full z-30 mt-1.5 w-32 rounded-[14px] border border-border/70 bg-card p-1 shadow-[var(--shadow-float)]"
+          className="absolute right-0 top-full z-30 mt-1.5 w-32 rounded-[4px] border border-border bg-card p-1 shadow-[var(--shadow-float)]"
         >
           {PROJECT_STATUSES.map((option) => (
             <button
@@ -105,7 +105,7 @@ export function ProjectStatusPill({
               aria-checked={option === current}
               onClick={() => save(option)}
               className={cn(
-                "flex min-h-9 w-full items-center justify-between gap-2 rounded-[10px] px-2.5 text-left text-[13px] outline-none transition-colors hover:bg-[var(--color-fill-2)]",
+                "flex min-h-9 w-full items-center justify-between gap-2 rounded-[4px] px-2.5 text-left text-[13px] outline-none transition-colors hover:bg-[var(--color-fill-2)]",
                 option === current ? "font-semibold" : "",
               )}
             >
@@ -120,7 +120,7 @@ export function ProjectStatusPill({
       {error ? (
         <div
           role="alert"
-          className="fixed bottom-6 left-1/2 z-[60] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border border-destructive/30 bg-card px-4 py-2 text-xs text-destructive shadow-[var(--shadow-float)]"
+          className="fixed bottom-6 left-1/2 z-[60] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-[3px] border border-destructive/30 bg-card px-4 py-2 text-xs text-destructive shadow-[var(--shadow-float)]"
         >
           {error}
         </div>

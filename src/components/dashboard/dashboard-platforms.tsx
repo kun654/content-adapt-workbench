@@ -44,7 +44,7 @@ export function DashboardPlatforms({
               data-testid={`dashboard-platform-${platform.id}`}
               aria-label={`${platform.name} 内容与排期`}
               style={platformAccentStyle(platform.id)}
-              className="dashboard-card group relative flex flex-col gap-3 overflow-hidden rounded-xl border border-border/70 bg-card/95 p-4 pt-5 text-card-foreground"
+              className="dashboard-card group relative flex flex-col gap-3 overflow-hidden rounded-[4px] border border-border bg-card p-4 pt-5 text-card-foreground"
             >
               <span
                 aria-hidden="true"
@@ -69,7 +69,7 @@ export function DashboardPlatforms({
                 {platform.fieldHint}
               </p>
               <dl className="relative grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-[10px] bg-[var(--color-surface-muted)]/55 px-2.5 py-2">
+                <div className="rounded-[4px] bg-[var(--color-surface-muted)]/55 px-2.5 py-2">
                   <dt className="text-muted-foreground">平台版本</dt>
                   <dd className="mt-0.5 text-sm font-semibold tabular-nums">
                     <CountUpNumber
@@ -80,7 +80,7 @@ export function DashboardPlatforms({
                     />
                   </dd>
                 </div>
-                <div className="rounded-[10px] bg-[var(--color-surface-muted)]/55 px-2.5 py-2">
+                <div className="rounded-[4px] bg-[var(--color-surface-muted)]/55 px-2.5 py-2">
                   <dt className="text-muted-foreground">未来 {days} 天排期</dt>
                   <dd className="mt-0.5 text-sm font-semibold tabular-nums">
                     <CountUpNumber

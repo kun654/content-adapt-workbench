@@ -65,7 +65,7 @@ export default async function XrayPage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <PageHeader
           eyebrow="X-Ray"
           title="运行观测"
@@ -94,7 +94,7 @@ export default async function XrayPage({
 
         <section
           aria-label="筛选运行"
-          className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)]"
+          className="flex min-w-0 flex-col gap-3 rounded-[4px] border border-border bg-card p-4 shadow-[var(--shadow-card)]"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
@@ -102,7 +102,7 @@ export default async function XrayPage({
               运行列表
               <span
                 data-testid="xray-run-count"
-                className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums"
+                className="rounded-[3px] border border-border bg-[var(--color-surface-muted)]/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums"
               >
                 {runs.length} 条
               </span>
@@ -122,7 +122,7 @@ export default async function XrayPage({
               <select
                 name="status"
                 defaultValue={status ?? ""}
-                className="h-9 w-full min-w-0 rounded-full border border-border bg-card/80 px-3 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring"
+                className="h-9 w-full min-w-0 rounded-[3px] border border-border bg-card px-3 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring"
               >
                 <option value="">全部状态</option>
                 {Object.entries(XRAY_RUN_STATUS_LABELS).map(([value, label]) => (
@@ -137,7 +137,7 @@ export default async function XrayPage({
               <select
                 name="project"
                 defaultValue={projectId}
-                className="h-9 w-full min-w-0 rounded-full border border-border bg-card/80 px-3 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring"
+                className="h-9 w-full min-w-0 rounded-[3px] border border-border bg-card px-3 text-sm text-foreground shadow-xs outline-none focus-visible:border-ring"
               >
                 <option value="">全部项目</option>
                 {projects.map((project) => (
@@ -157,7 +157,7 @@ export default async function XrayPage({
         </section>
 
         {runs.length === 0 ? (
-          <section className="rounded-[22px] border border-dashed border-border/70 bg-card/70 p-6 text-sm leading-relaxed text-muted-foreground">
+          <section className="rounded-[4px] border border-dashed border-border bg-card/70 p-6 text-sm leading-relaxed text-muted-foreground">
             {hasFilter
               ? "当前筛选条件下没有运行记录。可以清除筛选查看全部运行。"
               : "还没有运行记录。在助手侧栏中发起一次运行后，这里会显示时间线、审批、延迟与成本。"}
@@ -170,12 +170,12 @@ export default async function XrayPage({
                 data-testid="xray-run-item"
                 data-run-id={run.id}
                 data-run-status={run.status}
-                className="min-w-0 rounded-[22px] border border-border/70 bg-card/95 p-4 shadow-[var(--shadow-card)] transition-colors hover:border-[color-mix(in_oklab,var(--color-brand)_35%,var(--border))]"
+                className="min-w-0 rounded-[4px] border border-border bg-card p-4 shadow-[var(--shadow-card)] transition-colors hover:border-[color-mix(in_oklab,var(--color-brand)_35%,var(--border))]"
               >
                 <div className="flex min-w-0 flex-col gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusBadgeClass(run.status)}`}
+                      className={`rounded-[3px] border px-2 py-0.5 text-[11px] font-medium ${statusBadgeClass(run.status)}`}
                     >
                       {runStatusLabel(run.status)}
                     </span>

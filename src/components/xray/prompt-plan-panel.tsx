@@ -13,15 +13,15 @@ function TextBlock({ label, text }: { label: string; text: string }) {
       <h4 className="text-xs font-semibold text-muted-foreground">{label}</h4>
       {text ? (
         <>
-          <pre className="max-w-full overflow-hidden rounded-[10px] border border-border/60 bg-[var(--color-surface-muted)]/30 px-3 py-2 text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
+          <pre className="max-w-full overflow-hidden rounded-[4px] border border-border bg-[var(--color-surface-muted)]/30 px-3 py-2 text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
             {preview.preview}
           </pre>
           {preview.truncated ? (
             <details className="min-w-0 text-[11px] text-muted-foreground">
-              <summary className="w-fit cursor-pointer rounded-full border border-border/70 bg-card px-2.5 py-1 font-medium text-foreground outline-none hover:bg-[var(--color-surface-muted)]/60">
+              <summary className="w-fit cursor-pointer rounded-[3px] border border-border bg-card px-2.5 py-1 font-medium text-foreground outline-none hover:bg-[var(--color-surface-muted)]/60">
                 展开完整{label}（共 {preview.full.length} 字符）
               </summary>
-              <pre className="mt-1.5 max-w-full overflow-hidden rounded-[10px] border border-border/60 bg-[var(--color-surface-muted)]/30 px-3 py-2 text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
+              <pre className="mt-1.5 max-w-full overflow-hidden rounded-[4px] border border-border bg-[var(--color-surface-muted)]/30 px-3 py-2 text-xs leading-relaxed break-words whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
                 {preview.full}
               </pre>
             </details>
@@ -36,7 +36,7 @@ function TextBlock({ label, text }: { label: string; text: string }) {
 
 export function PromptPlanPanel({ plan }: { plan: XrayPromptPlan | null }) {
   return (
-    <Card className="border-border/70 bg-card/95" data-testid="xray-prompt-plan">
+    <Card className="border-border bg-card" data-testid="xray-prompt-plan">
       <CardHeader>
         <CardTitle>
           <h2>PromptPlan 快照</h2>
@@ -113,7 +113,7 @@ export function PromptPlanPanel({ plan }: { plan: XrayPromptPlan | null }) {
                   {plan.availableTools.map((tool) => (
                     <li
                       key={tool.name}
-                      className="flex min-w-0 flex-col gap-0.5 rounded-[10px] border border-border/60 bg-[var(--color-surface-muted)]/25 px-2.5 py-2 text-xs leading-relaxed"
+                      className="flex min-w-0 flex-col gap-0.5 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/25 px-2.5 py-2 text-xs leading-relaxed"
                     >
                       <p className="break-words">
                         <span className="font-medium">{tool.name}</span>
@@ -141,7 +141,7 @@ export function PromptPlanPanel({ plan }: { plan: XrayPromptPlan | null }) {
                   {plan.recentMessages.map((message, index) => (
                     <li
                       key={`${message.role}-${index}`}
-                      className="min-w-0 rounded-[10px] border border-border/60 bg-[var(--color-surface-muted)]/25 px-2.5 py-2 text-xs leading-relaxed break-words whitespace-pre-wrap [overflow-wrap:anywhere]"
+                      className="min-w-0 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/25 px-2.5 py-2 text-xs leading-relaxed break-words whitespace-pre-wrap [overflow-wrap:anywhere]"
                     >
                       <span className="font-medium text-muted-foreground">{message.role}：</span>
                       {message.content}

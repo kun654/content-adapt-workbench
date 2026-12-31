@@ -98,7 +98,7 @@ export function RealDataOverview({
           </p>
           <div
             data-testid="traffic-empty-state"
-            className="flex flex-col items-start gap-2 rounded-[20px] border border-dashed border-border/80 bg-card/80 p-5 text-sm text-muted-foreground"
+            className="flex flex-col items-start gap-2 rounded-none border border-dashed border-border bg-card p-5 text-sm text-muted-foreground"
           >
             <p className="font-medium text-foreground">近 {days} 天还没有流量数据</p>
             <p>连接平台账号或导入 CSV 后，这里会显示真实播放、互动与粉丝变化。</p>
@@ -123,7 +123,7 @@ export function RealDataOverview({
                   signed
                   grouping={false}
                   testId="dashboard-total-followers"
-                  className="text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[44px]"
+                  className="text-[38px] leading-none font-extrabold tracking-[-0.03em] sm:text-[42px]"
                 />
               }
               badge={`近 ${days} 天`}
@@ -148,7 +148,7 @@ export function RealDataOverview({
                   value={summary.totals.views}
                   grouping={false}
                   testId="dashboard-total-views"
-                  className="text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[44px]"
+                  className="text-[38px] leading-none font-extrabold tracking-[-0.03em] sm:text-[42px]"
                 />
               }
               badge={`近 ${days} 天`}
@@ -170,7 +170,7 @@ export function RealDataOverview({
             <StatCard
               label="互动率"
               value={
-                <span className="text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[38px]">
+                <span className="text-[32px] leading-none font-extrabold tracking-[-0.03em] sm:text-[36px]">
                   {engagementRate === null ? "—" : `${engagementRate.toFixed(1)}%`}
                 </span>
               }
@@ -182,7 +182,7 @@ export function RealDataOverview({
               value={
                 <span
                   data-testid="dashboard-work-count"
-                  className="text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[38px]"
+                  className="text-[32px] leading-none font-extrabold tracking-[-0.03em] sm:text-[36px]"
                 >
                   {summary.workCount} 个
                 </span>
@@ -196,9 +196,9 @@ export function RealDataOverview({
             {dataTime}
           </p>
 
-          <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]">
+          <article className="flex min-w-0 flex-col gap-3.5 rounded-none border border-border bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold tracking-tight">平台对比</h2>
+              <h2 className="text-[17px] font-bold tracking-[-0.01em]">平台对比</h2>
               <span className="text-xs text-muted-foreground">
                 共 {summary.recordCount} 条记录 · 覆盖 {summary.platforms.length - summary.missingPlatforms.length} / {summary.platforms.length} 个平台
               </span>
@@ -206,7 +206,7 @@ export function RealDataOverview({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-border/60 text-xs text-muted-foreground">
+                  <tr className="border-b border-border text-[12px] text-muted-foreground">
                     <th className="py-2 pr-3 font-medium">平台</th>
                     <th className="py-2 pr-3 font-medium">播放 / 阅读</th>
                     <th className="py-2 pr-3 font-medium">互动</th>
@@ -230,7 +230,7 @@ export function RealDataOverview({
                       <tr
                         key={platform.platform}
                         data-testid={`dashboard-traffic-${platform.platform}`}
-                        className="border-b border-border/50 last:border-0"
+                        className="border-b border-border align-middle transition-colors last:border-0 hover:bg-[var(--color-surface-muted)]/20"
                       >
                         <td className="py-3 pr-3 font-medium">{name}</td>
                         <td className="py-3 pr-3 tabular-nums">
@@ -298,13 +298,13 @@ export function RealDataOverview({
             </div>
           </article>
 
-          <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]">
+          <article className="flex min-w-0 flex-col gap-3.5 rounded-none border border-border bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold tracking-tight">Top 5 内容</h2>
+              <h2 className="text-[17px] font-bold tracking-[-0.01em]">Top 5 内容</h2>
               <span className="text-xs text-muted-foreground">按播放 / 阅读排序</span>
             </div>
             {topWorks.length === 0 ? (
-              <div className="flex flex-col items-start gap-2 rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground">
+              <div className="flex flex-col items-start gap-2 rounded-none border border-dashed border-border p-4 text-sm text-muted-foreground">
                 <p>还没有内容表现数据。</p>
                 <Link
                   href="/settings/data"
@@ -317,7 +317,7 @@ export function RealDataOverview({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-sm">
                   <thead>
-                    <tr className="border-b border-border/60 text-xs text-muted-foreground">
+                    <tr className="border-b border-border text-[12px] text-muted-foreground">
                       <th className="w-10 py-2 pr-2 font-medium">#</th>
                       <th className="py-2 pr-3 font-medium">标题</th>
                       <th className="py-2 pr-3 font-medium">平台</th>
@@ -328,7 +328,7 @@ export function RealDataOverview({
                   </thead>
                   <tbody>
                     {topWorks.map((work, index) => (
-                      <tr key={`${work.platform}-${work.identity}`} className="border-b border-border/50 last:border-0">
+                      <tr key={`${work.platform}-${work.identity}`} className="border-b border-border align-middle transition-colors last:border-0 hover:bg-[var(--color-surface-muted)]/20">
                         <td className="py-3 pr-2 text-xs font-semibold tabular-nums text-muted-foreground">
                           {index + 1}
                         </td>

@@ -42,7 +42,7 @@ export function ModelSettingsPanel({ config }: { config: PublicModelConfig }) {
       {config.valid ? (
         <p
           data-testid="model-config-valid"
-          className="rounded-[10px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]"
+          className="rounded-[4px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]"
         >
           模型配置完整，AI 助手可以使用。
         </p>
@@ -50,7 +50,7 @@ export function ModelSettingsPanel({ config }: { config: PublicModelConfig }) {
         <div
           role="alert"
           data-testid="model-config-error"
-          className="flex flex-col gap-1.5 rounded-[10px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
+          className="flex flex-col gap-1.5 rounded-[4px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
         >
           <p className="font-medium">{config.error ?? "模型配置无效。"}</p>
           {config.missingVariables.length > 0 ? (
@@ -59,7 +59,7 @@ export function ModelSettingsPanel({ config }: { config: PublicModelConfig }) {
               {config.missingVariables.map((name) => (
                 <code
                   key={name}
-                  className="mr-1.5 rounded-[10px] bg-card px-1.5 py-0.5 font-mono text-xs"
+                  className="mr-1.5 rounded-[4px] bg-card px-1.5 py-0.5 font-mono text-xs"
                 >
                   {name}
                 </code>

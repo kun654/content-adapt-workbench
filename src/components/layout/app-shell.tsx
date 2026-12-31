@@ -11,7 +11,6 @@ import {
   Flame,
   Plus,
   Settings,
-  Sparkles,
 } from "lucide-react";
 import { cn } from "cn";
 import { AssistantSidebar } from "@/components/agent/agent-sidebar";
@@ -31,9 +30,9 @@ function BrandMark() {
   return (
     <span
       aria-hidden="true"
-      className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--color-brand-fill)] text-white shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
+      className="flex size-8 shrink-0 items-center justify-center rounded-[4px] bg-[var(--color-ink)] text-[15px] leading-none font-bold text-[var(--color-canvas)]"
     >
-      <Sparkles className="size-[18px]" />
+      创
     </span>
   );
 }
@@ -41,12 +40,15 @@ function BrandMark() {
 function navIconClass(active: boolean): string {
   return cn(
     "flex size-5 shrink-0 items-center justify-center transition-colors",
-    active ? "text-[var(--color-brand-ink)]" : "text-muted-foreground",
+    active ? "text-[var(--color-brand)]" : "text-muted-foreground",
   );
 }
 
 const NAV_ROW_CLASS =
-  "group flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] outline-none transition-[background-color,color] duration-[var(--motion-duration-fast)]";
+  "group relative flex min-h-9 items-center gap-2.5 rounded-[4px] px-2.5 py-1.5 text-[14px] outline-none transition-[background-color,color] duration-[var(--motion-duration-fast)]";
+const NAV_ACTIVE_CLASS =
+  "bg-[var(--color-brand-soft)] font-semibold text-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-[2px] before:rounded-full before:bg-[var(--color-brand)] before:content-['']";
+const NAV_IDLE_CLASS = "text-foreground hover:bg-[var(--color-fill-2)]";
 
 export function AppShell({
   children,
@@ -66,18 +68,21 @@ export function AppShell({
   const closeAssistant = useCallback(() => setAssistantOpen(false), []);
 
   return (
-    <div className="min-h-screen w-full lg:flex lg:gap-4 lg:p-3">
-      <aside className="glass-surface-strong sticky top-3 hidden h-[calc(100vh-1.5rem)] w-[232px] shrink-0 flex-col rounded-[22px] p-4 lg:flex">
-        <Link href="/workspace" className="flex items-center gap-2.5 rounded-[14px] outline-none">
+    <div className="flex min-h-screen w-full bg-[var(--color-canvas)]">
+      <aside className="sticky top-0 hidden h-screen w-[224px] shrink-0 flex-col border-r border-border bg-[var(--color-canvas)] px-4 py-5 lg:flex">
+        <Link href="/workspace" className="flex items-center gap-2.5 rounded-[4px] outline-none">
           <BrandMark />
-          <span className="truncate text-[15px] font-semibold tracking-tight">创作工作台</span>
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-[16px] font-bold tracking-[-0.01em]">创作工作台</span>
+            <span className="truncate text-[11px] text-muted-foreground">本地工作区</span>
+          </span>
         </Link>
 
         <Link
           href="/projects/new"
           className={buttonVariants({
             size: "sm",
-            className: "mt-4 w-full justify-center gap-1.5",
+            className: "mt-5 h-10 w-full justify-center gap-1.5 rounded-[4px] text-[13.5px]",
           })}
         >
           <Plus className="size-4" aria-hidden="true" />
@@ -87,8 +92,11 @@ export function AppShell({
         <nav
           aria-label="主导航"
           data-testid="desktop-main-nav"
-          className="mt-6 flex min-h-0 flex-col gap-1"
+          className="mt-6 flex min-h-0 flex-col gap-0.5"
         >
+          <p className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground">
+            工作区
+          </p>
           {NAV_ITEMS.map((item) => {
             const Icon = NAV_ICONS[item.key];
             const isActive = active === item.key;
@@ -97,12 +105,7 @@ export function AppShell({
                 key={item.key}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  NAV_ROW_CLASS,
-                  isActive
-                    ? "bg-[var(--color-fill-2)] font-semibold text-[var(--color-brand-ink)]"
-                    : "text-foreground hover:bg-[var(--color-fill-2)]",
-                )}
+                className={cn(NAV_ROW_CLASS, isActive ? NAV_ACTIVE_CLASS : NAV_IDLE_CLASS)}
               >
                 <span className={navIconClass(isActive)}>
                   <Icon className="size-4" aria-hidden="true" />
@@ -113,35 +116,35 @@ export function AppShell({
           })}
         </nav>
 
-        <div className="mt-auto flex flex-col gap-2.5 pt-4">
+        <div className="mt-auto flex flex-col gap-2 pt-4">
           <SpaceModeSwitch mode={initialSpaceMode} demoEnabled={demoEnabled} />
-          <Link
-            href={SETTINGS_NAV_ITEM.href}
-            data-testid="sidebar-settings-link"
-            aria-current={settingsActive ? "page" : undefined}
-            className={cn(
-              NAV_ROW_CLASS,
-              settingsActive
-                ? "bg-[var(--color-fill-2)] font-semibold text-[var(--color-brand-ink)]"
-                : "text-foreground hover:bg-[var(--color-fill-2)]",
-            )}
-          >
-            <span className={navIconClass(settingsActive)}>
-              <Settings className="size-4" aria-hidden="true" />
-            </span>
-            <span className="truncate">{SETTINGS_NAV_ITEM.label}</span>
-          </Link>
+          <div className="border-t border-border pt-2">
+            <Link
+              href={SETTINGS_NAV_ITEM.href}
+              data-testid="sidebar-settings-link"
+              aria-current={settingsActive ? "page" : undefined}
+              className={cn(
+                NAV_ROW_CLASS,
+                settingsActive ? NAV_ACTIVE_CLASS : NAV_IDLE_CLASS,
+              )}
+            >
+              <span className={navIconClass(settingsActive)}>
+                <Settings className="size-4" aria-hidden="true" />
+              </span>
+              <span className="truncate">{SETTINGS_NAV_ITEM.label}</span>
+            </Link>
+          </div>
         </div>
       </aside>
 
       <div className="app-content flex min-w-0 flex-1 flex-col">
-        <header className="glass-surface sticky top-0 z-30 flex min-h-[52px] items-center justify-between gap-2 px-4 py-2 lg:hidden">
+        <header className="sticky top-0 z-30 flex min-h-[52px] items-center justify-between gap-2 border-b border-border bg-[var(--color-canvas)]/95 px-4 py-2 backdrop-blur lg:hidden">
           <Link
             href="/workspace"
-            className="flex min-h-11 min-w-0 items-center gap-2 rounded-full outline-none"
+            className="flex min-h-11 min-w-0 items-center gap-2 rounded-[4px] outline-none"
           >
             <BrandMark />
-            <span className="truncate text-sm font-semibold tracking-tight">创作工作台</span>
+            <span className="truncate text-sm font-bold tracking-[-0.01em]">创作工作台</span>
           </Link>
           <div className="flex shrink-0 items-center gap-1.5">
             <SpaceModeSwitch
@@ -156,10 +159,10 @@ export function AppShell({
               aria-label={SETTINGS_NAV_ITEM.label}
               aria-current={settingsActive ? "page" : undefined}
               className={cn(
-                "inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors outline-none",
+                "inline-flex size-11 shrink-0 items-center justify-center rounded-[4px] border transition-colors outline-none",
                 settingsActive
-                  ? "border-transparent bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
-                  : "border-border/70 bg-card/75 text-foreground",
+                  ? "border-[var(--color-brand)] bg-[var(--color-brand-soft)] text-[var(--color-brand-ink)]"
+                  : "border-border bg-card text-foreground",
               )}
             >
               <Settings className="size-[18px]" aria-hidden="true" />
@@ -172,7 +175,7 @@ export function AppShell({
         <nav
           aria-label="主导航"
           data-testid="mobile-main-nav"
-          className="glass-surface-strong fixed inset-x-3 bottom-3 z-30 mx-auto flex max-w-[380px] items-center justify-around gap-1 rounded-[28px] p-1 lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-border bg-[var(--color-surface)] px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden"
         >
           {NAV_ITEMS.map((item) => {
             const Icon = NAV_ICONS[item.key];
@@ -183,8 +186,10 @@ export function AppShell({
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-[2px] rounded-[14px] px-1 py-1.5 text-xs font-medium outline-none transition-colors duration-[var(--motion-duration-fast)]",
-                  isActive ? "text-[var(--color-brand-ink)]" : "text-muted-foreground",
+                  "relative flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-[2px] rounded-[4px] px-1 py-1.5 text-xs font-medium outline-none transition-colors duration-[var(--motion-duration-fast)]",
+                  isActive
+                    ? "font-semibold text-[var(--color-brand-ink)] before:absolute before:inset-x-5 before:top-0 before:h-[2px] before:rounded-full before:bg-[var(--color-brand)] before:content-['']"
+                    : "text-muted-foreground",
                 )}
               >
                 <Icon className="size-[18px] shrink-0" aria-hidden="true" />
@@ -203,7 +208,7 @@ export function AppShell({
           aria-expanded={false}
           data-testid="assistant-toggle"
           onClick={openAssistant}
-          className="fixed right-4 bottom-24 z-40 gap-2 rounded-full px-5 shadow-[var(--shadow-card-hover)] lg:right-6 lg:bottom-6"
+          className="fixed right-4 bottom-24 z-40 gap-2 rounded-full px-5 text-[13px] shadow-[var(--shadow-float)] lg:right-6 lg:bottom-6"
         >
           <Bot className="size-4" aria-hidden="true" />
           助手

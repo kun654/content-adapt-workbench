@@ -29,11 +29,11 @@ export default async function PublishPackPage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <div className="motion-rise-in flex flex-wrap items-center justify-between gap-2">
           <Link
             href={`/projects/${project.id}`}
-            className="rounded-full border border-border/70 bg-card/70 px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-card hover:text-foreground"
+            className="rounded-[3px] border border-border bg-card/70 px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-card hover:text-foreground"
           >
             ← 返回项目
           </Link>
@@ -91,14 +91,14 @@ export default async function PublishPackPage({
           <div className="grid gap-5 lg:grid-cols-[150px_minmax(0,1fr)] lg:items-start">
             <nav
               aria-label="平台目录"
-              className="glass-surface motion-fade-in sticky top-6 hidden rounded-[22px] p-2 lg:block"
+              className="glass-surface motion-fade-in sticky top-6 hidden rounded-[4px] p-2 lg:block"
             >
               <ul className="flex flex-col gap-0.5">
                 {pack.platforms.map((platform) => (
                   <li key={platform.platform}>
                     <a
                       href={`#platform-${platform.platform}`}
-                      className="block rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-[var(--motion-duration-fast)] hover:bg-card hover:text-foreground"
+                      className="block rounded-[3px] px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-[var(--motion-duration-fast)] hover:bg-card hover:text-foreground"
                     >
                       {platform.platformName}
                     </a>

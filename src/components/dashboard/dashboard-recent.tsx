@@ -17,7 +17,7 @@ export function DashboardRecent({ projects }: { projects: ContentProject[] }) {
           查看全部项目
         </Link>
       </div>
-      <Card className="border-border/70 bg-card/95">
+      <Card className="border-border bg-card">
         <CardHeader className="sr-only">
           <CardTitle>最近内容</CardTitle>
           <CardDescription>按最近更新时间展示的内容项目。</CardDescription>
@@ -26,7 +26,7 @@ export function DashboardRecent({ projects }: { projects: ContentProject[] }) {
           {projects.length === 0 ? (
             <div
               data-testid="recent-empty"
-              className="flex flex-col gap-3 rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground"
+              className="flex flex-col gap-3 rounded-[4px] border border-dashed border-border p-4 text-sm text-muted-foreground"
             >
               <p>还没有内容项目。创建第一个项目，开始适配四个平台的版本。</p>
               <Link
@@ -51,7 +51,7 @@ export function DashboardRecent({ projects }: { projects: ContentProject[] }) {
                     >
                       {project.title}
                     </Link>
-                    <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                    <span className="rounded-[3px] border border-border bg-[var(--color-surface-muted)]/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                       {projectStatusLabel(project.status)}
                     </span>
                   </div>

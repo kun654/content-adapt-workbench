@@ -96,7 +96,7 @@ export function AiVariantActions({
         <div
           data-testid="ai-unavailable-hint"
           role="status"
-          className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/55 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground"
+          className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/55 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground"
         >
           {!availability.modelValid
             ? "还没有配置模型，请先在设置中完成模型接入；手动编辑与规则检查不受影响。"
@@ -114,7 +114,7 @@ export function AiVariantActions({
           <p
             role="status"
             data-testid="ai-variant-message"
-            className="rounded-full border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-1 text-xs font-medium text-[var(--color-success)]"
+            className="rounded-[3px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-1 text-xs font-medium text-[var(--color-success)]"
           >
             {generateState.message}
           </p>
@@ -141,7 +141,7 @@ export function AiVariantActions({
         <section
           aria-label="AI 合规建议"
           data-testid="ai-compliance-result"
-          className="flex flex-col gap-2 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3.5 text-xs leading-relaxed"
+          className="flex flex-col gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/40 p-3.5 text-xs leading-relaxed"
         >
           <h3 className="text-sm font-semibold">AI 合规建议</h3>
           {complianceState.suggestions && complianceState.suggestions.length > 0 ? (
@@ -149,7 +149,7 @@ export function AiVariantActions({
               {complianceState.suggestions.map((item, index) => (
                 <li
                   key={`${item.field}-${index}`}
-                  className="rounded-[10px] border border-border/60 bg-card/70 p-2.5"
+                  className="rounded-[4px] border border-border bg-card/70 p-2.5"
                 >
                   <p className="font-medium">
                     {FIELD_LABELS[item.field] ?? item.field} ·{" "}

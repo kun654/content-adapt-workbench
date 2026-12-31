@@ -26,7 +26,7 @@ export function PlatformIcon({
       title={theme.name}
       aria-label={theme.name}
       role="img"
-      className={`inline-flex shrink-0 items-center justify-center rounded-[10px] border border-border/60 bg-card text-foreground ${
+      className={`inline-flex shrink-0 items-center justify-center rounded-[4px] border border-border bg-card text-foreground ${
         size === "sm" ? "size-6" : "size-7"
       }`}
     >

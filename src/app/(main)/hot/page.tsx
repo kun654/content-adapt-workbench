@@ -26,7 +26,7 @@ export default async function HotPage() {
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <PageHeader
           title="热点"
           description={

@@ -92,7 +92,7 @@ export function ResearchDiscoveryPanel({
           data-testid="research-search-form"
           action={action}
           noValidate
-          className="flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+          className="flex flex-col gap-3 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 p-4"
         >
           <input type="hidden" name="mode" value="query" />
           <div className="flex flex-col gap-1.5">
@@ -121,7 +121,7 @@ export function ResearchDiscoveryPanel({
           data-testid="track-discover-form"
           action={action}
           noValidate
-          className="flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+          className="flex flex-col gap-3 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 p-4"
         >
           <input type="hidden" name="mode" value="track" />
           <div className="flex flex-col gap-1.5">
@@ -170,7 +170,7 @@ export function ResearchDiscoveryPanel({
             <li
               key={lead.url}
               data-testid="search-lead-item"
-              className="flex flex-wrap items-start justify-between gap-3 rounded-[14px] border border-border/70 bg-card/80 p-3.5"
+              className="flex flex-wrap items-start justify-between gap-3 rounded-[4px] border border-border bg-card p-3.5"
             >
               <div className="min-w-0 flex-1">
                 <a

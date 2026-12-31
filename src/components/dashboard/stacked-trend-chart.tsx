@@ -124,7 +124,7 @@ export function StackedTrendChart({
         onPointerLeave={() => setActiveIndex(null)}
         onBlur={() => setActiveIndex(null)}
         onKeyDown={handleKeyDown}
-        className="relative touch-pan-y rounded-[14px] outline-none"
+        className="relative touch-pan-y rounded-none outline-none"
       >
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -200,7 +200,7 @@ export function StackedTrendChart({
         {activePoint && activeX !== null ? (
           <div
             role="status"
-            className="glass-surface-strong pointer-events-none absolute top-2 z-10 flex min-w-[160px] -translate-x-1/2 flex-col gap-1 rounded-[14px] px-3 py-2 text-[12px] shadow-[var(--shadow-float)]"
+            className="glass-surface-strong pointer-events-none absolute top-2 z-10 flex min-w-[160px] -translate-x-1/2 flex-col gap-1 rounded-[4px] border border-border bg-card px-3 py-2 text-[12px] shadow-[var(--shadow-float)]"
             style={{
               left: `${Math.min(80, Math.max(20, (activeX / WIDTH) * 100))}%`,
             }}
@@ -224,7 +224,7 @@ export function StackedTrendChart({
           </div>
         ) : null}
       </div>
-      <details className="rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/35 px-3 py-2 text-[13px] text-muted-foreground">
+      <details className="rounded-none border border-border bg-[var(--color-surface-muted)]/35 px-3 py-2 text-[13px] text-muted-foreground">
         <summary className="cursor-pointer font-medium text-foreground outline-none">
           查看数据表
         </summary>

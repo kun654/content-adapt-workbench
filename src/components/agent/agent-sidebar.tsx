@@ -89,7 +89,7 @@ function statusBadgeClass(run: ChatRunView): string {
   }
   if (run.status === "failed") {
     if (run.errorKind === "cancelled") {
-      return "border-border/70 bg-[var(--color-surface-muted)]/70 text-muted-foreground";
+      return "border-border bg-[var(--color-surface-muted)]/70 text-muted-foreground";
     }
     return "border-[color-mix(in_oklab,var(--color-danger)_30%,transparent)] bg-[var(--color-danger-soft)] text-[var(--color-danger)]";
   }
@@ -114,7 +114,7 @@ function ApprovalArguments({ approval }: { approval: ChatApproval }) {
     const title = typeof approval.arguments.title === "string" ? approval.arguments.title : "";
     const body = typeof approval.arguments.body === "string" ? approval.arguments.body : "";
     return (
-      <div className="flex flex-col gap-1 rounded-[10px] border border-border/60 bg-card/80 px-2.5 py-2 text-xs leading-relaxed">
+      <div className="flex flex-col gap-1 rounded-[4px] border border-border bg-card px-2.5 py-2 text-xs leading-relaxed">
         <p className="break-words">
           <span className="text-muted-foreground">标题：</span>
           {title}
@@ -127,7 +127,7 @@ function ApprovalArguments({ approval }: { approval: ChatApproval }) {
     );
   }
   return (
-    <pre className="max-w-full overflow-x-auto rounded-[10px] border border-border/60 bg-card/80 px-2.5 py-2 text-xs leading-relaxed whitespace-pre-wrap break-words">
+    <pre className="max-w-full overflow-x-auto rounded-[4px] border border-border bg-card px-2.5 py-2 text-xs leading-relaxed whitespace-pre-wrap break-words">
       {previewText(JSON.stringify(approval.arguments), 300)}
     </pre>
   );
@@ -148,14 +148,14 @@ function ApprovalCard({
   return (
     <section
       aria-label={`审批：${approval.toolName}`}
-      className="flex flex-col gap-2 rounded-[14px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)]/45 p-3"
+      className="flex flex-col gap-2 rounded-[4px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)]/45 p-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-1.5">
         <p className="text-xs font-semibold tracking-tight break-words">
           {toolLabel(approval.toolName)}审批 · {approval.toolName}
         </p>
         <span
-          className={`rounded-full border px-2 py-0.5 text-xs font-medium ${approvalBadgeClass(approval.status)}`}
+          className={`rounded-[3px] border px-2 py-0.5 text-xs font-medium ${approvalBadgeClass(approval.status)}`}
         >
           {statusLabel}
         </span>
@@ -209,11 +209,11 @@ function ApprovalCard({
 
 function ToolStepItem({ step }: { step: ChatToolStep }) {
   return (
-    <li className="rounded-[10px] border border-border/60 bg-card/70 px-2.5 py-2 text-xs leading-relaxed">
+    <li className="rounded-[4px] border border-border bg-card/70 px-2.5 py-2 text-xs leading-relaxed">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-medium">{step.label}</span>
         <span className="text-xs text-muted-foreground">{step.name}</span>
-        <span className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2 py-0.5 text-xs text-muted-foreground">
+        <span className="rounded-[3px] border border-border bg-[var(--color-surface-muted)]/70 px-2 py-0.5 text-xs text-muted-foreground">
           {toolStepStatusLabel(step.status)}
         </span>
       </div>
@@ -229,7 +229,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[92%] rounded-[14px] bg-primary px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words text-primary-foreground">
+        <div className="max-w-[92%] rounded-[4px] bg-[var(--color-ink)] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words text-[var(--color-canvas)]">
           <span className="sr-only">用户：</span>
           {message.content}
         </div>
@@ -238,7 +238,7 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   }
   return (
     <div className="flex justify-start">
-      <div className="max-w-full rounded-[14px] border border-border/60 bg-card px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words">
+      <div className="max-w-full rounded-[4px] bg-[var(--color-surface-muted)] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words text-foreground">
         <span className="sr-only">AI 助手：</span>
         {message.content}
         {message.streaming ? (
@@ -849,16 +849,16 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
       aria-modal="true"
       aria-label="AI 助手"
       data-testid="assistant-sidebar"
-      className="assistant-sidebar fixed inset-y-0 right-0 z-50 flex h-full min-w-0 flex-col border-l border-border/70 bg-card text-card-foreground shadow-[var(--shadow-float)] md:rounded-l-[22px]"
+      className="assistant-sidebar fixed inset-y-0 right-0 z-50 flex h-full min-w-0 flex-col border-l border-border bg-card text-card-foreground shadow-[var(--shadow-float)]"
     >
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
         <h2 className="sr-only">AI 助手</h2>
         <div className="relative min-w-0 flex-1" data-assistant-menu>
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="max-w-full gap-1.5 rounded-full px-2.5"
+            className="max-w-full gap-1.5 rounded-[4px] px-2.5"
             aria-haspopup="dialog"
             aria-expanded={openMenu === "sessions"}
             aria-controls="assistant-sessions-panel"
@@ -875,7 +875,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
               role="dialog"
               aria-label="项目与会话"
               data-testid="assistant-sessions-panel"
-              className="absolute left-0 top-full z-30 mt-2 flex max-h-[70vh] w-[21rem] max-w-[calc(100vw-2rem)] flex-col gap-2 overflow-hidden rounded-[18px] border border-border/70 bg-card p-2 text-sm shadow-[var(--shadow-card-hover)]"
+              className="absolute left-0 top-full z-30 mt-2 flex max-h-[70vh] w-[21rem] max-w-[calc(100vw-2rem)] flex-col gap-2 overflow-hidden rounded-[4px] border border-border bg-card p-2 text-sm shadow-[var(--shadow-float)]"
             >
               {sessionPanelStep === "projects" ? (
                 <>
@@ -891,7 +891,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                     type="button"
                     aria-label="选择默认会话"
                     onClick={() => handlePickProject(DEFAULT_SESSION_ID)}
-                    className={`flex w-full items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[13px] outline-none transition-colors focus-visible:bg-[var(--color-fill-2)] ${
+                    className={`flex w-full items-center gap-2 rounded-[4px] px-2.5 py-2 text-left text-[13px] outline-none transition-colors focus-visible:bg-[var(--color-fill-2)] ${
                       selectedProjectId === DEFAULT_SESSION_ID
                         ? "bg-[var(--color-fill-2)] font-medium text-foreground"
                         : "text-foreground hover:bg-[var(--color-fill-2)]"
@@ -907,7 +907,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                     ) : null}
                   </button>
                   {projects.length === 0 ? (
-                    <div className="mx-1 mb-1 flex flex-col gap-1.5 rounded-[12px] border border-dashed border-border/70 p-3 text-xs text-muted-foreground">
+                    <div className="mx-1 mb-1 flex flex-col gap-1.5 rounded-[4px] border border-dashed border-border p-3 text-xs text-muted-foreground">
                       <span>暂无项目</span>
                       <Link
                         href="/projects/new"
@@ -928,7 +928,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                             type="button"
                             aria-label={`选择项目 ${project.title}`}
                             onClick={() => handlePickProject(project.id)}
-                            className={`flex w-full items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[13px] outline-none transition-colors focus-visible:bg-[var(--color-fill-2)] ${
+                            className={`flex w-full items-center gap-2 rounded-[4px] px-2.5 py-2 text-left text-[13px] outline-none transition-colors focus-visible:bg-[var(--color-fill-2)] ${
                               project.id === selectedProjectId
                                 ? "bg-[var(--color-fill-2)] font-medium text-foreground"
                                 : "text-foreground hover:bg-[var(--color-fill-2)]"
@@ -967,7 +967,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-7 gap-1 rounded-full px-2.5 text-xs"
+                      className="h-7 gap-1 rounded-[3px] px-2.5 text-xs"
                       onClick={() => {
                         startNewSession();
                         setOpenMenu(null);
@@ -987,7 +987,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                         startNewSession();
                         setOpenMenu(null);
                       }}
-                      className={`flex items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[13px] text-foreground outline-none transition-colors hover:bg-[var(--color-fill-2)] focus-visible:bg-[var(--color-fill-2)] ${
+                      className={`flex items-center gap-2 rounded-[4px] px-2.5 py-2 text-left text-[13px] text-foreground outline-none transition-colors hover:bg-[var(--color-fill-2)] focus-visible:bg-[var(--color-fill-2)] ${
                         selectedRunId === null && !loading
                           ? "bg-[var(--color-fill-2)] font-medium"
                           : ""
@@ -1018,7 +1018,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                                     setSelectedRunId(run.id);
                                     setOpenMenu(null);
                                   }}
-                                  className={`flex w-full items-start gap-2 rounded-[10px] px-2.5 py-2 text-left outline-none transition-colors hover:bg-[var(--color-fill-2)] focus-visible:bg-[var(--color-fill-2)] ${
+                                  className={`flex w-full items-start gap-2 rounded-[4px] px-2.5 py-2 text-left outline-none transition-colors hover:bg-[var(--color-fill-2)] focus-visible:bg-[var(--color-fill-2)] ${
                                     selectedRunId === run.id
                                       ? "bg-[var(--color-fill-2)]"
                                       : ""
@@ -1060,7 +1060,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="relative rounded-full"
+            className="relative rounded-[4px]"
             aria-label="已记住"
             aria-haspopup="dialog"
             aria-expanded={openMenu === "memory"}
@@ -1071,7 +1071,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
           >
             <Brain className="size-4" aria-hidden="true" />
             {state?.memories.length ? (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brand-fill)] px-1 text-[10px] font-semibold leading-none text-white">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-[3px] bg-[var(--color-brand-fill)] px-1 text-[10px] font-semibold leading-none text-white">
                 {state.memories.length}
               </span>
             ) : null}
@@ -1080,7 +1080,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
             type="button"
             variant="outline"
             size="sm"
-            className="gap-1 rounded-full"
+            className="gap-1 rounded-[4px]"
             data-testid="assistant-new-session-button"
             onClick={startNewSessionFlow}
           >
@@ -1102,7 +1102,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
               role="dialog"
               aria-label="已记住"
               data-testid="remembered-section"
-              className="absolute right-0 top-full z-30 mt-2 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-[16px] border border-border/70 bg-card p-3 text-xs shadow-[var(--shadow-card-hover)]"
+              className="absolute right-0 top-full z-30 mt-2 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-[4px] border border-border bg-card p-3 text-xs shadow-[var(--shadow-float)]"
             >
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-muted-foreground">已记住</span>
@@ -1155,14 +1155,14 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
         className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-3"
       >
         {loading && !state && hasProject ? (
-          <p className="rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-3 text-xs text-muted-foreground">
+          <p className="rounded-[4px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-3 text-xs text-muted-foreground">
             正在加载 AI 助手状态…
           </p>
         ) : null}
         {loadError ? (
           <div
             role="alert"
-            className="flex flex-col gap-2 rounded-[14px] border border-destructive/25 bg-[var(--color-danger-soft)] p-3 text-xs leading-relaxed text-destructive"
+            className="flex flex-col gap-2 rounded-[4px] border border-destructive/25 bg-[var(--color-danger-soft)] p-3 text-xs leading-relaxed text-destructive"
           >
             <span className="font-semibold">AI 助手暂不可用</span>
             <span className="break-words">连接服务失败，请确认本地服务正在运行后重试。</span>
@@ -1182,7 +1182,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
           </div>
         ) : null}
         {!projectsLoading && projects.length === 0 ? (
-          <div className="flex flex-col gap-2 rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-3 text-xs leading-relaxed text-muted-foreground">
+          <div className="flex flex-col gap-2 rounded-[4px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-3 text-xs leading-relaxed text-muted-foreground">
             <p>暂无内容项目，可直接使用默认会话。</p>
             <Link
               href="/projects/new"
@@ -1196,7 +1196,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
         {modelInvalid && state ? (
           <div
             role="status"
-            className="flex flex-col gap-2 rounded-[14px] border border-destructive/25 bg-[var(--color-danger-soft)] p-3 text-xs leading-relaxed text-destructive"
+            className="flex flex-col gap-2 rounded-[4px] border border-destructive/25 bg-[var(--color-danger-soft)] p-3 text-xs leading-relaxed text-destructive"
           >
             <span className="font-semibold">AI 助手暂不可用</span>
             <span className="break-words">还没有配置好模型，请先在设置中完成模型接入。</span>
@@ -1210,7 +1210,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
               <Link
                 href="/settings/model"
                 onClick={onClose}
-                className="rounded-full border border-current px-2.5 py-1 font-medium hover:bg-card/60"
+                className="rounded-[4px] border border-current px-2.5 py-1 font-medium hover:bg-card/60"
               >
                 前往设置
               </Link>
@@ -1222,7 +1222,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
         ) : workerUnavailable && state ? (
           <div
             role="status"
-            className="flex flex-col gap-2 rounded-[14px] border border-[color-mix(in_oklab,var(--color-warning)_30%,transparent)] bg-[var(--color-warning-soft)]/60 p-3 text-xs leading-relaxed text-[var(--color-warning)]"
+            className="flex flex-col gap-2 rounded-[4px] border border-[color-mix(in_oklab,var(--color-warning)_30%,transparent)] bg-[var(--color-warning-soft)]/60 p-3 text-xs leading-relaxed text-[var(--color-warning)]"
           >
             <span className="font-semibold">AI 助手暂不可用</span>
             <span className="break-words">后台执行服务没有运行，启动后即可对话。</span>
@@ -1251,7 +1251,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
         {connectionStatus === "reconnecting" ? (
           <p
             role="status"
-            className="rounded-[10px] border border-border/70 bg-[var(--color-surface-muted)]/50 px-2.5 py-1.5 text-xs text-muted-foreground"
+            className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/50 px-2.5 py-1.5 text-xs text-muted-foreground"
           >
             事件流连接中断，正在重连…
           </p>
@@ -1262,7 +1262,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
             {activeRun ? (
               <div
                 role="status"
-                className="flex flex-col gap-2 rounded-[14px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)]/50 p-3 text-xs leading-relaxed text-[var(--color-warning)]"
+                className="flex flex-col gap-2 rounded-[4px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)]/50 p-3 text-xs leading-relaxed text-[var(--color-warning)]"
               >
                 <span>
                   {isDefaultSession
@@ -1280,7 +1280,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                 </Button>
               </div>
             ) : null}
-            <div className="flex flex-col gap-2 rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-3 text-xs leading-relaxed text-muted-foreground">
+            <div className="flex flex-col gap-2 rounded-[4px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-3 text-xs leading-relaxed text-muted-foreground">
               <p>有什么可以帮你？直接输入消息，或试试下面的快捷指令。</p>
               <div className="flex flex-wrap gap-1.5">
                 {["帮我整理这期内容", "检查违规词", "生成本周周报"].map((prompt) => (
@@ -1294,7 +1294,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                       Boolean(activeRun)
                     }
                     onClick={() => void startRun(prompt)}
-                    className="rounded-full border border-border/70 bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-[var(--color-fill-2)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-[4px] border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-[var(--color-fill-2)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {prompt}
                   </button>
@@ -1305,7 +1305,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
         ) : null}
 
         {selectedRunId !== null && !selectedRun && !loading && state ? (
-          <p className="rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-3 text-xs leading-relaxed text-muted-foreground">
+          <p className="rounded-[4px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-3 text-xs leading-relaxed text-muted-foreground">
             未找到该会话，可能已被清理。可点击「新会话」开始新的对话。
           </p>
         ) : null}
@@ -1314,11 +1314,11 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
           <section
             key={selectedRun.id}
             aria-label={`对话运行 ${selectedRun.createdAt}`}
-            className="flex min-w-0 flex-col gap-2 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/35 p-3"
+            className="flex min-w-0 flex-col gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 p-3"
           >
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
               <span
-                className={`rounded-full border px-2 py-0.5 font-medium ${statusBadgeClass(selectedRun)}`}
+                className={`rounded-[3px] border px-2 py-0.5 font-medium ${statusBadgeClass(selectedRun)}`}
               >
                 {runStatusLabel(selectedRun)}
               </span>
@@ -1339,7 +1339,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                 <Link
                   href={`/xray/${selectedRun.id}`}
                   data-testid="run-xray-link"
-                  className="ml-auto rounded-full border border-border/70 bg-card px-2 py-0.5 font-medium text-foreground outline-none transition-colors hover:bg-[var(--color-surface-muted)]/60"
+                  className="ml-auto rounded-[3px] border border-border bg-card px-2 py-0.5 font-medium text-foreground outline-none transition-colors hover:bg-[var(--color-surface-muted)]/60"
                 >
                   运行观测
                 </Link>
@@ -1367,7 +1367,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                 />
               ))}
               {selectedRun.status === "failed" ? (
-                <div className="flex flex-col gap-2 rounded-[14px] border border-destructive/25 bg-[var(--color-danger-soft)]/70 p-2.5 text-xs leading-relaxed text-destructive">
+                <div className="flex flex-col gap-2 rounded-[4px] border border-destructive/25 bg-[var(--color-danger-soft)]/70 p-2.5 text-xs leading-relaxed text-destructive">
                   <span className="break-words">
                     {selectedRun.errorKind === "cancelled"
                       ? runStatusHint(selectedRun) ?? "用户已取消运行。"
@@ -1392,7 +1392,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
         {actionError ? (
           <p
             role="alert"
-            className="break-words rounded-[10px] border border-destructive/25 bg-[var(--color-danger-soft)] px-2.5 py-1.5 text-xs text-destructive"
+            className="break-words rounded-[4px] border border-destructive/25 bg-[var(--color-danger-soft)] px-2.5 py-1.5 text-xs text-destructive"
           >
             {actionError}
           </p>
@@ -1413,18 +1413,18 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
               role="dialog"
               aria-label="助手选项"
               data-testid="assistant-composer-menu"
-              className="absolute bottom-full left-0 right-0 z-30 mb-2 flex max-h-[60vh] flex-col gap-3 overflow-y-auto rounded-[20px] border border-border/70 bg-card p-3 text-xs shadow-[var(--shadow-card-hover)]"
+              className="absolute bottom-full left-0 right-0 z-30 mb-2 flex max-h-[60vh] flex-col gap-3 overflow-y-auto rounded-[4px] border border-border bg-card p-3 text-xs shadow-[var(--shadow-float)]"
             >
               <div className="flex flex-col gap-2">
                 <details className="min-w-0">
                   <summary
                     data-testid="assistant-skill-picker"
-                    className="inline-flex h-8 cursor-pointer list-none items-center rounded-full border border-border/70 bg-card px-3 text-xs font-medium text-foreground hover:bg-[var(--color-fill-2)]"
+                    className="inline-flex h-8 cursor-pointer list-none items-center rounded-[4px] border border-border bg-card px-3 text-xs font-medium text-foreground hover:bg-[var(--color-fill-2)]"
                   >
                     {skillSummary}
                   </summary>
-                  <div className="mt-1.5 flex max-h-40 flex-col gap-1 overflow-y-auto rounded-[12px] border border-border/60 p-1.5">
-                    <label className="flex items-center gap-2 rounded-[8px] px-2 py-1.5 hover:bg-[var(--color-fill-2)]">
+                  <div className="mt-1.5 flex max-h-40 flex-col gap-1 overflow-y-auto rounded-[4px] border border-border p-1.5">
+                    <label className="flex items-center gap-2 rounded-[4px] px-2 py-1.5 hover:bg-[var(--color-fill-2)]">
                       <input
                         type="checkbox"
                         checked={selectedSkillIds === null}
@@ -1438,7 +1438,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                       skills.map((skill) => (
                         <label
                           key={skill.id}
-                          className="flex items-center gap-2 rounded-[8px] px-2 py-1.5 hover:bg-[var(--color-fill-2)]"
+                          className="flex items-center gap-2 rounded-[4px] px-2 py-1.5 hover:bg-[var(--color-fill-2)]"
                         >
                           <input
                             type="checkbox"
@@ -1463,12 +1463,12 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                 <details className="min-w-0">
                   <summary
                     data-testid="assistant-mcp-picker"
-                    className="inline-flex h-8 cursor-pointer list-none items-center rounded-full border border-border/70 bg-card px-3 text-xs font-medium text-foreground hover:bg-[var(--color-fill-2)]"
+                    className="inline-flex h-8 cursor-pointer list-none items-center rounded-[4px] border border-border bg-card px-3 text-xs font-medium text-foreground hover:bg-[var(--color-fill-2)]"
                   >
                     {mcpSummary}
                   </summary>
-                  <div className="mt-1.5 flex max-h-40 flex-col gap-1 overflow-y-auto rounded-[12px] border border-border/60 p-1.5">
-                    <label className="flex items-center gap-2 rounded-[8px] px-2 py-1.5 hover:bg-[var(--color-fill-2)]">
+                  <div className="mt-1.5 flex max-h-40 flex-col gap-1 overflow-y-auto rounded-[4px] border border-border p-1.5">
+                    <label className="flex items-center gap-2 rounded-[4px] px-2 py-1.5 hover:bg-[var(--color-fill-2)]">
                       <input
                         type="checkbox"
                         checked={selectedDataSourceIds === null}
@@ -1482,7 +1482,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                       dataSources.map((source) => (
                         <label
                           key={source.id}
-                          className="flex items-center gap-2 rounded-[8px] px-2 py-1.5 hover:bg-[var(--color-fill-2)]"
+                          className="flex items-center gap-2 rounded-[4px] px-2 py-1.5 hover:bg-[var(--color-fill-2)]"
                         >
                           <input
                             type="checkbox"
@@ -1509,19 +1509,19 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
                 href="/settings/model"
                 onClick={onClose}
                 data-testid="assistant-execution-mode"
-                className="inline-flex h-8 w-fit items-center rounded-full border border-border/70 bg-[var(--color-surface-muted)]/50 px-3 text-xs text-muted-foreground hover:text-foreground"
+                className="inline-flex h-8 w-fit items-center rounded-[4px] border border-border bg-[var(--color-surface-muted)]/50 px-3 text-xs text-muted-foreground hover:text-foreground"
               >
                 执行模式：{permissionModeLabel(executionMode)} · 前往设置
               </Link>
             </div>
           ) : null}
 
-          <div className="flex min-w-0 items-end gap-1 rounded-[28px] border border-border/70 bg-[var(--color-surface-muted)]/50 p-1.5 transition-[border-color,background-color] focus-within:border-ring focus-within:bg-card">
+          <div className="flex min-w-0 items-end gap-1 rounded-[4px] border border-border bg-card p-1.5 transition-[border-color,background-color] focus-within:border-[var(--color-ink)]">
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="shrink-0 rounded-full"
+              className="shrink-0 rounded-[4px]"
               aria-label="添加技能或 MCP"
               aria-haspopup="dialog"
               aria-expanded={openMenu === "composer"}
@@ -1559,7 +1559,7 @@ export function AssistantSidebar({ onClose }: { onClose: () => void }) {
               size="icon"
               disabled={!canSend}
               aria-label="发送"
-              className="size-9 shrink-0 rounded-full disabled:bg-[var(--color-fill)] disabled:text-muted-foreground disabled:opacity-100"
+              className="size-9 shrink-0 rounded-[4px] disabled:bg-[var(--color-fill)] disabled:text-muted-foreground disabled:opacity-100"
             >
               <ArrowUp className="size-4" aria-hidden="true" />
             </Button>

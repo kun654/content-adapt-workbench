@@ -84,9 +84,9 @@ export function CalendarWorkspace({
   };
 
   const viewLinkClass = (isActive: boolean) =>
-    `relative min-h-8 min-w-11 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-[var(--motion-duration-fast)] before:absolute before:-inset-x-1 before:-inset-y-[7px] before:content-[''] ${
+    `relative min-h-7 min-w-11 rounded-[3px] px-3 py-1 text-[12.5px] font-medium transition-colors duration-[var(--motion-duration-fast)] ${
       isActive
-        ? "bg-[var(--segment-selected)] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12),0_3px_8px_rgba(0,0,0,0.06)]"
+        ? "bg-[var(--color-ink)] font-semibold text-[var(--color-canvas)]"
         : "text-muted-foreground hover:text-foreground"
     }`;
 
@@ -94,7 +94,7 @@ export function CalendarWorkspace({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-border/70 bg-card p-3 shadow-[var(--shadow-card)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={calendarHref(previousDateKey)}
@@ -117,12 +117,12 @@ export function CalendarWorkspace({
             下一{navigationUnit} →
           </Link>
         </div>
-        <h2 className="text-center text-lg font-bold tracking-tight">{rangeLabel}</h2>
+        <h2 className="text-center text-[18px] font-bold tracking-[-0.01em]">{rangeLabel}</h2>
         <div className="flex flex-wrap items-center gap-2">
           <div
             role="group"
             aria-label="日历视图"
-            className="flex items-center gap-[2px] rounded-[9px] bg-[var(--segment-track)] p-[2px]"
+            className="flex items-center gap-0.5 rounded-[4px] border border-border bg-[var(--color-surface)] p-0.5"
           >
             <Link
               href={calendarHref(anchorDateKey, "month")}
@@ -172,9 +172,9 @@ export function CalendarWorkspace({
             role="dialog"
             aria-label="日期排期抽屉"
             data-testid="calendar-drawer"
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[400px] flex-col border-l border-border/70 bg-card shadow-[var(--shadow-float)] sm:rounded-l-[22px]"
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[400px] flex-col border-l border-border bg-card shadow-[var(--shadow-float)]"
           >
-            <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border/60 px-4 py-4">
+            <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-4 py-4">
               <div className="min-w-0">
                 <p className="text-xs font-medium text-muted-foreground">新建排期</p>
                 <h2 className="mt-0.5 text-lg font-bold tracking-tight">
@@ -185,7 +185,7 @@ export function CalendarWorkspace({
                 type="button"
                 aria-label="关闭抽屉"
                 onClick={() => setDrawer(null)}
-                className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[var(--color-fill-2)] hover:text-foreground"
+                className="flex size-9 shrink-0 items-center justify-center rounded-[4px] text-muted-foreground transition-colors hover:bg-[var(--color-fill-2)] hover:text-foreground"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -194,7 +194,7 @@ export function CalendarWorkspace({
             <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-4">
               <section aria-label="新建排期" className="flex flex-col gap-3">
                 {projects.length === 0 ? (
-                  <div className="flex flex-col gap-2 rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground">
+                  <div className="flex flex-col gap-2 rounded-none border border-dashed border-border p-4 text-sm text-muted-foreground">
                     <p>还没有内容项目，先新建一个再排期。</p>
                     <Link
                       href="/projects/new"
@@ -224,7 +224,7 @@ export function CalendarWorkspace({
                       <li
                         key={entry.id}
                         data-testid={`calendar-drawer-entry-${entry.id}`}
-                        className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3"
+                        className="rounded-none border border-border bg-[var(--color-surface)] p-3"
                       >
                         <div className="flex flex-wrap items-center gap-2">
                           <PlatformBadge platform={entry.platform} size="sm" />

@@ -25,25 +25,25 @@ export function InspirationItemCard({
     <li
       data-testid="inspiration-item"
       data-inspiration-status={item.status}
-      className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+      className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 p-4"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
+        <span className="rounded-[3px] bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
           {INSPIRATION_KIND_LABELS[item.kind]}
         </span>
-        <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
+        <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
           {INSPIRATION_STATUS_LABELS[item.status]}
         </span>
-        <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
+        <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
           {INSPIRATION_SOURCE_LABELS[item.sourceType]}
         </span>
         {item.platform ? (
-          <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
+          <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
             {getPlatformConfig(item.platform)?.name ?? item.platform}
           </span>
         ) : null}
         {trackName ? (
-          <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
+          <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
             赛道：{trackName}
           </span>
         ) : null}
@@ -91,7 +91,7 @@ export function InspirationItemCard({
           {item.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-border/70 bg-card px-2 py-0.5 text-xs"
+              className="rounded-[3px] border border-border bg-card px-2 py-0.5 text-xs"
             >
               #{tag}
             </span>
@@ -148,7 +148,7 @@ export function InspirationItemCard({
         {item.status === "converted" && item.projectId ? (
           <Link
             href={`/projects/${item.projectId}`}
-            className="rounded-[10px] border border-border/70 bg-card px-2.5 py-1 text-xs font-medium text-[var(--color-brand-ink)] hover:underline"
+            className="rounded-[4px] border border-border bg-card px-2.5 py-1 text-xs font-medium text-[var(--color-brand-ink)] hover:underline"
           >
             查看内容项目
           </Link>

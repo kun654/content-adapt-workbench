@@ -71,7 +71,7 @@ export default async function CalendarPage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <PageHeader
           title="日历"
           description="安排各平台排期；点击日期添加排期，编辑已有排期请进入项目详情。"

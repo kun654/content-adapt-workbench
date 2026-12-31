@@ -28,7 +28,7 @@ export function ScheduleEntryControls({
   const idPrefix = useId();
 
   return (
-    <div className="flex flex-col gap-2 border-t border-border/60 pt-3">
+    <div className="flex flex-col gap-2 border-t border-border pt-3">
       <form action={updateAction} noValidate className="flex flex-col gap-2">
         <input type="hidden" name="id" value={entryId} />
         <DateTimeFields

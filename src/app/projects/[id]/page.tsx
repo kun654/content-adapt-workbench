@@ -116,10 +116,10 @@ export default async function ProjectDetailPage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <Link
           href="/workspace"
-          className="w-fit rounded-full border border-border/70 bg-card/70 px-3 py-1.5 text-[13px] text-muted-foreground shadow-xs transition-colors hover:bg-card hover:text-foreground"
+          className="w-fit rounded-[3px] border border-border bg-card/70 px-3 py-1.5 text-[13px] text-muted-foreground shadow-xs transition-colors hover:bg-card hover:text-foreground"
         >
           ← 返回内容
         </Link>
@@ -143,7 +143,7 @@ export default async function ProjectDetailPage({
         <ProjectStepNav projectId={project.id} activeStep={activeStep} />
 
         {activeStep === "master" ? (
-          <Card className="border-border/70 bg-card/95">
+          <Card className="border-border bg-card">
             <CardHeader className="gap-1">
               <CardTitle className="text-lg">
                 <h2>主稿</h2>
@@ -155,7 +155,7 @@ export default async function ProjectDetailPage({
                 <h3 className="mb-2 text-[13px] font-medium tracking-wide text-muted-foreground">
                   主稿正文 / 口播稿
                 </h3>
-                <div className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/70 p-5">
+                <div className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/70 p-5">
                   <p
                     data-testid="master-draft-body"
                     className="text-sm leading-7 whitespace-pre-wrap"
@@ -167,7 +167,7 @@ export default async function ProjectDetailPage({
 
               <div
                 data-testid="project-ai-entry"
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-4"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium">用 AI 生成各平台版本</p>
@@ -185,7 +185,7 @@ export default async function ProjectDetailPage({
                 </Link>
               </div>
 
-              <div className="flex justify-end border-t border-border/60 pt-4">
+              <div className="flex justify-end border-t border-border pt-4">
                 <DeleteProjectButton projectId={project.id} />
               </div>
             </CardContent>
@@ -193,7 +193,7 @@ export default async function ProjectDetailPage({
         ) : null}
 
         {activeStep === "schedule" ? (
-          <Card className="border-border/70 bg-card/95">
+          <Card className="border-border bg-card">
             <CardHeader className="gap-1">
               <CardTitle className="text-lg">
                 <h2>排期</h2>
@@ -217,7 +217,7 @@ export default async function ProjectDetailPage({
 
         {activeStep === "result" ? (
           <>
-            <Card className="border-border/70 bg-card/95">
+            <Card className="border-border bg-card">
               <CardHeader className="gap-1">
                 <CardTitle className="text-lg">
                   <h2>发布结果</h2>
@@ -228,7 +228,7 @@ export default async function ProjectDetailPage({
                 {resultReceipts.length === 0 ? (
                   <div
                     data-testid="result-empty"
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-dashed border-border p-4 text-sm text-muted-foreground"
                   >
                     <span>还没有平台版本，先生成平台版本后再记录发布结果。</span>
                     <Link
@@ -247,7 +247,7 @@ export default async function ProjectDetailPage({
                         <li key={receipt.platform}>
                           <section
                             aria-label={`${platformName} 发布结果`}
-                            className="rounded-[20px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-4"
+                            className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/40 p-4"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <h3 className="text-base font-semibold tracking-tight">
@@ -308,7 +308,7 @@ export default async function ProjectDetailPage({
               </CardContent>
             </Card>
 
-            <Card className="border-border/70 bg-card/95">
+            <Card className="border-border bg-card">
               <CardHeader className="gap-1">
                 <CardTitle className="text-lg">
                   <h2>打开发布页</h2>
@@ -319,7 +319,7 @@ export default async function ProjectDetailPage({
               </CardHeader>
               <CardContent>
                 {assistViews.length === 0 ? (
-                  <p className="rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-4 text-sm leading-relaxed text-muted-foreground">
+                  <p className="rounded-[4px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-4 text-sm leading-relaxed text-muted-foreground">
                     还没有平台版本，先生成平台版本后再打开发布页。
                   </p>
                 ) : (
@@ -332,7 +332,7 @@ export default async function ProjectDetailPage({
 
         <details
           data-testid="ai-check"
-          className="group rounded-[22px] border border-border/70 bg-card shadow-[var(--shadow-card)]"
+          className="group rounded-[4px] border border-border bg-card shadow-[var(--shadow-card)]"
         >
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 outline-none [&::-webkit-details-marker]:hidden">
             <span className="flex min-w-0 flex-col gap-0.5">
@@ -346,7 +346,7 @@ export default async function ProjectDetailPage({
               aria-hidden="true"
             />
           </summary>
-          <div className="border-t border-border/60 p-5">
+          <div className="border-t border-border p-5">
             <ProjectReviewSection review={safeReview} availability={aiAvailability} />
           </div>
         </details>

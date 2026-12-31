@@ -36,7 +36,7 @@ export function VariantForm({ variant }: { variant: PlatformVariant }) {
           return (
             <div
               key={index}
-              className="flex flex-col gap-2.5 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/50 p-4 transition-colors duration-[var(--motion-duration-fast)] focus-within:border-ring/40 focus-within:bg-card/80"
+              className="flex flex-col gap-2.5 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/50 p-4 transition-colors duration-[var(--motion-duration-fast)] focus-within:border-ring/40 focus-within:bg-card"
             >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <Label htmlFor={`title-${index}`} className="shrink-0 sm:w-24">
@@ -55,7 +55,7 @@ export function VariantForm({ variant }: { variant: PlatformVariant }) {
                   {error}
                 </p>
               ) : null}
-              <label className="flex w-fit cursor-pointer items-center gap-2 rounded-full border border-transparent px-2.5 py-1.5 text-sm text-muted-foreground transition-colors duration-[var(--motion-duration-fast)] has-[:checked]:border-[color-mix(in_oklab,var(--color-brand)_22%,transparent)] has-[:checked]:bg-[var(--color-brand-soft)] has-[:checked]:text-foreground">
+              <label className="flex w-fit cursor-pointer items-center gap-2 rounded-[3px] border border-transparent px-2.5 py-1.5 text-sm text-muted-foreground transition-colors duration-[var(--motion-duration-fast)] has-[:checked]:border-[color-mix(in_oklab,var(--color-brand)_22%,transparent)] has-[:checked]:bg-[var(--color-brand-soft)] has-[:checked]:text-foreground">
                 <input
                   type="radio"
                   name="selectedTitleIndex"
@@ -146,14 +146,14 @@ export function VariantForm({ variant }: { variant: PlatformVariant }) {
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-border/60 pt-5">
+      <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
         <Button type="submit" disabled={pending}>
           {pending ? "保存中…" : "保存平台版本"}
         </Button>
         {state?.saved && state.message ? (
           <p
             role="status"
-            className="motion-capsule-in rounded-full border border-border/70 bg-[var(--color-success-soft)] px-3 py-1.5 text-sm font-medium text-[var(--color-success)]"
+            className="motion-capsule-in rounded-[3px] border border-border bg-[var(--color-success-soft)] px-3 py-1.5 text-sm font-medium text-[var(--color-success)]"
           >
             {state.message}
           </p>

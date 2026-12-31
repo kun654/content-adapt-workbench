@@ -21,7 +21,7 @@ export function ProjectStepNav({
     <nav
       aria-label="项目步骤"
       data-testid="project-step-nav"
-      className="flex w-full max-w-full items-center gap-1 overflow-x-auto rounded-[14px] border border-border/70 bg-card p-1.5 shadow-[var(--shadow-card)]"
+      className="flex w-full max-w-full items-center gap-1 overflow-x-auto rounded-[4px] border border-border bg-card p-1.5 shadow-[var(--shadow-card)]"
     >
       {steps.map((step, index) => {
         const active = step.key === activeStep;
@@ -31,7 +31,7 @@ export function ProjectStepNav({
               href={step.href}
               aria-current={active ? "step" : undefined}
               className={cn(
-                "inline-flex min-h-9 items-center gap-2 rounded-[10px] px-3 text-sm font-medium transition-colors outline-none",
+                "inline-flex min-h-9 items-center gap-2 rounded-[4px] px-3 text-sm font-medium transition-colors outline-none",
                 active
                   ? "bg-[var(--color-brand-soft)] font-semibold text-[var(--color-brand-ink)]"
                   : "text-muted-foreground hover:bg-[var(--color-fill-2)] hover:text-foreground",

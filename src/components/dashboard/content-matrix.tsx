@@ -26,17 +26,17 @@ export function ContentMatrix({ rows }: { rows: DashboardMatrixRow[] }) {
     <article
       aria-label="内容表现"
       data-testid="content-matrix"
-      className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]"
+      className="flex min-w-0 flex-col gap-3.5 rounded-none border border-border bg-card p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-lg font-bold tracking-tight">内容表现</h2>
+          <h2 className="text-[17px] font-bold tracking-[-0.01em]">内容表现</h2>
           <p className="text-[13px] text-muted-foreground">每期内容在各平台的播放与互动</p>
         </div>
         <div
           role="group"
           aria-label="内容表现视图"
-          className="flex items-center gap-[2px] rounded-[9px] bg-[var(--segment-track)] p-[2px]"
+          className="flex items-center gap-0.5 rounded-[4px] border border-border bg-[var(--color-surface)] p-0.5"
         >
           {(
             [
@@ -51,9 +51,9 @@ export function ContentMatrix({ rows }: { rows: DashboardMatrixRow[] }) {
               aria-pressed={view === option.key}
               onClick={() => setView(option.key)}
               className={cn(
-                "min-h-8 rounded-[7px] px-3 text-[13px] font-medium transition-colors duration-150",
+                "min-h-7 rounded-[3px] px-3 text-[12.5px] font-medium transition-colors duration-150",
                 view === option.key
-                  ? "bg-[var(--segment-selected)] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12),0_3px_8px_rgba(0,0,0,0.06)]"
+                  ? "bg-[var(--color-ink)] font-semibold text-[var(--color-canvas)]"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -64,7 +64,7 @@ export function ContentMatrix({ rows }: { rows: DashboardMatrixRow[] }) {
       </div>
 
       {rows.length === 0 ? (
-        <p className="rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/35 p-4 text-sm leading-relaxed text-muted-foreground">
+        <p className="rounded-none border border-dashed border-border bg-[var(--color-surface-muted)]/35 p-4 text-sm leading-relaxed text-muted-foreground">
           还没有可按期汇总的内容数据。
         </p>
       ) : view === "matrix" ? (
@@ -74,7 +74,7 @@ export function ContentMatrix({ rows }: { rows: DashboardMatrixRow[] }) {
             className="w-full min-w-[680px] border-collapse text-left text-sm"
           >
             <thead>
-              <tr className="border-b border-border/70 text-[12px] text-muted-foreground">
+              <tr className="border-b border-border text-[12px] text-muted-foreground">
                 <th scope="col" className="py-2 pr-3 font-medium">内容</th>
                 {PLATFORM_IDS.map((platform) => (
                   <th key={platform} scope="col" className="py-2 pr-3 text-right font-medium">
@@ -93,7 +93,7 @@ export function ContentMatrix({ rows }: { rows: DashboardMatrixRow[] }) {
                 <tr
                   key={row.id}
                   data-testid={`matrix-row-${index}`}
-                  className="border-b border-border/50 align-middle last:border-b-0"
+                  className="border-b border-border align-middle transition-colors last:border-b-0 hover:bg-[var(--color-surface-muted)]/20"
                 >
                   <td className="max-w-[200px] py-2.5 pr-3">
                     <span className="block truncate font-medium text-foreground" title={row.title}>
@@ -115,9 +115,9 @@ export function ContentMatrix({ rows }: { rows: DashboardMatrixRow[] }) {
                             <span className="tabular-nums text-foreground">
                               {formatCompact(views)}
                             </span>
-                            <span className="h-1.5 w-full max-w-[72px] overflow-hidden rounded-full bg-[var(--color-surface-muted)]">
+                            <span className="h-1.5 w-full max-w-[72px] overflow-hidden rounded-none bg-[var(--color-surface-muted)]">
                               <span
-                                className="ml-auto block h-full rounded-full"
+                                className="ml-auto block h-full rounded-none"
                                 style={{
                                   width: `${Math.max(4, (views / maxViews) * 100)}%`,
                                   background: color,
@@ -154,7 +154,7 @@ export function ContentMatrix({ rows }: { rows: DashboardMatrixRow[] }) {
             <li
               key={row.id}
               data-testid={`matrix-list-row-${index}`}
-              className="flex flex-col gap-2 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/25 p-3"
+              className="flex flex-col gap-2 border-b border-border px-1 py-3 last:border-b-0"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-medium text-foreground">{row.title}</span>
@@ -173,7 +173,7 @@ export function ContentMatrix({ rows }: { rows: DashboardMatrixRow[] }) {
                   return (
                     <li
                       key={platform}
-                      className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-card px-2.5 py-0.5 text-[13px]"
+                      className="inline-flex items-center gap-2 rounded-[3px] border border-border bg-card px-2 py-0.5 text-[13px]"
                     >
                       <PlatformBadge platform={platform} size="sm" />
                       <span className="tabular-nums text-foreground">

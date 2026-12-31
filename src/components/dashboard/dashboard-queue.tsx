@@ -13,7 +13,7 @@ function receiptChipClass(status: CalendarEntry["receiptStatus"]): string {
   if (status === "partial") {
     return "border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] text-[var(--color-warning)]";
   }
-  return "border-border/70 bg-card text-muted-foreground";
+  return "border-border bg-card text-muted-foreground";
 }
 
 export function DashboardQueue({
@@ -32,7 +32,7 @@ export function DashboardQueue({
       className="flex flex-col gap-4"
     >
       {reminders.length > 0 ? (
-        <Card className="dashboard-card border-border/70 bg-card/95">
+        <Card className="dashboard-card border-border bg-card">
           <CardHeader>
             <CardTitle className="text-lg">
               <h2>即将到期提醒</h2>
@@ -51,7 +51,7 @@ export function DashboardQueue({
                   <li
                     key={reminder.id}
                     data-testid={`reminder-item-${reminder.id}`}
-                    className={`flex flex-wrap items-start justify-between gap-3 rounded-[14px] border p-3.5 text-sm ${
+                    className={`flex flex-wrap items-start justify-between gap-3 rounded-[4px] border p-3.5 text-sm ${
                       isOverdue
                         ? "border-[color-mix(in_oklab,var(--color-danger)_28%,transparent)] bg-[var(--color-danger-soft)]/45"
                         : "border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)]/45"
@@ -60,7 +60,7 @@ export function DashboardQueue({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                          className={`rounded-[3px] border px-2.5 py-0.5 text-[11px] font-medium ${
                             isOverdue
                               ? "border-[color-mix(in_oklab,var(--color-danger)_30%,transparent)] bg-card text-[var(--color-danger)]"
                               : "border-[color-mix(in_oklab,var(--color-warning)_30%,transparent)] bg-card text-[var(--color-warning)]"
@@ -68,7 +68,7 @@ export function DashboardQueue({
                         >
                           {isOverdue ? "已逾期" : "24 小时内"}
                         </span>
-                        <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                           {platformName}
                         </span>
                       </div>
@@ -99,7 +99,7 @@ export function DashboardQueue({
         </Card>
       ) : null}
 
-      <Card className="border-border/70 bg-card/95">
+      <Card className="border-border bg-card">
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="text-lg">
@@ -107,7 +107,7 @@ export function DashboardQueue({
             </CardTitle>
             <span
               data-testid="queue-count"
-              className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+              className="rounded-[3px] border border-border bg-[var(--color-surface-muted)]/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
             >
               共 {queueEntries.length} 条
             </span>
@@ -120,7 +120,7 @@ export function DashboardQueue({
           {queueEntries.length === 0 ? (
             <div
               data-testid="queue-empty"
-              className="flex flex-col gap-3 rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground"
+              className="flex flex-col gap-3 rounded-[4px] border border-dashed border-border p-4 text-sm text-muted-foreground"
             >
               <p>未来 {days} 天暂无发布排期。</p>
               <Link
@@ -139,7 +139,7 @@ export function DashboardQueue({
                   <li
                     key={entry.id}
                     data-testid={`queue-entry-${entry.id}`}
-                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/45 px-3.5 py-3 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 px-3.5 py-3 text-sm"
                   >
                     <div className="min-w-0 flex-1">
                       <Link
@@ -153,11 +153,11 @@ export function DashboardQueue({
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                      <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                         {platformName}
                       </span>
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${receiptChipClass(entry.receiptStatus)}`}
+                        className={`rounded-[3px] border px-2.5 py-0.5 text-[11px] font-medium ${receiptChipClass(entry.receiptStatus)}`}
                       >
                         {receiptStatusLabel(entry.receiptStatus)}
                       </span>

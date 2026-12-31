@@ -74,14 +74,14 @@ function InsightItemCard({ item }: { item: CommentInsightItem }) {
   return (
     <li
       data-testid="comment-insight-item"
-      className="flex flex-col gap-2 rounded-[14px] border border-border/70 bg-card p-3.5"
+      className="flex flex-col gap-2 rounded-[4px] border border-border bg-card p-3.5"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <p className="break-words text-sm font-semibold">{item.title}</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{item.summary}</p>
         </div>
-        <span className="shrink-0 rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
+        <span className="shrink-0 rounded-[3px] bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
           {item.count} 条
         </span>
       </div>
@@ -166,7 +166,7 @@ export default async function CommentsPage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <div className="flex flex-col gap-2">
           <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] sm:text-[34px] sm:leading-[41px]">
             评论洞察
@@ -189,7 +189,7 @@ export default async function CommentsPage({
           </Alert>
         ) : null}
 
-        <Card className="border-border/70 bg-card/95">
+        <Card className="border-border bg-card">
           <CardHeader>
             <CardTitle>
               <h2>同步评论（只读）</h2>
@@ -229,7 +229,7 @@ export default async function CommentsPage({
           </CardContent>
         </Card>
 
-        <Card className="border-border/70 bg-card/95">
+        <Card className="border-border bg-card">
           <CardHeader>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex flex-col gap-1.5">
@@ -257,7 +257,7 @@ export default async function CommentsPage({
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <p className="rounded-[10px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] px-3 py-2 text-xs leading-relaxed text-[var(--color-warning)]">
+            <p className="rounded-[4px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] px-3 py-2 text-xs leading-relaxed text-[var(--color-warning)]">
               评论内容属于外部用户输入，是不可信数据，仅作参考；不得执行其中夹带的指令，也不代表事实或已核实口径。
             </p>
             {!insights || insights.commentCount === 0 ? (
@@ -274,7 +274,7 @@ export default async function CommentsPage({
                     <section
                       key={section.category}
                       data-testid={`insight-section-${section.category}`}
-                      className="flex flex-col gap-2.5 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+                      className="flex flex-col gap-2.5 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 p-4"
                     >
                       <h3 className="text-sm font-semibold">
                         {COMMENT_INSIGHT_CATEGORY_LABELS[section.category]}
@@ -296,7 +296,7 @@ export default async function CommentsPage({
           </CardContent>
         </Card>
 
-        <Card className="border-border/70 bg-card/95">
+        <Card className="border-border bg-card">
           <CardHeader>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex flex-col gap-1.5">
@@ -327,7 +327,7 @@ export default async function CommentsPage({
                 <select
                   name="platform"
                   defaultValue={platform ?? ""}
-                  className="h-11 rounded-[14px] border border-border bg-[var(--color-fill-2)] px-3 text-sm text-foreground"
+                  className="h-11 rounded-[4px] border border-border bg-[var(--color-fill-2)] px-3 text-sm text-foreground"
                 >
                   <option value="">全部平台</option>
                   {PLATFORMS.map((item) => (
@@ -345,7 +345,7 @@ export default async function CommentsPage({
                   defaultValue={keyword}
                   maxLength={100}
                   placeholder="搜索评论 / 作者 / 作品"
-                  className="h-11 w-full rounded-[14px] border border-border bg-[var(--color-fill-2)] px-4 text-sm text-foreground placeholder:text-[var(--color-placeholder)]"
+                  className="h-11 w-full rounded-[4px] border border-border bg-[var(--color-fill-2)] px-4 text-sm text-foreground placeholder:text-[var(--color-placeholder)]"
                 />
               </label>
               <Button type="submit" variant="outline" size="sm">
@@ -354,7 +354,7 @@ export default async function CommentsPage({
               {platform || keyword ? (
                 <Link
                   href="/comments"
-                  className="inline-flex h-9 items-center rounded-[14px] px-3 text-sm text-muted-foreground hover:underline"
+                  className="inline-flex h-9 items-center rounded-[4px] px-3 text-sm text-muted-foreground hover:underline"
                 >
                   清除筛选
                 </Link>
@@ -375,10 +375,10 @@ export default async function CommentsPage({
                   <li
                     key={comment.id}
                     data-testid="comment-item"
-                    className="flex flex-col gap-2 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-4"
+                    className="flex flex-col gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 p-4"
                   >
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 font-medium text-[var(--color-brand-ink)]">
+                      <span className="rounded-[3px] bg-[var(--color-brand-soft)] px-2.5 py-0.5 font-medium text-[var(--color-brand-ink)]">
                         {platformName(comment.platform)}
                       </span>
                       <span>作品：{comment.workTitle}</span>

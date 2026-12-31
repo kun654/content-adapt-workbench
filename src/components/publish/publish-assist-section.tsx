@@ -119,7 +119,7 @@ function PrefillPanel({
   const result = state?.prefill;
 
   return (
-    <div className="flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
+    <div className="flex flex-col gap-3 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h4 className="text-sm font-semibold">连接器预填发布页</h4>
@@ -142,7 +142,7 @@ function PrefillPanel({
         <p
           role="status"
           data-testid={`prefill-pending-${platform}`}
-          className="rounded-[14px] border border-border/70 bg-card/70 px-3 py-2 text-xs text-muted-foreground"
+          className="rounded-[4px] border border-border bg-card/70 px-3 py-2 text-xs text-muted-foreground"
         >
           预填中，请在连接器浏览器查看进度；完成前请不要关闭连接器浏览器窗口。
         </p>
@@ -151,7 +151,7 @@ function PrefillPanel({
       {result ? (
         <div
           data-testid={`prefill-result-${platform}`}
-          className="flex flex-col gap-2 rounded-[14px] border border-border/70 bg-card/75 p-3.5 text-sm"
+          className="flex flex-col gap-2 rounded-[4px] border border-border bg-card/75 p-3.5 text-sm"
         >
           <p className={result.ok ? "font-medium text-[var(--color-success)]" : "font-medium text-destructive"}>
             {result.ok ? "已预填，请检查并手动发布" : "预填未完成"}
@@ -213,7 +213,7 @@ function DetectReceiptPanel({
     : false;
 
   return (
-    <div className="flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
+    <div className="flex flex-col gap-3 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h4 className="text-sm font-semibold">发布后：检测发布结果</h4>
@@ -235,7 +235,7 @@ function DetectReceiptPanel({
         <p
           role="status"
           data-testid={`detect-pending-${platform}`}
-          className="rounded-[14px] border border-border/70 bg-card/70 px-3 py-2 text-xs text-muted-foreground"
+          className="rounded-[4px] border border-border bg-card/70 px-3 py-2 text-xs text-muted-foreground"
         >
           正在通过连接器读取作品列表，请在连接器浏览器查看进度。
         </p>
@@ -244,7 +244,7 @@ function DetectReceiptPanel({
       {detection && known ? (
         <div
           data-testid={`detect-result-${platform}`}
-          className="flex flex-col gap-1.5 rounded-[14px] border border-border/70 bg-card/75 p-3.5 text-xs leading-relaxed"
+          className="flex flex-col gap-1.5 rounded-[4px] border border-border bg-card/75 p-3.5 text-xs leading-relaxed"
         >
           <p className={detection.ok ? "font-medium text-[var(--color-success)]" : "font-medium"}>
             {detection.status === "matched"
@@ -292,7 +292,7 @@ export function PublishAssistSection({
             key={config.platform}
             aria-label={`${config.displayName} 发布方式`}
             data-testid={`publish-assist-${config.platform}`}
-            className="flex flex-col gap-4 rounded-[22px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-4"
+            className="flex flex-col gap-4 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/40 p-4"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
@@ -331,7 +331,7 @@ export function PublishAssistSection({
 
             <PrefillPanel projectId={projectId} platform={config.platform} />
 
-            <div className="flex flex-col gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4">
+            <div className="flex flex-col gap-3 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-4">
               <div>
                 <h4 className="text-sm font-semibold">逐字段复制到官方发布页</h4>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -344,14 +344,14 @@ export function PublishAssistSection({
                   <li
                     key={item.key}
                     data-testid={`copy-item-${config.platform}-${item.key}`}
-                    className="flex flex-col gap-2 rounded-[14px] border border-border/60 bg-card/75 p-3"
+                    className="flex flex-col gap-2 rounded-[4px] border border-border bg-card/75 p-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium">{item.label}</span>
                       <CopyButton label={`复制${item.label}`} text={item.value} />
                     </div>
                     <p className="text-xs leading-relaxed text-muted-foreground">{item.guide}</p>
-                    <p className="max-h-40 overflow-auto rounded-[10px] border border-border/50 bg-[var(--color-surface-muted)]/60 p-2 text-xs leading-relaxed whitespace-pre-wrap break-words">
+                    <p className="max-h-40 overflow-auto rounded-[4px] border border-border/50 bg-[var(--color-surface-muted)]/60 p-2 text-xs leading-relaxed whitespace-pre-wrap break-words">
                       {item.value || "（空）"}
                     </p>
                     <ChecklistCheckbox

@@ -17,7 +17,7 @@ const INITIAL_STATE: ConnectorActionState = {};
 
 function stateBadgeClass(state: ConnectionState, disabled: boolean): string {
   if (disabled) {
-    return "border-border/70 bg-[var(--color-surface-muted)] text-muted-foreground";
+    return "border-border bg-[var(--color-surface-muted)] text-muted-foreground";
   }
   if (state === "connected") {
     return "border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] text-[var(--color-success)]";
@@ -25,14 +25,14 @@ function stateBadgeClass(state: ConnectionState, disabled: boolean): string {
   if (state === "login_required") {
     return "border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] text-[var(--color-warning)]";
   }
-  return "border-border/70 bg-[var(--color-surface-muted)] text-muted-foreground";
+  return "border-border bg-[var(--color-surface-muted)] text-muted-foreground";
 }
 
 function messageClass(ok: boolean | undefined): string {
   if (ok) {
-    return "rounded-[10px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]";
+    return "rounded-[4px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]";
   }
-  return "rounded-[10px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive";
+  return "rounded-[4px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive";
 }
 
 export type PlatformTableRow = {
@@ -82,14 +82,14 @@ function PlatformRow({ row }: { row: PlatformTableRow }) {
   const toggleDisabled = !row.connectorReachable || !row.riskAccepted || togglePending;
 
   return (
-    <tr data-testid={`platform-card-${row.platform}`} className="border-t border-border/60 align-top text-sm">
+    <tr data-testid={`platform-card-${row.platform}`} className="border-t border-border align-top text-sm">
       <th scope="row" className="py-4 pr-4 text-left font-semibold">
         {row.displayName}
       </th>
       <td className="py-4 pr-4">
         <span
           data-testid={`platform-state-${row.platform}`}
-          className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium ${stateBadgeClass(row.state, row.disabled)}`}
+          className={`inline-flex items-center whitespace-nowrap rounded-[3px] border px-2.5 py-1 text-xs font-medium ${stateBadgeClass(row.state, row.disabled)}`}
         >
           {row.disabled ? "已禁用" : CONNECTION_STATE_LABELS[row.state]}
         </span>

@@ -34,7 +34,7 @@ function Field({
         <h3 className="text-[13px] font-medium tracking-wide text-muted-foreground">{label}</h3>
         <CopyButton label={`复制${label}`} text={copyText} />
       </div>
-      <div className="rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3.5 text-[15px] leading-7">
+      <div className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/55 p-3.5 text-[15px] leading-7">
         {children}
       </div>
     </div>
@@ -54,9 +54,9 @@ export function PublishPlatformCard({
   return (
     <section
       aria-label={`${platform.platformName} 发布包`}
-      className="motion-fade-in flex flex-col gap-5 rounded-xl border border-border/70 bg-card/95 p-5 text-card-foreground shadow-[var(--shadow-card)] sm:p-6"
+      className="motion-fade-in flex flex-col gap-5 rounded-[4px] border border-border bg-card p-5 text-card-foreground shadow-[var(--shadow-card)] sm:p-6"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div className="flex items-center gap-3">
           <div>
             <h2 className="text-xl font-bold tracking-tight">
@@ -74,12 +74,12 @@ export function PublishPlatformCard({
 
       <div className="flex flex-col gap-2">
         <h3 className="text-[13px] font-medium tracking-wide text-muted-foreground">标题候选</h3>
-        <ol className="list-decimal space-y-1.5 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3.5 pl-7 text-sm">
+        <ol className="list-decimal space-y-1.5 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/55 p-3.5 pl-7 text-sm">
           {platform.titleCandidates.map((title, index) => (
             <li key={index} className="break-words">
               {title || "（空）"}
               {index === platform.selectedTitleIndex ? (
-                <span className="ml-2 rounded-full bg-[var(--color-brand-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
+                <span className="ml-2 rounded-[3px] bg-[var(--color-brand-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
                   选定
                 </span>
               ) : null}
@@ -110,7 +110,7 @@ export function PublishPlatformCard({
           图片素材（按发布顺序）
         </h3>
         {platform.assets.length === 0 ? (
-          <p className="rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3.5 text-sm text-muted-foreground">
+          <p className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/55 p-3.5 text-sm text-muted-foreground">
             （无）
           </p>
         ) : (
@@ -120,7 +120,7 @@ export function PublishPlatformCard({
               return (
                 <li
                   key={asset.id}
-                  className="flex flex-wrap items-center gap-3 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/55 p-3"
+                  className="flex flex-wrap items-center gap-3 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/55 p-3"
                 >
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-card text-xs font-medium text-muted-foreground shadow-xs">
                     {index + 1}
@@ -131,7 +131,7 @@ export function PublishPlatformCard({
                     width={48}
                     height={48}
                     unoptimized
-                    className="size-12 shrink-0 rounded-[10px] border border-border/60 object-cover"
+                    className="size-12 shrink-0 rounded-[4px] border border-border object-cover"
                   />
                   <span className="min-w-0 flex-1 break-all text-sm font-medium">{asset.filename}</span>
                   <a

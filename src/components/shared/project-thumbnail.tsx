@@ -2,10 +2,10 @@ import { cn } from "cn";
 import { getPlatformTheme } from "@/lib/shared/platform-theme";
 
 const SIZE_CLASSES = {
-  xs: "size-5 rounded-[6px] text-[11px]",
-  sm: "size-9 rounded-[10px] text-sm",
-  md: "size-12 rounded-[12px] text-lg",
-  lg: "size-16 rounded-[16px] text-2xl",
+  xs: "size-5 rounded-[3px] text-[11px]",
+  sm: "h-12 w-20 rounded-[3px] text-base",
+  md: "h-14 w-24 rounded-[3px] text-lg",
+  lg: "h-16 w-24 rounded-[3px] text-2xl sm:h-20 sm:w-32",
 } as const;
 
 export type ProjectThumbnailSize = keyof typeof SIZE_CLASSES;
@@ -34,7 +34,7 @@ export function ProjectThumbnail({
     return (
       <span
         className={cn(
-          "relative inline-flex shrink-0 overflow-hidden border border-border/60 bg-[var(--color-surface-muted)]",
+          "relative inline-flex shrink-0 overflow-hidden border border-border bg-[var(--color-surface-muted)]",
           SIZE_CLASSES[size],
           className,
         )}

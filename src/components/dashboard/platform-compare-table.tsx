@@ -37,9 +37,9 @@ function BreakdownBars({
         {items.map((item) => (
           <li key={item.label} className="grid grid-cols-[52px_1fr_52px] items-center gap-2 text-[13px]">
             <span className="text-muted-foreground">{item.label}</span>
-            <span className="h-2 overflow-hidden rounded-full bg-[var(--color-surface-muted)]">
+            <span className="h-2 overflow-hidden rounded-none bg-[var(--color-surface-muted)]">
               <span
-                className="block h-full rounded-full"
+                className="block h-full rounded-none"
                 style={{ width: `${Math.max(2, item.share)}%`, background: color }}
               />
             </span>
@@ -72,16 +72,16 @@ export function PlatformCompareTable({
     <article
       aria-label="平台对比"
       data-testid="platform-compare-table"
-      className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]"
+      className="flex min-w-0 flex-col gap-3.5 rounded-none border border-border bg-card p-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold tracking-tight">平台对比</h2>
+        <h2 className="text-[17px] font-bold tracking-[-0.01em]">平台对比</h2>
         <p className="text-[13px] text-muted-foreground">点击平台行可展开粉丝画像</p>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-border/70 text-[12px] text-muted-foreground">
+            <tr className="border-b border-border text-[12px] text-muted-foreground">
               <th scope="col" className="py-2 pr-3 font-medium">平台</th>
               <th scope="col" className="py-2 pr-3 text-right font-medium">播放 / 阅读</th>
               <th scope="col" className="py-2 pr-3 text-right font-medium">互动</th>
@@ -111,7 +111,7 @@ export function PlatformCompareTable({
                         ? `demo-platform-row-${row.platform}`
                         : `dashboard-traffic-${row.platform}`
                     }
-                    className="border-b border-border/50 align-middle last:border-b-0"
+                    className="border-b border-border align-middle transition-colors last:border-b-0 hover:bg-[var(--color-surface-muted)]/20"
                   >
                     <td className="py-2.5 pr-3">
                       <button
@@ -120,7 +120,7 @@ export function PlatformCompareTable({
                         aria-controls={profileId}
                         data-testid={`platform-compare-toggle-${row.platform}`}
                         onClick={() => setExpanded(open ? null : row.platform)}
-                        className="inline-flex min-h-8 items-center gap-1.5 rounded-full px-1 text-sm font-medium text-foreground outline-none hover:text-[var(--color-brand-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]"
+                        className="inline-flex min-h-8 items-center gap-1.5 rounded-[4px] px-1 text-sm font-medium text-foreground outline-none hover:text-[var(--color-brand-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]"
                       >
                         <PlatformBadge platform={row.platform} size="sm" />
                         <ChevronDown
@@ -168,9 +168,9 @@ export function PlatformCompareTable({
                           className="h-7 w-16 shrink-0"
                         />
                         <span className="flex min-w-[72px] flex-1 items-center gap-1.5">
-                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-muted)]">
+                          <span className="h-1.5 flex-1 overflow-hidden rounded-none bg-[var(--color-surface-muted)]">
                             <span
-                              className="block h-full rounded-full"
+                              className="block h-full rounded-none"
                               style={{
                                 width: row.hasData ? `${Math.max(2, row.share)}%` : "0%",
                                 background: color,
@@ -227,7 +227,7 @@ export function PlatformCompareTable({
                     </td>
                   </tr>
                   {open ? (
-                    <tr className="border-b border-border/50">
+                    <tr className="border-b border-border">
                       <td colSpan={8} id={profileId} className="bg-[var(--color-surface-muted)]/30 px-3 py-4">
                         {row.profile ? (
                           <div

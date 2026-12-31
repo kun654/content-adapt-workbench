@@ -47,7 +47,7 @@ export function SpaceModeSwitch({
       aria-label="数据空间"
       data-testid="space-mode-switch"
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-[10px] bg-[var(--segment-track)] p-0.5",
+        "inline-flex items-center gap-0.5 rounded-[4px] border border-border bg-[var(--color-surface)] p-0.5",
         className,
       )}
     >
@@ -61,9 +61,9 @@ export function SpaceModeSwitch({
             aria-pressed={active}
             onClick={() => select(option.value)}
             className={cn(
-              "inline-flex min-h-8 flex-1 items-center justify-center gap-1 rounded-[7px] px-2 text-xs font-medium transition-colors outline-none",
+              "inline-flex min-h-7 flex-1 items-center justify-center gap-1 rounded-[3px] px-2 text-xs font-medium transition-colors outline-none",
               active
-                ? "bg-[var(--segment-selected)] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
+                ? "bg-[var(--color-ink)] text-[var(--color-canvas)]"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

@@ -19,7 +19,7 @@ export function ScheduleEntryList({
 }) {
   if (entries.length === 0) {
     return (
-      <p className="rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground">
+      <p className="rounded-[4px] border border-dashed border-border p-4 text-sm text-muted-foreground">
         {emptyText}
       </p>
     );
@@ -32,7 +32,7 @@ export function ScheduleEntryList({
         return (
           <li
             key={entry.id}
-            className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4"
+            className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-4"
           >
             <div className="flex flex-wrap items-center gap-2">
               <PlatformBadge platform={entry.platform} size="sm" />

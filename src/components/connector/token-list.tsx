@@ -27,7 +27,7 @@ function TokenRow({ token }: { token: TokenRowView }) {
   return (
     <li
       data-testid={`token-row-${token.id}`}
-      className="flex flex-col gap-2 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/50 p-3.5"
+      className="flex flex-col gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/50 p-3.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <code className="font-mono text-sm font-semibold">{token.fingerprint}</code>
@@ -35,8 +35,8 @@ function TokenRow({ token }: { token: TokenRowView }) {
           data-testid={`token-status-${token.id}`}
           className={
             token.revoked
-              ? "inline-flex items-center rounded-full border border-border/70 bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground"
-              : "inline-flex items-center rounded-full border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-2.5 py-1 text-xs font-medium text-[var(--color-success)]"
+              ? "inline-flex items-center rounded-[3px] border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground"
+              : "inline-flex items-center rounded-[3px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-2.5 py-1 text-xs font-medium text-[var(--color-success)]"
           }
         >
           {token.revoked ? "已撤销" : "有效"}

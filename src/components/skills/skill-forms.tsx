@@ -49,7 +49,7 @@ function AppliesToFieldset({
           <label
             key={option.value}
             htmlFor={`${idPrefix}-applies-${option.value}`}
-            className="flex items-center gap-2 rounded-[10px] border border-border/70 bg-card/70 px-3 py-2 text-sm"
+            className="flex items-center gap-2 rounded-[4px] border border-border bg-card/70 px-3 py-2 text-sm"
           >
             <input
               id={`${idPrefix}-applies-${option.value}`}

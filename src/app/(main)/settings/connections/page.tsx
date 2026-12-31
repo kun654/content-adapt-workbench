@@ -101,7 +101,7 @@ export default async function ConnectionsSettingsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <span
               data-testid="connector-status"
-              className="inline-flex w-fit items-center rounded-full border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-2.5 py-1 text-xs font-medium text-[var(--color-success)]"
+              className="inline-flex w-fit items-center rounded-[3px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-2.5 py-1 text-xs font-medium text-[var(--color-success)]"
             >
               连接器运行中
             </span>
@@ -115,7 +115,7 @@ export default async function ConnectionsSettingsPage() {
             <p
               role="status"
               data-testid="scheduler-login-warning"
-              className="rounded-[10px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] px-3 py-2 text-[var(--color-warning)]"
+              className="rounded-[4px] border border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] px-3 py-2 text-[var(--color-warning)]"
             >
               有平台的登录态已过期，对应平台的定时同步已暂停；在下方点击「打开登录」重新登录后会自动恢复。
             </p>
@@ -125,7 +125,7 @@ export default async function ConnectionsSettingsPage() {
         <div
           role="status"
           data-testid="connector-offline-note"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/60 p-4 text-sm leading-relaxed"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/60 p-4 text-sm leading-relaxed"
         >
           <div className="min-w-0">
             <p className="font-medium">尚未连接平台</p>
@@ -135,7 +135,7 @@ export default async function ConnectionsSettingsPage() {
           </div>
           <a
             href="/settings/developer"
-            className="shrink-0 rounded-full border border-border/70 bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-[var(--color-fill-2)]"
+            className="shrink-0 rounded-[3px] border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-[var(--color-fill-2)]"
           >
             去连接
           </a>
@@ -156,7 +156,7 @@ export default async function ConnectionsSettingsPage() {
 
       <details
         data-testid="connector-advanced"
-        className="group rounded-[16px] border border-border/70 bg-card/70 p-4"
+        className="group rounded-[4px] border border-border bg-card/70 p-4"
       >
         <summary className="cursor-pointer list-none text-sm font-medium outline-none [&::-webkit-details-marker]:hidden">
           高级信息：配对、访问令牌与同步记录（排查问题时查看）
@@ -198,10 +198,10 @@ export default async function ConnectionsSettingsPage() {
                       <span
                         className={
                           batch.status === "succeeded"
-                            ? "rounded-full bg-[var(--color-success-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-success)]"
+                            ? "rounded-[3px] bg-[var(--color-success-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-success)]"
                             : batch.status === "failed" || batch.status === "login_required"
-                              ? "rounded-full bg-[var(--color-danger-soft)] px-2 py-0.5 text-xs font-medium text-destructive"
-                              : "rounded-full bg-card px-2 py-0.5 text-xs font-medium text-muted-foreground"
+                              ? "rounded-[3px] bg-[var(--color-danger-soft)] px-2 py-0.5 text-xs font-medium text-destructive"
+                              : "rounded-[3px] bg-card px-2 py-0.5 text-xs font-medium text-muted-foreground"
                         }
                       >
                         {CONNECTOR_BATCH_STATUS_LABELS[batch.status]}
@@ -244,7 +244,7 @@ export default async function ConnectionsSettingsPage() {
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="min-w-0 font-medium break-words">{record.title}</p>
-                      <span className="shrink-0 rounded-full bg-card px-2 py-0.5 text-xs text-muted-foreground">
+                      <span className="shrink-0 rounded-[3px] bg-card px-2 py-0.5 text-xs text-muted-foreground">
                         {platformName(record.platform)} · {formatDateKeyLabel(record.statDate)}
                       </span>
                     </div>

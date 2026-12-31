@@ -14,7 +14,7 @@ import {
 import { DateTimeFields } from "./date-time-fields";
 
 const selectClassName =
-  "h-10 w-full min-w-0 rounded-[14px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring aria-invalid:border-destructive aria-invalid:ring-4 aria-invalid:ring-destructive/15";
+  "h-10 w-full min-w-0 rounded-[4px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring aria-invalid:border-destructive aria-invalid:ring-4 aria-invalid:ring-destructive/15";
 
 export function ReceiptForm({
   projectId,
@@ -149,7 +149,7 @@ function ReceiptFields({
         {state?.saved && state.message ? (
           <p
             role="status"
-            className="rounded-full border border-border/70 bg-[var(--color-success-soft)] px-3 py-1.5 text-xs font-medium text-[var(--color-success)]"
+            className="rounded-[3px] border border-border bg-[var(--color-success-soft)] px-3 py-1.5 text-xs font-medium text-[var(--color-success)]"
           >
             {state.message}
           </p>

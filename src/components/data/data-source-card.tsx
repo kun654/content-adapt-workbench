@@ -20,7 +20,7 @@ function stateBadgeClass(state: ConnectionState): string {
   if (state === "login_required") {
     return "border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] text-[var(--color-warning)]";
   }
-  return "border-border/70 bg-[var(--color-surface-muted)] text-muted-foreground";
+  return "border-border bg-[var(--color-surface-muted)] text-muted-foreground";
 }
 
 function batchBadgeClass(status: ConnectorBatchStatus): string {
@@ -101,7 +101,7 @@ export function DataSourceCard({
     <section
       data-testid={`data-platform-card-${platform}`}
       aria-label={`${displayName} 数据源状态`}
-      className="flex flex-col gap-3 border-t border-border/60 py-4 text-card-foreground first:border-t-0 md:[&:nth-child(2)]:border-t-0"
+      className="flex flex-col gap-3 border-t border-border py-4 text-card-foreground first:border-t-0 md:[&:nth-child(2)]:border-t-0"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -113,7 +113,7 @@ export function DataSourceCard({
         </div>
         <span
           data-testid={`data-connection-state-${platform}`}
-          className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${stateBadgeClass(state)}`}
+          className={`inline-flex items-center rounded-[3px] border px-2.5 py-1 text-xs font-medium ${stateBadgeClass(state)}`}
         >
           {CONNECTION_STATE_LABELS[state]}
         </span>
@@ -135,7 +135,7 @@ export function DataSourceCard({
             {latestBatch ? (
               <span className="flex flex-wrap items-center gap-2 text-xs">
                 <span
-                  className={`rounded-full px-2 py-0.5 font-medium ${batchBadgeClass(latestBatch.status)}`}
+                  className={`rounded-[3px] px-2 py-0.5 font-medium ${batchBadgeClass(latestBatch.status)}`}
                 >
                   {latestBatch.statusLabel}
                 </span>
@@ -203,8 +203,8 @@ export function DataSourceCard({
           data-testid={`data-sync-message-${platform}`}
           className={
             syncState.ok
-              ? "rounded-[10px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]"
-              : "rounded-[10px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
+              ? "rounded-[4px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]"
+              : "rounded-[4px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive"
           }
         >
           {syncState.message}

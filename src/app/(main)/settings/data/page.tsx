@@ -39,12 +39,12 @@ export default async function DataSettingsPage() {
         <p
           role="status"
           data-testid="data-connector-offline"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/60 px-4 py-3 text-sm leading-relaxed text-muted-foreground"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/60 px-4 py-3 text-sm leading-relaxed text-muted-foreground"
         >
           <span>尚未连接平台，已保存的数据仍会展示；可先使用 CSV 导入或演示数据。</span>
           <Link
             href="/settings/connections"
-            className="shrink-0 rounded-full border border-border/70 bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-[var(--color-fill-2)]"
+            className="shrink-0 rounded-[3px] border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-[var(--color-fill-2)]"
           >
             去连接
           </Link>
@@ -64,7 +64,7 @@ export default async function DataSettingsPage() {
             <CsvImportPanel />
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-border/60 pt-5">
+          <div className="flex flex-col gap-2 border-t border-border pt-5">
             <h3 className="text-base font-semibold tracking-tight">演示数据</h3>
             <p className="text-sm leading-relaxed text-muted-foreground">
               用于在尚未连接真实平台时体验数据页与周报：生成四个平台近 7 天的示例记录，重复加载会替换原有演示数据，不影响真实同步与 CSV 导入的数据。
@@ -72,7 +72,7 @@ export default async function DataSettingsPage() {
             <DemoDataButton />
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-border/60 pt-5">
+          <div className="flex flex-col gap-2 border-t border-border pt-5">
             <h3 className="text-base font-semibold tracking-tight">CSV 导入批次</h3>
             <p className="text-sm leading-relaxed text-muted-foreground">
               按平台记录每次导入的条数与时间；清除批次只删除该批次导入的记录，不影响其他批次。

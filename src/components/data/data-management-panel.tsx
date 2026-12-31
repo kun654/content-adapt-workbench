@@ -50,7 +50,7 @@ export function DataManagementPanel() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-[20px] border border-destructive/30 bg-[var(--color-danger-soft)]/35 p-5">
+      <div className="flex flex-col gap-3 rounded-[4px] border border-destructive/30 bg-[var(--color-danger-soft)]/35 p-5">
         <h2 className="text-lg font-bold tracking-tight text-destructive">危险操作：清空全部数据</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           清空后内容项目、平台版本、素材、排期、流量、周报、记忆、技能与运行记录都会被删除，连接器令牌也会失效；操作不可恢复，请先导出备份。
@@ -62,8 +62,8 @@ export function DataManagementPanel() {
             data-testid="clear-all-message"
             className={
               state.fileCleanupError
-                ? "w-fit rounded-full border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1.5 text-xs font-medium text-destructive"
-                : "w-fit rounded-full border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-1.5 text-xs font-medium text-[var(--color-success)]"
+                ? "w-fit rounded-[3px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1.5 text-xs font-medium text-destructive"
+                : "w-fit rounded-[3px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-1.5 text-xs font-medium text-[var(--color-success)]"
             }
           >
             {state.message}
@@ -110,7 +110,7 @@ export function DataManagementPanel() {
           <p
             role="alert"
             data-testid="clear-all-message"
-            className="w-fit rounded-full border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1.5 text-xs font-medium text-destructive"
+            className="w-fit rounded-[3px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1.5 text-xs font-medium text-destructive"
           >
             {state.message}
           </p>
@@ -135,7 +135,7 @@ export function DataManagementPanel() {
             aria-modal="true"
             aria-labelledby="clear-all-modal-title"
             data-testid="clear-all-modal"
-            className="relative z-10 flex w-full max-w-md flex-col gap-4 rounded-[22px] border border-border/70 bg-card p-6 shadow-[var(--shadow-float)]"
+            className="relative z-10 flex w-full max-w-md flex-col gap-4 rounded-[4px] border border-border bg-card p-6 shadow-[var(--shadow-float)]"
           >
             <h2 id="clear-all-modal-title" className="text-lg font-bold tracking-tight">
               再次确认：清空全部数据？

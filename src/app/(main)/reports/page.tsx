@@ -59,7 +59,7 @@ export default async function ReportsPage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <PageHeader
           eyebrow="数据"
           title="周报"
@@ -76,7 +76,7 @@ export default async function ReportsPage({
         {!current ? (
           <Card
             data-testid="report-empty"
-            className="border-border/70 bg-card/95"
+            className="border-border bg-card"
           >
             <CardHeader>
               <CardTitle className="text-lg">还没有周报</CardTitle>
@@ -88,7 +88,7 @@ export default async function ReportsPage({
         ) : (
           <Card
             data-testid="report-card"
-            className="border-border/70 bg-card/95"
+            className="border-border bg-card"
           >
             <CardHeader>
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -120,7 +120,7 @@ export default async function ReportsPage({
             <CardContent className="flex flex-col gap-4">
               <p
                 data-testid="report-data-note"
-                className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/55 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground"
+                className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/55 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground"
               >
                 本周覆盖平台{" "}
                 {current.summary.traffic.platforms.length -
@@ -136,7 +136,7 @@ export default async function ReportsPage({
               </p>
               <pre
                 data-testid="report-markdown"
-                className="max-h-[600px] overflow-auto rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words"
+                className="max-h-[600px] overflow-auto rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words"
               >
                 {friendlyReport(current.contentMarkdown)}
               </pre>
@@ -144,7 +144,7 @@ export default async function ReportsPage({
           </Card>
         )}
 
-        <Card className="border-border/70 bg-card/95">
+        <Card className="border-border bg-card">
           <CardHeader>
             <CardTitle className="text-lg">
               <h2>历史周报</h2>
@@ -164,13 +164,13 @@ export default async function ReportsPage({
                     <li
                       key={report.id}
                       data-testid={`report-history-item-${report.id}`}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/45 px-3.5 py-3 text-sm"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 px-3.5 py-3 text-sm"
                     >
                       <div className="min-w-0">
                         <p className="font-medium">
                           {report.weekStart} 至 {report.weekEnd}
                           {isCurrent ? (
-                            <span className="ml-2 rounded-full bg-[var(--color-brand-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-brand-ink)]">
+                            <span className="ml-2 rounded-[3px] bg-[var(--color-brand-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-brand-ink)]">
                               当前查看
                             </span>
                           ) : null}

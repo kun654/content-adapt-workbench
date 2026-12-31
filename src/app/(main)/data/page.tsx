@@ -20,9 +20,9 @@ export const metadata: Metadata = {
 };
 
 function rangeLinkClass(isActive: boolean): string {
-  return `relative min-h-8 min-w-11 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-[var(--motion-duration-fast)] before:absolute before:-inset-x-1 before:-inset-y-[7px] before:content-[''] ${
+  return `relative inline-flex min-h-8 items-center px-3 text-[13px] font-medium transition-colors duration-[var(--motion-duration-fast)] ${
     isActive
-      ? "bg-[var(--segment-selected)] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12),0_3px_8px_rgba(0,0,0,0.06)]"
+      ? "font-semibold text-foreground after:absolute after:inset-x-2 after:-bottom-px after:h-[2px] after:bg-[var(--color-brand)] after:content-['']"
       : "text-muted-foreground hover:text-foreground"
   }`;
 }
@@ -49,7 +49,7 @@ export default async function DataPage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <PageHeader
           title="数据"
           description={
@@ -61,7 +61,7 @@ export default async function DataPage({
             <div
               role="group"
               aria-label="数据统计区间"
-              className="flex items-center gap-[2px] rounded-[9px] bg-[var(--segment-track)] p-[2px]"
+              className="flex items-center gap-1 border-b border-border"
             >
               <Link
                 href="/data?range=7"

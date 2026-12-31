@@ -22,14 +22,14 @@ function stateBadgeClass(state: ConnectionState): string {
   if (state === "login_required") {
     return "border-[color-mix(in_oklab,var(--color-warning)_28%,transparent)] bg-[var(--color-warning-soft)] text-[var(--color-warning)]";
   }
-  return "border-border/70 bg-[var(--color-surface-muted)] text-muted-foreground";
+  return "border-border bg-[var(--color-surface-muted)] text-muted-foreground";
 }
 
 function messageClass(ok: boolean | undefined): string {
   if (ok) {
-    return "rounded-[10px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]";
+    return "rounded-[4px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-2 text-sm text-[var(--color-success)]";
   }
-  return "rounded-[10px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive";
+  return "rounded-[4px] border border-[color-mix(in_oklab,var(--destructive)_28%,transparent)] bg-[var(--color-danger-soft)] px-3 py-2 text-sm text-destructive";
 }
 
 export type PlatformCardProps = {
@@ -104,7 +104,7 @@ export function PlatformCard({
     <section
       data-testid={`platform-card-${platform}`}
       aria-label={`${displayName} 连接状态`}
-      className="flex flex-col gap-3 border-t border-border/60 py-5 text-card-foreground first:border-t-0 md:[&:nth-child(2)]:border-t-0 md:[&:nth-child(2)]:pt-5"
+      className="flex flex-col gap-3 border-t border-border py-5 text-card-foreground first:border-t-0 md:[&:nth-child(2)]:border-t-0 md:[&:nth-child(2)]:pt-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -116,9 +116,9 @@ export function PlatformCard({
         </div>
         <span
           data-testid={`platform-state-${platform}`}
-          className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${
+          className={`inline-flex items-center rounded-[3px] border px-2.5 py-1 text-xs font-medium ${
             disabled
-              ? "border-border/70 bg-[var(--color-surface-muted)] text-muted-foreground"
+              ? "border-border bg-[var(--color-surface-muted)] text-muted-foreground"
               : stateBadgeClass(state)
           }`}
         >

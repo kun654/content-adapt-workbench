@@ -34,7 +34,7 @@ function statusLabel(item: XrayTimelineItem): string {
 function badgeClass(item: XrayTimelineItem): string {
   const status = item.status;
   if (status === "cancelled" && item.kind === "lifecycle") {
-    return "border-border/70 bg-[var(--color-surface-muted)]/70 text-muted-foreground";
+    return "border-border bg-[var(--color-surface-muted)]/70 text-muted-foreground";
   }
   if (
     status === "failed" ||
@@ -52,7 +52,7 @@ function badgeClass(item: XrayTimelineItem): string {
   if (status === "completed" || status === "ok" || status === "priced" || status === "approved" || status === "done") {
     return "border-[color-mix(in_oklab,var(--color-success)_30%,transparent)] bg-[var(--color-success-soft)] text-[var(--color-success)]";
   }
-  return "border-border/70 bg-[var(--color-surface-muted)]/70 text-muted-foreground";
+  return "border-border bg-[var(--color-surface-muted)]/70 text-muted-foreground";
 }
 
 function kindMarkerClass(item: XrayTimelineItem): string {
@@ -66,7 +66,7 @@ function kindMarkerClass(item: XrayTimelineItem): string {
 export function XrayTimeline({ items }: { items: XrayTimelineItem[] }) {
   if (items.length === 0) {
     return (
-      <p className="rounded-[14px] border border-dashed border-border/70 p-4 text-sm text-muted-foreground">
+      <p className="rounded-[4px] border border-dashed border-border p-4 text-sm text-muted-foreground">
         暂无运行事件。
       </p>
     );
@@ -78,7 +78,7 @@ export function XrayTimeline({ items }: { items: XrayTimelineItem[] }) {
           key={item.id}
           data-testid={`xray-timeline-${item.kind}`}
           data-event-type={item.type}
-          className="flex min-w-0 gap-3 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/25 p-3"
+          className="flex min-w-0 gap-3 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/25 p-3"
         >
           <span
             aria-hidden="true"
@@ -89,7 +89,7 @@ export function XrayTimeline({ items }: { items: XrayTimelineItem[] }) {
               <span className="text-xs leading-snug font-semibold break-words text-foreground">
                 {item.title}
               </span>
-              <span className={`rounded-full border px-2 py-0.5 font-medium ${badgeClass(item)}`}>
+              <span className={`rounded-[3px] border px-2 py-0.5 font-medium ${badgeClass(item)}`}>
                 {statusLabel(item)}
               </span>
               <time dateTime={item.timestamp.toISOString()} className="tabular-nums">

@@ -28,7 +28,7 @@ export function ExecutionModeSetting() {
           onChange={(event) => {
             writeStoredExecutionMode(parseExecutionMode(event.target.value));
           }}
-          className="h-10 w-full rounded-[12px] border border-input bg-card/75 px-3 text-sm text-foreground outline-none focus-visible:border-ring"
+          className="h-10 w-full rounded-[4px] border border-input bg-card/75 px-3 text-sm text-foreground outline-none focus-visible:border-ring"
         >
           {PERMISSION_MODE_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>

@@ -63,7 +63,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
         className={
           status === "idle"
             ? "sr-only"
-            : `motion-capsule-in inline-flex items-center rounded-full border border-border/70 px-2.5 py-1 text-xs font-medium shadow-xs ${
+            : `motion-capsule-in inline-flex items-center rounded-[3px] border border-border px-2.5 py-1 text-xs font-medium shadow-xs ${
                 status === "copied"
                   ? "bg-[var(--color-success-soft)] text-[var(--color-success)]"
                   : "bg-[var(--color-danger-soft)] text-destructive"

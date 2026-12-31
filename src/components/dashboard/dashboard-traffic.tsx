@@ -17,7 +17,7 @@ function sourceText(sources: TrafficSummary["sources"]): string {
 }
 
 function rangeLinkClass(isActive: boolean): string {
-  return `relative min-h-8 min-w-11 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-[var(--motion-duration-fast)] before:absolute before:-inset-x-1 before:-inset-y-[7px] before:content-[''] ${
+  return `relative min-h-8 min-w-11 rounded-[4px] px-3 py-1.5 text-[13px] font-medium transition-colors duration-[var(--motion-duration-fast)] before:absolute before:-inset-x-1 before:-inset-y-[7px] before:content-[''] ${
     isActive
       ? "bg-[var(--segment-selected)] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12),0_3px_8px_rgba(0,0,0,0.06)]"
       : "text-muted-foreground hover:text-foreground"
@@ -59,7 +59,7 @@ export function DashboardTraffic({
           <div
             role="group"
             aria-label="流量统计区间"
-            className="flex items-center gap-[2px] rounded-[9px] bg-[var(--segment-track)] p-[2px]"
+            className="flex items-center gap-[2px] rounded-[4px] bg-[var(--segment-track)] p-[2px]"
           >
             <Link
               href="/data?range=7"
@@ -88,7 +88,7 @@ export function DashboardTraffic({
       {!summary.hasData ? (
         <div
           data-testid="traffic-empty-state"
-          className="flex flex-col gap-2 rounded-[14px] border border-dashed border-border/80 bg-card/80 p-4 text-sm text-muted-foreground"
+          className="flex flex-col gap-2 rounded-[4px] border border-dashed border-border bg-card p-4 text-sm text-muted-foreground"
         >
           <p className="font-medium text-foreground">
             近 {days} 天暂无流量数据
@@ -106,7 +106,7 @@ export function DashboardTraffic({
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card size="sm" className="dashboard-card border-border/70 bg-card/95">
+        <Card size="sm" className="dashboard-card border-border bg-card">
           <div className="flex flex-col gap-1 px-4">
             <p className="text-xs font-medium text-muted-foreground">播放/阅读总计</p>
             <p className="text-2xl font-bold tracking-tight tabular-nums">
@@ -125,7 +125,7 @@ export function DashboardTraffic({
             </p>
           </div>
         </Card>
-        <Card size="sm" className="dashboard-card border-border/70 bg-card/95">
+        <Card size="sm" className="dashboard-card border-border bg-card">
           <div className="flex flex-col gap-1 px-4">
             <p className="text-xs font-medium text-muted-foreground">互动合计</p>
             <p className="text-2xl font-bold tracking-tight tabular-nums">
@@ -147,7 +147,7 @@ export function DashboardTraffic({
             </p>
           </div>
         </Card>
-        <Card size="sm" className="dashboard-card border-border/70 bg-card/95">
+        <Card size="sm" className="dashboard-card border-border bg-card">
           <div className="flex flex-col gap-1 px-4">
             <p className="text-xs font-medium text-muted-foreground">粉丝变化</p>
             <p className="text-2xl font-bold tracking-tight tabular-nums">
@@ -165,7 +165,7 @@ export function DashboardTraffic({
             <p className="text-xs text-muted-foreground">按区间内记录累加</p>
           </div>
         </Card>
-        <Card size="sm" className="dashboard-card border-border/70 bg-card/95">
+        <Card size="sm" className="dashboard-card border-border bg-card">
           <div className="flex flex-col gap-1 px-4">
             <p className="text-xs font-medium text-muted-foreground">数据时间</p>
             <p
@@ -197,7 +197,7 @@ export function DashboardTraffic({
               data-testid={`dashboard-traffic-${platform.platform}`}
               aria-label={`${platform.displayName} 流量汇总`}
               style={platformAccentStyle(platform.platform)}
-              className="dashboard-card group relative flex flex-col gap-4 overflow-hidden rounded-xl border border-border/70 bg-card/95 p-5 text-card-foreground"
+              className="dashboard-card group relative flex flex-col gap-4 overflow-hidden rounded-[4px] border border-border bg-card p-5 text-card-foreground"
             >
               <span
                 aria-hidden="true"
@@ -223,7 +223,7 @@ export function DashboardTraffic({
                 </div>
                 <span
                   data-testid={`traffic-source-${platform.platform}`}
-                  className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+                  className="rounded-[3px] border border-border bg-[var(--color-surface-muted)]/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
                 >
                   来源：{sourceText(platform.sources)}
                 </span>
@@ -232,7 +232,7 @@ export function DashboardTraffic({
               {platform.hasData ? (
                 <>
                   <dl className="relative grid grid-cols-2 gap-3 text-sm">
-                    <div className="rounded-[14px] bg-[var(--color-surface-muted)]/50 px-3 py-2">
+                    <div className="rounded-[4px] bg-[var(--color-surface-muted)]/50 px-3 py-2">
                       <dt className="text-xs text-muted-foreground">播放/阅读</dt>
                       <dd className="mt-0.5 text-xl font-bold tabular-nums">
                         <CountUpNumber
@@ -242,7 +242,7 @@ export function DashboardTraffic({
                         />
                       </dd>
                     </div>
-                    <div className="rounded-[14px] bg-[var(--color-surface-muted)]/50 px-3 py-2">
+                    <div className="rounded-[4px] bg-[var(--color-surface-muted)]/50 px-3 py-2">
                       <dt className="text-xs text-muted-foreground">互动合计</dt>
                       <dd className="mt-0.5 text-xl font-bold tabular-nums">
                         <CountUpNumber
@@ -269,7 +269,7 @@ export function DashboardTraffic({
                   </div>
                 </>
               ) : (
-                <div className="relative flex flex-col gap-2 rounded-[14px] border border-dashed border-border/70 p-3 text-sm text-muted-foreground">
+                <div className="relative flex flex-col gap-2 rounded-[4px] border border-dashed border-border p-3 text-sm text-muted-foreground">
                   <p>该平台暂无流量数据。</p>
                   <Link
                     href="/settings/data"
@@ -282,7 +282,7 @@ export function DashboardTraffic({
 
               <p
                 data-testid={`traffic-time-${platform.platform}`}
-                className="relative border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground"
+                className="relative border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground"
               >
                 {dataTime}
               </p>

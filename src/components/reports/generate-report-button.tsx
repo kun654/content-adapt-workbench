@@ -24,8 +24,8 @@ export function GenerateReportButton() {
           data-testid="report-generate-message"
           className={
             state.ok
-              ? "rounded-full border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-1 text-xs font-medium text-[var(--color-success)]"
-              : "rounded-full border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1 text-xs font-medium text-destructive"
+              ? "rounded-[3px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-1 text-xs font-medium text-[var(--color-success)]"
+              : "rounded-[3px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1 text-xs font-medium text-destructive"
           }
         >
           {state.message}

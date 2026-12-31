@@ -39,70 +39,71 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-xs: 10px;
-  --radius-sm: 14px;
-  --radius-md: 22px;
-  --radius-lg: 22px;
-  --radius-xl: 22px;
-  --radius-2xl: 22px;
-  --radius-3xl: 22px;
-  --radius-4xl: 22px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+  --radius-4xl: 6px;
 }
 
 :root {
   color-scheme: light;
 
-  /* 设计规范：docs/design-system.md（Apple HIG / apple-design-skill Web tokens） */
-  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
-    "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-    "Noto Sans CJK SC", sans-serif;
+  /* 设计规范：docs/design-system.md（编辑纸感 / editorial paper tokens） */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI",
+    "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
 
-  /* 语义色（浅色） */
-  --color-canvas: #f2f2f7;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f2f2f7;
-  --color-surface-elevated: #f2f2f7;
-  --color-ink: #000000;
-  --color-ink-secondary: rgba(60, 60, 67, 0.73);
-  --color-ink-tertiary: rgba(60, 60, 67, 0.3);
-  --color-placeholder: rgba(60, 60, 67, 0.76);
-  --color-separator: rgba(60, 60, 67, 0.29);
+  /* 语义色（浅色 · 暖纸 + 黑墨 + 朱红强调） */
+  --color-canvas: #f4f2ec;
+  --color-surface: #fbfaf6;
+  --color-surface-muted: #ece8dd;
+  --color-surface-elevated: #fbfaf6;
+  --color-ink: #161512;
+  --color-ink-secondary: #6f6a60;
+  --color-ink-tertiary: #9a9488;
+  --color-placeholder: #9a9488;
+  --color-separator: #dcd6c8;
+  --color-separator-strong: #b9b2a1;
 
-  --color-fill: rgba(120, 120, 128, 0.2);
-  --color-fill-2: rgba(120, 120, 128, 0.12);
-  --segment-track: rgba(118, 118, 128, 0.12);
+  --color-fill: rgba(22, 21, 18, 0.1);
+  --color-fill-2: rgba(22, 21, 18, 0.05);
+  --segment-track: #ece8dd;
   --segment-selected: #ffffff;
 
-  --color-brand: #007aff;
-  --color-brand-fill: #0071ec;
-  --color-brand-ink: #0062ce;
-  --color-brand-soft: rgba(0, 122, 255, 0.1);
-  --color-success: #176b2d;
-  --color-success-soft: rgba(52, 199, 89, 0.14);
-  --color-warning: #964200;
-  --color-warning-soft: rgba(255, 149, 0, 0.16);
-  --color-danger: #c40013;
-  --color-danger-soft: rgba(255, 59, 48, 0.12);
-  --color-danger-fill: #de332a;
+  --color-brand: #d6472b;
+  --color-brand-fill: #161512;
+  --color-brand-ink: #a9321b;
+  --color-brand-soft: rgba(214, 71, 43, 0.09);
+  --color-brand-contrast: #fbfaf6;
+  --color-success: #2c6a45;
+  --color-success-soft: rgba(44, 106, 69, 0.12);
+  --color-warning: #a16212;
+  --color-warning-soft: rgba(161, 98, 18, 0.12);
+  --color-danger: #a9321b;
+  --color-danger-soft: rgba(214, 71, 43, 0.1);
+  --color-danger-fill: #d6472b;
 
   --canvas-glow: none;
 
-  /* 玻璃材质（仅功能层） */
-  --glass-bg: rgba(255, 255, 255, 0.55);
-  --glass-bg-strong: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.6);
-  --glass-highlight: rgba(255, 255, 255, 0.7);
-  --glass-blur: 24px;
-  --glass-saturate: 180%;
-  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  /* 玻璃材质：编辑风保持不透明纸面，仅保留层级 */
+  --glass-bg: rgba(251, 250, 246, 0.96);
+  --glass-bg-strong: rgba(251, 250, 246, 0.98);
+  --glass-border: #dcd6c8;
+  --glass-highlight: transparent;
+  --glass-blur: 10px;
+  --glass-saturate: 100%;
+  --glass-shadow: none;
 
-  /* 圆角与阴影 */
+  /* 圆角与阴影：小圆角、无重阴影 */
   --radius-pill: 9999px;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.07);
-  --shadow-dashboard-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
-  --shadow-dashboard-card-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 18px 40px rgba(0, 0, 0, 0.11);
-  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.14);
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-dashboard-card: none;
+  --shadow-dashboard-card-hover: none;
+  --shadow-float: 0 10px 28px rgba(22, 21, 18, 0.14);
 
   /* 数据大屏平台色（仅用于图表/圆点/细条等视觉区分，不承载状态语义） */
   --platform-xiaohongshu: #ff2442;
@@ -122,7 +123,7 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
-  --shell-sidebar: 232px;
+  --shell-sidebar: 224px;
   --shell-topbar: 56px;
   --agent-sidebar: 380px;
   --control-height: 36px;
@@ -161,7 +162,7 @@
   --popover: var(--color-surface);
   --popover-foreground: var(--color-ink);
   --primary: var(--color-brand-fill);
-  --primary-foreground: #ffffff;
+  --primary-foreground: var(--color-brand-contrast);
   --secondary: var(--color-surface-muted);
   --secondary-foreground: var(--color-ink);
   --muted: var(--color-surface-muted);
@@ -177,11 +178,11 @@
   --chart-3: var(--color-warning);
   --chart-4: #5856d6;
   --chart-5: var(--color-ink-secondary);
-  --radius: 14px;
-  --sidebar: var(--color-surface);
+  --radius: 6px;
+  --sidebar: var(--color-canvas);
   --sidebar-foreground: var(--color-ink);
   --sidebar-primary: var(--color-brand-fill);
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary-foreground: var(--color-brand-contrast);
   --sidebar-accent: var(--color-surface-muted);
   --sidebar-accent-foreground: var(--color-ink);
   --sidebar-border: var(--color-separator);
@@ -192,46 +193,48 @@
   :root {
     color-scheme: dark;
 
-    --color-canvas: #000000;
-    --color-surface: #1c1c1e;
-    --color-surface-muted: #2c2c2e;
-    --color-surface-elevated: #1c1c1e;
-    --color-ink: #ffffff;
-    --color-ink-secondary: rgba(235, 235, 245, 0.6);
-    --color-ink-tertiary: rgba(235, 235, 245, 0.3);
-    --color-placeholder: rgba(235, 235, 245, 0.6);
-    --color-separator: rgba(84, 84, 88, 0.6);
+    --color-canvas: #141310;
+    --color-surface: #1b1a16;
+    --color-surface-muted: #26241e;
+    --color-surface-elevated: #1b1a16;
+    --color-ink: #f2efe6;
+    --color-ink-secondary: #b4ad9e;
+    --color-ink-tertiary: #7d776a;
+    --color-placeholder: #8b8577;
+    --color-separator: #34312a;
+    --color-separator-strong: #4a463c;
 
-    --color-fill: rgba(120, 120, 128, 0.36);
-    --color-fill-2: rgba(120, 120, 128, 0.24);
-    --segment-track: rgba(118, 118, 128, 0.24);
-    --segment-selected: #636366;
+    --color-fill: rgba(242, 239, 230, 0.12);
+    --color-fill-2: rgba(242, 239, 230, 0.06);
+    --segment-track: #26241e;
+    --segment-selected: #34312a;
 
-    --color-brand: #0a84ff;
-    --color-brand-fill: #0974df;
-    --color-brand-ink: #64a8ff;
-    --color-brand-soft: rgba(10, 132, 255, 0.16);
-    --color-success: #30d158;
-    --color-success-soft: rgba(48, 209, 88, 0.18);
-    --color-warning: #ff9f0a;
-    --color-warning-soft: rgba(255, 159, 10, 0.16);
-    --color-danger: #ff857d;
-    --color-danger-soft: rgba(255, 69, 58, 0.2);
-    --color-danger-fill: #d83b31;
+    --color-brand: #e8664a;
+    --color-brand-fill: #e8664a;
+    --color-brand-ink: #ff8a70;
+    --color-brand-soft: rgba(232, 102, 74, 0.14);
+    --color-brand-contrast: #161512;
+    --color-success: #6fbf8e;
+    --color-success-soft: rgba(111, 191, 142, 0.16);
+    --color-warning: #e0a44a;
+    --color-warning-soft: rgba(224, 164, 74, 0.14);
+    --color-danger: #ff8a70;
+    --color-danger-soft: rgba(232, 102, 74, 0.16);
+    --color-danger-fill: #e8664a;
 
     --canvas-glow: none;
 
-    --glass-bg: rgba(30, 30, 32, 0.55);
-    --glass-bg-strong: rgba(30, 30, 32, 0.62);
-    --glass-border: rgba(255, 255, 255, 0.12);
-    --glass-highlight: rgba(255, 255, 255, 0.12);
-    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --glass-bg: rgba(27, 26, 22, 0.96);
+    --glass-bg-strong: rgba(27, 26, 22, 0.98);
+    --glass-border: #34312a;
+    --glass-highlight: transparent;
+    --glass-shadow: none;
 
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.4);
-    --shadow-dashboard-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.28);
-    --shadow-dashboard-card-hover: 0 2px 6px rgba(0, 0, 0, 0.45), 0 22px 48px rgba(0, 0, 0, 0.5);
-    --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.55);
+    --shadow-card: none;
+    --shadow-card-hover: none;
+    --shadow-dashboard-card: none;
+    --shadow-dashboard-card-hover: none;
+    --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.55);
 
     --platform-douyin: #f5f5f7;
     --platform-x: #f5f5f7;
@@ -250,6 +253,8 @@
   body {
     @apply bg-background text-foreground;
     min-height: 100%;
+    font-size: 14px;
+    line-height: 1.5;
     background-color: var(--color-canvas);
     background-image: var(--canvas-glow);
     background-attachment: fixed;
@@ -257,25 +262,21 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: var(--color-brand-soft);
+    background: color-mix(in oklab, var(--color-brand) 20%, transparent);
   }
 }
 
 @layer components {
   .glass-surface {
     background: var(--glass-bg);
-    border: 0.5px solid var(--glass-border);
-    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border);
+    box-shadow: none;
   }
 
   .glass-surface-strong {
     background: var(--glass-bg-strong);
-    border: 0.5px solid var(--glass-border);
-    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border);
+    box-shadow: none;
   }
 
   .motion-lift {
@@ -314,20 +315,17 @@
   }
 }
 
-/* 数据大屏卡片：hover 抬起 8px 并加深阴影，只用 CSS transition；触控设备不位移 */
+/* 数据大屏卡片：编辑风平面面板，悬停仅描边加深，不做位移与重阴影 */
 .dashboard-card {
-  box-shadow: var(--shadow-dashboard-card);
+  box-shadow: none;
   transition:
-    transform var(--motion-dashboard-duration) var(--motion-ease-spring),
-    box-shadow var(--motion-dashboard-duration) var(--motion-ease-spring),
     border-color var(--motion-duration-fast) var(--motion-ease-standard),
     background-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .dashboard-card:hover {
-    transform: translateY(var(--motion-dashboard-lift));
-    box-shadow: var(--shadow-dashboard-card-hover);
+    border-color: var(--color-separator-strong);
   }
 }
 
@@ -379,14 +377,14 @@
   transform: rotateY(180deg);
 }
 
-/* 键盘焦点：3px 系统蓝、外偏 2px（Apple HIG / web-build Focus ring）；输入控件 2px */
+/* 键盘焦点：2px 朱红强调外偏 2px；输入控件 1px 内收 */
 :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-  outline: 3px solid var(--color-brand);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 
 :where(input, textarea, select):focus-visible {
-  outline-width: 2px;
+  outline-width: 1px;
   outline-offset: 0;
 }
 

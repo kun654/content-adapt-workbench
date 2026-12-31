@@ -25,7 +25,7 @@ export default async function HotNewsPage() {
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <PageHeader
           title="行业新闻"
           description={
@@ -44,7 +44,7 @@ export default async function HotNewsPage() {
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start">
               <NewsBoard items={DEMO_NEWS_ITEMS} />
               <aside className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-6">
-                <article className="flex min-w-0 flex-col gap-3 rounded-[20px] border border-border/70 bg-card p-4 shadow-[var(--shadow-card)]">
+                <article className="flex min-w-0 flex-col gap-3 rounded-[4px] border border-border bg-card p-4 shadow-[var(--shadow-card)]">
                   <div className="flex flex-wrap items-center gap-2">
                     <Hash className="size-4 text-[var(--color-brand-ink)]" aria-hidden="true" />
                     <h2 className="text-base font-bold tracking-tight">本周关键词</h2>
@@ -53,14 +53,14 @@ export default async function HotNewsPage() {
                     {DEMO_NEWS_KEYWORDS.map((keyword) => (
                       <span
                         key={keyword}
-                        className="rounded-full bg-[var(--color-brand-soft)]/60 px-2.5 py-1 text-xs text-[var(--color-brand-ink)]"
+                        className="rounded-[3px] bg-[var(--color-brand-soft)]/60 px-2.5 py-1 text-xs text-[var(--color-brand-ink)]"
                       >
                         #{keyword}
                       </span>
                     ))}
                   </div>
                 </article>
-                <article className="flex min-w-0 flex-col gap-2 rounded-[20px] border border-border/70 bg-card p-4 shadow-[var(--shadow-card)]">
+                <article className="flex min-w-0 flex-col gap-2 rounded-[4px] border border-border bg-card p-4 shadow-[var(--shadow-card)]">
                   <h2 className="text-base font-bold tracking-tight">沉淀选题</h2>
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     把有价值的资讯方向保存进灵感池，关联赛道后再转为内容项目。

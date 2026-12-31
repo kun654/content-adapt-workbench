@@ -46,7 +46,7 @@ export function ProjectReviewSection({
 
       <ul
         data-testid="project-review-summary"
-        className="flex flex-col gap-1.5 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4 text-sm leading-relaxed"
+        className="flex flex-col gap-1.5 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-4 text-sm leading-relaxed"
       >
         {review.summary.map((line) => (
           <li key={line}>{friendly(line)}</li>
@@ -56,7 +56,7 @@ export function ProjectReviewSection({
       {!review.hasAnyData ? (
         <p
           data-testid="project-review-empty"
-          className="rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-4 text-sm leading-relaxed text-muted-foreground"
+          className="rounded-[4px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-4 text-sm leading-relaxed text-muted-foreground"
         >
           暂无平台版本、排期、发布结果、流量或评论数据。先创建平台版本、加入排期或记录发布结果。
         </p>
@@ -71,7 +71,7 @@ export function ProjectReviewSection({
                 <li
                   key={platform.platform}
                   data-testid={`project-review-platform-${platform.platform}`}
-                  className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-4 text-sm"
+                  className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/40 p-4 text-sm"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-base font-semibold tracking-tight">
@@ -135,7 +135,7 @@ export function ProjectReviewSection({
               上次检查建议
             </h3>
             {review.suggestions.length === 0 ? (
-              <p className="rounded-[14px] border border-dashed border-border/70 bg-[var(--color-surface-muted)]/40 p-4 text-sm text-muted-foreground">
+              <p className="rounded-[4px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-4 text-sm text-muted-foreground">
                 当前数据未触发检查建议。
               </p>
             ) : (
@@ -147,7 +147,7 @@ export function ProjectReviewSection({
                   <li
                     key={suggestion.id}
                     data-testid="project-review-suggestion"
-                    className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3 text-sm"
+                    className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/40 p-3 text-sm"
                   >
                     <p className="font-medium">{friendly(suggestion.title)}</p>
                     <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">
@@ -179,7 +179,7 @@ export function ProjectReviewSection({
 
       <div
         data-testid="project-review-meta"
-        className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/35 p-3 text-xs leading-relaxed text-muted-foreground"
+        className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/35 p-3 text-xs leading-relaxed text-muted-foreground"
       >
         <p>
           数据来源与时间：规则 {review.dataSources.rulesVersion} · 生成于{" "}
@@ -207,7 +207,7 @@ export function ProjectReviewSection({
 
       <div
         data-testid="project-review-ai"
-        className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-4"
+        className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-4"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
@@ -226,7 +226,7 @@ export function ProjectReviewSection({
         {review.aiAdvice ? (
           <div
             data-testid="project-review-ai-advice"
-            className="mt-3 rounded-[14px] border border-border/70 bg-card/80 p-4 text-sm"
+            className="mt-3 rounded-[4px] border border-border bg-card p-4 text-sm"
           >
             <p className="whitespace-pre-wrap leading-relaxed">{review.aiAdvice.narrative}</p>
             <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-xs leading-relaxed text-muted-foreground">

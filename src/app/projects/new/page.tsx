@@ -16,14 +16,14 @@ export const metadata: Metadata = {
 export default function NewProjectPage() {
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <Link
           href="/workspace"
-          className="w-fit rounded-full border border-border/70 bg-card/70 px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-card hover:text-foreground"
+          className="w-fit rounded-[3px] border border-border bg-card/70 px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-card hover:text-foreground"
         >
           ← 返回工作台
         </Link>
-        <Card className="border-border/70 bg-card/95">
+        <Card className="border-border bg-card">
           <CardHeader className="gap-2">
             <CardTitle className="text-2xl font-bold tracking-[-0.02em]">
               <h1>新建内容项目</h1>

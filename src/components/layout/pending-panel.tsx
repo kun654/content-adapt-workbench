@@ -10,7 +10,7 @@ export function PendingBadge({
 }) {
   return (
     <span
-      className={`inline-flex w-fit items-center gap-1 rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-0.5 text-xs font-medium tracking-[0.02em] text-muted-foreground ${className}`}
+      className={`inline-flex w-fit items-center gap-1 rounded-[3px] border border-border bg-[var(--color-surface-muted)]/70 px-2.5 py-0.5 text-xs font-medium tracking-[0.02em] text-muted-foreground ${className}`}
     >
       <Construction className="size-3" aria-hidden="true" />
       {label}
@@ -33,11 +33,11 @@ export function PendingPanel({
     <section
       aria-label={title}
       data-testid="pending-panel"
-      className="flex flex-col gap-4 rounded-[22px] border border-dashed border-border/80 bg-card/80 p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:gap-5 sm:p-6"
+      className="flex flex-col gap-4 rounded-[4px] border border-dashed border-border bg-card p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:gap-5 sm:p-6"
     >
       <span
         aria-hidden="true"
-        className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-[var(--color-surface-muted)]/70 text-muted-foreground"
+        className="flex size-11 shrink-0 items-center justify-center rounded-[4px] bg-[var(--color-surface-muted)]/70 text-muted-foreground"
       >
         <Construction className="size-5" />
       </span>
@@ -52,7 +52,7 @@ export function PendingPanel({
             {items.map((item) => (
               <li
                 key={item}
-                className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/50 px-2.5 py-0.5 text-xs text-muted-foreground"
+                className="rounded-[3px] border border-border bg-[var(--color-surface-muted)]/50 px-2.5 py-0.5 text-xs text-muted-foreground"
               >
                 {item}
               </li>

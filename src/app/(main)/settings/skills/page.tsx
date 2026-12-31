@@ -64,21 +64,21 @@ export default async function SkillsSettingsPage() {
                       className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0"
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
+                        <span className="rounded-[3px] bg-[var(--color-brand-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-brand-ink)]">
                           {skill.builtin ? "内置" : "自定义"}
                         </span>
                         <span className="text-base font-semibold">{friendlySkillText(skill.name)}</span>
-                        <code className="rounded-[10px] border border-border/70 bg-card px-1.5 py-0.5 text-xs">
+                        <code className="rounded-[4px] border border-border bg-card px-1.5 py-0.5 text-xs">
                           {skill.slug}
                         </code>
-                        <span className="rounded-full border border-border/70 bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
+                        <span className="rounded-[3px] border border-border bg-card px-2.5 py-0.5 text-xs text-muted-foreground">
                           v{skill.version}
                         </span>
                         <span
                           className={
                             skill.enabled
-                              ? "rounded-full bg-[var(--color-success-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-success)]"
-                              : "rounded-full bg-[var(--color-danger-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-danger)]"
+                              ? "rounded-[3px] bg-[var(--color-success-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-success)]"
+                              : "rounded-[3px] bg-[var(--color-danger-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-danger)]"
                           }
                         >
                           {skill.enabled ? "已启用" : "已停用"}
@@ -107,7 +107,7 @@ export default async function SkillsSettingsPage() {
                             {skill.appliesTo.map((token) => (
                               <span
                                 key={token}
-                                className="rounded-full border border-border/70 bg-card px-2 py-0.5"
+                                className="rounded-[3px] border border-border bg-card px-2 py-0.5"
                               >
                                 {friendlySkillText(skillAppliesToLabel(token))}
                               </span>
@@ -124,7 +124,7 @@ export default async function SkillsSettingsPage() {
                         </div>
                       </dl>
 
-                      <details className="mt-3 rounded-[10px] border border-border/60 bg-card/70 p-3">
+                      <details className="mt-3 rounded-[4px] border border-border bg-card/70 p-3">
                         <summary className="cursor-pointer text-sm font-medium">技能正文</summary>
                         <pre className="mt-2 max-h-72 overflow-auto break-words whitespace-pre-wrap text-xs leading-relaxed">
                           {friendlySkillText(skill.body)}
@@ -132,7 +132,7 @@ export default async function SkillsSettingsPage() {
                       </details>
 
                       {!skill.builtin ? (
-                        <details className="mt-3 rounded-[10px] border border-border/60 bg-card/70 p-3">
+                        <details className="mt-3 rounded-[4px] border border-border bg-card/70 p-3">
                           <summary className="cursor-pointer text-sm font-medium">编辑技能</summary>
                           <div className="mt-3">
                             <SkillEditForm skill={skill} />
@@ -152,7 +152,7 @@ export default async function SkillsSettingsPage() {
                           {versions.map((version) => (
                             <li
                               key={version.id}
-                              className="rounded-[10px] border border-border/60 bg-card/80 px-2.5 py-1.5"
+                              className="rounded-[4px] border border-border bg-card px-2.5 py-1.5"
                             >
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-medium">v{version.version}</span>

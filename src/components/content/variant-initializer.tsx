@@ -39,7 +39,7 @@ export function VariantInitializer({
       <div className="grid gap-3 sm:grid-cols-2">
         <form
           action={masterAction}
-          className="motion-lift flex flex-col justify-between gap-4 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/60 p-5"
+          className="motion-lift flex flex-col justify-between gap-4 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/60 p-5"
         >
           <input type="hidden" name="projectId" value={projectId} />
           <input type="hidden" name="platform" value={platform} />
@@ -55,7 +55,7 @@ export function VariantInitializer({
         </form>
         <form
           action={blankAction}
-          className="motion-lift flex flex-col justify-between gap-4 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/60 p-5"
+          className="motion-lift flex flex-col justify-between gap-4 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/60 p-5"
         >
           <input type="hidden" name="projectId" value={projectId} />
           <input type="hidden" name="platform" value={platform} />

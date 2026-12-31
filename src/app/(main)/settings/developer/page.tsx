@@ -22,7 +22,7 @@ export default function DeveloperSettingsPage() {
           <p className="text-muted-foreground">
             平台连接器负责同步作品、评论并在浏览器中预填发布页；它只监听本机回环地址（127.0.0.1），不会上传 Cookie 或平台密码。在终端执行以下命令可启动（需要带图形界面的电脑）：
           </p>
-          <code className="w-fit max-w-full overflow-x-auto rounded-[10px] bg-[var(--color-surface-muted)] px-2.5 py-1.5 font-mono text-xs">
+          <code className="w-fit max-w-full overflow-x-auto rounded-[4px] bg-[var(--color-surface-muted)] px-2.5 py-1.5 font-mono text-xs">
             npm run connector
           </code>
           <p className="text-muted-foreground">
@@ -31,7 +31,7 @@ export default function DeveloperSettingsPage() {
           <p className="text-muted-foreground">
             AI 助手后台进程负责执行模型任务；遇到「AI 助手暂不可用」时，可在终端执行：
           </p>
-          <code className="w-fit max-w-full overflow-x-auto rounded-[10px] bg-[var(--color-surface-muted)] px-2.5 py-1.5 font-mono text-xs">
+          <code className="w-fit max-w-full overflow-x-auto rounded-[4px] bg-[var(--color-surface-muted)] px-2.5 py-1.5 font-mono text-xs">
             npm run worker
           </code>
         </div>

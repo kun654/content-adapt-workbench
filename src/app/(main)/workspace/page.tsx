@@ -103,7 +103,7 @@ export default async function WorkspacePage({
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <main className="motion-rise-in mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="motion-rise-in mx-auto flex w-full max-w-[1180px] flex-1 flex-col gap-5 px-4 py-7 sm:px-8 sm:py-9 lg:px-10">
         <PageHeader
           title="内容"
           description={`${projects.length} 个项目 · ${pendingCount} 个待发布 · ${reminders.length} 条提醒`}
@@ -122,7 +122,7 @@ export default async function WorkspacePage({
           <p
             role="alert"
             data-testid="project-cleanup-warning"
-            className="rounded-[14px] border border-destructive/25 bg-[var(--color-danger-soft)] px-4 py-3 text-sm leading-relaxed text-destructive"
+            className="rounded-none border border-destructive/30 bg-[var(--color-danger-soft)] px-4 py-3 text-sm leading-relaxed text-destructive"
           >
             项目已删除，但素材文件清理失败，请手动检查 data/uploads 目录。
           </p>
@@ -134,9 +134,9 @@ export default async function WorkspacePage({
           <section
             aria-label="当前项目"
             data-testid="current-project-card"
-            className="flex flex-col gap-5 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)] lg:flex-row lg:items-stretch lg:justify-between"
+            className="flex flex-col gap-5 rounded-none border border-border bg-card p-5 lg:flex-row lg:items-center lg:justify-between lg:p-6"
           >
-            <div className="flex min-w-0 flex-1 items-start gap-4">
+            <div className="flex min-w-0 flex-1 items-start gap-4 sm:gap-5">
               <ProjectThumbnail
                 title={currentProject.title}
                 coverUrl={
@@ -148,12 +148,12 @@ export default async function WorkspacePage({
                 size="lg"
               />
               <div className="flex min-w-0 flex-col gap-2">
-                <p className="text-[13px] font-medium text-muted-foreground">当前项目</p>
+                <p className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">当前项目</p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="min-w-0 text-xl leading-7 font-bold tracking-tight break-words">
+                  <h2 className="min-w-0 text-[21px] leading-[1.25] font-extrabold tracking-[-0.02em] break-words">
                     <Link
                       href={`/projects/${currentProject.id}`}
-                      className="rounded-lg outline-none hover:underline"
+                      className="rounded-[4px] outline-none hover:underline"
                     >
                       {currentProject.title}
                     </Link>
@@ -190,15 +190,15 @@ export default async function WorkspacePage({
                 </div>
               </div>
             </div>
-            <dl className="grid shrink-0 grid-cols-3 gap-3 lg:min-w-[300px]">
+            <dl className="grid shrink-0 grid-cols-3 divide-x divide-border border-t border-border pt-4 lg:min-w-[320px] lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
               {keyStats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="flex min-w-0 flex-col justify-center gap-1 rounded-[14px] bg-[var(--color-surface-muted)]/55 px-3 py-3 text-center sm:px-4"
+                  className="flex min-w-0 flex-col justify-center gap-1.5 px-3 text-center sm:px-4"
                 >
                   <dd
                     data-testid={stat.testId}
-                    className="order-1 text-2xl leading-none font-bold tracking-[-0.02em] tabular-nums sm:text-[28px]"
+                    className="order-1 text-[28px] leading-none font-extrabold tracking-[-0.03em] tabular-nums sm:text-[32px]"
                   >
                     {stat.value}
                   </dd>
@@ -213,7 +213,7 @@ export default async function WorkspacePage({
 
         <section aria-label="内容项目" className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold tracking-tight">全部内容</h2>
+            <h2 className="text-[17px] font-bold tracking-[-0.01em]">全部内容</h2>
             <Link
               href="/calendar"
               className="text-[13px] font-medium text-[var(--color-brand-ink)] hover:underline"
@@ -223,7 +223,7 @@ export default async function WorkspacePage({
           </div>
 
           {projects.length === 0 ? (
-            <div className="flex flex-col items-start gap-3 rounded-[22px] border border-dashed border-border/80 bg-card/80 p-6">
+            <div className="flex flex-col items-start gap-3 rounded-none border border-dashed border-border bg-card p-6">
               <div>
                 <h3 className="text-base font-semibold">还没有内容项目</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -236,16 +236,16 @@ export default async function WorkspacePage({
               </Link>
             </div>
           ) : (
-            <ul aria-label="内容项目列表" className="flex flex-col gap-2">
+            <ul aria-label="内容项目列表" className="flex flex-col border border-border bg-card">
               {projects.map((project) => {
                 const platforms = platformsByProject.get(project.id) ?? [];
                 const nextSchedule = nextScheduleByProject.get(project.id);
                 const cover = covers.get(project.id);
                 return (
-                  <li key={project.id} className="min-w-0">
+                  <li key={project.id} className="min-w-0 border-b border-border last:border-b-0">
                     <article
                       aria-label={project.title}
-                      className="flex min-w-0 items-center gap-3 rounded-[16px] border border-border/70 bg-card px-3 py-2.5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-card-hover)] sm:px-4"
+                      className="group flex min-w-0 items-center gap-3.5 px-3 py-3 transition-colors hover:bg-[var(--color-surface)] sm:gap-4 sm:px-4"
                     >
                       <ProjectThumbnail
                         title={project.title}
@@ -254,10 +254,10 @@ export default async function WorkspacePage({
                         size="sm"
                       />
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <h3 className="min-w-0 truncate text-[15px] leading-6 font-semibold tracking-tight">
+                        <h3 className="min-w-0 truncate text-[16px] leading-6 font-bold tracking-[-0.01em]">
                           <Link
                             href={`/projects/${project.id}`}
-                            className="rounded-lg outline-none hover:underline"
+                            className="rounded-[4px] outline-none hover:underline"
                           >
                             {project.title}
                           </Link>

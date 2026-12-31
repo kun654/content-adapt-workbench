@@ -24,14 +24,18 @@ const DELTA_LABELS: Array<{ key: "today" | "week" | "month"; label: string }> = 
 
 export function KpiRow({ kpis }: { kpis: DashboardKpi[] }) {
   return (
-    <section aria-label="关键指标" data-testid="data-kpi-row" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section
+      aria-label="关键指标"
+      data-testid="data-kpi-row"
+      className="grid grid-cols-2 gap-px border border-border bg-border xl:grid-cols-4"
+    >
       {kpis.map((kpi) => (
         <article
           key={kpi.key}
           data-testid={`kpi-card-${kpi.key}`}
-          className="flex min-w-0 flex-col gap-3 rounded-[20px] border border-border/70 bg-card p-4 shadow-[var(--shadow-card)]"
+          className="flex min-w-0 flex-col gap-2.5 bg-card p-4 sm:px-5 sm:py-4"
         >
-          <p className="text-[13px] font-medium text-muted-foreground">{kpi.label}</p>
+          <p className="text-[12.5px] font-medium text-muted-foreground">{kpi.label}</p>
           <div className="flex min-w-0 items-end">
             {kpi.valueKind === "percent" ? (
               <CountUpNumber
@@ -40,24 +44,24 @@ export function KpiRow({ kpis }: { kpis: DashboardKpi[] }) {
                 grouping={false}
                 suffix="%"
                 testId={kpi.valueTestId}
-                className="text-[30px] leading-none font-bold tracking-[-0.03em] tabular-nums sm:text-[34px]"
+                className="text-[30px] leading-none font-extrabold tracking-[-0.03em] tabular-nums"
               />
             ) : kpi.valueKind === "compact" ? (
               <CountUpNumber
                 value={kpi.value}
                 compact
                 testId={kpi.valueTestId}
-                className="text-[30px] leading-none font-bold tracking-[-0.03em] tabular-nums sm:text-[34px]"
+                className="text-[30px] leading-none font-extrabold tracking-[-0.03em] tabular-nums"
               />
             ) : (
               <CountUpNumber
                 value={kpi.value}
                 testId={kpi.valueTestId}
-                className="text-[30px] leading-none font-bold tracking-[-0.03em] tabular-nums sm:text-[34px]"
+                className="text-[30px] leading-none font-extrabold tracking-[-0.03em] tabular-nums"
               />
             )}
           </div>
-          <dl className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] sm:text-[13px]">
+          <dl className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
             {DELTA_LABELS.map((delta) => {
               const value = kpi.deltas[delta.key];
               return (

@@ -34,7 +34,7 @@ export function EnhancedReportButton({
         <p
           role="status"
           data-testid="ai-report-unavailable-hint"
-          className="max-w-xs rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/55 px-3 py-2 text-xs leading-relaxed text-muted-foreground"
+          className="max-w-xs rounded-[4px] border border-border bg-[var(--color-surface-muted)]/55 px-3 py-2 text-xs leading-relaxed text-muted-foreground"
         >
           {availability.message}
           {!availability.modelValid ? (
@@ -53,8 +53,8 @@ export function EnhancedReportButton({
           data-testid="ai-report-message"
           className={
             state.ok
-              ? "rounded-full border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-1 text-xs font-medium text-[var(--color-success)]"
-              : "rounded-full border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1 text-xs font-medium text-destructive"
+              ? "rounded-[3px] border border-[color-mix(in_oklab,var(--color-success)_28%,transparent)] bg-[var(--color-success-soft)] px-3 py-1 text-xs font-medium text-[var(--color-success)]"
+              : "rounded-[3px] border border-destructive/25 bg-[var(--color-danger-soft)] px-3 py-1 text-xs font-medium text-destructive"
           }
         >
           {state.message}

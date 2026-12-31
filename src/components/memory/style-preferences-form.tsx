@@ -19,7 +19,7 @@ import {
 } from "@/lib/memory/types";
 
 const selectClassName =
-  "h-10 w-full min-w-0 rounded-[14px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring";
+  "h-10 w-full min-w-0 rounded-[4px] border border-input bg-card/75 px-3 py-2 text-sm text-foreground shadow-xs outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-fast)] focus-visible:border-ring";
 
 const LENGTH_LABELS: Record<MemoryLengthPreference, string> = {
   short: "短",
@@ -71,7 +71,7 @@ export function StylePreferencesForm({
       <div className="flex flex-wrap items-center gap-2">
         <span
           data-testid="preferences-revision"
-          className="rounded-full border border-border/70 bg-[var(--color-surface-muted)]/70 px-2.5 py-1 text-xs font-medium text-muted-foreground"
+          className="rounded-[3px] border border-border bg-[var(--color-surface-muted)]/70 px-2.5 py-1 text-xs font-medium text-muted-foreground"
         >
           当前版本（revision）：{revision}
         </span>
@@ -188,7 +188,7 @@ export function StylePreferencesForm({
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/45 p-3.5 text-sm">
+      <div className="flex flex-col gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 p-3.5 text-sm">
         <label className="flex items-start gap-2">
           <input
             type="checkbox"

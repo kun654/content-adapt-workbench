@@ -34,7 +34,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
             <CountUpNumber
               value={data.fansTotal}
               testId="demo-kpi-fans"
-              className="text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[44px]"
+              className="text-[38px] leading-none font-extrabold tracking-[-0.03em] sm:text-[42px]"
             />
           }
           badge={`${formatSigned(data.fansGrowth)} / ${data.days} 天`}
@@ -59,7 +59,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
               value={data.viewsTotal}
               compact
               testId="demo-kpi-views"
-              className="text-[38px] leading-none font-bold tracking-[-0.03em] sm:text-[44px]"
+              className="text-[38px] leading-none font-extrabold tracking-[-0.03em] sm:text-[42px]"
             />
           }
           badge={`较上一周期 ${data.viewsGrowthRate >= 0 ? "+" : ""}${data.viewsGrowthRate}%`}
@@ -87,7 +87,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
               decimals={1}
               suffix="%"
               testId="demo-kpi-engagement"
-              className="text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[38px]"
+              className="text-[32px] leading-none font-extrabold tracking-[-0.03em] sm:text-[36px]"
             />
           }
           hint={`较上一周期 +${data.engagementDelta} 个百分点`}
@@ -101,7 +101,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
               value={data.posts}
               suffix=" 篇"
               testId="demo-kpi-posts"
-              className="text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[38px]"
+              className="text-[32px] leading-none font-extrabold tracking-[-0.03em] sm:text-[36px]"
             />
           }
           hint={`其中 ${Math.max(1, Math.round(data.posts * 0.3))} 条为视频 / 口播内容`}
@@ -111,15 +111,15 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
 
       <DemoPlatformCards platforms={data.platforms} totalFollowers={data.fansTotal} />
 
-      <article className="flex min-w-0 flex-col gap-3 rounded-[22px] border border-border/70 bg-card p-5 shadow-[var(--shadow-card)]">
+      <article className="flex min-w-0 flex-col gap-3.5 rounded-none border border-border bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold tracking-tight">内容表现 Top 5</h2>
+          <h2 className="text-[17px] font-bold tracking-[-0.01em]">内容表现 Top 5</h2>
           <span className="text-xs text-muted-foreground">按播放 / 阅读排序</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
-              <tr className="border-b border-border/60 text-xs text-muted-foreground">
+              <tr className="border-b border-border text-[12px] text-muted-foreground">
                 <th className="w-10 py-2 pr-2 font-medium">#</th>
                 <th className="py-2 pr-3 font-medium">标题</th>
                 <th className="py-2 pr-3 font-medium">平台</th>
@@ -130,7 +130,7 @@ export function DemoOverview({ data }: { data: DemoDashboardData }) {
             </thead>
             <tbody>
               {data.topContent.map((item, index) => (
-                <tr key={item.id} className="border-b border-border/50 last:border-0">
+                <tr key={item.id} className="border-b border-border align-middle transition-colors last:border-0 hover:bg-[var(--color-surface-muted)]/20">
                   <td className="py-3 pr-2 text-xs font-semibold tabular-nums text-muted-foreground">
                     {index + 1}
                   </td>

@@ -24,7 +24,7 @@ function CsvBatchRow({ batch }: { batch: CsvBatchView }) {
   return (
     <li
       data-testid={`csv-batch-${batch.id}`}
-      className="flex flex-col gap-2 rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/45 px-3.5 py-3 text-sm"
+      className="flex flex-col gap-2 rounded-[4px] border border-border bg-[var(--color-surface-muted)]/45 px-3.5 py-3 text-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">

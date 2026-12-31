@@ -46,7 +46,7 @@ export function AssetManager({
     <div className="flex flex-col gap-4">
       <form
         action={uploadAction}
-        className="flex flex-col gap-3 rounded-[14px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-4 sm:p-5"
+        className="flex flex-col gap-3 rounded-[4px] border border-dashed border-border bg-[var(--color-surface-muted)]/40 p-4 sm:p-5"
       >
         <input type="hidden" name="projectId" value={projectId} />
         <Label htmlFor="asset-file">上传图片素材</Label>
@@ -68,7 +68,7 @@ export function AssetManager({
         {uploadState?.error ? (
           <p
             role="alert"
-            className="motion-capsule-in w-fit rounded-full bg-[var(--color-danger-soft)] px-3 py-1.5 text-sm font-medium text-destructive"
+            className="motion-capsule-in w-fit rounded-[3px] bg-[var(--color-danger-soft)] px-3 py-1.5 text-sm font-medium text-destructive"
           >
             {uploadState.error}
           </p>
@@ -76,7 +76,7 @@ export function AssetManager({
         {uploadState?.success ? (
           <p
             role="status"
-            className="motion-capsule-in w-fit rounded-full bg-[var(--color-success-soft)] px-3 py-1.5 text-sm font-medium text-[var(--color-success)]"
+            className="motion-capsule-in w-fit rounded-[3px] bg-[var(--color-success-soft)] px-3 py-1.5 text-sm font-medium text-[var(--color-success)]"
           >
             {uploadState.success}
           </p>
@@ -84,7 +84,7 @@ export function AssetManager({
       </form>
 
       {assets.length === 0 ? (
-        <p className="rounded-[14px] border border-border/60 bg-[var(--color-surface-muted)]/40 px-4 py-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/40 px-4 py-6 text-center text-sm text-muted-foreground">
           还没有图片素材。
         </p>
       ) : (
@@ -94,7 +94,7 @@ export function AssetManager({
             return (
               <li
                 key={asset.id}
-                className="motion-lift motion-fade-in flex flex-col gap-3 rounded-[14px] border border-border/70 bg-card/90 p-3 shadow-xs sm:flex-row sm:items-center"
+                className="motion-lift motion-fade-in flex flex-col gap-3 rounded-[4px] border border-border bg-card/90 p-3 shadow-xs sm:flex-row sm:items-center"
               >
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <Image
@@ -103,7 +103,7 @@ export function AssetManager({
                     width={64}
                     height={64}
                     unoptimized
-                    className="size-16 shrink-0 rounded-[14px] border border-border/60 object-cover ring-1 ring-black/5"
+                    className="size-16 shrink-0 rounded-[4px] border border-border object-cover ring-1 ring-black/5"
                   />
                   <div className="min-w-0">
                     <p className="break-all text-sm font-medium">{asset.filename}</p>

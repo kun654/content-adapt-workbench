@@ -30,9 +30,9 @@ function BreakdownList({
                 className="text-muted-foreground"
               />
             </span>
-            <span className="block h-1 w-full overflow-hidden rounded-full bg-[var(--color-surface-muted)]">
+            <span className="block h-1 w-full overflow-hidden rounded-none bg-[var(--color-surface-muted)]">
               <span
-                className="block h-full rounded-full"
+                className="block h-full rounded-none"
                 style={{
                   width: `${Math.max(4, Math.min(100, item.share))}%`,
                   backgroundColor: color,
@@ -70,21 +70,13 @@ function PlatformFlipCard({
       }
       onClick={() => setFlipped((current) => !current)}
       style={platformAccentStyle(platform.platformId)}
-      className="flip-card dashboard-card group relative block w-full min-w-0 cursor-pointer rounded-[22px] border border-border/70 bg-card/95 p-0 text-left text-card-foreground"
+      className="flip-card dashboard-card group relative block w-full min-w-0 cursor-pointer rounded-none border border-border bg-card p-0 text-left text-card-foreground"
     >
       <span className="flip-card-inner">
         <span
           aria-hidden={flipped}
-          className="flip-card-face relative gap-3 overflow-hidden rounded-[22px] bg-card p-4 pt-5 sm:p-5"
+          className="flip-card-face relative gap-3 overflow-hidden rounded-none bg-card p-4 pt-5 sm:p-5"
         >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-12 size-32 rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle, color-mix(in oklab, var(--card-accent) 16%, transparent), transparent 68%)",
-            }}
-          />
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[var(--card-accent)]"
@@ -116,7 +108,7 @@ function PlatformFlipCard({
             </span>
           </span>
           <span className="relative grid grid-cols-2 gap-2">
-            <span className="rounded-[14px] bg-[var(--color-surface-muted)]/50 px-3 py-2">
+            <span className="rounded-none border border-border bg-[var(--color-surface-muted)]/40 px-3 py-2">
               <span className="block text-xs text-muted-foreground">播放 / 阅读</span>
               <span className="mt-0.5 block text-lg font-bold tabular-nums">
                 <CountUpNumber
@@ -126,7 +118,7 @@ function PlatformFlipCard({
                 />
               </span>
             </span>
-            <span className="rounded-[14px] bg-[var(--color-surface-muted)]/50 px-3 py-2">
+            <span className="rounded-none border border-border bg-[var(--color-surface-muted)]/40 px-3 py-2">
               <span className="block text-xs text-muted-foreground">粉丝占比</span>
               <span className="mt-0.5 block text-lg font-bold tabular-nums">
                 <CountUpNumber
@@ -150,16 +142,8 @@ function PlatformFlipCard({
         <span
           aria-hidden={!flipped}
           data-testid={`demo-platform-profile-${platform.platformId}`}
-          className="flip-card-face flip-card-back relative gap-2.5 overflow-hidden rounded-[22px] bg-card p-4 pt-5 sm:p-5"
+          className="flip-card-face flip-card-back relative gap-2.5 overflow-hidden rounded-none bg-card p-4 pt-5 sm:p-5"
         >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-12 size-32 rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle, color-mix(in oklab, var(--card-accent) 16%, transparent), transparent 68%)",
-            }}
-          />
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[var(--card-accent)]"
@@ -201,7 +185,7 @@ export function DemoPlatformCards({
     <section aria-label="平台卡片" data-testid="demo-platform-cards" className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-lg font-bold tracking-tight">平台表现与粉丝画像</h2>
+          <h2 className="text-[17px] font-bold tracking-[-0.01em]">平台表现与粉丝画像</h2>
           
         </div>
         <span className="text-xs text-muted-foreground">点击卡片翻转查看各平台粉丝画像</span>

@@ -20,7 +20,7 @@ export function SectionTabs({
     <nav
       aria-label={ariaLabel}
       className={cn(
-        "flex w-fit max-w-full flex-wrap items-center gap-[2px] rounded-[9px] bg-[var(--segment-track)] p-[2px]",
+        "flex w-full max-w-full items-center gap-1 overflow-x-auto border-b border-border",
         className,
       )}
     >
@@ -32,9 +32,9 @@ export function SectionTabs({
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative min-h-8 min-w-11 rounded-[7px] px-3 py-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-[var(--motion-duration-fast)] before:absolute before:-inset-x-1 before:-inset-y-[7px] before:content-['']",
+              "relative inline-flex min-h-10 shrink-0 items-center px-3 text-[14px] font-medium transition-colors duration-[var(--motion-duration-fast)]",
               active
-                ? "bg-[var(--segment-selected)] text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.12),0_3px_8px_rgba(0,0,0,0.06)]"
+                ? "font-semibold text-foreground after:absolute after:inset-x-2 after:-bottom-px after:h-[2px] after:bg-[var(--color-brand)] after:content-['']"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

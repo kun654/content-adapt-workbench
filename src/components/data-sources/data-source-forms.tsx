@@ -26,7 +26,7 @@ function EnvHint({ envKeys }: { envKeys: string[] }) {
       {envKeys.map((key) => (
         <code
           key={key}
-          className="mr-1.5 rounded-[10px] border border-border/60 bg-card px-1.5 py-0.5 font-mono text-xs"
+          className="mr-1.5 rounded-[4px] border border-border bg-card px-1.5 py-0.5 font-mono text-xs"
         >
           {key}
         </code>
@@ -194,7 +194,7 @@ export function DataSourceGrantsForm({
               key={tool.name}
               data-testid="grant-tool-item"
               data-tool-name={tool.name}
-              className="rounded-[14px] border border-border/70 bg-[var(--color-surface-muted)]/40 p-3"
+              className="rounded-[4px] border border-border bg-[var(--color-surface-muted)]/40 p-3"
             >
               <input type="hidden" name="toolName" value={tool.name} />
               <div className="flex flex-wrap items-center gap-3">
@@ -226,7 +226,7 @@ export function DataSourceGrantsForm({
                     name={`capability:${tool.name}`}
                     defaultValue={selectedCapability}
                     aria-label={`${tool.name} 能力分级`}
-                    className="h-9 min-w-0 rounded-[10px] border border-input bg-card/75 px-2.5 text-sm"
+                    className="h-9 min-w-0 rounded-[4px] border border-input bg-card/75 px-2.5 text-sm"
                   >
                     {MCP_CAPABILITIES.map((capability) => (
                       <option key={capability} value={capability}>

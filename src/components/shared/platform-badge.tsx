@@ -63,22 +63,20 @@ export function PlatformBadge({
 }) {
   const theme = getPlatformTheme(platform);
   const Icon = PLATFORM_ICONS[theme.icon];
-  const iconSize = size === "sm" ? "size-3.5" : "size-4";
+  const boxClass = size === "sm" ? "size-[18px] rounded-[3px]" : "size-5 rounded-[4px]";
+  const iconSize = size === "sm" ? "size-3" : "size-3.5";
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-card font-medium text-foreground",
-        size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-1 text-[13px]",
+        "inline-flex min-w-0 shrink-0 items-center gap-1.5 text-[13px] font-medium whitespace-nowrap text-foreground",
+        size === "sm" ? "text-xs" : "",
         className,
       )}
     >
       <span
         aria-hidden="true"
-        className="inline-flex shrink-0 items-center justify-center rounded-full"
-        style={{
-          backgroundColor: `color-mix(in oklab, ${theme.color} 14%, transparent)`,
-          color: theme.color,
-        }}
+        className={cn("inline-flex shrink-0 items-center justify-center text-white", boxClass)}
+        style={{ backgroundColor: theme.color }}
       >
         <Icon className={iconSize} aria-hidden="true" />
       </span>
@@ -104,18 +102,15 @@ export function StatusDot({
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 items-center gap-1.5 text-[13px] font-medium",
+        "inline-flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium",
         className,
       )}
       style={{ color: theme.color }}
     >
       <span
         aria-hidden="true"
-        className="size-2 shrink-0 rounded-full"
-        style={{
-          backgroundColor: theme.color,
-          boxShadow: `0 0 0 3px color-mix(in oklab, ${theme.color} 18%, transparent)`,
-        }}
+        className="size-[7px] shrink-0 rounded-full"
+        style={{ backgroundColor: theme.color }}
       />
       {showLabel ? <span className="truncate">{text}</span> : <span className="sr-only">{text}</span>}
     </span>
