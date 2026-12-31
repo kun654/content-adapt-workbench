@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { deleteTrackAction } from "@/app/actions/research";
-import { SectionTabs } from "@/components/layout/section-tabs";
-import { HOT_TABS } from "@/components/layout/nav";
+import { HotTabs } from "@/components/hot/hot-tabs";
+import { ResearchFavorites } from "@/components/hot/research-favorites";
 import { ResearchDiscoveryPanel } from "@/components/research/discovery-panel";
 import { InspirationItemCard } from "@/components/research/inspiration-item-card";
 import {
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import { getPlatformConfig } from "@/lib/content/platforms";
 import { getDb } from "@/lib/db";
+import { getSpaceMode } from "@/lib/shared/space-mode-server";
 import {
   getResearchSearchStatus,
   INSPIRATION_STATUS_LABELS,
@@ -51,6 +52,8 @@ export default async function ResearchPage({
   const query = await searchParams;
   const status = parseStatus(query.status);
   const errorRaw = Array.isArray(query.error) ? query.error[0] : query.error;
+  const spaceMode = await getSpaceMode();
+  const showDemo = spaceMode === "demo";
   const db = await getDb();
   const tracks = listTracks(db);
   const items = listInspirationItems(db, status ? { status } : {});
@@ -69,13 +72,15 @@ export default async function ResearchPage({
           </p>
         </div>
 
-        <SectionTabs items={HOT_TABS} ariaLabel="热点导航" />
+        <HotTabs showFavoritesCount={showDemo} />
 
         {errorRaw ? (
           <Alert variant="destructive">
             <AlertDescription>操作失败：{errorRaw}</AlertDescription>
           </Alert>
         ) : null}
+
+        {showDemo ? <ResearchFavorites /> : null}
 
         <Card className="border-border bg-card">
           <CardHeader>

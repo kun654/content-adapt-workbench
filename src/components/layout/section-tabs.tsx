@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
@@ -9,10 +10,12 @@ export function SectionTabs({
   items,
   ariaLabel,
   className,
+  badges,
 }: {
   items: readonly SectionTabItem[];
   ariaLabel: string;
   className?: string;
+  badges?: Partial<Record<string, ReactNode>>;
 }) {
   const pathname = usePathname() ?? "";
 
@@ -39,6 +42,17 @@ export function SectionTabs({
             )}
           >
             {item.label}
+            {badges?.[item.href] != null ? (
+              <em
+                aria-hidden="true"
+                className={cn(
+                  "ml-1 text-[12px] font-normal not-italic tabular-nums",
+                  active ? "text-[var(--color-brand-ink)]" : "text-muted-foreground/70",
+                )}
+              >
+                {badges[item.href]}
+              </em>
+            ) : null}
           </Link>
         );
       })}

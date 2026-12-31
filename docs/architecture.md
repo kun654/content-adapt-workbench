@@ -55,6 +55,14 @@
 - `/comments` 评论洞察与已同步评论改为卡片列表，原始评论列表与筛选放入可折叠 `<details open>`；`/reports` 周报新增摘要指标网格、亮点/建议卡片列表与可折叠原始 Markdown；仅调整展示层级，不改 Server Action、数据表、只读同步与报告生成逻辑。
 - 助手侧栏默认宽度由 440px 对齐原型图 2 的 424px，FAB 采用原型黑色胶囊样式，既有项目/会话/记忆/技能/MCP/审批/运行观测功能与 testid 保持不变。
 
+## 1.3 原型落地阶段 3 增量（票 37）
+
+- `HOT_TABS` 标签统一为「赛道热榜 / 平台新闻 / 选题研究」，新增客户端 `components/hot/hot-tabs.tsx`（`SectionTabs` 支持 `badges`，在选题研究后显示热榜收藏数，`aria-hidden` 不改变链接可访问名称）；`/hot` 与 `/hot/news` 复用 `PageHeader`「热点」+ 模拟快照时间，生产构建与真实空间仍走 `PendingPanel`。
+- `components/hot/demo-hot-data.ts` 扩展为 7 个演示平台标记（微博/抖音/小红书/知乎/B站/百度/公众号，简单字形 + 自有 token/颜色，不复制第三方素材）、多平台数组、赛道分类与选题角度（`DEMO_HOT_ANGLES`）、趋势位次、演示标签、`DEFAULT_HOT_FAVORITES`；`components/hot/hot-logic.ts` 提供纯函数筛选/排序/匹配赛道/主题正文组装/新闻分类计数，单测 `hot-logic.test.ts`。
+- `components/hot/hot-board.tsx` 重写为完整原型热榜：筛选面板（平台多选、只看我的赛道、赛道计数、标签、结果汇总/清空、搜索、排序）、热榜行（排名/趋势/匹配赛道/分类/平台/标签/sparkline/热度/收藏/选题角度/做成选题）、角度展开、空态与底栏；`components/hot/news-board.tsx` 重写为分类计数、只看重点、新闻卡、影响框、重点/做成选题/查看原文（仅提示演示数据无原文，不伪造外链）；`components/hot/research-favorites.tsx` 在 `/research` 顶部（仅开发模式演示空间）展示收藏话题卡片网格与空态，既有研究功能与 testid 保留。
+- 收藏（`workbench:hot-favorites`）与新闻重点（`workbench:hot-news-favorites`）由 `components/hot/use-stored-ids.ts` 读写 `localStorage` 并通过自定义事件跨组件同步（无服务端持久化）；`components/ui/switch.tsx` 提供可访问开关；`DemoPlatformMark` 渲染演示平台字形标记。
+- 做成选题复用 `createProjectAction` 创建本地项目并跳转项目页，正文由 `buildHotTopicBody` / `buildNewsTopicBody` 生成并注明演示来源与模拟属性；未新增/修改数据库 schema、API 契约或 `lib/research` 业务。
+
 ## 2. 目录结构
 
 ```
@@ -64,7 +72,7 @@ src/
 │   │   ├── layout.tsx         #   主布局：AppShell + children
 │   │   ├── page.tsx           #   `/` 重定向到 `/data`（保留 range）
 │   │   ├── workspace/  calendar/  data/  comments/  agent/（重定向 /data）  hot/  reports/  research/
-│   │   ├── hot/news/          #   行业新闻（演示数据）
+│   │   ├── hot/news/          #   平台新闻（演示数据）
 │   │   └── settings/          #   票 31：`/settings` 重定向 /settings/model；layout.tsx + SettingsNav 左菜单 + 右侧平面分区（connections/data/data-sources/memory/model/skills）
 │   ├── actions/               #   表单/操作入口（projects.ts、review.ts…）
 │   ├── api/                   #   SSE 事件、health、连接器配对/ingest 等 Route Handlers
@@ -76,7 +84,7 @@ src/
 │   ├── layout/                #   AppShell（票 31/33 全局助手浮层、移动底栏、空间切换）、SectionTabs、PageHeader、DemoBadge、PendingPanel/PendingBadge、NAV_ITEMS 与 resolveActiveNav 纯函数
 │   ├── shared/                #   票 34 全站复用：platform-badge.tsx（PlatformDot/PlatformBadge/StatusDot）、project-thumbnail.tsx（ProjectThumbnail）
 │   ├── dashboard/             #   票 34/36 数据页：data-dashboard.tsx、kpi-row、platform-share-bar、stacked-trend-chart、data-conclusions、platform-compare-table、content-matrix、sparkline、count-up-*、demo-data/demo-model/real-model、platform-accent、demo-platform-cards、real-platform-cards、demo-overview、real-overview
-│   ├── hot/                   #   热榜聚合与行业新闻演示数据及筛选组件
+│   ├── hot/                   #   票 37 热点三 tab：demo-hot-data、hot-logic、hot-board、news-board、research-favorites、hot-tabs、use-stored-ids、demo-platform-mark
 │   └── projects/  content/  publish/  review/  agent/（全局 AssistantSidebar）  settings/（SettingsNav/SettingsSection/ExecutionModeSetting）  research/  comments/  xray/
 ├── test/                      # 测试公共设施（database.ts：临时 SQLite 测试库）
 ├── worker.ts                  # Worker 进程入口（npm run worker，可选）

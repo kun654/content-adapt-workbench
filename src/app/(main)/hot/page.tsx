@@ -3,12 +3,10 @@ import Link from "next/link";
 import { DemoModeNotice } from "@/components/layout/demo-mode-notice";
 import { PageHeader } from "@/components/layout/page-header";
 import { PendingPanel } from "@/components/layout/pending-panel";
-import { SectionTabs } from "@/components/layout/section-tabs";
-import { HOT_TABS } from "@/components/layout/nav";
 import { HotBoard } from "@/components/hot/hot-board";
+import { HotTabs } from "@/components/hot/hot-tabs";
 import {
   DEMO_HOT_ITEMS,
-  DEMO_HOT_PLATFORMS,
   DEMO_HOT_SNAPSHOT_LABEL,
 } from "@/components/hot/demo-hot-data";
 import { buttonVariants } from "@/components/ui/button";
@@ -21,8 +19,6 @@ export const metadata: Metadata = {
 export default async function HotPage() {
   const spaceMode = await getSpaceMode();
   const showDemo = spaceMode === "demo";
-  const newCount = DEMO_HOT_ITEMS.filter((item) => item.trend === "new").length;
-  const risingCount = DEMO_HOT_ITEMS.filter((item) => item.trend === "rising").length;
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
@@ -31,17 +27,21 @@ export default async function HotPage() {
           title="热点"
           description={
             showDemo
-              ? `${DEMO_HOT_ITEMS.length} 条热榜 · ${risingCount} 个上升 · ${newCount} 个新上榜 · 覆盖 ${DEMO_HOT_PLATFORMS.length} 个平台`
+              ? "过去 24 小时赛道热榜，与影响创作的平台政策、行业新闻"
               : "聚合多平台热榜与行业新闻，快速找到适合你赛道的选题方向。"
+          }
+          actions={
+            showDemo ? (
+              <p className="text-xs text-muted-foreground">{DEMO_HOT_SNAPSHOT_LABEL}</p>
+            ) : undefined
           }
         />
 
-        <SectionTabs items={HOT_TABS} ariaLabel="热点导航" />
+        <HotTabs showFavoritesCount={showDemo} />
 
         {showDemo ? (
           <>
             <DemoModeNotice />
-            <p className="text-xs text-muted-foreground">{DEMO_HOT_SNAPSHOT_LABEL}</p>
             <HotBoard items={DEMO_HOT_ITEMS} />
           </>
         ) : (

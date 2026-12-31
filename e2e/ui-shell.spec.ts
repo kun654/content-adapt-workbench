@@ -41,16 +41,17 @@ test("主导航、助手入口、设置左右布局与演示数据页面互通",
   await expect(page.getByRole("heading", { name: "热点", level: 1 })).toBeVisible();
   await expect(page.getByTestId("hot-item")).toHaveCount(16);
   await page.getByRole("button", { name: "小红书", exact: true }).click();
-  await expect(page.getByTestId("hot-item")).toHaveCount(3);
-  await expect(page.getByRole("status").filter({ hasText: "显示 3 / 16 条热榜" })).toBeVisible();
+  await expect(page.getByTestId("hot-item")).toHaveCount(11);
+  await expect(page.getByRole("status").filter({ hasText: "显示 11 / 16 条热点" })).toBeVisible();
 
   const hotNav = page.getByRole("navigation", { name: "热点导航" });
-  await hotNav.getByRole("link", { name: "行业新闻" }).click();
+  await expect(hotNav.getByRole("link", { name: "赛道热榜" })).toBeVisible();
+  await hotNav.getByRole("link", { name: "平台新闻" }).click();
   await expect(page).toHaveURL(/\/hot\/news$/);
-  await expect(page.getByRole("heading", { name: "行业新闻", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "热点", level: 1 })).toBeVisible();
   await expect(page.getByTestId("demo-mode-notice")).toContainText("当前为演示数据");
-  await page.getByRole("button", { name: "AI 工具", exact: true }).click();
-  await expect(page.getByTestId("news-item")).toHaveCount(2);
+  await page.getByRole("button", { name: "工具动态", exact: false }).click();
+  await expect(page.getByTestId("news-item")).toHaveCount(1);
 
   await page.goto("/agent");
   await expect(page).toHaveURL(/\/data$/);

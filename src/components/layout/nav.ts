@@ -33,8 +33,8 @@ export const DATA_TABS: readonly SectionTabItem[] = [
 ];
 
 export const HOT_TABS: readonly SectionTabItem[] = [
-  { href: "/hot", label: "热榜聚合", exact: true },
-  { href: "/hot/news", label: "行业新闻" },
+  { href: "/hot", label: "赛道热榜", exact: true },
+  { href: "/hot/news", label: "平台新闻" },
   { href: "/research", label: "选题研究" },
 ];
 
