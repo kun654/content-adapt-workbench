@@ -46,7 +46,7 @@ async function withClient<T>(
     stderr: "ignore",
     cwd: process.cwd(),
   });
-  const client = new Client({ name: "content-adapt-workbench", version: "0.1.0" });
+  const client = new Client({ name: "mozhou-workbench", version: "0.1.0" });
   let timer: NodeJS.Timeout | undefined;
   let timedOut = false;
   const timeoutPromise = new Promise<never>((_, reject) => {

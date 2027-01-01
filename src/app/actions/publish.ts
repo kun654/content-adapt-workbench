@@ -129,7 +129,7 @@ export async function saveAutomationSettingsAction(
 
 export async function runAutomationNowAction(): Promise<{
   ok: boolean;
-  published?: number;
+  queued?: number;
   skipped?: number;
   message?: string;
 }> {
@@ -137,7 +137,7 @@ export async function runAutomationNowAction(): Promise<{
     const { runDueAutomation } = await import("@/lib/publish/automation");
     const result = await runDueAutomation();
     revalidatePublishPaths();
-    return { ok: true, published: result.published, skipped: result.skipped };
+    return { ok: true, queued: result.queued, skipped: result.skipped };
   } catch {
     return { ok: false, message: "自动化执行失败，请稍后重试。" };
   }
@@ -154,7 +154,7 @@ export async function publishProjectNowAction(
   try {
     const result = await publishProjectImmediately({ projectId, platforms });
     revalidatePublishPaths(result.projectId);
-    return { saved: true, message: "已发布。", projectId: result.projectId };
+    return { saved: true, message: "已加入浏览器扩展发布队列，等待扩展执行。", projectId: result.projectId };
   } catch (error) {
     if (error instanceof MissingVariantContentError) {
       return { errors: { platforms: "所选平台还有未生成的内容，请先补齐后再发布。" } };

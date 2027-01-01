@@ -285,7 +285,9 @@ test("数据与导入：导出范围与自动备份偏好持久化", async ({ pa
   );
 
   await page.getByTestId("export-scope-prefs").click();
+  await expect(page.getByTestId("export-scope-message")).toContainText("导出范围已保存");
   await page.getByRole("switch", { name: "每天自动备份" }).click();
+  await expect(page.getByTestId("auto-backup-message")).toContainText("已开启自动备份偏好");
   await page.reload();
   await expect(page.getByTestId("export-scope-prefs")).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByRole("switch", { name: "每天自动备份" })).toHaveAttribute(

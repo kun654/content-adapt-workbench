@@ -1,10 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { automationSettings } from "@/lib/db/schema";
-import { checkVariant } from "@/lib/content/rules/service";
-import { getVariant } from "@/lib/content/service";
-import { updateProjectStatus } from "./inventory";
-import { upsertPublishReceipt } from "./receipts";
+import { createPublishJob, listCalendarEntryPublishJobIds } from "@/lib/extension/jobs";
 import { listCalendarEntries } from "./schedule";
 
 export type AutomationSettings = {
@@ -82,20 +79,21 @@ export async function updateAutomationSettings(
 
 export type AutomationRunResult = {
   processed: number;
-  published: number;
+  queued: number;
   skipped: number;
 };
 
 /**
- * 自动化执行钩子：只处理本地排期与本地发布结果，不调用连接器、不驱动浏览器点击平台发布。
- * 开启发布前检查时先跑规则检查；缺少对应平台内容或存在硬上限超限的排期跳过。
+ * 自动化执行钩子：对到期且开启自动发布的排期按平台幂等创建浏览器扩展发布任务。
+ * 只入队，不写本地发布回执；真实发布结果由扩展回报后写入。
+ * 缺少平台内容、校验不通过、平台不支持自动发布或已有活跃任务时跳过。
  */
 export async function runDueAutomation(
   now = new Date(),
 ): Promise<AutomationRunResult> {
   const settings = await getAutomationSettings();
   if (!settings.masterEnabled || !settings.autoPublishEnabled) {
-    return { processed: 0, published: 0, skipped: 0 };
+    return { processed: 0, queued: 0, skipped: 0 };
   }
   const entries = await listCalendarEntries();
   const due = entries.filter(
@@ -104,40 +102,31 @@ export async function runDueAutomation(
       entry.receiptStatus !== "published" &&
       entry.scheduledAt.getTime() <= now.getTime(),
   );
-  let published = 0;
+  if (due.length === 0) {
+    return { processed: 0, queued: 0, skipped: 0 };
+  }
+  const existing = await listCalendarEntryPublishJobIds(due.map((entry) => entry.id));
+  let queued = 0;
   let skipped = 0;
-  const touchedProjects = new Set<string>();
   for (const entry of due) {
-    const variant = await getVariant(entry.projectId, entry.platform).catch(() => null);
-    if (!variant || (!variant.body.trim() && !variant.titleCandidates.some((item) => item.trim()))) {
-      skipped += 1;
+    if (existing.has(entry.id)) {
       continue;
     }
-    if (settings.precheckEnabled) {
-      try {
-        const report = await checkVariant(entry.projectId, entry.platform);
-        if (report.spec.hardCount > 0) {
-          skipped += 1;
-          continue;
-        }
-      } catch {
-        skipped += 1;
-        continue;
-      }
+    try {
+      await createPublishJob(
+        {
+          projectId: entry.projectId,
+          platform: entry.platform,
+          mode: "publish",
+          source: "schedule",
+          calendarEntryId: entry.id,
+        },
+        now,
+      );
+      queued += 1;
+    } catch {
+      skipped += 1;
     }
-    await upsertPublishReceipt({
-      projectId: entry.projectId,
-      platform: entry.platform,
-      status: "published",
-      publishedAt: now.toISOString(),
-      link: entry.receiptLink ?? "",
-      source: "automation",
-    });
-    touchedProjects.add(entry.projectId);
-    published += 1;
   }
-  for (const projectId of touchedProjects) {
-    await updateProjectStatus({ projectId, status: "published" }).catch(() => undefined);
-  }
-  return { processed: due.length, published, skipped };
+  return { processed: due.length, queued, skipped };
 }

@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { E2E_FAKE_CONNECTOR_URL } from "./config";
-import { assertNoHorizontalOverflow } from "./helpers";
+import { assertNoHorizontalOverflow, useRealSpace } from "./helpers";
 
 async function setFakeControl(
   request: APIRequestContext,
@@ -15,6 +15,7 @@ test("评论洞察：配对后只读同步评论、规则洞察、转灵感、�
   request,
 }) => {
   await setFakeControl(request, { reset: true });
+  await useRealSpace(page);
 
   // 未配对时同步按钮禁用并提示先配对
   await page.goto("/comments");

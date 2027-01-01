@@ -318,7 +318,7 @@ export function NewProjectWizard() {
         setSubmitError(result.errors?.platforms ?? result.message ?? "发布失败，请稍后重试。");
         return;
       }
-      router.push(`/workspace?published=${projectId}`);
+      router.push(`/projects/${projectId}?step=schedule`);
     } catch {
       setSubmitError("操作失败，请稍后重试。");
     } finally {
@@ -886,7 +886,7 @@ export function NewProjectWizard() {
                   <span>
                     <span className="block text-[13px] font-semibold">到点自动发布</span>
                     <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                      到时间后按排期写入发布结果并更新作品状态。
+                      到时间后由浏览器扩展自动发布（需要扩展在线；公众号只填好待确认）。
                     </span>
                   </span>
                   <input
@@ -902,13 +902,13 @@ export function NewProjectWizard() {
               <div className="border border-border bg-[var(--color-surface)] p-3 text-xs leading-relaxed">
                 <b className="block text-[13px] text-foreground">保存后立即发布</b>
                 <span className="mt-1 block text-muted-foreground">
-                  所选平台都已有内容时，保存后会直接记为已发布并回到内容列表；有平台未生成内容时会先带你回上一步补齐。
+                  所选平台都已有内容时，保存后会创建浏览器扩展发布任务并进入作品页查看进度；扩展离线时任务排队等待，公众号只填好待确认。
                 </span>
               </div>
             )}
             <p className="text-xs leading-relaxed text-muted-foreground">
               {publishMode === "immediate"
-                ? "立即发布后作品状态变为已发布，可继续在内容列表查看各平台数据。"
+                ? "立即发布由浏览器扩展执行：扩展在线时自动发布，离线时排队等待；可在作品页查看任务状态。"
                 : "保存后，这条排期会出现在发布日历；关闭自动发布时会在发布前提醒你手动确认。"}
             </p>
           </aside>

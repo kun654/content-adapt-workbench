@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "创作工作台发布助手",
+  "version": "1.0.0",
+  "description": "本机创作工作台的浏览器发布扩展：在已登录的平台创作后台填写图文/视频并在你允许时自动发布。",
+  "permissions": ["storage", "tabs", "scripting", "alarms"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "https://creator.xiaohongshu.com/*",
+    "https://creator.douyin.com/*",
+    "https://channels.weixin.qq.com/*",
+    "https://mp.weixin.qq.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "创作工作台发布助手"
+  },
+  "minimum_chrome_version": "109"
+}

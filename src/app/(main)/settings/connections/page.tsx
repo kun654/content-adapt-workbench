@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PairingCodePanel } from "@/components/connector/pairing-code-panel";
 import { PlatformTable, type PlatformTableRow } from "@/components/connector/platform-table";
+import { ExtensionSettingsPanel } from "@/components/extension/extension-settings-panel";
 import { TokenList } from "@/components/connector/token-list";
 import { SettingsHeader, SettingsSection } from "@/components/settings/settings-section";
 import { SyncSettingsPanel } from "@/components/settings/sync-settings-panel";
@@ -22,6 +23,7 @@ import {
 import { getPlatformConfig, PLATFORMS } from "@/lib/content/platforms";
 import { getDb } from "@/lib/db";
 import { getWorkbenchSettings } from "@/lib/settings/workbench-settings";
+import { getExtensionStatus } from "@/lib/extension/devices";
 import { formatDateKeyLabel, formatDateTime } from "@/lib/shared/format";
 
 export const metadata: Metadata = {
@@ -33,13 +35,15 @@ function platformName(platform: string): string {
 }
 
 export default async function ConnectionsSettingsPage() {
-  const [statusResult, tokens, batches, overview, trafficRecords] = await Promise.all([
-    fetchConnectorStatus(),
-    listConnectorTokens(),
-    listSyncBatches(20),
-    getSyncOverview(),
-    listTrafficRecords(20),
-  ]);
+  const [statusResult, tokens, batches, overview, trafficRecords, extensionStatus] =
+    await Promise.all([
+      fetchConnectorStatus(),
+      listConnectorTokens(),
+      listSyncBatches(20),
+      getSyncOverview(),
+      listTrafficRecords(20),
+      getExtensionStatus(),
+    ]);
 
   const db = await getDb();
   const workbenchSettings = getWorkbenchSettings(db);
@@ -97,6 +101,16 @@ export default async function ConnectionsSettingsPage() {
     };
   });
 
+  const extensionDevices = extensionStatus.devices.map((device) => ({
+    id: device.id,
+    name: device.name,
+    extensionVersion: device.extensionVersion,
+    createdAt: device.createdAt.toISOString(),
+    lastSeenAt: device.lastSeenAt ? device.lastSeenAt.toISOString() : null,
+    revokedAt: device.revokedAt ? device.revokedAt.toISOString() : null,
+    online: device.online,
+  }));
+
   return (
     <div className="motion-rise-in flex flex-col gap-6">
       <SettingsHeader
@@ -153,6 +167,17 @@ export default async function ConnectionsSettingsPage() {
           </a>
         </div>
       )}
+
+      <SettingsSection
+        title="浏览器扩展发布"
+        description="自建零构建 MV3 扩展：用你浏览器已登录的平台会话填表并上传图片/视频；默认填好停在发布前，显式选择后才由扩展点击发布。"
+      >
+        <ExtensionSettingsPanel
+          devices={extensionDevices}
+          initialOnline={extensionStatus.online}
+          activeDevices={extensionStatus.activeDevices}
+        />
+      </SettingsSection>
 
       <SettingsSection
         title="已连接平台"

@@ -18,11 +18,17 @@
   │      ▼
   │  应用服务层（lib/<领域>/service.ts）→ 领域纯函数 → SQLite
   │
-  ├─ 本地创作浏览器连接器（票 07/09，可选、独立本地进程、非 Agent）
+  ├─ 本地创作浏览器连接器（票 07/09/23，可选、独立本地进程、非 Agent）
   │      │  仅监听 127.0.0.1；配对令牌 + 本机 API / ingest
   │      ▼
   │  connector/（npm run connector）→ Playwright → 系统 Edge/Chrome 持久 profile（可见窗口、非 headless）
   │      └→ 只读同步自己 4 平台创作后台数据；官方发布页预填（绝不提交）
+  │
+  ├─ 浏览器扩展发布助手（票 39，可选、自建零构建 MV3、与 Web 同机回环）
+  │      │  自动探测本机工作台 → wbex_ 令牌（工作台仅存哈希，无需配对码）；长轮询领取任务、回报事件/结果
+  │      ▼
+  │  Next.js /api/extension/* → lib/extension（自动连接/任务队列/租约/回执）→ SQLite publish_jobs
+  │      └→ 用户日常 Chrome/Edge 官方发布页：用浏览器自身登录态上传素材、填写字段；默认停发，显式 publish 才点击
   │
   └─ Agent 功能（票 10 起，可选）
          │
@@ -35,8 +41,9 @@
                                                       └→ 模型经 lib/ai（pi-ai）
 ```
 
-- **非 Agent 路径是主路径**：页面与 Server Action 直接调用 `lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/review` 等领域服务；不 import `lib/agent`/`lib/ai`，不依赖模型环境变量或 Worker 进程。
+- **非 Agent 路径是主路径**：页面与 Server Action 直接调用 `lib/content`、`lib/assets`、`lib/publish`、`lib/extension`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/review` 等领域服务；不 import `lib/agent`/`lib/ai`，不依赖模型环境变量或 Worker 进程。
 - **本地连接器是可选的体验主入口**：连接器同步为主数据源，未启动/未登录时流量回退 CSV/演示数据、发布回退复制引导；连接器只读同步与预填，不自动提交，登录态仅在浏览器 profile，不写入工作台数据库。连接器只监听 `127.0.0.1`，使用连接器时 Web 必须与连接器同机回环运行（本机 Node 运行 Web，或 Linux 宿主 Compose 使用 host 网络）；默认 bridge 网络的 Docker Compose 不支持连接器。
+- **浏览器扩展发布是独立的可选发布通道（票 39）**：`extension/` 不在 Next 构建内，不进入 Docker 镜像；浏览器直接访问本机工作台的 `/api/extension/*`（回环 Host 校验、自动连接需扩展标识头、Bearer 令牌仅存哈希），使用用户浏览器自身登录态在官方发布页上传与填写，默认 `fill` 停在发布前，只有显式选择「自动发布」或排期开启「到点自动发布」才执行 `publish`，公众号只填不自动提交。连接器与扩展互不调用；连接器预填仍作为只填不发布的备用方式保留。
 - **Agent 路径可选**：Web 与 Worker 是两个入口、一套 lib；Worker 未启动或模型未配置时，非 Agent 页面和 E2E 照常可用；Agent 入口显示明确降级/错误状态。
 - 依赖方向单向：`app/components → lib 应用服务 → lib 领域 → lib 基础设施`；`lib/agent` 只能作为入口侧的外层，调用领域服务，不能被领域服务反向依赖。基础设施不认识页面/React；领域不认识 Drizzle 之外的 Agent 类型；`connector/` 是独立进程边界，不进入 Next 构建。
 - **部署形态（票 20）**：`Dockerfile` 构建单一生产镜像（Node 24、非 root `nextjs`、`/data` 卷），`compose.yaml` 以同一镜像启动 `web`（Next.js）与 `worker`（`tsx src/worker.ts`），两者共享 `/data/workbench.db` 与 `/data/uploads`，且都可独立启动：`worker` 不是 `web` 的前置条件，未配置模型或未启动 Worker 时 Web 非 Agent 路径照常可用。入口脚本 `docker/entrypoint.sh` 先以 `withMigrationLock`（`src/lib/db/migrations.ts` 的 `<db>.migrate.lock` 跨进程文件锁）串行执行迁移再 `exec` 目标命令，因此 Web/Worker 并发启动安全、迁移可重复执行；`GET /api/health` 以 `SELECT 1` 探测 SQLite（`no-store`，成功 200/`{status:"ok",database:"ok"}`、失败 503 且不泄露细节），供 Compose 健康检查与运维探活。生产镜像复制 `src`、`scripts`、`drizzle`、`skills`、`evals` 与生产依赖（`tsx`/`better-sqlite3` 可用），不复制 `connector/`、`.env`、`data/` 与测试产物；连接器仍只在本机 Node/图形界面运行，不进镜像。CI（`.github/workflows/ci.yml`）在 push/PR 上安装依赖与 Chromium 后运行 typecheck、lint、Vitest、build、Playwright 与确定性 `npm run eval`，不配置真实模型/平台密钥。
@@ -45,7 +52,7 @@
 
 - `assets` 增加可空 `duration_seconds`（视频上传时客户端读取并随上传提交），`calendar_entries` 增加 `auto_publish`（默认 false），新增单行 `automation_settings` 表；迁移由 drizzle-kit 增量生成，旧库无损。
 - 素材上传新增 Route Handler `POST /api/projects/[projectId]/assets`（FormData: file, durationSeconds），复用 `lib/assets` 校验（图片 JPG/PNG/WebP/GIF ≤10MB，视频 MP4/WebM/MOV ≤200MB，字节签名校验，项目素材上限 9 个）；既有 Server Action 保留兼容。
-- `lib/publish/automation.ts` 提供 `getAutomationSettings` / `updateAutomationSettings` / `runDueAutomation`：内容页与日历页服务端加载时调用钩子；对到点、开启自动发布且发布结果为待发布的排期做可选规则检查（硬上限超限或缺内容则跳过），通过后写入本地发布结果（source=automation）并更新项目状态为已发布。**不调用连接器、不驱动浏览器点击平台发布**，发布安全边界不变。
+- `lib/publish/automation.ts` 提供 `getAutomationSettings` / `updateAutomationSettings` / `runDueAutomation`：内容页与日历页服务端加载时调用钩子；对到点、开启自动发布且发布结果为待发布的排期做可选规则检查（硬上限超限或缺内容则跳过），通过后写入本地发布结果（source=automation）并更新项目状态为已发布。**不调用连接器、不驱动浏览器点击平台发布**，发布安全边界不变。（票 39 已改为只创建扩展发布任务、不写伪造回执，见 1.5。）
 - 新建向导与项目详情第 3 步通过 Server Actions 调用既有领域服务；批量生成内容为按所选平台创建/复用平台内容的本地基础草稿（不依赖模型/Worker），AI 生成保留在项目详情折叠区。
 
 ## 1.2 原型落地阶段 2 增量（票 36）
@@ -76,6 +83,15 @@
 - 开发者选项页：展示逻辑数据路径 `data/workbench.db`、连接器实时状态（`fetchConnectorStatus`）、助手后台 Worker 心跳状态（`getWorkerAvailability`）、`package.json` 版本；「打开日志」给出终端日志入口说明；「复制诊断信息」复制不含密钥/绝对路径的脱敏 JSON；「重置演示数据」仅在开发模式演示空间可用（重新加载演示流量并清理热点收藏 localStorage）；提供数据导出、数据与导入、记忆管理链接。
 - 测试：新增 `src/lib/settings/*.test.ts`、`src/app/api/settings/route.test.ts`、`src/app/api/connector/schedule/route.test.ts`、`connector/sync-schedule.test.ts`、`e2e/settings-redesign.spec.ts`，扩展 `src/lib/mcp/mcp.test.ts`、`src/lib/skills/skills.test.ts`、`src/lib/data/data.test.ts`；更新 `e2e/{model-settings,ui-shell,skills-data-sources,zz-data-export-reset,connector,dashboard-report,agent-sidebar}.spec.ts` 的设置导航/弹窗/清空流程断言。
 
+## 1.5 浏览器扩展真实自动发布增量（票 39）
+
+- 迁移 `drizzle/0020_browser_extension.sql` 新增 `extension_devices`（设备名/版本/令牌哈希/最近心跳/撤销时间）与 `publish_jobs`（`drizzle/0021_drop_extension_pairing_codes.sql` 删除不再使用的 `extension_pairing_codes` 表）（项目/平台/媒体类型/模式 `fill|publish`/来源 `manual|schedule|retry`/排期关联/状态/错误/结果/步骤/设备/租约字段）；清空数据与导出清单同步（配对码与设备表不导出）。
+- `src/lib/extension/`（非 Agent 领域模块）：`types.ts`（状态/模式/错误枚举、平台能力表 `EXTENSION_PLATFORM_CAPABILITIES`、错误类）、`devices.ts`（自动连接注册设备并签发 `wbex_` 令牌、令牌哈希认证与心跳、设备列表/撤销、在线窗口 45 秒）、`jobs.ts`（`validatePublishJobRequest` 复用 `checkVariant`+`collectPrefillBlockingReasons` 硬限制/合规/必填与媒体规则；`createPublishJob` 同项目同平台单活跃任务；`claimNextPublishJob` 领取互斥；`recordPublishJobEvent` 步骤/心跳；`finishPublishJob` 结果状态机与幂等，`published` 写 `source=extension` 回执并更新项目状态；5 分钟租约回收区分已提交 `submission_unknown` 与未提交 `failed`；取消/重试/手动确认）、`http.ts`（Bearer 与 JSON 读取）、`serialize.ts`。
+- 接入层：`src/app/api/extension/{connect,disconnect,poll,jobs,jobs/[id]/events,jobs/[id]/result,jobs/[id]/assets/[assetId]}`（`connect` 回环 + `X-Workbench-Extension-Client: 1` + 拒绝非扩展 Origin；`disconnect` 回环 + Bearer 自撤；任务列表回环；其余 Bearer；素材仅任务所属设备在 running 时下载所属项目素材）；`src/app/actions/extension.ts`；作品页 `components/publish/extension-publish-panel.tsx`（按平台入口：填好待确认/自动发布/取消/手动确认/确认未发布并重试/重试，3 秒轮询）；设置页 `components/extension/extension-settings-panel.tsx`（无需配对码：安装说明、设备与撤销、平台能力与未实测提示）。
+- 发布语义变化：`runDueAutomation` 只对到期且开启自动发布的排期按平台幂等创建 `publish` 任务（已有任务跳过、校验失败/公众号跳过），不写回执；`publishProjectImmediately` 校验后为支持平台创建 `publish` 任务、公众号创建 `fill` 任务，不再直接标记已发布；仅扩展回报 `published` 或用户手动确认写回执。新建向导立即发布后跳到作品页 `?step=schedule` 查看排队状态。
+- `extension/`：零构建、无新增 npm 依赖的 MV3 扩展（`manifest.json`、`shared.js` 纯逻辑、`adapters.js` 4 平台配置、`background.js` 自动连接本机工作台（多端口探测、断线/撤销态）/长轮询/顺序执行/分片传素材/心跳与 45 秒提交 watchdog/结果重试队列、`content.js` 通用 DOM 引擎、`popup.*` 弹窗）。权限仅 storage/tabs/scripting/alarms 与本机回环 + 4 平台域名；适配器 `verifiedAt: null`（未实测），改版按 `docs/extension.md` 维护。无头/云浏览器、代理/指纹绕过、风控绕过、批量互动均不做；不使用第三方扩展运行时/Python sidecar。
+- 测试：`src/lib/extension/extension.test.ts`（自动连接/令牌/任务状态机/领取互斥/素材权限/租约/HTTP 路由/适配器与共享逻辑）、`src/lib/publish/automation.test.ts` 重写为新语义、`e2e/extension-publish.spec.ts`（假扩展 HTTP 客户端走自动连接→入队→领取→素材/事件→结果/回执、取消/失败/不确定重试、到期排期触发且不重复入队）。
+
 ## 2. 目录结构
 
 ```
@@ -88,7 +104,7 @@ src/
 │   │   ├── hot/news/          #   平台新闻（演示数据）
 │   │   └── settings/          #   票 38：`/settings` 重定向 /settings/model；layout.tsx + SettingsNav 六项菜单 + 右侧卡片（model/connections/data-sources/skills/data/developer + memory）
 │   ├── actions/               #   表单/操作入口（projects.ts、review.ts…）
-│   ├── api/                   #   SSE 事件、health、连接器配对/ingest 等 Route Handlers
+│   ├── api/                   #   SSE 事件、health、连接器配对/ingest、票 39 `/api/extension/*` 等 Route Handlers
 │   ├── projects/              #   项目页面（layout.tsx 共用 AppShell；新建/详情/变体/发布包）
 │   ├── layout.tsx  error.tsx  not-found.tsx  globals.css
 │   └── xray/                  #   运行可观测页 `/xray`、`/xray/[runId]`（票 17 已落地）
@@ -98,7 +114,7 @@ src/
 │   ├── shared/                #   票 34 全站复用：platform-badge.tsx（PlatformDot/PlatformBadge/StatusDot）、project-thumbnail.tsx（ProjectThumbnail）
 │   ├── dashboard/             #   票 34/36 数据页：data-dashboard.tsx、kpi-row、platform-share-bar、stacked-trend-chart、data-conclusions、platform-compare-table、content-matrix、sparkline、count-up-*、demo-data/demo-model/real-model、platform-accent、demo-platform-cards、real-platform-cards、demo-overview、real-overview
 │   ├── hot/                   #   票 37 热点三 tab：demo-hot-data、hot-logic、hot-board、news-board、research-favorites、hot-tabs、use-stored-ids、demo-platform-mark
-│   └── projects/  content/  publish/  review/  agent/（全局 AssistantSidebar）  settings/（SettingsNav/SettingsSection/ExecutionModeSetting）  research/  comments/  xray/
+│   └── projects/  content/  publish/  review/  agent/（全局 AssistantSidebar）  extension/（票 39 扩展自动连接与设备面板）  settings/（SettingsNav/SettingsSection/ExecutionModeSetting）  research/  comments/  xray/
 ├── test/                      # 测试公共设施（database.ts：临时 SQLite 测试库）
 ├── worker.ts                  # Worker 进程入口（npm run worker，可选）
 └── lib/                       # 核心代码，按领域纵向切分
@@ -107,7 +123,8 @@ src/
     ├── projects/              # 领域：内容项目基础 CRUD
     ├── content/               # 领域：平台版本、规则检查、发布包（无 Agent）
     ├── assets/                # 基础设施：素材存储接口 + 本地实现
-    ├── publish/               # 领域：日历/回执/库存/发布辅助/回执匹配（无 Agent）
+    ├── publish/               # 领域：日历/回执/库存/发布辅助/回执匹配/排期与立即发布入队（无 Agent）
+    ├── extension/             # 领域：票 39 扩展自动连接/设备/发布任务队列/状态机/回执（无 Agent）
     ├── traffic/               # 领域：连接器/CSV 导入、流量汇总
     ├── report/                # 领域：确定性周报构建与导出
     ├── connector/             # 领域：连接器 HTTP client、配对/同步状态与共享类型（无 Playwright）
@@ -128,9 +145,10 @@ src/
 
 - `scripts/`：数据库脚本（`db/migrate.mjs`、`db/backup.mjs`）、评测 CLI 入口 `run-eval.ts`（`scripts/package.json` 仅含 `"type":"module"` 以 ESM 运行 pi 包）与 MCP 测试夹具服务器。
 - `evals/cases/`：10 个 Golden Cases JSON（票 18 已落地，全部为虚构数据）。
-- `connector/`：本地创作浏览器连接器（票 07/09）：`npm run connector` 入口、Playwright launcher、4 平台固定适配器、本机 API/ingest；不进入 Next 构建，不放进 Docker 容器。
+- `connector/`：本地创作浏览器连接器（票 07/09/23）：`npm run connector` 入口、Playwright launcher、4 平台固定适配器、本机 API/ingest；不进入 Next 构建，不放进 Docker 容器。
+- `extension/`：票 39 自建零构建 MV3 浏览器扩展（Chrome/Edge 开发者模式加载），不进入 Next 构建，不放进 Docker 镜像；说明见 `docs/extension.md`。
 - `connector/` 的浏览器 profile（如 `data/connector-profile/`）只留在本机，不进入数据库导出、备份与清空。
-- `docs/adr/`、`docs/research/`、`docs/career/`、`docs/architecture.md`、`docs/design-system.md`（界面设计规范与动效 token）、`docs/rules.md`（规格/合规规则种子与维护说明）。
+- `docs/adr/`、`docs/research/`、`docs/career/`、`docs/architecture.md`、`docs/design-system.md`（界面设计规范与动效 token）、`docs/extension.md`（票 39 扩展安装/隐私/适配维护）、`docs/rules.md`（规格/合规规则种子与维护说明）。
 - `drizzle/`：Drizzle 生成的 SQLite 迁移，只由 `npm run db:generate` 修改。
 - `.scratch/`：spec 与票据（本地 Markdown issue tracker）。
 
@@ -148,8 +166,8 @@ src/
 ## 4. 边界规则
 
 1. **非 Agent 优先与解耦**
-   - `lib/content`、`lib/assets`、`lib/publish`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`、`lib/skills`、`lib/mcp`、`lib/research`、`lib/comments`、`lib/review` 不 import `lib/agent`、`lib/ai`、`lib/workbench-ai`、`pi-ai`、`pi-agent-core`；`connector/` 同样不 import 这些模块；客户端组件不直接 import `lib/ai`/`lib/workbench-ai`/pi 包（只经 Server Action）；
-   - Playwright 依赖只留在 `connector/`，不进入 Next 构建；Web 侧只经 `lib/connector` HTTP client 访问连接器，连接器回写只经带令牌的本机 API/ingest；
+   - `lib/content`、`lib/assets`、`lib/publish`、`lib/extension`、`lib/traffic`、`lib/report`、`lib/connector`、`lib/memory`、`lib/skills`、`lib/mcp`、`lib/research`、`lib/comments`、`lib/review` 不 import `lib/agent`、`lib/ai`、`lib/workbench-ai`、`pi-ai`、`pi-agent-core`；`connector/` 与 `extension/` 同样不 import 这些模块；客户端组件不直接 import `lib/ai`/`lib/workbench-ai`/pi 包（只经 Server Action）；
+   - Playwright 依赖只留在 `connector/`，不进入 Next 构建；Web 侧只经 `lib/connector` HTTP client 访问连接器，连接器回写只经带令牌的本机 API/ingest；`extension/` 是纯浏览器 JS/CSS/HTML，不依赖 npm 包，不进入 Next 构建；
    - 页面与 Server Action 直接调用这些领域服务，不经过 Agent 运行时；无模型环境变量、无 Worker 时功能完整可用（票 04–09）；
    - Agent 工具（票 15 已落地）只是薄适配层：校验参数、接入运行上下文/审批、调用已有服务；业务规则不写两份。AI 编排（模型调用、偏好/记忆注入、结构化预校验与降级）放应用层 `lib/workbench-ai/`，领域服务不反向依赖。
 2. **接入层（app / components）**
@@ -205,6 +223,7 @@ src/
 | `lib/publish`（日历/回执/库存/发布辅助） | 06 日历回执、09 发布辅助/回执识别、15 工具 |
 | `lib/traffic` + `lib/report` + `components/dashboard` | 08 仪表盘/周报、15 AI 周报 |
 | `connector/` + `lib/connector` + 连接器 API/设置页 | 07 本地创作浏览器连接器、09 发布预填 |
+| `lib/extension` + `extension/` + `/api/extension/*` + 作品页扩展面板/设置页扩展区 | 39 浏览器扩展真实自动发布（已完成） |
 | `lib/ai` | 10 模型提供方与设置 |
 | `lib/agent`（runtime、worker、tools、permissions、approvals） | 11 Runtime/Worker（已完成）、12 权限与审批（已完成）、15 业务工具（已完成） |
 | `lib/workbench-ai` + 版本页/周报页 AI 入口 | 15 AI 改编/合规建议/增强周报与降级（已完成） |
@@ -262,4 +281,5 @@ src/
 - 全局助手侧边栏与设置中心左右布局（票 31）：`src/components/layout/app-shell.tsx` 持有助手打开状态与宽度（`useSyncExternalStore` 订阅 `localStorage` 键 `workbench:assistant-width`），条件渲染全局 `AssistantSidebar`（`src/components/agent/agent-sidebar.tsx` 重写；顶部「已记住」自动记忆与撤销、项目/会话选择默认新会话、新会话按钮、技能/MCP 手动选择、只读执行模式、进行中会话提示、底部仅输入框与发送；桌面左缘 `role="separator"` 拖拽/键盘 360–760px、打开时 `.app-content` 预留 `--assistant-width`，手机全屏；关闭卸载重置并断开 SSE）；`/agent` 重定向 `/data`，主导航收敛为发布/数据/热点三项，项目页移除内嵌侧栏与「已记住」卡片；`src/lib/agent/execution-mode.ts` 浏览器偏好读写与宽度 clamp；`GET /api/projects`、`POST /api/projects/[projectId]/memories/forget`；`getProjectChatState` 扩展 `memories`/`availableSkills`/`availableDataSources`；`createAgentRun` 支持 `skillIds`/`dataSourceIds`（`resolveSkillsForRun` 按已启用技能过滤，MCP 仅注册所选已启用数据源的有效授权工具）；设置中心 `src/app/(main)/settings/layout.tsx` + `SettingsNav` 左侧菜单（模型设置/平台/MCP 数据源/技能/记忆/数据与导入）+ 平面 `SettingsSection`，`/settings` 重定向 `/settings/model`，模型设置新增本机执行模式选择（仅影响新运行）；连接器 `connector/state.ts` 增加 `disabledPlatforms`（4 平台 id 白名单）与 `ConnectorRuntime.setPlatformDisabled`，`openLogin`/`sync`/`syncComments` 拒绝禁用平台并返回中文原因，`createSyncScheduler` 通过 `isDisabled` 跳过定时同步，`/status` 返回 `disabledPlatforms`、新增 `POST /platform-state`，工作台 `setPlatformDisabledAction` 与 `PlatformCard` 禁用/启用；`next.config.ts` 关闭 `devIndicators`。
 - 默认会话（票 32）：迁移 `drizzle/0017_default_session_runs.sql` 重建 `agent_runs` 使 `project_id` 可空（保留外键 `ON DELETE cascade` 与 3 个索引）；`createAgentRun` 支持 `projectId` 缺省/`null`，默认会话注册表 `createConversationToolRegistry`/`createConversationRuntimeToolRegistry` 仅包含记忆/风格偏好工具与已授权 MCP 工具，Worker 对无项目运行按 PromptPlan 快照重建该注册表，工具上下文以空字符串作为项目哨兵；记忆工具在无项目上下文拒绝项目级保存/检索并拒绝跨项目更新/删除，`search_memories` 默认仅 `scope=global`，`buildMemoryPromptContext` 对默认会话仅检索全局记忆；`resolveSkillsForRun` 项目可选，`buildPromptPlan` 生成默认会话摘要与系统规则；`proposeExternalAction.projectId` 可为 `null`；自动抽取跳过默认会话的项目级候选；`GET /api/chat` 与 `getDefaultChatState` 返回 `projectId: null` 的默认会话状态（仅 `project_id IS NULL` 运行、`memories: []`），`ProjectChatState`/`RunStatusView`/xray 摘要接受空项目且 `/xray` 默认会话不渲染 `/projects/null` 链接；助手侧栏项目面板新增「默认会话（不绑定任何项目）」选项，「新会话」可选择项目或默认，默认会话可发送、审批、停止并按日期分组查看历史；`src/lib/ai/fake-scripts.ts` 的 `e2e-writing` 在无项目 ID 时返回文本回复或在「请记住」时调用全局 `save_memory`。测试：`src/lib/agent/default-session.test.ts`、`src/lib/mcp/mcp.test.ts`、`src/lib/ai/runtime.test.ts`、`e2e/agent-sidebar.spec.ts`。
 - 创作者体验 UI 重构与视觉升级（票 33/34，仅 UI/文案/交互层，无 schema/迁移/API 契约/业务领域变更）：票 33 将主导航收敛为 内容 `/workspace` / 日历 `/calendar` / 数据 `/data` / 热点 `/hot` + 设置，新增「演示空间 / 我的数据」cookie 空间模式（`lib/shared/space-mode`，开发默认演示、生产默认真实）、全局助手固定浮层（桌面 440px，无拖拽/主内容挤压）、日历月/周主视图 + 日期抽屉 + 只读排期、项目详情四步导航（主稿 / 平台版本 / 排期 / 发布结果）与折叠 AI 检查、数据页删发布队列/提醒并移除演示运营提示、全站创作者术语。票 34 新增唯一平台视觉源 `src/lib/shared/platform-theme.ts`（8 平台颜色/图标/简称 + 状态映射 `published/pending/scheduled/error`），`globals.css` 补齐 `--platform-bilibili/youtube/x/course`；`components/shared/{platform-badge,project-thumbnail}.tsx` 全站复用（内容主卡/列表、日历格子与抽屉、数据页徽标/图表/表格、平台版本、排期、发布结果）；`lib/assets/service.ts` 提供 `listProjectCoverAssets`/`assetFileUrl` 只读封面；内容页「当前项目」主卡 + 3 个关键数字 + 紧凑列表；数据页由 `lib/dashboard/{analytics,real-model}.ts` 与 `components/dashboard/{data-dashboard,kpi-row,platform-share-bar,stacked-trend-chart,data-conclusions,platform-compare-table,content-matrix,demo-data,demo-model,sparkline}.tsx` 组成（纯函数结论、手写 SVG 堆叠趋势、sparkline 平台表、每期 × 平台矩阵/列表切换），演示/真实只切换数据源，真实无画像/无粉丝总量时如实空态与「粉丝净增」标签；删除翻转卡片 E2E 并新增 `e2e/visual-upgrade.spec.ts`（含 1440/1280/390 截图与无横向滚动/无竖排检查）与 `src/lib/shared/platform-theme.test.ts`、`src/lib/dashboard/analytics.test.ts`；详见 `docs/design-system.md`。
-- 下一步：票 01–34 与票 21 求职材料（`docs/career/`）均已完成；票 33/34 及此前票 29–32 改动保留在工作区待用户确认后提交（最近提交 `d5d2aa7`）；票 07/09/23 真实平台页面核对仍保持暂停，四平台 `verifiedAt` 为 `null`（`adapterVersion` 1.1.0，评论页配置同为待核对初始配置）；对外投递前待用户确认简历措辞与仓库是否公开。
+- 浏览器扩展真实自动发布（票 39）：`src/lib/extension/`（自动连接/设备/任务队列/状态机/回执）、`src/app/api/extension/*` 与 `src/app/actions/extension.ts`、`extension/` 零构建 MV3 扩展（4 平台适配器 `verifiedAt: null`）、作品页「浏览器扩展发布」面板与 `/settings/connections` 扩展设置区；`runDueAutomation` 与立即发布改为只创建发布任务，仅扩展回报 `published` 或用户手动确认写回执；详见 1.5 与 `docs/extension.md`。
+- 下一步：票 01–39 与票 21 求职材料（`docs/career/`）均已完成；票 39 及此前票 29–38 改动保留在工作区待用户确认后提交；票 07/09/23 真实平台页面核对与票 39 扩展真实页面适配核对保持暂停（均 `verifiedAt: null`）；对外投递前待用户确认简历措辞与仓库是否公开。

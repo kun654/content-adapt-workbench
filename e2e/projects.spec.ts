@@ -65,11 +65,15 @@ test("无需登录即可分三步新建作品，排期后面板、日历与详�
   await expect(page.getByTestId("project-body-editor")).toHaveValue(body);
 });
 
-test("立即发布后作品直接标记为已发布并跳到内容列表展示刚发布", async ({ page }) => {
-  const title = uniqueTitle("立即发布作品");
+test("立即发布创建浏览器扩展发布任务并跳到作品页查看排队状态", async ({ page }) => {
+  const title = "立即发布作品";
   await page.goto("/projects/new");
   await page.getByLabel("作品标题").fill(title);
   await page.getByLabel("作品正文或口播稿").fill("立即发布测试正文。");
+  await page
+    .getByLabel("选择作品素材")
+    .setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1X1 });
+  await expect(page.getByRole("img", { name: "cover.png" })).toBeVisible();
   await page.getByRole("button", { name: /下一步：选择平台/ }).click();
 
   // 取消全选后只保留小红书
@@ -81,11 +85,17 @@ test("立即发布后作品直接标记为已发布并跳到内容列表展示�
   await page.getByRole("button", { name: /下一步：时间与发布/ }).click();
   await page.getByRole("group", { name: "发布方式" }).getByRole("button", { name: "立即发布" }).click();
   await page.getByTestId("wizard-submit").click();
-  await expect(page).toHaveURL(/\/workspace\?published=[0-9a-f-]{36}$/);
-  const article = page.getByRole("article", { name: title });
-  await expect(article).toBeVisible();
-  await expect(article).toContainText("已发布 · 刚刚");
-  await expect(article).not.toContainText("待发布");
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}\?step=schedule$/);
+  await expect(page.getByTestId("extension-publish-panel")).toBeVisible();
+  const xhsJob = page.getByTestId("extension-job-xiaohongshu");
+  await expect(xhsJob).toBeVisible();
+  await expect(xhsJob).toHaveAttribute("data-job-status", "queued");
+  await expect(xhsJob).toContainText("排队中");
+  await expect(xhsJob).toContainText("自动发布");
+
+  await page.getByTestId("project-step-nav").getByRole("link", { name: "发布结果" }).click();
+  const receipt = page.getByRole("region", { name: "小红书 发布结果" });
+  await expect(receipt.getByLabel("发布状态")).toHaveValue("pending");
 });
 
 test("根路径直接进入数据页", async ({ page }) => {

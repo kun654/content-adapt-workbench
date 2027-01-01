@@ -4,7 +4,7 @@ export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 export const RECEIPT_STATUSES = ["pending", "published", "partial"] as const;
 export type ReceiptStatus = (typeof RECEIPT_STATUSES)[number];
 
-export const RECEIPT_SOURCES = ["manual", "connector", "automation"] as const;
+export const RECEIPT_SOURCES = ["manual", "connector", "automation", "extension"] as const;
 export type ReceiptSource = (typeof RECEIPT_SOURCES)[number];
 
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
@@ -23,6 +23,7 @@ export const RECEIPT_SOURCE_LABELS: Record<ReceiptSource, string> = {
   manual: "手动",
   connector: "连接器",
   automation: "自动",
+  extension: "浏览器扩展",
 };
 
 export function projectStatusLabel(status: string): string {

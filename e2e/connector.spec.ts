@@ -50,7 +50,7 @@ test("设置页生成配对码、假连接器配对、同步写入数据、登�
   await expect(page.getByTestId(/^token-row-/)).toHaveCount(1);
   await expect(page.getByText("有效").first()).toBeVisible();
   await expect(page.getByTestId("connector-status")).toHaveText("连接器运行中");
-  await expect(page.getByText(/已配对/)).toBeVisible();
+  await expect(page.getByText(/^已配对 ·/)).toBeVisible();
   for (const platform of ["xiaohongshu", "wechat", "douyin", "shipinhao"]) {
     await expect(page.getByTestId(`platform-state-${platform}`)).toHaveText("已连接");
   }

@@ -1,10 +1,10 @@
-name: content-adapt-workbench
+name: mozhou-workbench
 
 x-app: &app
   build:
     context: .
     dockerfile: Dockerfile
-  image: content-adapt-workbench:local
+  image: mozhou-workbench:local
   env_file:
     - path: .env
       required: false
@@ -53,7 +53,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: content-adapt-workbench:local
+    image: mozhou-workbench:local
     env_file:
       - path: .env
         required: false

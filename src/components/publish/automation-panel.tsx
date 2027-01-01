@@ -19,7 +19,7 @@ const RULES: Array<{
   {
     key: "autoPublishEnabled",
     label: "到点自动发布",
-    description: "排期到点且已生成内容的平台，按排期写入本地发布结果。",
+    description: "排期到点且已生成内容的平台，自动创建浏览器扩展发布任务；需要扩展在线才会真正发布。",
   },
   {
     key: "precheckEnabled",
@@ -99,9 +99,9 @@ export function AutomationPanel({
           return;
         }
         setStatus(
-          result.published && result.published > 0
-            ? `已检查到点排期：发布 ${result.published} 条${result.skipped ? `，跳过 ${result.skipped} 条` : ""}`
-            : "当前没有可执行到点自动发布的排期",
+          result.queued && result.queued > 0
+            ? `已检查到点排期：加入发布队列 ${result.queued} 条${result.skipped ? `，跳过 ${result.skipped} 条` : ""}（等待浏览器扩展执行）`
+            : "当前没有可入队的到点自动发布排期",
         );
       } catch {
         setError("自动化执行失败，请稍后重试。");
@@ -189,7 +189,7 @@ export function AutomationPanel({
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <span className="text-[11px] leading-relaxed text-muted-foreground">
-          仅写入本地发布结果，不会自动点击平台发布。
+          由已连接的浏览器扩展在平台页面执行；扩展离线时任务排队等待。
         </span>
         <Button
           type="button"

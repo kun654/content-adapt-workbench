@@ -18,6 +18,13 @@ import type {
 import type { WeeklyReportGenerationMethod, WeeklyReportSummary } from "../report/types";
 import type { ProjectStatus, ReceiptSource, ReceiptStatus } from "../publish/types";
 import type {
+  PublishJobErrorKind,
+  PublishJobMediaKind,
+  PublishJobMode,
+  PublishJobSource,
+  PublishJobStatus,
+} from "../extension/types";
+import type {
   AgentCheckpoint,
   AgentErrorKind,
   AgentJobStatus,
@@ -905,3 +912,57 @@ export const modelSettings = sqliteTable("model_settings", {
   apiKey: text("api_key").notNull().default(""),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
 });
+
+
+
+export const extensionDevices = sqliteTable(
+  "extension_devices",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    extensionVersion: text("extension_version"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    lastSeenAt: integer("last_seen_at", { mode: "timestamp_ms" }),
+    revokedAt: integer("revoked_at", { mode: "timestamp_ms" }),
+  },
+  (table) => [uniqueIndex("extension_devices_hash_idx").on(table.tokenHash)],
+);
+
+export const publishJobs = sqliteTable(
+  "publish_jobs",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => contentProjects.id, { onDelete: "cascade" }),
+    platform: text("platform").notNull(),
+    mediaKind: text("media_kind").$type<PublishJobMediaKind>().notNull(),
+    mode: text("mode").$type<PublishJobMode>().notNull(),
+    source: text("source").$type<PublishJobSource>().notNull().default("manual"),
+    calendarEntryId: text("calendar_entry_id").references(() => calendarEntries.id, {
+      onDelete: "set null",
+    }),
+    status: text("status").$type<PublishJobStatus>().notNull().default("queued"),
+    errorKind: text("error_kind").$type<PublishJobErrorKind>(),
+    errorMessage: text("error_message"),
+    resultUrl: text("result_url"),
+    externalId: text("external_id"),
+    stepsJson: text("steps_json", { mode: "json" }).$type<string[]>().notNull(),
+    deviceId: text("device_id").references(() => extensionDevices.id, {
+      onDelete: "set null",
+    }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(nowMs),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }),
+    lastHeartbeatAt: integer("last_heartbeat_at", { mode: "timestamp_ms" }),
+    submittedAt: integer("submitted_at", { mode: "timestamp_ms" }),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+  },
+  (table) => [
+    index("publish_jobs_project_idx").on(table.projectId),
+    index("publish_jobs_status_created_idx").on(table.status, table.createdAt),
+    index("publish_jobs_calendar_entry_idx").on(table.calendarEntryId),
+    index("publish_jobs_project_platform_idx").on(table.projectId, table.platform),
+  ],
+);

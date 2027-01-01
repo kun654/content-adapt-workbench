@@ -195,7 +195,7 @@ export function AddScheduleForm({
           <div className="border border-border bg-[var(--color-surface)] p-3 text-xs leading-relaxed">
             <b className="block text-[13px] text-foreground">保存后立即发布</b>
             <span className="mt-1 block text-muted-foreground">
-              所选平台都已有内容时，保存后直接记为已发布并更新作品状态；有平台未生成内容时会提示先补齐。
+              所选平台都已有内容时，保存后创建浏览器扩展发布任务：支持自动发布的平台会由扩展自动发布，公众号只填好待确认；有平台未生成内容时会提示先补齐。
             </span>
           </div>
         ) : (
@@ -225,7 +225,7 @@ export function AddScheduleForm({
               <span>
                 <span className="block text-[13px] font-medium">到点自动发布</span>
                 <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                  到点且开启自动化时，将按排期写入本地发布结果并更新作品状态；不会自动点击平台发布。
+                  到点且开启自动化时，将创建浏览器扩展发布任务并由扩展点击平台发布；需要扩展在线，公众号只填待确认。
                 </span>
               </span>
             </label>

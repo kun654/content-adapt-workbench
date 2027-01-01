@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import {
@@ -606,15 +607,15 @@ export default async function CommentsPage({
 
         {hasComments ? (
           <>
-            {commentsCard}
-            {insightsCard}
-            {syncCard}
+            <Fragment key="comments">{commentsCard}</Fragment>
+            <Fragment key="insights">{insightsCard}</Fragment>
+            <Fragment key="sync">{syncCard}</Fragment>
           </>
         ) : (
           <>
-            {syncCard}
-            {commentsCard}
-            {insightsCard}
+            <Fragment key="sync">{syncCard}</Fragment>
+            <Fragment key="comments">{commentsCard}</Fragment>
+            <Fragment key="insights">{insightsCard}</Fragment>
           </>
         )}
       </main>

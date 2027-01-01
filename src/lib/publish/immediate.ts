@@ -1,10 +1,16 @@
 import { z } from "zod";
 import { PLATFORM_IDS, isPlatformId } from "@/lib/content/platforms";
-import { getVariant } from "@/lib/content/service";
 import { getProject } from "@/lib/projects/service";
 import { projectIdSchema } from "@/lib/projects/validation";
-import { updateProjectStatus } from "./inventory";
-import { upsertPublishReceipt } from "./receipts";
+import {
+  createPublishJob,
+  validatePublishJobRequest,
+  type ValidatedPublishJobRequest,
+} from "@/lib/extension/jobs";
+import {
+  EXTENSION_PLATFORM_CAPABILITIES,
+  ExtensionValidationError,
+} from "@/lib/extension/types";
 import { PublishNotFoundError, PublishValidationError } from "./types";
 
 const immediatePublishSchema = z.object({
@@ -23,6 +29,10 @@ export class MissingVariantContentError extends Error {
   }
 }
 
+/**
+ * 立即发布：为所选平台创建浏览器扩展发布任务（支持自动发布的平台用 publish，
+ * 公众号等仅填写的平台用 fill），不再直接写本地发布回执。
+ */
 export async function publishProjectImmediately(
   input: unknown,
   now = new Date(),
@@ -37,33 +47,41 @@ export async function publishProjectImmediately(
     throw new PublishNotFoundError("项目不存在");
   }
   const platforms = Array.from(new Set(parsed.data.platforms));
-  const missing: string[] = [];
+  const validated: ValidatedPublishJobRequest[] = [];
   for (const platform of platforms) {
     if (!isPlatformId(platform)) {
       throw new PublishValidationError({ platforms: "不支持的平台" });
     }
-    const variant = await getVariant(parsed.data.projectId, platform);
-    const hasTitle = variant?.titleCandidates.some((item) => item.trim().length > 0);
-    const hasContent = Boolean(variant && (variant.body.trim().length > 0 || hasTitle));
-    if (!variant || !hasContent) {
-      missing.push(platform);
+    const mode = EXTENSION_PLATFORM_CAPABILITIES[platform].autoPublish ? "publish" : "fill";
+    try {
+      validated.push(
+        await validatePublishJobRequest({
+          projectId: parsed.data.projectId,
+          platform,
+          mode,
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ExtensionValidationError) {
+        const missing = /尚未生成该平台内容/.test(error.message);
+        if (missing) {
+          throw new MissingVariantContentError([platform]);
+        }
+        throw new PublishValidationError({ platforms: error.message });
+      }
+      throw error;
     }
   }
-  if (missing.length > 0) {
-    throw new MissingVariantContentError(missing);
+  for (const request of validated) {
+    await createPublishJob(
+      {
+        projectId: request.projectId,
+        platform: request.platform,
+        mode: request.mode,
+        source: "manual",
+      },
+      now,
+    );
   }
-  for (const platform of platforms) {
-    const existingVariant = await getVariant(parsed.data.projectId, platform);
-    await upsertPublishReceipt({
-      projectId: parsed.data.projectId,
-      platform,
-      status: "published",
-      publishedAt: now.toISOString(),
-      link: "",
-      source: "manual",
-    });
-    void existingVariant;
-  }
-  await updateProjectStatus({ projectId: parsed.data.projectId, status: "published" });
   return { projectId: parsed.data.projectId, platforms };
 }

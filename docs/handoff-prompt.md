@@ -3,7 +3,7 @@
 把下面整段粘贴给新窗口即可快速理解项目与开发流程。工作目录：`D:\myviewer\mattpocock`。
 
 ```text
-你在 D:\myviewer\mattpocock 接手「自媒体内容运营 Agent 工作台」项目。开始任何改动前，先读项目根目录 CLAUDE.md（开发流程与全局约定）、docs/development-workflow.md、docs/status.md、docs/architecture.md、.scratch/content-adapt-workbench/spec.md 和你要做的票（.scratch/content-adapt-workbench/issues/NN-*.md）。
+你在 D:\myviewer\mattpocock 接手「墨舟 Mozhou · 本地优先的自媒体创作工作台」项目。开始任何改动前，先读项目根目录 CLAUDE.md（开发流程与全局约定）、docs/development-workflow.md、docs/status.md、docs/architecture.md、.scratch/content-adapt-workbench/spec.md 和你要做的票（.scratch/content-adapt-workbench/issues/NN-*.md）。
 
 一、项目定位
 - 开源 MIT、完全免费、单用户本地部署、免登录/注册/会话；同时是后端/Agent 应用开发简历与求职作品集。

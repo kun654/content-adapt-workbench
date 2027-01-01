@@ -10,6 +10,7 @@ import { AddScheduleForm } from "@/components/publish/add-schedule-form";
 import { AutomationPanel } from "@/components/publish/automation-panel";
 import { ProjectStatusPill } from "@/components/publish/project-status-pill";
 import { PlatformBadge, StatusDot } from "@/components/shared/platform-badge";
+import { ExtensionPublishPanel } from "@/components/publish/extension-publish-panel";
 import { PublishAssistSection } from "@/components/publish/publish-assist-section";
 import { ReceiptForm } from "@/components/publish/receipt-form";
 import { ScheduleEntryList } from "@/components/publish/schedule-entry-list";
@@ -24,6 +25,10 @@ import { getProjectReview } from "@/lib/review";
 import { projectIdSchema } from "@/lib/projects/validation";
 import { buildPublishAssistView, getPublishChecklist } from "@/lib/publish/assist";
 import { getAutomationSettings } from "@/lib/publish/automation";
+import { listProjectPublishJobs } from "@/lib/extension/jobs";
+import { getExtensionStatus } from "@/lib/extension/devices";
+import { serializeExtensionJob } from "@/lib/extension/serialize";
+import { PLATFORM_IDS } from "@/lib/content/platforms";
 import { getPublishPlatformConfig } from "@/lib/publish/platform-config";
 import { listProjectReceipts } from "@/lib/publish/receipts";
 import { listProjectCalendarEntries } from "@/lib/publish/schedule";
@@ -64,16 +69,27 @@ export default async function ProjectDetailPage({
   const activeStep: Exclude<ProjectStepKey, "variants"> =
     requestedStep === "schedule" || requestedStep === "result" ? requestedStep : "master";
 
-  const [scheduleEntries, receipts, variants, assetRows, aiAvailability, review, automationSettings] =
-    await Promise.all([
-      listProjectCalendarEntries(id),
-      listProjectReceipts(id),
-      listVariants(id),
-      listAssets(id),
-      getWorkbenchAiAvailability(),
-      getProjectReview(id),
-      getAutomationSettings(),
-    ]);
+  const [
+    scheduleEntries,
+    receipts,
+    variants,
+    assetRows,
+    aiAvailability,
+    review,
+    automationSettings,
+    publishJobs,
+    extensionStatus,
+  ] = await Promise.all([
+    listProjectCalendarEntries(id),
+    listProjectReceipts(id),
+    listVariants(id),
+    listAssets(id),
+    getWorkbenchAiAvailability(),
+    getProjectReview(id),
+    getAutomationSettings(),
+    listProjectPublishJobs(id),
+    getExtensionStatus(),
+  ]);
   const assistViews = (
     await Promise.all(
       variants.map(async (variant) => {
@@ -87,6 +103,21 @@ export default async function ProjectDetailPage({
     )
   ).filter((view): view is NonNullable<typeof view> => view !== null);
   const receiptByPlatform = new Map(receipts.map((receipt) => [receipt.platform, receipt]));
+  const extensionPlatformOptions = PLATFORM_IDS.map((platform) => ({
+    platform,
+    hasVariant: variants.some((variant) => variant.platform === platform),
+    variantHref: `/projects/${project.id}/variants`,
+  }));
+  const extensionMedia = {
+    imageCount: assetRows.filter((asset) => asset.mimeType.startsWith("image/")).length,
+    videoCount: assetRows.filter((asset) => asset.mimeType.startsWith("video/")).length,
+  };
+  const initialExtensionJobs = publishJobs.map(serializeExtensionJob);
+  const initialExtensionStatus = {
+    online: extensionStatus.online,
+    activeDevices: extensionStatus.activeDevices,
+    lastSeenAt: extensionStatus.lastSeenAt ? extensionStatus.lastSeenAt.toISOString() : null,
+  };
   const resultReceipts = variants
     .map((variant) => receiptByPlatform.get(variant.platform))
     .filter((receipt): receipt is ProjectReceipt => Boolean(receipt));
@@ -218,13 +249,20 @@ export default async function ProjectDetailPage({
 
         {activeStep === "schedule" ? (
           <div className="flex flex-col gap-5">
+            <ExtensionPublishPanel
+              projectId={project.id}
+              platforms={extensionPlatformOptions}
+              media={extensionMedia}
+              initialJobs={initialExtensionJobs}
+              initialExtension={initialExtensionStatus}
+            />
             <Card className="border-border bg-card">
               <CardHeader className="gap-1">
                 <CardTitle className="text-lg">
                   <h2>时间与发布</h2>
                 </CardTitle>
                 <CardDescription>
-                  为当前作品选择平台后加入日历，或直接立即发布；定时时间按北京时间展示。
+                  为当前作品加入发布日历（到点由浏览器扩展自动发布），或使用定时时间安排提醒；时间按北京时间展示。
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-5">

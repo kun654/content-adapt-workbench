@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>创作工作台发布助手</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="header">
+        <div>
+          <p class="eyebrow">创作工作台</p>
+          <h1>发布助手</h1>
+        </div>
+        <span id="status-pill" class="pill pill-off">未连接</span>
+      </header>
+
+      <section id="connect-section" class="card stack" hidden>
+        <p id="connect-hint" class="muted">启动本机工作台后扩展会自动连接，无需配对码。</p>
+        <button id="connect-button" class="primary" type="button">连接工作台</button>
+        <p id="connect-error" class="error" hidden></p>
+      </section>
+
+      <section id="connected-section" class="card stack" hidden>
+        <div class="row between">
+          <div>
+            <p class="label">已连接工作台</p>
+            <p id="connected-url" class="mono"></p>
+          </div>
+          <button id="open-workbench" class="ghost" type="button">打开工作台</button>
+        </div>
+        <div id="job-box" class="job-box" hidden>
+          <p class="label">扩展任务</p>
+          <p id="job-text" class="job-text"></p>
+          <p id="job-detail" class="muted small" hidden></p>
+        </div>
+        <p id="last-error" class="error" hidden></p>
+        <div class="stack-tight">
+          <p class="label">先登录这些平台（使用你日常的浏览器会话）</p>
+          <div id="platform-links" class="links"></div>
+        </div>
+        <div class="row between">
+          <span id="version" class="muted small"></span>
+          <button id="disconnect-button" class="ghost danger" type="button">断开连接</button>
+        </div>
+      </section>
+
+      <footer class="footer muted small">
+        默认只填好并停在发布前；自动发布需要你在工作台显式选择或为排期开启。公众号只填写，不自动提交。
+      </footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
