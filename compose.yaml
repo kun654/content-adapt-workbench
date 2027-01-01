@@ -1,10 +1,10 @@
-name: mozhou-workbench
+name: postloom
 
 x-app: &app
   build:
     context: .
     dockerfile: Dockerfile
-  image: mozhou-workbench:local
+  image: postloom:local
   env_file:
     - path: .env
       required: false
@@ -53,7 +53,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: mozhou-workbench:local
+    image: postloom:local
     env_file:
       - path: .env
         required: false

@@ -1,12 +1,12 @@
 <div align="center">
 
-# 墨舟 · Mozhou
+# Postloom
 
 **本地优先的自媒体创作工作台**
 
 从灵感到复盘，把「写作 → 多平台适配 → 检查 → 排期 → 发布 → 数据 → 复盘」收进一条本机流水线。
 
-[![CI](https://github.com/kun654/mozhou-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/kun654/mozhou-workbench/actions/workflows/ci.yml)
+[![CI](https://github.com/kun654/postloom/actions/workflows/ci.yml/badge.svg)](https://github.com/kun654/postloom/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)](https://www.typescriptlang.org/)
@@ -16,11 +16,11 @@
 
 ---
 
-墨舟是一个开源（MIT）、免费、单用户、免登录的本地创作工作台，面向同时运营**小红书、公众号、抖音、视频号**的创作者。
+Postloom 是一个开源（MIT）、免费、单用户、免登录的本地创作工作台，面向同时运营**小红书、公众号、抖音、视频号**的创作者。
 
 它不要求你把文章、素材和账号交给云端：所有数据落在本机 SQLite，登录态留在你自己的浏览器。**不用 AI 也能完整使用**；需要时再接入自己的模型和 Agent Worker。
 
-## 为什么是墨舟
+## 为什么是 Postloom
 
 - **一次创作，多平台适配**：一份母稿生成四个平台版本，检查平台规格、硬上限与合规风险，再打包发布。
 - **发布不用来回折腾**：自建零构建浏览器扩展，自动连接本机工作台，无需配对码；用你日常浏览器的登录态打开官方发布页，上传素材、填写字段。默认只填不发，你确认后才发布；只有你显式选择或排期开启时才自动点击发布。
@@ -61,8 +61,8 @@
 环境要求：**Node.js 24+**；本机已安装 Edge 或 Chrome（浏览器扩展 / 本地连接器需要图形界面浏览器）。
 
 ```bash
-git clone https://github.com/kun654/mozhou-workbench.git
-cd mozhou-workbench
+git clone https://github.com/kun654/postloom.git
+cd postloom
 npm install
 cp .env.example .env      # 可选：按需配置 DATABASE_PATH / UPLOAD_DIR / 模型
 npm run db:migrate        # 应用 SQLite 迁移（默认 data/workbench.db）
