@@ -16,7 +16,9 @@
     "eval": "tsx scripts/run-eval.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/db/migrate.mjs",
-    "db:backup": "node scripts/db/backup.mjs"
+    "db:backup": "node scripts/db/backup.mjs",
+    "launch": "node scripts/launcher/launch.mjs",
+    "stop": "node scripts/launcher/launch.mjs --stop"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Postloom — 本地优先的自媒体创作工作台">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbfaf6"/>
+      <stop offset="1" stop-color="#efeae0"/>
+    </linearGradient>
+    <linearGradient id="thread" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d6472b"/>
+      <stop offset="1" stop-color="#8f2a17"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#161512" flood-opacity="0.10"/>
+    </filter>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#161512" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="420" fill="url(#paper)"/>
+  <rect width="1280" height="420" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1280" height="6" fill="url(#thread)"/>
+
+  <!-- brand mark -->
+  <g transform="translate(72 78)">
+    <rect width="84" height="84" rx="14" fill="#161512"/>
+    <path d="M24 62V22h22c12 0 20 7 20 18s-8 18-20 18H37v4H24zm13-15h9c5 0 8-3 8-7s-3-7-8-7h-9v14z" fill="#fbfaf6"/>
+    <circle cx="66" cy="20" r="7" fill="#d6472b"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="180" y="134" font-family="Georgia, 'Times New Roman', serif" font-size="86" font-weight="700" letter-spacing="-2.5" fill="#161512">Postloom</text>
+  <text x="184" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="25" font-weight="600" fill="#161512">本地优先的自媒体创作工作台</text>
+  <text x="184" y="212" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16" fill="#6f6a60">写作 → 多平台适配 → 检查 → 排期 → 浏览器扩展发布 → 数据复盘</text>
+
+  <!-- feature chips -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="600">
+    <rect x="72" y="326" width="112" height="34" rx="4" fill="#161512"/>
+    <text x="128" y="348" text-anchor="middle" fill="#fbfaf6">本地 SQLite</text>
+
+    <rect x="196" y="326" width="126" height="34" rx="4" fill="#fbfaf6" stroke="#dcd6c8"/>
+    <text x="259" y="348" text-anchor="middle" fill="#161512">开源 MIT · 免费</text>
+
+    <rect x="334" y="326" width="146" height="34" rx="4" fill="#fbfaf6" stroke="#dcd6c8"/>
+    <text x="407" y="348" text-anchor="middle" fill="#161512">无需配对码</text>
+
+    <rect x="492" y="326" width="164" height="34" rx="4" fill="#fbfaf6" stroke="#dcd6c8"/>
+    <text x="574" y="348" text-anchor="middle" fill="#161512">默认填好停在发布前</text>
+  </g>
+
+  <!-- right illustration: editorial cards + loom threads -->
+  <g transform="translate(790 58)">
+    <!-- back card -->
+    <g transform="rotate(4 220 150)" filter="url(#shadow)">
+      <rect x="86" y="22" width="300" height="266" rx="10" fill="#fbfaf6" stroke="#dcd6c8"/>
+      <rect x="112" y="48" width="82" height="12" rx="2" fill="#d6472b" opacity="0.85"/>
+      <rect x="112" y="78" width="206" height="14" rx="2" fill="#161512"/>
+      <rect x="112" y="104" width="168" height="10" rx="2" fill="#161512" opacity="0.16"/>
+      <rect x="112" y="124" width="190" height="10" rx="2" fill="#161512" opacity="0.16"/>
+      <rect x="112" y="160" width="248" height="102" rx="6" fill="#f4f2ec" stroke="#dcd6c8"/>
+      <path d="M132 234 C166 218 178 190 208 200 C238 210 258 178 288 162 C306 152 324 156 340 148" fill="none" stroke="#d6472b" stroke-width="3" stroke-linecap="round"/>
+      <path d="M132 234 C166 218 178 190 208 200 C238 210 258 178 288 162 C306 152 324 156 340 148 L340 250 L132 250 Z" fill="#d6472b" opacity="0.10"/>
+    </g>
+
+    <!-- platform dots card -->
+    <g filter="url(#shadow)">
+      <rect x="0" y="128" width="196" height="142" rx="10" fill="#fbfaf6" stroke="#dcd6c8"/>
+      <text x="20" y="158" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#6f6a60">4 个平台，一次排好</text>
+      <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="600" fill="#161512">
+        <circle cx="28" cy="186" r="6" fill="#ff2442"/>
+        <text x="42" y="191">小红书</text>
+        <circle cx="108" cy="186" r="6" fill="#07c160"/>
+        <text x="122" y="191">公众号</text>
+        <circle cx="28" cy="226" r="6" fill="#1d1d1f"/>
+        <text x="42" y="231">抖音</text>
+        <circle cx="108" cy="226" r="6" fill="#fa9d3b"/>
+        <text x="122" y="231">视频号</text>
+      </g>
+    </g>
+
+    <!-- thread lines connecting cards -->
+    <path d="M196 198 C260 198 290 240 386 226" fill="none" stroke="url(#thread)" stroke-width="2" stroke-dasharray="5 7" opacity="0.75"/>
+    <circle cx="386" cy="226" r="5" fill="#d6472b"/>
+  </g>
+</svg>

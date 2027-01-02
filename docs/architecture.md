@@ -46,6 +46,7 @@
 - **浏览器扩展发布是独立的可选发布通道（票 39）**：`extension/` 不在 Next 构建内，不进入 Docker 镜像；浏览器直接访问本机工作台的 `/api/extension/*`（回环 Host 校验、自动连接需扩展标识头、Bearer 令牌仅存哈希），使用用户浏览器自身登录态在官方发布页上传与填写，默认 `fill` 停在发布前，只有显式选择「自动发布」或排期开启「到点自动发布」才执行 `publish`，公众号只填不自动提交。连接器与扩展互不调用；连接器预填仍作为只填不发布的备用方式保留。
 - **Agent 路径可选**：Web 与 Worker 是两个入口、一套 lib；Worker 未启动或模型未配置时，非 Agent 页面和 E2E 照常可用；Agent 入口显示明确降级/错误状态。
 - 依赖方向单向：`app/components → lib 应用服务 → lib 领域 → lib 基础设施`；`lib/agent` 只能作为入口侧的外层，调用领域服务，不能被领域服务反向依赖。基础设施不认识页面/React；领域不认识 Drizzle 之外的 Agent 类型；`connector/` 是独立进程边界，不进入 Next 构建。
+- **一键启动器（票 41）**：`scripts/launcher/launch.mjs` + 根目录 `start.bat` / `start.sh` / `start.command` / `stop.bat` / `stop.sh` 提供本地 Web 的零 Electron 启动方式：检查 Node 24+、缺依赖时 `npm install`、缺 `.env` 时复制 `.env.example`（不覆盖已有）、执行迁移、缺/过期生产构建时 `npm run build`；在扩展探测端口 `3000/3100/3001/8080` 上复用已有 Postloom 或选首个空闲端口后台启动 `next start -H 127.0.0.1`，等待 `/api/health` 后打开浏览器；PID/日志在 `.tmp/launcher/`（已忽略），`--stop` 仅停止启动器记录且健康检查匹配的服务。不改变免登录本地单用户边界与扩展自动连接逻辑。
 - **部署形态（票 20）**：`Dockerfile` 构建单一生产镜像（Node 24、非 root `nextjs`、`/data` 卷），`compose.yaml` 以同一镜像启动 `web`（Next.js）与 `worker`（`tsx src/worker.ts`），两者共享 `/data/workbench.db` 与 `/data/uploads`，且都可独立启动：`worker` 不是 `web` 的前置条件，未配置模型或未启动 Worker 时 Web 非 Agent 路径照常可用。入口脚本 `docker/entrypoint.sh` 先以 `withMigrationLock`（`src/lib/db/migrations.ts` 的 `<db>.migrate.lock` 跨进程文件锁）串行执行迁移再 `exec` 目标命令，因此 Web/Worker 并发启动安全、迁移可重复执行；`GET /api/health` 以 `SELECT 1` 探测 SQLite（`no-store`，成功 200/`{status:"ok",database:"ok"}`、失败 503 且不泄露细节），供 Compose 健康检查与运维探活。生产镜像复制 `src`、`scripts`、`drizzle`、`skills`、`evals` 与生产依赖（`tsx`/`better-sqlite3` 可用），不复制 `connector/`、`.env`、`data/` 与测试产物；连接器仍只在本机 Node/图形界面运行，不进镜像。CI（`.github/workflows/ci.yml`）在 push/PR 上安装依赖与 Chromium 后运行 typecheck、lint、Vitest、build、Playwright 与确定性 `npm run eval`，不配置真实模型/平台密钥。
 
 ## 1.1 原型落地阶段 1 增量（票 35）
@@ -143,7 +144,7 @@ src/
 
 其他目录：
 
-- `scripts/`：数据库脚本（`db/migrate.mjs`、`db/backup.mjs`）、评测 CLI 入口 `run-eval.ts`（`scripts/package.json` 仅含 `"type":"module"` 以 ESM 运行 pi 包）与 MCP 测试夹具服务器。
+- `scripts/`：数据库脚本（`db/migrate.mjs`、`db/backup.mjs`）、一键启动器（`launcher/launch.mjs`，票 41）、评测 CLI 入口 `run-eval.ts`（`scripts/package.json` 仅含 `"type":"module"` 以 ESM 运行 pi 包）与 MCP 测试夹具服务器。
 - `evals/cases/`：10 个 Golden Cases JSON（票 18 已落地，全部为虚构数据）。
 - `connector/`：本地创作浏览器连接器（票 07/09/23）：`npm run connector` 入口、Playwright launcher、4 平台固定适配器、本机 API/ingest；不进入 Next 构建，不放进 Docker 容器。
 - `extension/`：票 39 自建零构建 MV3 浏览器扩展（Chrome/Edge 开发者模式加载），不进入 Next 构建，不放进 Docker 镜像；说明见 `docs/extension.md`。

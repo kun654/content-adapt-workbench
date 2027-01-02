@@ -42,3 +42,5 @@ pnpm-debug.log*
 *.sqlite3
 /probe_rd.out
 *.tsbuildinfo
+/spike/electron/node_modules/
+/spike/electron/dist/
